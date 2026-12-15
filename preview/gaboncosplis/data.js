@@ -55,20 +55,27 @@ const B = {
   google: { si: 'google', bg: '#fff', fg: '#4285F4', ln: 1 }, shopee: { si: 'shopee', bg: '#EE4D2D' },
   bca: { v: 'bca', vo: 'bca_o', bg: '#0060AF' }, mandiri: { v: 'mandiri', vo: 'mandiri_o', bg: '#003D79' },
   bri: { v: 'bri', vo: 'bri_o', bg: '#00529C' }, bni: { t: 'BNI', bg: '#F15A23' }, jago: { t: 'J', bg: '#FFB000', fg: '#1a1a1a' },
-  seabank: { t: 'SB', bg: '#FF6F00' }, ovo: { v: 'ovo', vo: 'ovo_o', bg: '#4C2A86' }, dana: { v: 'dana', vo: 'dana_o', bg: '#008CEB' },
-  gopay: { v: 'gopay', vo: 'gopay_o', bg: '#00AED6' }, kredivo: { t: 'K', bg: '#E35A12' }, bpjs: { v: 'bpjs', vo: 'bpjs', bg: '#fff', ln: 1 },
+  seabank: { t: 'SB', bg: '#FF6F00' }, bsi: { t: 'BSI', bg: '#00A39D' }, cimb: { t: 'CIMB', bg: '#8B0D12' }, permata: { t: 'P', bg: '#0E8A4F' },
+  btn: { t: 'BTN', bg: '#0057A8' }, danamon: { t: 'D', bg: '#F28C1E' }, ocbc: { t: 'OCBC', bg: '#E30613' }, blu: { t: 'blu', bg: '#00A3E0' },
+  linkaja: { t: 'LA', bg: '#E82127' }, ovo: { v: 'ovo', vo: 'ovo_o', bg: '#4C2A86' }, dana: { v: 'dana', vo: 'dana_o', bg: '#008CEB' },
+  gopay: { v: 'gopay', vo: 'gopay_o', bg: '#00AED6' }, kredivo: { t: 'K', bg: '#E35A12' }, akulaku: { t: 'A', bg: '#E5243B' }, atome: { t: 'A', bg: '#1a1a1a', fg: '#F0FF5F' },
+  indodana: { t: 'I', bg: '#F26B21' }, traveloka: { t: 'T', bg: '#0194F3' }, disney: { t: 'D+', bg: '#0E1B4D' }, vidio: { t: 'V', bg: '#E5004C' },
+  prime: { t: 'P', bg: '#00A8E1' }, canva: { t: 'C', bg: '#00C4CC' }, pdam: { t: 'PD', bg: '#0F8BA0' }, indihome: { t: 'IH', bg: '#E42313' }, bpjs: { v: 'bpjs', vo: 'bpjs', bg: '#fff', ln: 1 },
   pln: { v: 'pln', vo: 'pln', bg: '#F7E82E' }, krl: { v: 'kai', vo: 'kai', bg: '#fff', ln: 1 }, kmt: { v: 'kai', vo: 'kai', bg: '#fff', ln: 1 },
   cash: { i: 'banknote', bg: '#2F9E44' }, kos: { i: 'house', bg: '#9C6B3C' }, seabank_t: { t: 'SB', bg: '#FF6F00' },
 };
 // dompet yang bisa ditambah dari daftar
 const WBRANDS = [
   ['bca', 'BCA', 'bank'], ['mandiri', 'Mandiri', 'bank'], ['bri', 'BRI', 'bank'], ['bni', 'BNI', 'bank'], ['jago', 'Jago', 'bank'],
-  ['seabank', 'SeaBank', 'bank'], ['gopay', 'GoPay', 'ewallet'], ['ovo', 'OVO', 'ewallet'], ['dana', 'DANA', 'ewallet'],
+  ['seabank', 'SeaBank', 'bank'], ['bsi', 'BSI', 'bank'], ['cimb', 'CIMB Niaga', 'bank'], ['permata', 'Permata', 'bank'], ['btn', 'BTN', 'bank'],
+  ['danamon', 'Danamon', 'bank'], ['ocbc', 'OCBC', 'bank'], ['blu', 'blu by BCA', 'bank'],
+  ['gopay', 'GoPay', 'ewallet'], ['ovo', 'OVO', 'ewallet'], ['dana', 'DANA', 'ewallet'], ['linkaja', 'LinkAja', 'ewallet'],
   ['shopee', 'ShopeePay', 'ewallet'], ['kmt', 'KMT', 'kartu'], ['cash', 'Cash', 'tunai'],
 ];
 const WTYPE = { bank: 'Rekening bank', ewallet: 'E-wallet', kartu: 'Kartu', tunai: 'Tunai', lain: 'Lainnya' };
 // alias nama dompet buat parser
 const W_ALIAS = {
+  bsi: 'bsi', cimb: 'cimb niaga octo', permata: 'permata', btn: 'btn', danamon: 'danamon', ocbc: 'ocbc', blu: 'blu', linkaja: 'linkaja link-aja',
   bca: 'bca', mandiri: 'mandiri livin', bri: 'bri brimo', bni: 'bni', jago: 'jago', seabank: 'seabank',
   gopay: 'gopay gopey gpay go-pay', ovo: 'ovo', dana: 'dana', shopee: 'shopeepay shopee-pay spay shopee',
   kmt: 'kmt kartu krl', cash: 'cash tunai cas kes uang tunai',
@@ -124,10 +131,18 @@ const WC = {
   bni: ['linear-gradient(135deg,#F7803F 0%,#F15A23 55%,#D2440F 100%)', 'umum'],
   jago: ['linear-gradient(135deg,#FFC640 0%,#FFB000 55%,#E59A00 100%)', 'umum'],
   seabank: ['linear-gradient(135deg,#FF8A2E 0%,#FF6F00 55%,#E05F00 100%)', 'umum'],
+  bsi: ['linear-gradient(135deg,#1FB8B1 0%,#00A39D 55%,#00827D 100%)', 'umum'],
+  cimb: ['linear-gradient(135deg,#B0242A 0%,#8B0D12 55%,#6A080C 100%)', 'umum'],
+  permata: ['linear-gradient(135deg,#22A566 0%,#0E8A4F 55%,#0A6E3F 100%)', 'umum'],
+  btn: ['linear-gradient(135deg,#1A72C2 0%,#0057A8 55%,#004387 100%)', 'bca'],
+  danamon: ['linear-gradient(135deg,#F7A443 0%,#F28C1E 55%,#D6740B 100%)', 'umum'],
+  ocbc: ['linear-gradient(135deg,#F0343F 0%,#E30613 55%,#BC040F 100%)', 'umum'],
+  blu: ['linear-gradient(135deg,#2DB8EC 0%,#00A3E0 55%,#0086BA 100%)', 'gopay'],
+  linkaja: ['linear-gradient(135deg,#F04A4F 0%,#E82127 55%,#C4161C 100%)', 'gopay'],
   ovo: ['linear-gradient(135deg,#6A45A8 0%,#4C2A86 55%,#3A1E6B 100%)', 'gopay'],
   dana: ['linear-gradient(135deg,#2EA4F2 0%,#008CEB 55%,#0074C6 100%)', 'gopay'],
 };
-const IMPRINT = { bca: ['bca_word', 64, 84], kmt: ['kai_w', 84, 66] };
+const IMPRINT = { bca: ['bca_word', 74, 84], kmt: ['kai_w', 84, 66] };
 const SWATCH = [['#1aa3b8', '#0F8BA0'], ['#1b62c8', '#0549ac'], ['#8a6cf0', '#6a4ce2'], ['#ec6a9c', '#D9447E'], ['#f89a5c', '#f47230'], ['#3DA858', '#2B8A3E'], ['#4a4a52', '#1f1f24']];
 
 // ===== data contoh: Raka, gajian tiap tanggal 25 =====

@@ -110,7 +110,7 @@ function sample() {
     { id: 'nfx', brand: 'netflix', name: 'Netflix', note: 'Langganan', kind: 'langganan', amt: 54000, next: nx(4), w: 'bca' },
     { id: 'krd', brand: 'kredivo', name: 'Kredivo', note: 'Cicilan laptop', kind: 'cicilan', amt: 780000, next: nx(6), total: 12, paid: 8, w: 'bca' },
     { id: 'kos', brand: 'kos', name: 'Kos', note: 'Bayar ke Bu Sri', kind: 'tinggal', amt: 1800000, next: after(1), w: 'bca' },
-    { id: 'pln', brand: 'pln', name: 'Listrik', note: 'Token, kira-kira', kind: 'tagihan', amt: 300000, next: after(5), w: 'bca' },
+    { id: 'pln', brand: 'pln', name: 'Listrik', note: 'Token, kira-kira', kind: 'tagihan', amt: 300000, vary: true, next: after(5), w: 'bca' },
     { id: 'bpjs', brand: 'bpjs', name: 'BPJS Kesehatan', note: 'Iuran bulanan', kind: 'asuransi', amt: 100000, next: after(10), w: 'bca' },
   ];
   // yang udah dibayar periode ini
@@ -171,9 +171,9 @@ function catSpend(from, to) {
   return m;
 }
 function nextDue(b) { return new Date(b.next); }
-function payBill(id, wid) {
+function payBill(id, wid, amt) {
   const b = S.bills.find((x) => x.id === id); const w = W(wid);
-  const x = addTx({ k: 'out', a: b.amt, cat: CAT[b.kind] ? b.kind : 'tagihan', w: wid, n: b.name + (b.total ? ` (cicilan ke-${(b.paid || 0) + 1})` : ''), bill: id });
+  const x = addTx({ k: 'out', a: amt || b.amt, cat: CAT[b.kind] ? b.kind : 'tagihan', w: wid, n: b.name + (b.total ? ` (cicilan ke-${(b.paid || 0) + 1})` : ''), bill: id });
   b.paid = (b.paid || 0) + 1; b.w = wid;
   if (b.total && b.paid >= b.total) b.done = true; else b.next = iso(addM(new Date(b.next), 1));
   save(); return { b, w, x };

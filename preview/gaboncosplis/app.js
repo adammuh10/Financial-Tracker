@@ -50,12 +50,15 @@ ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null
 const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['receipt-text', 'Transaksi', 'transaksi'], ['calendar-clock', 'Kewajiban', 'kewajiban'], ['wallet', 'Dompet', 'dompet']]],
   ['Rencana', [['target', 'Target', 'target'], ['chart-pie', 'Budget', 'budget'], ['scale', 'Cek dulu', 'cek']]],
   ['Pantau', [['chart-column', 'Laporan', 'laporan'], ['landmark', 'Aset', 'aset']]]];
-const G = (s = 32) => `<span class="lg" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .31)}px;background:var(--brand);font-size:${Math.round(s / 2)}px">G</span>`;
+// Logo: kucing gamagerplis, dua matanya "Rp" (garis dari ikon asli, huruf Inter ExtraBold jadi path)
+const GM = { out: 'M237 737C222 640 226 520 281 413L299 322L424 414Q512 393 598 414L725 322L743 413C798 520 802 640 787 737', mouth: 'M447 636Q480 688 512 636Q544 688 577 636', eyes: 'M363.8 583H379V561H387.3L399 583H415.6L402.3 558.6C409.4 555.4 413.4 549.1 413.4 540.3C413.4 527.2 404.5 519 390.1 519H363.8ZM379 549V531.3H386.8C394 531.3 397.7 534.3 397.7 540.3C397.7 546.2 394 549 386.9 549ZM422.1 601H437.1V575.3H437.4C439.3 579.6 443.6 583.7 450.9 583.7C461.6 583.7 470.2 575.3 470.2 559.1C470.2 542.2 461.1 534.4 451 534.4C443.3 534.4 439.2 538.9 437.4 543.2H436.9V535H422.1ZM445.8 572C440.1 572 436.7 566.9 436.7 559.1C436.7 551.1 440.1 546.1 445.8 546.1C451.6 546.1 454.7 551.2 454.7 559.1C454.7 566.9 451.5 572 445.8 572Z M553.8 583H569V561H577.3L589 583H605.6L592.3 558.6C599.4 555.4 603.4 549.1 603.4 540.3C603.4 527.2 594.5 519 580.1 519H553.8ZM569 549V531.3H576.8C584 531.3 587.7 534.3 587.7 540.3C587.7 546.2 584 549 576.9 549ZM612.1 601H627.1V575.3H627.4C629.3 579.6 633.6 583.7 640.9 583.7C651.6 583.7 660.2 575.3 660.2 559.1C660.2 542.2 651.1 534.4 641 534.4C633.3 534.4 629.2 538.9 627.4 543.2H626.9V535H612.1ZM635.8 572C630.1 572 626.7 566.9 626.7 559.1C626.7 551.1 630.1 546.1 635.8 546.1C641.6 546.1 644.7 551.2 644.7 559.1C644.7 566.9 641.5 572 635.8 572Z' };
+const gmark = (ink = '#FAF6ED', s = 24, vb = '132 172 760 760') => `<svg width="${s}" height="${s}" viewBox="${vb}" aria-hidden="true"><path d="${GM.out}" fill="none" style="stroke:${ink}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><path d="${GM.mouth}" fill="none" style="stroke:${ink}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="${GM.eyes}" style="fill:${ink}"/></svg>`;
+const G = (s = 32, bg = 'var(--brand)', ink = '#FAF6ED') => `<span class="lg" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .31)}px;background:${bg}">${gmark(ink, s)}</span>`;
 const isPro = () => S.user.plan !== 'gratis';
 function sidebar() {
   const on = ROUTE.path.split('-')[0];
   const nBill = billsDue().filter((b) => diffD(b.next, today()) <= 7).length;
-  let h = `<a class="dk-logo" href="#beranda">${G()}<b>Gaboncosplis</b></a>`;
+  let h = `<a class="dk-logo" href="#beranda">${G(36)}<b>Gaboncosplis</b></a>`;
   for (const [sec, items] of NAV) {
     h += `<p class="dk-sec">${sec}</p>`;
     for (const [i, t, r] of items) {
@@ -76,7 +79,7 @@ function topbar() {
 }
 function mhead() {
   const menu = ROUTE.name === 'menu';
-  return `<header class="wh dk-mh"><a href="#beranda" class="wh-logo">${G(30)}<b>Gaboncosplis</b></a><div class="wh-r"><button type="button" class="btn p sm" data-act="catat" style="min-height:38px;padding:0 14px">${ic('plus', 16, 2.6)}Catat</button>`
+  return `<header class="wh dk-mh"><a href="#beranda" class="wh-logo">${G(34)}<b>Gaboncosplis</b></a><div class="wh-r"><button type="button" class="btn p sm" data-act="catat" style="min-height:38px;padding:0 14px">${ic('plus', 16, 2.6)}Catat</button>`
     + `<a class="wh-menu" href="#pengingat" aria-label="Pengingat" style="position:relative">${ic('bell', 21, 2)}${unread() ? '<span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--critical)"></span>' : ''}</a>`
     + (menu ? `<a class="wh-menu" href="#beranda" aria-label="Tutup menu">${ic('x', 22, 2.2)}</a>` : `<a class="wh-menu" href="#menu" aria-label="Buka menu">${ic('menu', 22, 2.2)}</a>`) + '</div></header>';
 }
@@ -168,15 +171,50 @@ function ctPreview() {
     return `<div style="display:grid;gap:8px;padding:2px 4px"><p class="lbl" style="margin:0">Sekali klik</p><div style="display:flex;gap:8px;flex-wrap:wrap">${quick}</div></div>`
       + `<div style="display:grid;gap:6px;padding:12px 14px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)"><p class="lbl" style="margin:0 0 2px">Contoh nulis</p>`
       + [['kopi 25rb gopay', 'Jajan, dari GoPay'], ['makan siang 35rb, parkir 3rb cash', 'Dua catatan sekaligus'], ['gaji 7,5jt bca', 'Uang masuk'], ['top up gopay 100rb dari bca', 'Pindah saldo'], ['kemarin bensin 20rb', 'Tanggalnya kemarin']]
-        .map(([t, d]) => `<button type="button" class="row ex" data-act="example" data-t="${esc(t)}"><code>${esc(t)}</code><span class="cap">${d}</span></button>`).join('') + '</div>';
+        .map(([t, d]) => `<button type="button" class="row ex" data-act="example" data-t="${esc(t)}"><code>${esc(t)}</code><span class="cap">${d}</span></button>`).join('')
+      + `<p class="cap row" style="gap:6px;margin-top:4px">${ic('lightbulb', 15, 2)}<span>Banyak sekaligus? Pisahin pakai koma, misal <b style="color:var(--ink)">kopi 25rb, krl 6rb</b></span></p></div>`;
   }
   const many = rows.length > 1, ok = rows.filter((r) => r.a);
   return `<div style="display:grid;gap:12px;padding:14px 16px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)">`
     + `<p class="lbl" style="margin:0">${many ? `Kebaca ${rows.length} catatan` : 'Kebaca kayak gini'}</p>${rows.map((r, i) => ctRow(r, i, many)).join('')}`
     + (ok.length ? `<div style="border-top:1.5px dashed var(--separator);padding-top:10px;display:flex;gap:6px 18px;flex-wrap:wrap">${ctImpact(ok)}</div>` : '') + '</div>';
 }
+const ymd = (d) => { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function cfVals() {
+  const k = val('cf.k', 'out'), cats = k === 'in' ? IN_CATS : OUT_CATS;
+  let cat = val('cf.cat', ''); if (!cats.includes(cat)) cat = k === 'in' ? 'gaji' : 'makan';
+  const bank = (S.wallets.find((w) => w.type === 'bank') || S.wallets[0]).id;
+  const w = W(val('cf.w')) ? val('cf.w') : k === 'out' ? (W('gopay') ? 'gopay' : S.wallets[0].id) : bank;
+  let to = val('cf.to'); if (!W(to) || to === w) to = (S.wallets.find((x) => x.id !== w) || {}).id;
+  return { k, cat, w, to, a: numIn(val('cf.a')), n: val('cf.n', '').trim(), d: val('cf.d', ymd(today())) };
+}
+function cfForm() {
+  const f = cfVals(), move = f.k === 'move';
+  const wo = S.wallets.map((w) => [w.id, `${w.name} · ${rp(w.bal)}`]);
+  const sel = (k, opts, cur, l) => `<label class="inp fsel-w">${selectBox(k, opts, cur, l, 'cfSet')}</label>`;
+  const kinds = [['out', '<span class="dot" style="--c:var(--critical)"></span>Uang keluar'], ['in', '<span class="dot" style="--c:var(--positive)"></span>Uang masuk'], ['move', ic('arrow-left-right', 14, 2) + 'Pindah saldo']]
+    .map(([m, t]) => pill(t, f.k === m, 'cfKind', { m })).join('');
+  return `<div class="row" style="gap:6px;padding:0 4px;flex-wrap:wrap">${kinds}</div>`
+    + `<div style="display:grid;gap:14px;padding:14px 16px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)">`
+    + fld('Nominal', moneyIn('cf.a', '0', true, 'Nominal'))
+    + `<div class="g2" style="gap:14px">` + (move ? fld('Dari', sel('cf.w', wo, f.w, 'Dari dompet')) + fld('Ke', sel('cf.to', wo.filter(([id]) => id !== f.w), f.to, 'Ke dompet'))
+      : fld('Kategori', sel('cf.cat', catOpts(f.k), f.cat, 'Kategori')) + fld(f.k === 'in' ? 'Masuk ke' : 'Dompet', sel('cf.w', wo, f.w, 'Dompet'))) + '</div>'
+    + `<div class="g2" style="gap:14px">${fld('Tanggal', `<label class="inp"><input class="fi" type="date" data-in="cf.d" value="${esc(f.d)}" max="${ymd(today())}" aria-label="Tanggal"></label>`)}${fld('Catatan (boleh kosong)', textIn('cf.n', move ? 'misal: Top up' : f.k === 'in' ? 'misal: Gaji Desember' : 'misal: Makan siang', 'Catatan', { max: 40 }))}</div></div>`;
+}
+function cfSave() {
+  const f = cfVals(); if (!f.a) { toast('Nominalnya diisi dulu ya', null, 'circle-alert'); return; }
+  if (f.k === 'move' && !f.to) { toast('Butuh dua dompet buat pindah saldo', null, 'circle-alert'); return; }
+  const now = new Date(); let d = new Date(f.d + 'T00:00'); if (isNaN(d) || sameD(d, now)) d = now; else d.setHours(now.getHours(), now.getMinutes());
+  const n = f.n || (f.k === 'move' ? 'Top up ' + W(f.to).name : CAT[f.cat][0]);
+  const x = addTx(f.k === 'move' ? { k: 'move', a: f.a, cat: 'move', w: f.w, to: f.to, n, t: iso(d) } : { k: f.k, a: f.a, cat: f.cat, w: f.w, n, t: iso(d) });
+  if (f.k !== 'move') S.lastWallet[f.cat] = f.w;
+  save(); closeCatat();
+  const J = jatah();
+  toast(`${esc(n)} ${rp(f.a)} kecatat${f.k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => removeTx(x.id));
+  rerender();
+}
 function ctFoot() {
-  const ok = ctRows().filter((r) => r.a);
+  const ok = CT.form ? (cfVals().a ? [{ a: cfVals().a }] : []) : ctRows().filter((r) => r.a);
   const tot = ok.reduce((a, r) => a + r.a, 0);
   const lbl = !ok.length ? 'Catat' : ok.length > 1 ? `Catat ${ok.length} sekaligus` : `Catat ${rp(tot)}`;
   return `<span class="cap row hide-s" style="gap:14px"><span class="row" style="gap:5px"><i class="kk">Enter</i>catat</span><span class="row" style="gap:5px"><i class="kk">Esc</i>tutup</span></span>`
@@ -188,16 +226,32 @@ function ctModes() {
     .map(([m, t]) => pill(t, cur === m, 'ctMode', { m })).join('');
 }
 function catatPop() {
-  LIVE.ctp = ctPreview; LIVE.ctf = ctFoot; LIVE.ctm = ctModes;
-  return `<div class="dk-scrim ct-scrim" data-act="catatClose"></div><div class="dk-pop ct-pop" role="dialog" aria-modal="true" aria-label="Catat transaksi">`
-    + `<div class="ct-hd only-s"><b style="font-size:17px">Catat</b><button type="button" class="x" data-act="catatClose" aria-label="Tutup">${ic('x', 18, 2.2)}</button></div>`
+  LIVE.ctf = ctFoot;
+  const segB = (t, on) => `<button type="button" data-act="ctForm" aria-pressed="${on}" style="display:inline-flex;align-items:center;gap:6px;border:0;font:inherit;font-size:14px;font-weight:600;min-height:32px;padding:0 12px;border-radius:9px;cursor:pointer;background:${on ? 'var(--surface)' : 'transparent'};color:${on ? 'var(--ink)' : 'var(--ink-3)'};${on ? 'box-shadow:0 1px 3px rgba(0,0,0,.14)' : ''}">${t}</button>`;
+  const tabs = `<div class="between" style="gap:12px;padding:0 4px;flex-wrap:wrap"><b style="font-size:17px">Catat</b><span class="row" style="gap:8px;margin-left:auto"><span role="group" aria-label="Cara nyatet" style="display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:var(--fill)">${segB(ic('pencil-line', 14, 2) + 'Ketik cepat', !CT.form)}${segB(ic('receipt-text', 14, 2) + 'Isi form', !!CT.form)}</span><button type="button" class="x only-s" data-act="catatClose" aria-label="Tutup">${ic('x', 18, 2.2)}</button></span></div>`;
+  const shell = `<div class="dk-scrim ct-scrim" data-act="catatClose"></div><div class="dk-pop ct-pop" role="dialog" aria-modal="true" aria-label="Catat transaksi">`
+    + tabs;
+  if (CT.form) return shell + cfForm() + `<div class="between" data-live="ctf" style="border-top:1px solid var(--separator);padding:12px 4px 2px;flex-wrap:wrap">${ctFoot()}</div></div>`;
+  LIVE.ctp = ctPreview; LIVE.ctm = ctModes;
+  return shell
     + `<label class="dk-cmd ct-in" style="max-width:none;height:54px;box-shadow:inset 0 0 0 2px var(--brand-text);color:var(--ink);font-size:17px">${ic('pencil-line', 18, 2)}<input id="ct-in" class="fi" data-in="ct.text" value="${esc(CT.text)}" placeholder="Abis beli apa? misal kopi 25rb gopay" autocomplete="off" enterkeyhint="done" aria-label="Tulis transaksi"></label>`
-    + `<div class="row" style="gap:6px;padding:0 4px;flex-wrap:wrap" data-live="ctm">${ctModes()}</div>`
+    + `<div class="row" style="gap:8px;padding:0 4px;flex-wrap:wrap"><span class="cap" style="font-weight:600">Jenis</span><div class="row" style="gap:6px;flex-wrap:wrap" data-live="ctm">${ctModes()}</div></div>`
     + `<div data-live="ctp" style="display:grid;gap:12px">${ctPreview()}</div>`
-    + `<p class="cap row" style="gap:6px;padding:0 4px;margin-top:-2px">${ic('lightbulb', 15, 2)}<span>Banyak sekaligus? Pisahin pakai koma, misal <b style="color:var(--ink)">kopi 25rb, krl 6rb</b></span></p>`
     + `<div class="between" data-live="ctf" style="border-top:1px solid var(--separator);padding:12px 4px 2px;flex-wrap:wrap">${ctFoot()}</div></div>`;
 }
-function openCatat(text = '') { CT.open = true; CT.text = text; CT.mode = null; CT.ov = {}; document.getElementById('catat').innerHTML = catatPop(); const i = document.getElementById('ct-in'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); document.body.classList.add('ct-on'); }
+function ctFocus(sel) {
+  const i = (sel && document.querySelector(`.ct-pop ${sel}`)) || document.getElementById('ct-in') || document.querySelector('.ct-pop [data-in="cf.a"]');
+  if (!i) return; i.focus(); if (i.setSelectionRange && i.type !== 'date') try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) { /* select */ }
+}
+function paintCatat(sel) { document.getElementById('catat').innerHTML = catatPop(); ctFocus(sel); }
+function openCatat(text = '') { CT.open = true; CT.text = text; CT.mode = null; CT.ov = {}; if (text) CT.form = false; Object.keys(UI).forEach((k) => { if (k.startsWith('cf.')) delete UI[k]; }); paintCatat(); document.body.classList.add('ct-on'); }
+ACT.ctForm = () => {
+  const toForm = !CT.form;
+  if (toForm) { const r = ctRows()[0]; if (r) { UI['cf.k'] = r.k; if (r.a) UI['cf.a'] = String(r.a); if (r.cat && r.k !== 'move') UI['cf.cat'] = r.cat; if (r.w) UI['cf.w'] = r.w; if (r.to) UI['cf.to'] = r.to; if (r.n) UI['cf.n'] = r.n; if (r.when) UI['cf.d'] = ymd(r.when); } }
+  CT.form = toForm; paintCatat();
+};
+ACT.cfKind = (el) => { UI['cf.k'] = el.dataset.m; delete UI['cf.cat']; delete UI['cf.w']; paintCatat(); };
+ACT.cfSet = (el) => { UI[el.dataset.k] = el.value; paintCatat(`[data-k="${el.dataset.k}"]`); };
 function closeCatat() { CT.open = false; const c = document.getElementById('catat'); if (c) c.innerHTML = ''; document.body.classList.remove('ct-on'); }
 ACT.catat = () => openCatat();
 ACT.catatClose = () => closeCatat();
@@ -211,6 +265,7 @@ ACT.ctov = (el) => {
 };
 ACT.quick = (el) => { const [c, n, a, w] = QUICK.filter(([, , , w]) => W(w))[+el.dataset.i]; const x = addTx({ k: 'out', a, cat: c, w, n }); S.lastWallet[c] = w; save(); closeCatat(); toast(`${n} ${rp(a)} kecatat dari ${W(w).name}`, () => removeTx(x.id)); rerender(); };
 ACT.catatSave = () => {
+  if (CT.form) return cfSave();
   const ok = ctRows().filter((r) => r.a); if (!ok.length) return;
   const ids = ok.map((r) => {
     const t = r.when ? iso(r.when) : iso(new Date());
@@ -256,6 +311,7 @@ document.addEventListener('keydown', (e) => {
   if (CT.open) {
     if (e.key === 'Escape') { e.preventDefault(); closeCatat(); return; }
     if (e.key === 'Enter' && t.id === 'ct-in') { e.preventDefault(); ACT.catatSave(); return; }
+    if (e.key === 'Enter' && CT.form && t.tagName === 'INPUT') { e.preventDefault(); ACT.catatSave(); return; }
     if (e.key === 'Tab') { const pop = document.querySelector('.ct-pop'); const f = [...pop.querySelectorAll('input,button,select,[href]')].filter((x) => !x.disabled && x.offsetParent); if (f.length) { if (e.shiftKey && t === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && t === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
     return;
   }
