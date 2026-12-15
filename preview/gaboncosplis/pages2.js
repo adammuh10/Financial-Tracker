@@ -10,7 +10,7 @@ function tstatus(t) {
 }
 function tcard(t, sel) {
   const P = targetPlan(t);
-  return `<a class="card" href="#/target/${t.id}" style="display:grid;gap:10px${sel ? ';box-shadow:inset 0 0 0 2px var(--ink)' : ''}"${sel ? ' aria-current="true"' : ''}><div class="row" style="gap:12px">${itile(t.icon, t.color, 44)}<div style="flex:1"><b style="font-size:17px">${esc(t.name)}</b><p class="cap">${my(t.due)} · ${rb(P.per)}/bln</p></div>${tstatus(t)}</div>`
+  return `<a class="card" href="#target-${t.id}" style="display:grid;gap:10px${sel ? ';box-shadow:inset 0 0 0 2px var(--ink)' : ''}"${sel ? ' aria-current="true"' : ''}><div class="row" style="gap:12px">${itile(t.icon, t.color, 44)}<div style="flex:1"><b style="font-size:17px">${esc(t.name)}</b><p class="cap">${my(t.due)} · ${rb(P.per)}/bln</p></div>${tstatus(t)}</div>`
     + `<div class="between"><b class="num" style="font-size:20px">${rp(t.saved)}</b><span class="cap num">dari ${rb(t.price)}</span></div>${pbar(Math.max(P.p, .02), t.color, t.saved ? P.frac : null)}</a>`;
 }
 function tchart(t, W_ = 700, H_ = 250, fs = 11) {
@@ -40,11 +40,11 @@ PAGES.target = (id) => {
   const p = period(), thisM = ts.flatMap((x) => (x.deps || []).filter((d) => new Date(d.t) >= p.start && !d.wd)).reduce((a, d) => a + d.a, 0) + ts.reduce((a, x) => a + (x.reserved || 0), 0);
   const plan = ts.reduce((a, x) => a + (x.saved < x.price ? targetPlan(x).per : 0), 0);
   const list = `<div class="card flat" style="display:grid;gap:8px;background:var(--cream);color:#111113"><p class="sub" style="color:#111113">Bulan ini udah kesisihin</p><p class="num"><b style="font-size:22px">${rp(thisM)}</b> <span class="cap" style="color:#55555c">dari rencana ${rp(plan)}</span></p>${pbar(plan ? thisM / plan : 0, '#111113')}<p class="cap" style="color:#55555c">Sisanya disisihin pas gajian tanggal ${S.user.payday}.</p></div>`
-    + ts.map((x) => tcard(x, t && x.id === t.id)).join('') + `<a class="card" href="#/target/baru" style="display:flex;align-items:center;gap:12px;box-shadow:inset 0 0 0 2px var(--separator);background:none">${itile('plus', '#6B7280', 44)}<b style="flex:1">Bikin target baru</b>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`
+    + ts.map((x) => tcard(x, t && x.id === t.id)).join('') + `<a class="card" href="#target-baru" style="display:flex;align-items:center;gap:12px;box-shadow:inset 0 0 0 2px var(--separator);background:none">${itile('plus', '#6B7280', 44)}<b style="flex:1">Bikin target baru</b>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`
     + `<p class="cap row" style="gap:6px">${ic('info', 14, 2)}Garis kecil = posisi yang harusnya udah kamu capai.</p>`;
   const sub = `${ts.length} target · ${rb(ts.reduce((a, x) => a + x.saved, 0))} udah kekumpul`;
-  const det = t ? tdetail(t) : card(`<div style="display:grid;gap:10px;justify-items:center;text-align:center;padding:30px">${itile('target', '#D9447E', 56)}<p class="h3">${id ? 'Targetnya udah nggak ada' : 'Belum ada target'}</p><p class="cap">Mau nabung buat apa? Kita itungin sebulan perlu berapa.</p>${btn('Bikin target', 'p sm', { href: '#/target/baru' })}</div>`);
-  return head('Target', sub, btn('Bikin target', 'p sm', { icon: 'plus', is: 16, href: '#/target/baru' }), id ? ['Target', '#/target', 1] : null)
+  const det = t ? tdetail(t) : card(`<div style="display:grid;gap:10px;justify-items:center;text-align:center;padding:30px">${itile('target', '#D9447E', 56)}<p class="h3">${id ? 'Targetnya udah nggak ada' : 'Belum ada target'}</p><p class="cap">Mau nabung buat apa? Kita itungin sebulan perlu berapa.</p>${btn('Bikin target', 'p sm', { href: '#target-baru' })}</div>`);
+  return head('Target', sub, btn('Bikin target', 'p sm', { icon: 'plus', is: 16, href: '#target-baru' }), id ? ['Target', '#target', 1] : null)
     + `<div class="g12"><div class="c4${id ? ' hide-s' : ''}" style="display:grid;gap:14px">${list}</div><div class="c8${id ? '' : ' hide-s'}">${det}</div></div>`;
 };
 function tdetail(t) {
@@ -106,10 +106,10 @@ PAGES.targetBaru = () => {
       if (faster > 0) tip = `<div class="card flat" style="display:flex;gap:10px;padding:12px 14px;background:var(--cream);color:#111113;align-items:center">${ic('lightbulb', 20, 2, ' style="color:var(--warning)"')}<p style="font-size:14px;line-height:19px;flex:1">${esc(cic.b.name)} lunas ${myLong(cic.end)}. Kalau ${rb(cic.b.amt)}-nya dialihin ke sini, kebeli <b>${myLong(done)}</b>, ${faster} bulan lebih cepet.</p>${sw(val('tb.al', true) !== false, 'set', 'Alihin otomatis', { k: 'tb.al' })}</div>`; }
     return `<div class="row" style="gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg)">${itile(i2, c2, 40)}<div style="flex:1"><b>${esc(name)}</b><p class="cap num">${rp(price)} · mulai dari ${rp(have)}</p></div></div>`
       + os.map((x) => `<button type="button" class="card flat dur${String(x.y) === sel ? ' on' : ''}" data-act="setr" data-k="tb.y" data-v="${x.y}" aria-pressed="${String(x.y) === sel}"><span class="radio${String(x.y) === sel ? ' on' : ''}"></span><div style="flex:1;display:grid;gap:2px;text-align:left"><div class="row" style="gap:8px"><b style="font-size:17px">${x.y} tahun</b><span class="cap">${my(x.when)}</span></div><span style="font-size:14px;color:var(--ink-2)">${x.eff}</span></div><div style="display:grid;justify-items:end;gap:4px"><b class="num" style="font-size:16px">${rb(x.per)}<span class="cap">/bln</span></b>${x.b}</div></button>`).join('')
-      + tip + `<div class="row" style="gap:10px;justify-content:flex-end">${btn('Batal', 's', { href: '#/target', style: 'width:auto;padding:0 22px' })}${btn('Bikin target', 'p', { act: 'tbSave', style: 'width:auto;padding:0 22px' })}</div>`;
+      + tip + `<div class="row" style="gap:10px;justify-content:flex-end">${btn('Batal', 's', { href: '#target', style: 'width:auto;padding:0 22px' })}${btn('Bikin target', 'p', { act: 'tbSave', style: 'width:auto;padding:0 22px' })}</div>`;
   };
   void icn; void col;
-  return head('Target baru', 'Isi dua langkah ini, sisanya kita yang ngitung.', '', ['Target', '#/target'])
+  return head('Target baru', 'Isi dua langkah ini, sisanya kita yang ngitung.', '', ['Target', '#target'])
     + `<div class="g12">` + card(`<div class="row" style="gap:10px">${num(1)}<h2 class="h3">Mau nabung buat apa?</h2></div>${sug}`
       + fld('Kasih nama', textIn('tb.n', 'misal: ' + nm, 'Nama target', { f: true, max: 24 })) + fld('Harganya kira-kira', moneyIn('tb.p', '0', false, 'Harga')) + fld('Udah ada tabungan buat ini?', moneyIn('tb.h', '0', false, 'Tabungan awal')), 'c5')
     + card(`<div class="row" style="gap:10px">${num(2)}<h2 class="h3">Mau kesampaian kapan?</h2></div>` + live('tbr', right, 'div', ' style="display:grid;gap:12px"'), 'c7') + '</div>';
@@ -120,7 +120,7 @@ ACT.tbSave = () => {
   if (!price) { toast('Harganya diisi dulu ya', null, 'circle-alert'); return; }
   const os = durOpts(price, have), y = +val('tb.y', (os.find((o) => o.best) || os[3]).y), o = os.find((x) => x.y === y);
   const t = { id: 't' + uid(), name: val('tb.n', '').trim() || n, icon: i, color: c, price, saved: have, start: iso(today()), due: iso(addM(today(), y * 12)), monthly: o.per, reserved: 0, place: '', deps: [] };
-  S.targets.push(t); save(); go('target/' + t.id); toast(`Target ${esc(t.name)} jadi. ${rb(o.per)} sebulan`, () => { S.targets = S.targets.filter((x) => x !== t); });
+  S.targets.push(t); save(); go('target-' + t.id); toast(`Target ${esc(t.name)} jadi. ${rb(o.per)} sebulan`, () => { S.targets = S.targets.filter((x) => x !== t); });
 };
 
 // ---------- Budget ----------
@@ -134,7 +134,7 @@ PAGES.budget = () => {
     return `<div class="card" style="display:grid;gap:12px"><div class="row" style="gap:8px"><span class="dot" style="--c:${col};width:10px;height:10px"></span><b style="flex:1;font-size:17px">${name}</b><span class="num" style="font-weight:600">${x.cap - x.used >= 0 ? `${rb(x.cap - x.used)} <span class="cap">lagi</span>` : `<span class="out">lewat ${rb(x.used - x.cap)}</span>`}</span></div>${pbar(x.used / x.cap, col)}`
       + x.cats.map(([c, u, k]) => `<div class="row" style="gap:10px">${tile(c, 28)}<span style="flex:1;font-size:15px;font-weight:500">${esc(CAT[c][0])}</span><span class="cap num" style="text-align:right">${rb(u)} <span style="color:var(--ink-3)">/ ${rb(k)}</span><br>${u > k ? `<span class="out" style="font-weight:600">lewat ${rb(u - k)}</span>` : `sisa ${rb(k - u)}`}</span></div>`).join('') + '</div>'; };
   const billSum = S.bills.filter((b) => !b.done).reduce((a, b) => a + b.amt, 0);
-  const tagihan = `<a class="card" href="#/kewajiban" style="display:flex;align-items:center;gap:12px">${itile('lock', '#257de0', 40)}<div style="flex:1"><b>Tagihan &amp; cicilan</b><p class="cap">${rb(billSum)} sebulan, udah dikunci di Kewajiban. Nggak perlu dibudget.</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`;
+  const tagihan = `<a class="card" href="#kewajiban" style="display:flex;align-items:center;gap:12px">${itile('lock', '#257de0', 40)}<div style="flex:1"><b>Tagihan &amp; cicilan</b><p class="cap">${rb(billSum)} sebulan, udah dikunci di Kewajiban. Nggak perlu dibudget.</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`;
   const edit = UI['b.edit'];
   const body = edit ? card(`<div class="between"><h2 class="h3">Atur budget per kategori</h2><span class="cap">Kosongin kalau nggak mau dibudget</span></div>`
     + ['pokok', 'gaya', 'keluarga'].map((g) => `<p class="sec-t" style="padding:4px 0 0">${GROUP[g][0]}</p>` + OUT_CATS.filter((c) => CAT[c][3] === g).map((c) => { if (UI['b.' + c] == null) UI['b.' + c] = String(S.budget[c] || ''); return `<div class="row" style="gap:10px">${tile(c, 32)}<b style="flex:1;font-size:15px;font-weight:500">${esc(CAT[c][0])}</b><div style="width:170px">${moneyIn('b.' + c, '0', false, 'Budget ' + CAT[c][0])}</div></div>`; }).join('')).join('')
@@ -246,7 +246,7 @@ PAGES.laporan = () => {
   const flows = [['pokok', 'Kebutuhan pokok', grp('pokok')], ['tagihan', 'Tagihan & cicilan', bills], ['gaya', 'Gaya hidup', grp('gaya')], ['sisa', back ? 'Sisa' : 'Sisa, belum kepake', Math.max(0, inc - used)], ['tabung', 'Ditabung', saved], ['keluarga', 'Keluarga & sosial', grp('keluarga')]];
   const sisa = Math.max(0, inc - used), tg = S.targets.find((t) => t.saved < t.price);
   const alur = card(ct('Alur uang dari gaji') + `<div class="only-l fit">${sankey(flows, inc)}</div><div class="only-s fit">${sankey(flows, inc, 340, 380, 12)}</div>`
-    + (sisa && tg && !back ? `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--bg);flex-wrap:wrap">${itile(tg.icon, tg.color, 40)}<p style="flex:1;font-size:14px;line-height:19px">Sisa ${rb(sisa)}. Mau sebagian dipindah ke ${esc(tg.name)}?</p><a class="btn s sm" style="background:var(--surface)" href="#/target/${tg.id}">Pindahin</a></div>` : ''), 'c7');
+    + (sisa && tg && !back ? `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--bg);flex-wrap:wrap">${itile(tg.icon, tg.color, 40)}<p style="flex:1;font-size:14px;line-height:19px">Sisa ${rb(sisa)}. Mau sebagian dipindah ke ${esc(tg.name)}?</p><a class="btn s sm" style="background:var(--surface)" href="#target-${tg.id}">Pindahin</a></div>` : ''), 'c7');
   const dots = days.map((x) => `<i style="width:14px;height:14px;border-radius:50%;background:${x.v > J.daily ? 'var(--critical)' : '#1a7a3a'}"></i>`).join('') + Array.from({ length: P.len - days.length }, () => '<i style="width:14px;height:14px;border-radius:50%;background:rgba(17,17,19,.14)"></i>').join('');
   const hemat = Object.entries(cs).filter(([c]) => csp[c]).map(([c, v]) => [c, (csp[c] - v) / csp[c]]).sort((a, b) => b[1] - a[1])[0];
   let streak = 0, bestS = 0; days.forEach((x) => { streak = x.v > J.daily ? 0 : streak + 1; bestS = Math.max(bestS, streak); });
@@ -260,13 +260,13 @@ PAGES.laporan = () => {
     + (dd ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.6)">${itile(dd.icon, dd.color, 36)}<p style="flex:1;font-size:14px;line-height:18px"><b>${esc(dd.name)} ${Math.round(dd.saved / dd.price * 100)}%</b><br>${hide ? (targetPlan(dd).ahead >= 0 ? 'Lebih cepet dari rencana' : 'Masih dikejar') : `${rb(dd.saved)} dari ${rb(dd.price)}`}</p></div>` : '') + '</div></div>';
   const rapor = card(ct('Rapor bulan ini', '<span class="cap">Siap dibagiin</span>') + rcard
     + `<div class="row" style="gap:12px">${sw(hide, 'raporHide', 'Sembunyiin nominal')}<span style="flex:1"><b style="font-size:15px">Sembunyiin nominal</b><br><span class="cap">Yang keliatan cuma hari sama persen</span></span></div>`
-    + `<div class="grid2" style="gap:8px">${btn('Simpan gambar', 's', { icon: 'download', act: 'raporSave' })}${btn('Bagikan', 'p', { icon: 'share', act: 'raporShare' })}</div>`, 'c5');
+    + `<div class="grid2" style="gap:8px">${btn('Simpan gambar', 's', { icon: 'download', act: 'raporSave' })}${btn('Salin teksnya', 'p', { icon: 'clipboard-copy', act: 'raporShare' })}</div>`, 'c5');
   const nav = `<div class="row" style="gap:8px"><button type="button" class="x" data-act="setr" data-k="l.per" data-v="1" aria-label="Periode sebelumnya"${back ? ' disabled style="opacity:.4"' : ''}>${ic('chevron-left', 18, 2.2)}</button><div style="text-align:center;min-width:170px"><b style="font-size:15px">Periode ${P.name}</b><p class="cap">${dm(P.start)} - ${dm(addD(P.next, -1))}</p></div><button type="button" class="x" data-act="setr" data-k="l.per" data-v="0" aria-label="Periode berikutnya"${back ? '' : ' disabled style="opacity:.4"'}>${ic('chevron-right', 18, 2.2)}</button></div>`;
   return head('Laporan', back ? 'Periode sebelumnya' : `Hari ke-${days.length} dari ${P.len} di periode ini`, nav) + `<div class="g12">${cal}${bub}</div><div class="g12">${alur}${rapor}</div>`;
 };
 ACT.raporHide = (el) => { UI['l.hide'] = el.checked; return 'render'; };
 ACT.raporSave = () => toast('Di aplikasi aslinya, rapornya kesimpen jadi gambar. Di prototype ini belum', null, 'info');
-ACT.raporShare = async () => { const t = `Rapor ${period().name}: aman jajan ${document.querySelector('#rapor p[style*="64px"]')?.textContent || ''}. Dicatat pakai Gaboncosplis`; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('Teks rapor kesalin, tinggal tempel'); } } catch (e) { /* batal */ } };
+ACT.raporShare = async () => { const t = `Rapor ${period().name}: aman jajan ${document.querySelector('#rapor p[style*="64px"]')?.textContent || ''}. Dicatat pakai Gaboncosplis`; try { await navigator.clipboard.writeText(t); toast('Teks rapor kesalin, tinggal tempel di chat', null, 'clipboard-check'); } catch (e) { toast('Browser nggak ngizinin nyalin otomatis', null, 'circle-alert'); } };
 
 // ---------- Aset ----------
 const AK = Object.fromEntries(Object.values(ASSET_KINDS).flatMap(([, ks]) => ks.map(([k, n, i, c]) => [k, { n, i, c }])));
@@ -285,22 +285,22 @@ PAGES.aset = () => {
       + `<polygon points="${X(0).toFixed(1)},${Y(mn).toFixed(1)} ${pts} ${X(5).toFixed(1)},${Y(mn).toFixed(1)}" fill="var(--ink)" opacity=".07"/><polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`
       + `<circle cx="${X(5).toFixed(1)}" cy="${Y(series[5]).toFixed(1)}" r="5.5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/><text x="${(X(5) + 12).toFixed(1)}" y="${(Y(series[5]) + 5).toFixed(1)}" font-size="${fs + 3}" font-weight="700" fill="var(--ink)">${rb(series[5])}</text></svg>`; };
   const dlt = series[5] - series[4];
-  const arow = (a) => { const k = AK[a.kind] || AK.lainnya; return `<a class="li" href="#/aset/tambah?${a.id}" data-act="asetEdit" data-id="${a.id}">${stile(k.i, k.c, 36)}<div class="m"><b>${esc(a.name)}</b><span>${esc(a.sub || k.n)}</span></div>${a.hist ? spark(a.hist, true, a.gain || '') : ''}<span class="v num">${rp(a.val)}</span></a>`; };
+  const arow = (a) => { const k = AK[a.kind] || AK.lainnya; return `<a class="li" href="#aset-tambah" data-act="asetEdit" data-id="${a.id}">${stile(k.i, k.c, 36)}<div class="m"><b>${esc(a.name)}</b><span>${esc(a.sub || k.n)}</span></div>${a.hist ? spark(a.hist, true, a.gain || '') : ''}<span class="v num">${rp(a.val)}</span></a>`; };
   const sec = (t, sum, rows, cls = '') => `<div class="card" style="display:grid;gap:8px"><div class="between"><p class="sec-t" style="padding:0">${t}</p><span class="cap num ${cls}">${sum}</span></div>${rows ? lst(rows) : '<p class="cap">Belum ada.</p>'}</div>`;
   const has = NW.assets, owe = NW.debt;
   const balBar = (l, v, p, c, cls) => `<div style="display:grid;gap:6px"><div class="between"><span class="sub">${l}</span><b class="num ${cls}">${v}</b></div><div style="height:10px;border-radius:999px;background:var(--fill)"><i style="display:block;height:100%;width:${Math.max(2, p * 100).toFixed(0)}%;border-radius:999px;background:${c}"></i></div></div>`;
   const comp = [['Dompet', walletT, '#c9c9d1'], ...S.assets.map((a) => [a.name, a.val, (AK[a.kind] || AK.lainnya).c])].filter((x) => x[1] > 0);
   const compBar = `<div style="display:flex;height:44px;border-radius:12px;overflow:hidden;gap:2px">${comp.map(([n, v, c]) => `<i title="${esc(n)}: ${rp(v)}" style="flex:${v};background:${c}"></i>`).join('')}</div><div style="display:grid;gap:6px">${comp.map(([n, v, c]) => `<div class="row cap" style="gap:8px"><i style="width:10px;height:10px;border-radius:3px;background:${c}"></i><span style="flex:1">${esc(n)}</span><b class="num" style="color:var(--ink)">${Math.round(v / has * 100)}%</b></div>`).join('')}</div>`;
-  return head('Aset', 'Kekayaan bersih = yang kamu punya dikurangin utang', btn('Tambah aset', 'p sm', { icon: 'plus', is: 16, href: '#/aset/tambah' }))
+  return head('Aset', 'Kekayaan bersih = yang kamu punya dikurangin utang', btn('Tambah aset', 'p sm', { icon: 'plus', is: 16, href: '#aset-tambah' }))
     + '<div class="g12">' + card(`<div class="between" style="align-items:flex-start;flex-wrap:wrap"><div><p class="sub">Kekayaan bersih</p><p class="num" style="font-weight:700;font-size:40px;line-height:46px;letter-spacing:-.03em">${rp(NW.net)}</p><p class="cap">${series[5] > series[0] ? `Naik ${rb(series[5] - series[0])} dari ${BULAN[months[0].getMonth()]}. Mantap.` : 'Pelan-pelan ya, yang penting konsisten.'}</p></div>${badge(`${dlt >= 0 ? '+' : '-'}${rb(Math.abs(dlt))} bulan ini`, dlt >= 0 ? 'ok' : 'w', dlt >= 0 ? 'trending-up' : 'trending-down')}</div>`
       + `<div class="only-l fit">${trend(720, 260, 11)}</div><div class="only-s fit">${trend(340, 200, 10)}</div>`, 'c8 asetbg', 'align-self:stretch')
     + `<div class="c4" style="display:grid;gap:20px">` + card(balBar('Yang kamu punya', rp(has), 1, 'var(--positive)', 'in') + balBar('Utang yang masih jalan', '-' + rp(owe), has ? owe / has : 0, 'var(--critical)', 'out')) + card(ct('Isinya apa aja') + compBar) + '</div>'
     + `<div class="c4">${sec('Tabungan &amp; tunai', rp(walletT + save_.reduce((a, x) => a + x.val, 0)), li(stile('wallet', '#0B8A80', 36), 'Semua dompet', `${S.wallets.length} dompet harian`, `<span class="v num">${rp(walletT)}</span>`) + save_.map(arow).join(''))}</div>`
     + `<div class="c4">${sec('Investasi &amp; barang', rp([...inv, ...other].reduce((a, x) => a + x.val, 0)), [...inv, ...other].map(arow).join(''))}</div>`
-    + `<div class="c4">${sec('Utang', '-' + rp(owe), debts.map((b) => lia(`#/kewajiban/${b.id}`, billLogo(b, 36), esc(b.name), `sisa ${b.total - b.paid} dari ${b.total} bulan`, `<span class="v num out">-${rp(b.amt * (b.total - b.paid))}</span>`)).join(''), 'out')}</div>`
+    + `<div class="c4">${sec('Utang', '-' + rp(owe), debts.map((b) => lia(`#kewajiban-${b.id}`, billLogo(b, 36), esc(b.name), `sisa ${b.total - b.paid} dari ${b.total} bulan`, `<span class="v num out">-${rp(b.amt * (b.total - b.paid))}</span>`)).join(''), 'out')}</div>`
     + `</div><p class="cap">Nilai investasi kamu update sendiri, cukup sebulan sekali. Klik asetnya buat update. Utang ikut ke-update tiap kamu bayar cicilan.</p>`;
 };
-ACT.asetEdit = (el) => { ASET_EDIT = el.dataset.id; go('aset/tambah'); };
+ACT.asetEdit = (el) => { ASET_EDIT = el.dataset.id; go('aset-tambah'); };
 let ASET_EDIT = null;
 PAGES.asetTambah = () => {
   const ed = ASET_EDIT && S.assets.find((a) => a.id === ASET_EDIT);
@@ -308,7 +308,7 @@ PAGES.asetTambah = () => {
   const k = val('as.k', 'reksadana');
   const tiles = Object.values(ASSET_KINDS).map(([g, ks]) => `<div style="display:grid;gap:8px"><p class="sec-t" style="padding:0 4px">${g}</p><div class="grid3" style="gap:8px">${ks.map(([kk, n, i, c]) => `<button type="button" class="atile${k === kk ? ' on' : ''}" data-act="pick" data-k="as.k" data-v="${kk}" aria-pressed="${k === kk}" style="--c:${c}">${stile(i, c, 36)}<b>${n}</b></button>`).join('')}</div></div>`).join('');
   const lv = () => { const v = numIn(val('as.v')), n = val('as.n', '').trim(); return btn(ed ? `Simpan ${rp(v)}` : v && n ? `Tambah ${rp(v)}` : 'Tambah aset', 'p', { act: 'asSave', disabled: !v || !n }); };
-  return head(ed ? 'Update aset' : 'Tambah aset', 'Apa aja yang kamu punya, biar kekayaanmu kehitung jujur.', '', ['Aset', '#/aset'])
+  return head(ed ? 'Update aset' : 'Tambah aset', 'Apa aja yang kamu punya, biar kekayaanmu kehitung jujur.', '', ['Aset', '#aset'])
     + `<div class="g12">` + card(`<h2 class="h3">Jenisnya</h2>${tiles}`, 'c7')
     + card(fld('Namanya', textIn('as.n', 'misal: Reksadana pasar uang', 'Nama aset', { f: true, max: 28 })) + fld('Nilainya sekarang', moneyIn('as.v', '0', true, 'Nilai aset')) + fld('Keterangan (boleh kosong)', textIn('as.s', 'misal: Di Bibit', 'Keterangan', { max: 28 }))
       + `<p class="cap row" style="gap:8px">${ic('info', 16, 2)}Utang nggak perlu ditambah di sini. Cicilan sama paylater otomatis keitung dari Kewajiban.</p>`
@@ -321,7 +321,7 @@ ACT.asSave = () => {
   ASET_EDIT = null; save(); go('aset'); toast(ed ? `${esc(n)} di-update` : `${esc(n)} ditambah`);
 };
 ACT.asDel = () => { const i = S.assets.findIndex((a) => a.id === ASET_EDIT); const [a] = S.assets.splice(i, 1); ASET_EDIT = null; save(); go('aset'); toast(`${esc(a.name)} dihapus`, () => S.assets.splice(i, 0, a)); };
-window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#/aset/tambah')) ASET_EDIT = null; });
+window.addEventListener('hashchange', () => { if (!location.hash.startsWith('#aset-tambah')) ASET_EDIT = null; });
 
 // ---------- Cek dulu ----------
 const CEK_CATS = [['hobi', 'gamepad-2', 'Hobi'], ['pribadi', 'smartphone', 'Gadget'], ['rawat', 'sparkles', 'Perawatan'], ['tinggal', 'washing-machine', 'Rumah'], ['sehat', 'glasses', 'Kesehatan'], ['transport', 'bike', 'Kendaraan'], ['hadiah', 'gift', 'Hadiah']];
@@ -361,14 +361,14 @@ PAGES.cek = () => {
     + fld('Kategorinya', `<div style="display:flex;gap:6px;flex-wrap:wrap">${CEK_CATS.map(([k, i, n]) => `<button type="button" class="pill${c === k ? ' on' : ''}" data-act="pick" data-k="c.c" data-v="${k}" style="padding-left:6px">${itile(i, CAT[k][2], 22)}${n}</button>`).join('')}</div>`)
     + fld('Kalau dicicil, berapa kali?', `<div style="display:flex;gap:6px;flex-wrap:wrap">${[3, 6, 12, 24].map((n) => `<button type="button" class="pill${+val('c.n', 12) === n ? ' on' : ''}" data-act="pick" data-k="c.n" data-v="${n}">${n}x</button>`).join('')}</div>`), 'c5');
   return head(`Cek dulu ${isPro() ? '' : '<span class="badge pro" style="vertical-align:6px">Pro</span>'}`, 'Itung efeknya ke jatah harian sebelum checkout')
-    + (isPro() ? '' : `<div class="row" style="gap:10px;padding:12px 16px;border-radius:16px;background:var(--cream);color:#111113;flex-wrap:wrap">${ic('sparkles', 18, 2)}<p style="flex:1;font-size:14px;line-height:19px">Ini fitur Pro. Di prototype ini bebas dicoba.</p><a class="btn sm" href="#/pro" style="background:#111113;color:#fff">Liat Pro</a></div>`)
+    + (isPro() ? '' : `<div class="row" style="gap:10px;padding:12px 16px;border-radius:16px;background:var(--cream);color:#111113;flex-wrap:wrap">${ic('sparkles', 18, 2)}<p style="flex:1;font-size:14px;line-height:19px">Ini fitur Pro. Di prototype ini bebas dicoba.</p><a class="btn sm" href="#pro" style="background:#111113;color:#fff">Liat Pro</a></div>`)
     + `<div class="g12">${form}${live('cr', cekResult, 'div', ' class="c7" style="display:grid;gap:12px;align-content:start"')}</div>`;
 };
 ACT.cekSave = () => toast('Kesimpen di daftar "Mau dibeli". Di prototype ini belum ada halamannya', null, 'bookmark');
 ACT.cekGo = () => {
   const R = cekCalc(), sel = val('c.o', 'nabung'), c = val('c.c', 'hobi'), nm = val('c.n0', '').trim() || 'Barang impian', icn = (CEK_CATS.find((x) => x[0] === c) || [, 'package'])[1];
-  if (sel === 'nabung') { const t = { id: 't' + uid(), name: nm, icon: icn, color: CAT[c][2], price: R.price, saved: 0, start: iso(today()), due: iso(R.ready), monthly: R.per, reserved: 0, place: '', deps: [] }; S.targets.push(t); save(); go('target/' + t.id); toast(`Target ${esc(nm)} jadi`, () => { S.targets = S.targets.filter((x) => x !== t); }); }
-  else if (sel === 'cicil') { const b = { id: 'k' + uid(), brand: 'custom', icon: 'calendar-range', name: nm, note: 'Cicilan', kind: 'cicilan', amt: R.cic, next: iso(addM(today(), 1)), total: R.n, paid: 0, w: S.wallets[0].id }; S.bills.push(b); save(); go('kewajiban/' + b.id); toast(`Cicilan ${esc(nm)} masuk ke kewajiban`, () => { S.bills = S.bills.filter((x) => x !== b); }); }
+  if (sel === 'nabung') { const t = { id: 't' + uid(), name: nm, icon: icn, color: CAT[c][2], price: R.price, saved: 0, start: iso(today()), due: iso(R.ready), monthly: R.per, reserved: 0, place: '', deps: [] }; S.targets.push(t); save(); go('target-' + t.id); toast(`Target ${esc(nm)} jadi`, () => { S.targets = S.targets.filter((x) => x !== t); }); }
+  else if (sel === 'cicil') { const b = { id: 'k' + uid(), brand: 'custom', icon: 'calendar-range', name: nm, note: 'Cicilan', kind: 'cicilan', amt: R.cic, next: iso(addM(today(), 1)), total: R.n, paid: 0, w: S.wallets[0].id }; S.bills.push(b); save(); go('kewajiban-' + b.id); toast(`Cicilan ${esc(nm)} masuk ke kewajiban`, () => { S.bills = S.bills.filter((x) => x !== b); }); }
   else { openCatat(`${nm.toLowerCase()} ${R.price}`); }
 };
 
@@ -378,7 +378,7 @@ const ONB_SIT = [['paylater', 'user-round', '#6741D9', 'Masih sendiri, ada payla
   ['ortu', 'hand-heart', '#C2255C', 'Bantu orang tua', 'Biar kiriman rutin nggak kelupaan'], ['nikah', 'heart', '#D9447E', 'Udah nikah atau mau nikah', 'Biar bisa nabung bareng buat target']];
 const ONB_BILLS = [['Kos', 'kos', 'tinggal', 1500000, 1], ['Kirim ortu', null, 'kirim', 500000, 26], ['Listrik', 'pln', 'tagihan', 200000, 5], ['BPJS', 'bpjs', 'asuransi', 100000, 10], ['Internet', null, 'pulsa', 300000, 15], ['Netflix', 'netflix', 'langganan', 54000, 18], ['Spotify', 'spotify', 'langganan', 54990, 20], ['Paylater', 'shopee', 'cicilan', 450000, 15]];
 function onbTop(n, back = true) {
-  return `<div class="onb-top">${back ? `<a class="back" href="#/mulai/${n - 1}">${ic('chevron-left', 18, 2.4)}Kembali</a>` : '<span></span>'}<span class="cap">Langkah ${n - 1} dari 5</span></div><div class="step">${[2, 3, 4, 5, 6].map((k) => `<i${k <= n ? ' class="on"' : ''}></i>`).join('')}</div>`;
+  return `<div class="onb-top">${back ? `<a class="back" href="#mulai-${n - 1}">${ic('chevron-left', 18, 2.4)}Kembali</a>` : '<span></span>'}<span class="cap">Langkah ${n - 1} dari 5</span></div><div class="step">${[2, 3, 4, 5, 6].map((k) => `<i${k <= n ? ' class="on"' : ''}></i>`).join('')}</div>`;
 }
 const onbNext = (n, label = 'Lanjut', dis) => btn(label, 'p', { act: 'onbNext', data: { n }, disabled: dis });
 PAGES.mulai = (n) => {
@@ -386,7 +386,7 @@ PAGES.mulai = (n) => {
   if (n === 1) return `<div class="onb-hero"><span aria-hidden="true" class="onb-orn">${orn.dots('right:0;top:0', 260, 260) + orn.rings('right:-70px;top:-60px', 240) + orn.coin('right:26px;top:18px', 56, -14) + orn.coin('right:96px;top:30px', 30, 12, true) + orn.spark('left:30px;top:40px', 14, '#eac6b8') + orn.spark('right:150px;top:200px', 12, '#faf6ed', .8)}</span>`
     + `<div style="position:relative;display:grid;gap:10px"><span class="lg" style="width:48px;height:48px;border-radius:15px;background:#fff;color:var(--brand);font-size:24px">G</span><h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;max-width:330px">Tiap hari tau aman jajan berapa.</h1><p style="font-size:16px;line-height:22px;color:rgba(255,255,255,.85);max-width:340px">Catat cukup ngetik "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p></div></div>`
     + `<div class="onb-body">${[['pencil-line', '#257de0', 'Nyatet sekalimat', 'Banyak sekaligus juga bisa, pisahin pakai koma'], ['lock', '#0B8A80', 'Kewajiban dikunci', 'Paylater, kos, langganan nggak ganggu jatah harian'], ['target', '#D9447E', 'Target kebaca', 'Tau sebulan perlu nyisihin berapa']].map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 40)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}`
-    + `<div style="display:grid;gap:8px;margin-top:8px">${btn('Mulai, cuma 1 menit', 'p', { href: '#/mulai/2' })}${btn('Liat pakai data contoh dulu', 's', { act: 'onbSample' })}</div><p class="cap" style="text-align:center">Prototype ini nyimpen data di browser kamu aja.</p></div>`;
+    + `<div style="display:grid;gap:8px;margin-top:8px">${btn('Mulai, cuma 1 menit', 'p', { href: '#mulai-2' })}${btn('Liat pakai data contoh dulu', 's', { act: 'onbSample' })}</div><p class="cap" style="text-align:center">Prototype ini nyimpen data di browser kamu aja.</p></div>`;
   if (n === 2) return `<div class="onb-body">${onbTop(2)}<h1 class="h1">Kenalan dulu</h1>${fld('Panggilannya siapa?', `<label class="inp f" style="font-size:17px;font-weight:600"><input class="fi" data-in="o.name" value="${esc(ONB.name)}" placeholder="misal: Raka" autocomplete="given-name" maxlength="20" aria-label="Nama panggilan"></label>`)}`
     + `<p class="lbl" style="margin:6px 4px -2px">Kondisimu sekarang?</p>${ONB_SIT.map(([k, i, c, t, s]) => `<button type="button" class="card onb-opt${ONB.situasi === k ? ' on' : ''}" data-act="onbSit" data-v="${k}" aria-pressed="${ONB.situasi === k}">${stile(i, c, 40)}<div style="flex:1;text-align:left"><b>${t}</b><p class="cap">${s}</p></div><span class="radio${ONB.situasi === k ? ' on' : ''}"></span></button>`).join('')}${onbNext(2)}</div>`;
   if (n === 3) { if (UI['o.inc'] == null && ONB.income) UI['o.inc'] = String(ONB.income);
@@ -429,7 +429,7 @@ function onbCollect() {
   Object.keys(UI).filter((k) => k.startsWith('o.b.')).forEach((k) => { ONB.bal[k.slice(4)] = numIn(UI[k]); });
   ONB.bills.forEach((b, i) => { if (UI['o.k.' + i] != null) b.amt = numIn(UI['o.k.' + i]); });
 }
-ACT.onbNext = (el) => { onbCollect(); go('mulai/' + (+el.dataset.n + 1)); };
+ACT.onbNext = (el) => { onbCollect(); go('mulai-' + (+el.dataset.n + 1)); };
 ACT.onbDone = () => { onbCollect(); S = buildOnb(); save(); go('beranda'); toast(`Siap, ${esc(S.user.name)}. Coba catat jajan pertamamu`); setTimeout(() => openCatat(), 600); };
 
 // ---------- Menu ----------
@@ -440,15 +440,15 @@ PAGES.menu = () => {
   const hub = [['wallet', '#0B8A80', 'Dompet', `${rb(totalBal())} di ${S.wallets.length} dompet`, 'dompet'], ['target', '#D9447E', 'Target', `${S.targets.length} target jalan`, 'target'],
     ['chart-pie', '#E8590C', 'Budget', ov ? `${CAT[ov[0]][0].split(' ')[0]} lewat ${rb(ov[1] - ov[2])}` : 'Semua masih aman', 'budget'], ['chart-column', '#257de0', 'Laporan', 'Ke mana aja uangmu', 'laporan'],
     ['gem', '#00a37a', 'Aset', `Bersih ${rb(NW.net)}`, 'aset'], ['scale', '#6741D9', 'Cek dulu', 'Sebelum beli barang gede', 'cek']];
-  const ftile = ([i, c, t, s, h]) => `<a href="#/${h}" class="ftile" style="--c:${c}"><span aria-hidden="true" style="position:absolute;right:-16px;bottom:-18px;color:${c};opacity:.1">${ic(i, 86, 1.6)}</span>${stile(i, c, 40)}<div style="position:relative"><b style="font-size:16px">${t}</b><p class="cap">${esc(s)}</p></div></a>`;
+  const ftile = ([i, c, t, s, h]) => `<a href="#${h}" class="ftile" style="--c:${c}"><span aria-hidden="true" style="position:absolute;right:-16px;bottom:-18px;color:${c};opacity:.1">${ic(i, 86, 1.6)}</span>${stile(i, c, 40)}<div style="position:relative"><b style="font-size:16px">${t}</b><p class="cap">${esc(s)}</p></div></a>`;
   const nb = billsDue().filter((b) => diffD(b.next, today()) <= 7).length;
-  const gnav = (i, t, h, b = '') => `<a href="#/${h}" style="position:relative;display:grid;justify-items:start;gap:8px;padding:11px 12px;border-radius:16px;color:#fff;${GLASS}">${ic(i, 20, 2)}<b style="font-size:14px">${t}</b>${b}</a>`;
+  const gnav = (i, t, h, b = '') => `<a href="#${h}" style="position:relative;display:grid;justify-items:start;gap:8px;padding:11px 12px;border-radius:16px;color:#fff;${GLASS}">${ic(i, 20, 2)}<b style="font-size:14px">${t}</b>${b}</a>`;
   const hero = `<div style="position:relative;overflow:hidden;display:grid;gap:14px;padding:16px;border-radius:26px;color:#fff;background:${BLUE_CARD};box-shadow:0 14px 30px rgba(5,73,172,.28)">`
     + orn.dots('right:0;top:0', 220, 180) + orn.rings('right:-54px;top:-40px', 170) + orn.spark('right:78px;top:18px', 12, CREAM, .9) + orn.spark('right:22px;top:70px', 16, BLUSH)
     + `<div class="row" style="gap:12px;position:relative"><span style="width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:${BLUSH};color:#111113;font-weight:700;font-size:20px;box-shadow:0 0 0 3px rgba(255,255,255,.45)">${esc(S.user.name[0] || '?')}</span>`
-    + `<div style="flex:1"><b style="font-size:19px">${esc(S.user.name)}</b><p style="font-size:13px;color:rgba(255,255,255,.8)">${isPro() ? 'Pro, masa coba' : 'Paket gratis'} · nyatet ${days} hari</p></div><a href="#/akun" aria-label="Akun dan pengaturan" style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;${GLASS}">${ic('settings', 19, 2)}</a></div>`
+    + `<div style="flex:1"><b style="font-size:19px">${esc(S.user.name)}</b><p style="font-size:13px;color:rgba(255,255,255,.8)">${isPro() ? 'Pro, masa coba' : 'Paket gratis'} · nyatet ${days} hari</p></div><a href="#akun" aria-label="Akun dan pengaturan" style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;${GLASS}">${ic('settings', 19, 2)}</a></div>`
     + `<div style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${gnav('house', 'Beranda', 'beranda')}${gnav('list', 'Transaksi', 'transaksi')}${gnav('calendar-clock', 'Kewajiban', 'kewajiban', nb ? `<span style="position:absolute;top:9px;right:10px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:${BLUSH};color:#111113;font-size:12px;font-weight:700;display:grid;place-items:center">${nb}</span>` : '')}</div></div>`;
-  const proB = isPro() ? '' : `<a href="#/pro" style="position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:16px;border-radius:24px;color:#fff;background:${BLUE_CARD};box-shadow:0 12px 26px rgba(5,73,172,.26)">${orn.dots('right:0;top:0', 200, 120)}${orn.coin('right:58px;top:-14px', 44, 18)}${orn.coin('right:18px;bottom:-16px', 34, -10, true)}${orn.spark('right:104px;bottom:12px', 12, BLUSH)}`
+  const proB = isPro() ? '' : `<a href="#pro" style="position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:16px;border-radius:24px;color:#fff;background:${BLUE_CARD};box-shadow:0 12px 26px rgba(5,73,172,.26)">${orn.dots('right:0;top:0', 200, 120)}${orn.coin('right:58px;top:-14px', 44, 18)}${orn.coin('right:18px;bottom:-16px', 34, -10, true)}${orn.spark('right:104px;bottom:12px', 12, BLUSH)}`
     + `<div style="flex:1;position:relative"><span class="badge pro">Pro</span><b style="display:block;font-size:18px;margin-top:6px">Coba Pro 7 hari</b><p style="font-size:13px;color:rgba(255,255,255,.8)">Cek dulu, target tanpa batas, ekspor</p></div><span style="position:relative;width:38px;height:38px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center">${ic('arrow-right', 18, 2.4)}</span></a>`;
   return `<h1 class="sr">Menu</h1><div class="menu-wrap">${hero}<div class="between" style="padding:2px 4px 0"><p class="h3">Fitur lain</p><span class="cap">6 fitur</span></div><div class="grid2" style="gap:10px">${hub.map(ftile).join('')}</div>${proB}</div>`;
 };
@@ -463,7 +463,7 @@ PAGES.akun = () => {
     + `<div class="row" style="gap:14px;position:relative"><span style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:${BLUSH};color:#111113;font-weight:700;font-size:26px;box-shadow:0 0 0 3px rgba(255,255,255,.5),0 8px 18px rgba(3,30,80,.25)">${esc(S.user.name[0] || '?')}</span>`
     + `<div style="flex:1;min-width:0"><p style="font-weight:700;font-size:22px;line-height:28px">${esc(S.user.name)}</p>${S.user.email ? `<p style="font-size:13px;color:rgba(255,255,255,.8)">${esc(S.user.email)}</p>` : ''}<span style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;${GLASS}">${ic(isPro() ? 'sparkles' : 'leaf', 13, 2.2)}${isPro() ? 'Pro, masa coba' : 'Paket gratis'}</span></div></div>`
     + `<div style="position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${stat_(days, 'hari nyatet')}${stat_(safe, 'hari aman')}${stat_(S.targets.length, 'target jalan')}</div>`
-    + (isPro() ? '' : `<a href="#/pro" style="position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:${CREAM};color:#111113;font-weight:600;font-size:14px">${ic('sparkles', 16, 2)}<span style="flex:1">Coba Pro 7 hari, batalin kapan aja</span>${ic('chevron-right', 16, 2.4)}</a>`) + '</div>';
+    + (isPro() ? '' : `<a href="#pro" style="position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:${CREAM};color:#111113;font-weight:600;font-size:14px">${ic('sparkles', 16, 2)}<span style="flex:1">Coba Pro 7 hari, batalin kapan aja</span>${ic('chevron-right', 16, 2.4)}</a>`) + '</div>';
   const row = (i, c, t, right, href) => `<${href ? `a href="${href}"` : 'div'} class="li" style="min-height:54px">${stile(i, c, 32)}<div class="m"><b style="font-size:16px;font-weight:500">${t}</b></div>${right}</${href ? 'a' : 'div'}>`;
   const chev = ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"');
   const theme = `<div class="gb-seg" role="group" aria-label="Tampilan" style="width:250px;max-width:100%">${[['light', 'Terang'], ['dark', 'Gelap'], ['auto', 'Ikut HP']].map(([v, t]) => `<button type="button" aria-pressed="${S.theme === v}" data-act="theme" data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -472,15 +472,15 @@ PAGES.akun = () => {
     + `<div class="g12"><div class="c5" style="display:grid;gap:16px">${hero}</div><div class="c7" style="display:grid;gap:16px">`
     + grp('Uang', row('calendar-heart', '#2B8A3E', 'Gajian tiap tanggal', `<label class="pill fpill">${S.user.payday}${ic('chevron-down', 14, 2.2)}${selectBox('payday', Array.from({ length: 31 }, (_, i) => [i + 1, String(i + 1)]), S.user.payday, 'Tanggal gajian', 'payday')}</label>`)
       + row('banknote', '#2F855A', 'Gaji sebulan', `<span class="cap num">${S.user.income ? rp(S.user.income) : 'Belum diisi'}</span>`)
-      + row('wallet', '#0B8A80', 'Dompet', `<span class="cap">${S.wallets.length}</span>${chev}`, '#/dompet') + row('calendar-clock', '#6741D9', 'Kewajiban', `<span class="cap">${S.bills.filter((b) => !b.done).length}</span>${chev}`, '#/kewajiban'))
-    + grp('Aplikasi', row('sun-moon', '#6B7280', 'Tampilan', theme) + row('bell', '#C2255C', 'Pengingat', `<span class="cap">H-3 &amp; H-1</span>${chev}`, '#/pengingat'))
-    + grp('Data kamu', row('download', '#0F8BA0', 'Ekspor transaksi ke CSV', btn('Ekspor', 's sm', { act: 'export' })) + row('rotate-ccw', '#E8590C', 'Pakai data contoh lagi', btn('Reset', 's sm', { act: 'resetSample' })) + row('sparkles', '#257de0', 'Mulai dari nol', btn('Mulai', 's sm', { act: 'resetOnb' })))
+      + row('wallet', '#0B8A80', 'Dompet', `<span class="cap">${S.wallets.length}</span>${chev}`, '#dompet') + row('calendar-clock', '#6741D9', 'Kewajiban', `<span class="cap">${S.bills.filter((b) => !b.done).length}</span>${chev}`, '#kewajiban'))
+    + grp('Aplikasi', row('sun-moon', '#6B7280', 'Tampilan', theme) + row('bell', '#C2255C', 'Pengingat', `<span class="cap">H-3 &amp; H-1</span>${chev}`, '#pengingat'))
+    + grp('Data kamu', row('clipboard-copy', '#0F8BA0', 'Salin transaksi buat Excel', btn('Salin', 's sm', { act: 'export' })) + row('rotate-ccw', '#E8590C', 'Pakai data contoh lagi', btn('Reset', 's sm', { act: 'resetSample' })) + row('sparkles', '#257de0', 'Mulai dari nol', btn('Mulai', 's sm', { act: 'resetOnb' })))
     + `<p class="cap" style="padding:0 4px">Prototype ini nyimpen semua data di browser kamu (localStorage). Nggak ada yang dikirim ke server.</p></div></div>`;
 };
 ACT.theme = (el) => { S.theme = el.dataset.v; save(); return 'render'; };
 ACT.payday = (el) => { S.user.payday = +el.value; save(); toast(`Gajian diubah ke tanggal ${el.value}. Jatahmu dihitung ulang`); return 'render'; };
 ACT.resetSample = () => { const old = JSON.stringify(S); const th = S.theme; resetAll(false); S.theme = th; save(); toast('Data contoh dipasang lagi', () => { S = JSON.parse(old); }); return 'render'; };
-ACT.resetOnb = () => { const old = JSON.stringify(S); S.onboarded = false; save(); ONB.name = ''; ONB.bills = []; ONB.bal = {}; go('mulai/1'); toast('Mulai dari nol. Data lama masih bisa dibalikin', () => { S = JSON.parse(old); go('beranda'); }); };
+ACT.resetOnb = () => { const old = JSON.stringify(S); S.onboarded = false; save(); ONB.name = ''; ONB.bills = []; ONB.bal = {}; go('mulai-1'); toast('Mulai dari nol. Data lama masih bisa dibalikin', () => { S = JSON.parse(old); go('beranda'); }); };
 
 // ---------- Pro ----------
 PAGES.pro = () => {
@@ -492,7 +492,7 @@ PAGES.pro = () => {
   const fl = feat.map(([i, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start"><span style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;${GLASS}">${ic(i, 19, 2)}</span><div><b style="font-size:16px">${t}</b><p style="font-size:13px;line-height:18px;color:rgba(255,255,255,.8)">${s}</p></div></div>`).join('');
   const ORN = orn.dots('right:0;top:20px', 300, 320) + orn.rings('right:-84px;top:236px', 236) + orn.coin('right:42px;top:74px', 64, -14) + orn.coin('right:126px;top:50px', 32, 12, true)
     + orn.spark('right:40px;top:172px', 18, BLUSH) + orn.spark('right:170px;top:92px', 11, CREAM, .85) + orn.spark('left:24px;bottom:40px', 12, BLUSH) + orn.squiggle('left:18px;bottom:16px', 96, BLUSH, .7);
-  return `<section class="pro-page" style="background:${BLUE}">${ORN}<div class="pro-in"><div><a class="back" href="#/beranda" style="color:#fff">${ic('chevron-left', 18, 2.4)}Beranda</a></div>`
+  return `<section class="pro-page" style="background:${BLUE}">${ORN}<div class="pro-in"><div><a class="back" href="#beranda" style="color:#fff">${ic('chevron-left', 18, 2.4)}Beranda</a></div>`
     + `<div><span class="badge pro">Pro</span><h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;margin-top:8px;max-width:420px">Atur uang tanpa nebak-nebak.</h1></div>`
     + `<div class="pro-g"><div style="display:grid;gap:14px;align-content:start">${fl}</div><div style="display:grid;gap:10px;align-content:start">`
     + (isPro() ? `<div style="padding:16px;border-radius:20px;${GLASS}"><b style="font-size:17px">Kamu lagi nyobain Pro</b><p style="font-size:14px;color:rgba(255,255,255,.85);margin-top:4px">Semua fitur kebuka. Ini prototype, jadi nggak ada tagihan beneran.</p></div>${btn('Balik ke paket gratis', 's', { act: 'proOff', style: 'background:rgba(255,255,255,.16);color:#fff' })}`

@@ -53,18 +53,18 @@ const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['receipt-text', 'Tran
 const G = (s = 32) => `<span class="lg" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .31)}px;background:var(--brand);font-size:${Math.round(s / 2)}px">G</span>`;
 const isPro = () => S.user.plan !== 'gratis';
 function sidebar() {
-  const on = ROUTE.name.split('/')[0];
+  const on = ROUTE.path.split('-')[0];
   const nBill = billsDue().filter((b) => diffD(b.next, today()) <= 7).length;
-  let h = `<a class="dk-logo" href="#/beranda">${G()}<b>Gaboncosplis</b></a>`;
+  let h = `<a class="dk-logo" href="#beranda">${G()}<b>Gaboncosplis</b></a>`;
   for (const [sec, items] of NAV) {
     h += `<p class="dk-sec">${sec}</p>`;
     for (const [i, t, r] of items) {
       const n = r === 'kewajiban' && nBill ? `<span class="badge w">${nBill}</span>` : r === 'cek' && !isPro() ? '<span class="badge pro">Pro</span>' : '';
-      h += `<a class="dk-nav${on === r ? ' on' : ''}" href="#/${r}"${on === r ? ' aria-current="page"' : ''}>${ic(i, 19, 2)}${t}${n ? `<span class="n">${n}</span>` : ''}</a>`;
+      h += `<a class="dk-nav${on === r ? ' on' : ''}" href="#${r}"${on === r ? ' aria-current="page"' : ''}>${ic(i, 19, 2)}${t}${n ? `<span class="n">${n}</span>` : ''}</a>`;
     }
   }
-  if (!isPro()) h += `<a class="dk-pro" href="#/pro"><span class="row" style="gap:6px">${ic('sparkles', 16, 2)}<b style="font-size:14px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:17px">Cek dulu sebelum beli, target tanpa batas, ekspor Excel.</p><span class="btn sm" style="background:#111113;color:#fff;justify-self:start;min-height:32px">Coba 7 hari</span></a>`;
-  h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><span class="dk-av">${esc(S.user.name[0] || '?')}</span><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${isPro() ? 'Pro, masa coba' : 'Paket gratis'}</p></div><a class="x" href="#/akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
+  if (!isPro()) h += `<a class="dk-pro" href="#pro"><span class="row" style="gap:6px">${ic('sparkles', 16, 2)}<b style="font-size:14px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:17px">Cek dulu sebelum beli, target tanpa batas, ekspor Excel.</p><span class="btn sm" style="background:#111113;color:#fff;justify-self:start;min-height:32px">Coba 7 hari</span></a>`;
+  h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><span class="dk-av">${esc(S.user.name[0] || '?')}</span><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${isPro() ? 'Pro, masa coba' : 'Paket gratis'}</p></div><a class="x" href="#akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
   return h;
 }
 const unread = () => reminders().filter((r) => !S.read.includes(r.id)).length;
@@ -72,36 +72,36 @@ function topbar() {
   const T = new Date();
   const dot = unread() ? '<span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--critical);box-shadow:0 0 0 2px var(--surface)"></span>' : '';
   return `<div class="dk-top"><button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Ketik aja, misal "kopi 25rb gopay"</span><i class="kk" title="Pintasan">/</i></button>`
-    + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#/pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a><a class="dk-av" href="#/akun" aria-label="Akun">${esc(S.user.name[0] || '?')}</a></div></div>`;
+    + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a><a class="dk-av" href="#akun" aria-label="Akun">${esc(S.user.name[0] || '?')}</a></div></div>`;
 }
 function mhead() {
   const menu = ROUTE.name === 'menu';
-  return `<header class="wh dk-mh"><a href="#/beranda" class="wh-logo">${G(30)}<b>Gaboncosplis</b></a><div class="wh-r"><button type="button" class="btn p sm" data-act="catat" style="min-height:38px;padding:0 14px">${ic('plus', 16, 2.6)}Catat</button>`
-    + `<a class="wh-menu" href="#/pengingat" aria-label="Pengingat" style="position:relative">${ic('bell', 21, 2)}${unread() ? '<span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--critical)"></span>' : ''}</a>`
-    + (menu ? `<a class="wh-menu" href="#/beranda" aria-label="Tutup menu">${ic('x', 22, 2.2)}</a>` : `<a class="wh-menu" href="#/menu" aria-label="Buka menu">${ic('menu', 22, 2.2)}</a>`) + '</div></header>';
+  return `<header class="wh dk-mh"><a href="#beranda" class="wh-logo">${G(30)}<b>Gaboncosplis</b></a><div class="wh-r"><button type="button" class="btn p sm" data-act="catat" style="min-height:38px;padding:0 14px">${ic('plus', 16, 2.6)}Catat</button>`
+    + `<a class="wh-menu" href="#pengingat" aria-label="Pengingat" style="position:relative">${ic('bell', 21, 2)}${unread() ? '<span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--critical)"></span>' : ''}</a>`
+    + (menu ? `<a class="wh-menu" href="#beranda" aria-label="Tutup menu">${ic('x', 22, 2.2)}</a>` : `<a class="wh-menu" href="#menu" aria-label="Buka menu">${ic('menu', 22, 2.2)}</a>`) + '</div></header>';
 }
 
 // ---------- router ----------
 const ROUTES = [
-  [/^beranda$/, 'beranda'], [/^ngitung$/, 'ngitung'], [/^transaksi$/, 'transaksi'], [/^transaksi\/(\w+)$/, 'txdetail'],
-  [/^dompet$/, 'dompet'], [/^dompet\/tambah$/, 'dompetTambah'], [/^dompet\/baru$/, 'dompetBaru'], [/^dompet\/(\w+)$/, 'dompetDetail'], [/^pindah$/, 'pindah'],
-  [/^kewajiban$/, 'kewajiban'], [/^kewajiban\/tambah$/, 'kewajibanTambah'], [/^kewajiban\/(\w+)$/, 'kewajiban'],
-  [/^target$/, 'target'], [/^target\/baru$/, 'targetBaru'], [/^target\/(\w+)$/, 'target'],
-  [/^budget$/, 'budget'], [/^laporan$/, 'laporan'], [/^aset$/, 'aset'], [/^aset\/tambah$/, 'asetTambah'],
-  [/^cek$/, 'cek'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^mulai\/(\d)$/, 'mulai'],
+  [/^beranda$/, 'beranda'], [/^ngitung$/, 'ngitung'], [/^transaksi$/, 'transaksi'], [/^transaksi-(\w+)$/, 'txdetail'],
+  [/^dompet$/, 'dompet'], [/^dompet-tambah$/, 'dompetTambah'], [/^dompet-baru$/, 'dompetBaru'], [/^dompet-(\w+)$/, 'dompetDetail'], [/^pindah$/, 'pindah'],
+  [/^kewajiban$/, 'kewajiban'], [/^kewajiban-tambah$/, 'kewajibanTambah'], [/^kewajiban-(\w+)$/, 'kewajiban'],
+  [/^target$/, 'target'], [/^target-baru$/, 'targetBaru'], [/^target-(\w+)$/, 'target'],
+  [/^budget$/, 'budget'], [/^laporan$/, 'laporan'], [/^aset$/, 'aset'], [/^aset-tambah$/, 'asetTambah'],
+  [/^cek$/, 'cek'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^mulai-(\d)$/, 'mulai'],
 ];
 function parseHash() {
-  const h = location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
+  const h = location.hash.replace(/^#\/?/, '').replace(/\/$/, '').replace(/\//g, '-'); // nama polos kayak #kewajiban-spl
   for (const [re, name] of ROUTES) { const m = h.match(re); if (m) return { name, p: m.slice(1), path: h }; }
   return { name: 'beranda', p: [], path: 'beranda' };
 }
-function go(path) { location.hash = '#/' + path; }
+function go(path) { location.hash = '#' + path; }
 
 function render(keepScroll) {
   const app = document.getElementById('app');
   const prev = ROUTE.path;
   ROUTE = parseHash();
-  if (!S.onboarded && ROUTE.name !== 'mulai') { location.replace('#/mulai/1'); return; }
+  if (!S.onboarded && ROUTE.name !== 'mulai') { location.replace('#mulai-1'); return; }
   if (prev !== ROUTE.path) { UI = {}; keepScroll = false; }
   LIVE = {};
   document.documentElement.dataset.theme = S.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.theme;
@@ -267,6 +267,6 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { 
 
 function boot() {
   load();
-  if (!location.hash) location.replace(S.onboarded ? '#/beranda' : '#/mulai/1');
+  if (!location.hash) location.replace(S.onboarded ? '#beranda' : '#mulai-1');
   render();
 }

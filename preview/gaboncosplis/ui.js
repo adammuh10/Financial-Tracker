@@ -80,7 +80,7 @@ function txSub(x, withDay) {
   const wn = x.k === 'move' ? `${w ? w.name : '?'} ke ${t ? t.name : '?'}` : (w ? w.name : 'Dompet dihapus');
   return (withDay ? relDay(x.t) + ', ' : '') + hm(x.t) + ' · ' + esc(wn);
 }
-const txRow = (x, withDay) => `<a class="li" href="#/transaksi/${x.id}">${txLead(x)}<div class="m"><b>${esc(x.n)}</b><span>${txSub(x, withDay)}</span></div><span class="v num ${amtCls(x)}">${amtTxt(x)}</span></a>`;
+const txRow = (x, withDay) => `<a class="li" href="#transaksi-${x.id}">${txLead(x)}<div class="m"><b>${esc(x.n)}</b><span>${txSub(x, withDay)}</span></div><span class="v num ${amtCls(x)}">${amtTxt(x)}</span></a>`;
 
 // ---------- grafik kecil ----------
 function ring(p, top, bot, s = 76, light = true) {
