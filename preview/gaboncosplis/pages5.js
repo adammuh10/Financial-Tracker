@@ -1,0 +1,2 @@
+/* Gaboncosplis prototype */
+'use strict';

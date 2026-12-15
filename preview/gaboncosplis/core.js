@@ -55,91 +55,211 @@ const KEY = 'gaboncosplis-proto-v1';
 let S = null;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* mode privat */ } }
 function load() {
-  try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) { S = j; return; } } catch (e) { /* rusak, bikin baru */ }
+  try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) { S = migrate(j); return; } } catch (e) { /* rusak, bikin baru */ }
   S = sample(); save();
 }
-function resetAll(onboard = true) { S = sample(); S.onboarded = !onboard; save(); }
+function resetAll(onboard = true, who) { S = sample(who || S?.persona || 'raka'); S.onboarded = !onboard; save(); }
 
-function sample() {
-  const T = today(), P = 25;
+// Empat persona contoh dari riset: Raka (lajang, paylater), Dinda (nanggung ortu), Sekar (freelance), Fajar (nikah, 1 anak)
+const PERSONA = {
+  raka: { name: 'Raka', email: 'raka@contoh.com', P: 25, income: 7500000, daily: 81500, scale: 1,
+    profile: { inc: 'tetap', tang: 'sendiri', anak: 0, pasKerja: false, pusing: 'paylater' } },
+  dinda: { name: 'Dinda', email: 'dinda@contoh.com', P: 25, income: 9000000, daily: 120000, scale: 1.15,
+    profile: { inc: 'tetap', tang: 'sendiri', anak: 0, pasKerja: false, pusing: 'ortu' } },
+  sekar: { name: 'Sekar', email: 'sekar@contoh.com', P: 1, income: 6500000, low: 4000000, high: 9500000, daily: 70000, scale: .9, variable: true,
+    profile: { inc: 'nggak', tang: 'sendiri', anak: 0, pasKerja: false, pusing: 'nabung' } },
+  fajar: { name: 'Fajar', email: 'fajar@contoh.com', P: 25, income: 11000000, daily: 150000, scale: 1.5,
+    profile: { inc: 'campur', tang: 'pasangan', anak: 1, pasKerja: false, pusing: 'tagihan' } },
+};
+function sample(who = 'raka') {
+  const ps0 = PERSONA[who] || PERSONA.raka, T = today(), P = ps0.P;
   const at = (daysAgo, t) => { const [h, m] = t.split('.').map(Number); const d = addD(T, -daysAgo); d.setHours(h, m); return iso(d); };
   const s = {
-    v: 1, onboarded: false, theme: 'light', situasi: 'sendiri',
-    user: { name: 'Raka', email: 'raka@contoh.com', payday: P, income: 7500000, plan: 'gratis', variable: false },
+    v: 1, onboarded: false, theme: 'light', persona: who,
+    situasi: { raka: 'paylater', dinda: 'ortu', sekar: 'sendiri', fajar: 'nikah' }[who] || 'sendiri',
+    profile: { ...ps0.profile, jam: true, jamBulan: 173 },
+    user: { name: ps0.name, email: ps0.email, payday: P, income: ps0.income, low: ps0.low || 0, high: ps0.high || 0, plan: 'gratis', variable: !!ps0.variable },
     wallets: [
-      { id: 'bca', brand: 'bca', name: 'BCA', type: 'bank', sub: 'Gaji masuk ke sini', bal: 1420000 },
+      { id: 'bca', brand: 'bca', name: 'BCA', type: 'bank', sub: ps0.variable ? 'Bayaran klien masuk ke sini' : 'Gaji masuk ke sini', bal: 1420000 },
       { id: 'gopay', brand: 'gopay', name: 'GoPay', type: 'ewallet', sub: '', bal: 265000 },
       { id: 'shopee', brand: 'shopee', name: 'ShopeePay', type: 'ewallet', sub: '', bal: 140000 },
       { id: 'kmt', brand: 'kmt', name: 'KMT', type: 'kartu', sub: 'Kartu KRL', bal: 60000 },
       { id: 'cash', brand: 'cash', name: 'Cash', type: 'tunai', sub: 'Di dompet fisik', bal: 565000 },
     ],
-    tx: [], bills: [], targets: [], assets: [], budget: { ...BUDGET0 }, lastWallet: {}, read: [],
+    tx: [], bills: [], targets: [], assets: [], budget: { ...BUDGET0 }, lastWallet: {}, read: [], hist: [],
   };
   const tx = (daysAgo, t, cat, n, w, a, k = 'out', extra = {}) => s.tx.push({ id: uid(), t: at(daysAgo, t), k, a, cat, w, n, ...extra });
-  SAMPLE_RECENT.forEach(([d, t, c, n, w, a]) => tx(d, t, c, n, w, a));
+  const sc = (v) => Math.round(v * ps0.scale / 500) * 500;
+  SAMPLE_RECENT.forEach(([d, t, c, n, w, a]) => tx(d, t, c, n, w, sc(a)));
   tx(4, '20.00', 'move', 'Top up GoPay', 'bca', 200000, 'move', { to: 'gopay' });
   // hari-hari sebelumnya (6 hari terakhir udah di atas): Jumat-Sabtu lebih boros
   const per = { start: (() => { let n = payOn(T.getFullYear(), T.getMonth(), P); if (n <= T) n = payOn(T.getFullYear(), T.getMonth() + 1, P); return payOn(n.getFullYear(), n.getMonth() - 1, P); })() };
   const back = diffD(T, per.start);
   for (let k = 6; k <= back + 31; k++) { // sampai periode sebelumnya juga, biar laporan bisa dibandingin
     const dow = addD(T, -k).getDay(), wk = dow > 0 && dow < 6;
-    const v = (dow === 5 || dow === 6 ? [104, 126, 118, 99][k % 4] : [62, 74, 70, 55, 48, 66, 60, 52, 58, 71][k % 10]) * 1000; // weekend boros, kayak di mockup
+    const v = sc((dow === 5 || dow === 6 ? [104, 126, 118, 99][k % 4] : [62, 74, 70, 55, 48, 66, 60, 52, 58, 71][k % 10]) * 1000); // weekend boros, kayak di mockup
     let left = v;
     if (wk) { tx(k, '07.38', 'transport', 'KRL', 'kmt', 6000); left -= 6000; }
     const ms = Math.round(left * .5 / 500) * 500; tx(k, '12.15', 'makan', wk ? 'Makan siang' : 'Makan bareng', 'gopay', ms); left -= ms;
+    if (who === 'fajar' && k % 4 === 1) { const a = Math.round(left * .6 / 500) * 500; tx(k, '18.20', 'anak', ['Susu UHT Kia', 'Popok', 'Biskuit bayi', 'Vitamin anak'][k % 4 === 1 ? (k / 4 | 0) % 4 : 0], 'shopee', a); left -= a; }
     if (left > 0) tx(k, wk ? '16.05' : '19.40', dow === 5 || dow === 6 ? 'jajan' : ['jajan', 'belanja', 'pribadi'][k % 3], dow === 5 || dow === 6 ? 'Nongkrong' : ['Kopi sore', 'Alfamart', 'Kaos'][k % 3], k % 2 ? 'shopee' : 'gopay', left);
   }
-  // awal periode: gaji, kirim ortu, belanja bulanan
+  // awal periode: pemasukan, kirim ortu, belanja bulanan
   const sd = diffD(T, per.start);
-  tx(sd, '09.00', 'gaji', 'Gaji ' + BULAN[addD(T, -sd + 10).getMonth()], 'bca', 7500000, 'in');
-  tx(sd, '10.15', 'kirim', 'Kirim ortu', 'bca', 200000);
-  tx(sd, '16.30', 'belanja', 'Belanja bulanan', 'bca', 280000);
-  tx(sd, '20.10', 'move', 'Top up GoPay', 'bca', 300000, 'move', { to: 'gopay' });
   const sp = diffD(T, payOn(per.start.getFullYear(), per.start.getMonth() - 1, P)); // awal periode sebelumnya
-  tx(sp, '09.00', 'gaji', 'Gaji ' + BULAN[addD(T, -sp + 10).getMonth()], 'bca', 7500000, 'in');
-  tx(sp, '10.15', 'kirim', 'Kirim ortu', 'bca', 200000);
-  tx(sp, '16.30', 'belanja', 'Belanja bulanan', 'bca', 310000);
-  [['kos', 'Kos', 1800000, 'tinggal'], ['pln', 'Listrik', 280000, 'tagihan'], ['bpjs', 'BPJS Kesehatan', 100000, 'asuransi'], ['spot', 'Spotify', 54990, 'langganan']]
-    .forEach(([id, n, a, c], i) => tx(sp - 3 - i * 3, '08.30', c, n, 'bca', a, 'out', { bill: id }));
+  const gname = (d) => 'Gaji ' + BULAN[addD(T, -d + 10).getMonth()];
+  if (who === 'sekar') {
+    tx(Math.max(sd - 2, 1), '10.20', 'proyek', 'DP proyek website klien', 'bca', 2500000, 'in');
+    tx(Math.min(4, sd), '15.05', 'proyek', 'Proyek ilustrasi buku', 'bca', 1800000, 'in');
+    tx(sp - 5, '11.00', 'proyek', 'Pelunasan proyek website', 'bca', 4000000, 'in');
+    tx(sp - 18, '16.40', 'proyek', 'Proyek logo kedai kopi', 'bca', 3000000, 'in');
+  } else {
+    tx(sd, '09.00', 'gaji', gname(sd), 'bca', ps0.income, 'in');
+    tx(sp, '09.00', 'gaji', gname(sp), 'bca', ps0.income, 'in');
+    if (who === 'fajar') { tx(Math.max(sd - 6, 1), '20.15', 'proyek', 'Proyek desain kemasan', 'bca', 2000000, 'in'); tx(sp - 9, '19.30', 'proyek', 'Proyek desain menu', 'bca', 1500000, 'in'); }
+  }
+  if (who !== 'dinda') { const ko = who === 'sekar' ? 300000 : who === 'fajar' ? 500000 : 200000; tx(sd, '10.15', 'kirim', 'Kirim ortu', 'bca', ko); tx(sp, '10.15', 'kirim', 'Kirim ortu', 'bca', ko); }
+  tx(sd, '16.30', 'belanja', 'Belanja bulanan', 'bca', sc(280000)); tx(sp, '16.30', 'belanja', 'Belanja bulanan', 'bca', sc(310000));
+  tx(sd, '20.10', 'move', 'Top up GoPay', 'bca', 300000, 'move', { to: 'gopay' });
+  // langganan kecil yang dibayar sendiri tiap bulan (bahan detektor langganan bocor)
+  const subs = { raka: [['YouTube Premium', 59000, 'shopee'], ['iCloud 50GB', 15000, 'gopay'], ['Gym', 299000, 'bca']], dinda: [['iCloud 50GB', 15000, 'gopay'], ['Disney+ Hotstar', 54000, 'gopay']],
+    sekar: [['Figma', 230000, 'bca'], ['ChatGPT Plus', 330000, 'bca'], ['iCloud 200GB', 45000, 'gopay']], fajar: [['YouTube Premium Family', 99000, 'shopee'], ['iCloud 200GB', 45000, 'gopay']] }[who] || [];
+  subs.forEach(([n, a, w], i) => { tx(Math.max(sd - 2 - i * 4, 1), '07.05', 'langganan', n, w, a); tx(sp - 2 - i * 4, '07.05', 'langganan', n, w, a); });
   // kewajiban
   const nx = (n) => iso(addD(T, n));
   const nextPay = (() => { let n = payOn(T.getFullYear(), T.getMonth(), P); if (n <= T) n = payOn(T.getFullYear(), T.getMonth() + 1, P); return n; })();
   const after = (day) => { let d = payOn(nextPay.getFullYear(), nextPay.getMonth(), day); if (d < nextPay) d = payOn(nextPay.getFullYear(), nextPay.getMonth() + 1, day); return iso(d); };
-  s.bills = [
-    { id: 'spl', brand: 'shopee', name: 'SPayLater', note: 'Cicilan HP', kind: 'cicilan', amt: 450000, next: nx(1), total: 12, paid: 4, w: 'bca' },
-    { id: 'nfx', brand: 'netflix', name: 'Netflix', note: 'Langganan', kind: 'langganan', amt: 54000, next: nx(4), w: 'bca' },
-    { id: 'krd', brand: 'kredivo', name: 'Kredivo', note: 'Cicilan laptop', kind: 'cicilan', amt: 780000, next: nx(6), total: 12, paid: 8, w: 'bca' },
-    { id: 'kos', brand: 'kos', name: 'Kos', note: 'Bayar ke Bu Sri', kind: 'tinggal', amt: 1800000, next: after(1), w: 'bca' },
-    { id: 'pln', brand: 'pln', name: 'Listrik', note: 'Token, kira-kira', kind: 'tagihan', amt: 300000, vary: true, next: after(5), w: 'bca' },
-    { id: 'bpjs', brand: 'bpjs', name: 'BPJS Kesehatan', note: 'Iuran bulanan', kind: 'asuransi', amt: 100000, next: after(10), w: 'bca' },
-  ];
-  // yang udah dibayar periode ini
-  [['kos', 'Kos', 1800000, 'tinggal'], ['pln', 'Listrik', 300000, 'tagihan'], ['bpjs', 'BPJS Kesehatan', 100000, 'asuransi'], ['spot', 'Spotify', 54990, 'langganan']]
-    .forEach(([id, n, a, c], i) => tx(Math.max(sd - 3 - i * 3, 0), '08.30', c, n, 'bca', a, 'out', { bill: id }));
+  const BILLS = {
+    raka: [
+      { id: 'spl', brand: 'shopee', name: 'SPayLater', note: 'Cicilan HP', kind: 'cicilan', amt: 450000, next: nx(1), total: 12, paid: 4, rate: 2.95, w: 'bca' },
+      { id: 'nfx', brand: 'netflix', name: 'Netflix', note: 'Langganan', kind: 'langganan', amt: 54000, next: nx(4), w: 'bca' },
+      { id: 'krd', brand: 'kredivo', name: 'Kredivo', note: 'Cicilan laptop', kind: 'cicilan', amt: 780000, next: nx(6), total: 12, paid: 8, rate: 2.6, w: 'bca' },
+      { id: 'kos', brand: 'kos', name: 'Kos', note: 'Bayar ke Bu Sri', kind: 'tinggal', amt: 1800000, next: after(1), w: 'bca' },
+      { id: 'pln', brand: 'pln', name: 'Listrik', note: 'Token, kira-kira', kind: 'tagihan', amt: 300000, vary: true, next: after(5), w: 'bca' },
+      { id: 'bpjs', brand: 'bpjs', name: 'BPJS Kesehatan', note: 'Iuran bulanan', kind: 'asuransi', amt: 100000, next: after(10), w: 'bca' },
+    ],
+    dinda: [
+      { id: 'ortu', icon: 'hand-heart', name: 'Kiriman ortu', note: 'Buat Mama di Solo', kind: 'kirim', amt: 1500000, next: after(1), w: 'bca' },
+      { id: 'krd', brand: 'kredivo', name: 'Kredivo', note: 'Cicilan kulkas ortu', kind: 'cicilan', amt: 520000, next: nx(3), total: 10, paid: 6, rate: 2.6, w: 'bca' },
+      { id: 'nfx', brand: 'netflix', name: 'Netflix', note: 'Langganan', kind: 'langganan', amt: 54000, next: nx(5), w: 'bca' },
+      { id: 'kos', brand: 'kos', name: 'Kos', note: 'Kos dekat kantor', kind: 'tinggal', amt: 1600000, next: after(1), w: 'bca' },
+      { id: 'pln', brand: 'pln', name: 'Listrik rumah ortu', note: 'Token, kira-kira', kind: 'tagihan', amt: 250000, vary: true, next: after(3), w: 'bca' },
+      { id: 'bpjs', brand: 'bpjs', name: 'BPJS Kesehatan', note: 'Iuran bulanan', kind: 'asuransi', amt: 100000, next: after(10), w: 'bca' },
+    ],
+    sekar: [
+      { id: 'kos', brand: 'kos', name: 'Kos', note: 'Bayar tiap tanggal 5', kind: 'tinggal', amt: 1500000, next: nx(3), w: 'bca' },
+      { id: 'net', icon: 'smartphone', name: 'Internet kos', note: 'Wifi bulanan', kind: 'pulsa', amt: 350000, next: nx(5), w: 'bca' },
+      { id: 'adb', brand: 'adobe', name: 'Adobe Creative Cloud', note: 'Buat kerja', kind: 'langganan', amt: 300000, next: nx(8), w: 'bca' },
+      { id: 'cnv', brand: 'canva', name: 'Canva Pro', note: 'Buat kerja', kind: 'langganan', amt: 95000, next: nx(11), w: 'bca' },
+      { id: 'spot', brand: 'spotify', name: 'Spotify', note: 'Langganan', kind: 'langganan', amt: 54990, next: nx(13), w: 'gopay' },
+      { id: 'bpjs', brand: 'bpjs', name: 'BPJS Kesehatan', note: 'Mandiri kelas 2', kind: 'asuransi', amt: 100000, next: after(10), w: 'bca' },
+    ],
+    fajar: [
+      { id: 'kontrak', icon: 'house', name: 'Kontrakan', note: 'Bayar ke Pak Haji', kind: 'tinggal', amt: 2800000, next: after(1), w: 'bca' },
+      { id: 'day', icon: 'baby', name: 'Daycare Kia', note: 'Bulanan', kind: 'anak', amt: 1800000, next: after(3), w: 'bca' },
+      { id: 'mtr', icon: 'bike', name: 'Cicilan motor', note: 'Leasing, 36 bulan', kind: 'cicilan', amt: 1100000, next: nx(2), total: 36, paid: 14, rate: 1.4, w: 'bca' },
+      { id: 'bpjs', brand: 'bpjs', name: 'BPJS keluarga', note: '3 orang', kind: 'asuransi', amt: 300000, next: nx(5), w: 'bca' },
+      { id: 'pln', brand: 'pln', name: 'Listrik', note: 'Token, kira-kira', kind: 'tagihan', amt: 450000, vary: true, next: after(5), w: 'bca' },
+      { id: 'nfx', brand: 'netflix', name: 'Netflix', note: 'Langganan', kind: 'langganan', amt: 54000, next: nx(8), w: 'bca' },
+    ],
+  };
+  s.bills = BILLS[who] || BILLS.raka;
+  // yang udah dibayar periode ini dan periode lalu (bukan cicilan, biar tenor nggak dobel)
+  s.bills.filter((b) => !b.total).forEach((b, i) => {
+    const c = CAT[b.kind] ? b.kind : 'tagihan';
+    if (new Date(b.next) >= nextPay) tx(Math.max(sd - 1 - i * 2, 0), '08.30', c, b.name, 'bca', b.amt, 'out', { bill: b.id });
+    tx(sp - 1 - i * 2, '08.30', c, b.name, 'bca', b.amt, 'out', { bill: b.id });
+  });
   // target
   const ps = per.start, dep = (m, a) => ({ t: iso(addM(ps, -m)), a, w: 'bca', note: 'Otomatis pas gajian' });
-  s.targets = [
-    { id: 'dd', name: 'Dana darurat', icon: 'shield', color: '#0F8BA0', price: 8200000, saved: 4600000, start: iso(addM(ps, -11)), due: iso(addM(T, 12)), monthly: 300000, reserved: 300000, place: 'SeaBank',
-      deps: [450000, 300000, 300000, 450000, 300000, 300000, 300000, 300000, 300000, 300000, 300000].map((a, i) => dep(i + 1, a)) },
-    { id: 'vespa', name: 'Vespa Darling', icon: 'scooter', color: '#D9447E', price: 38000000, saved: 0, start: iso(T), due: iso(addM(T, 35)), monthly: 1060000, reserved: 0, place: '', deps: [] },
-    { id: 'bali', name: 'Liburan Bali', icon: 'plane', color: '#E8590C', price: 6000000, saved: 1800000, start: iso(addM(ps, -3)), due: iso(addM(T, 6)), monthly: 700000, reserved: 0, place: 'Jago',
-      deps: [1, 2, 3].map((m) => dep(m, 600000)) },
-  ];
+  const TG = {
+    raka: [
+      { id: 'dd', name: 'Dana darurat', icon: 'shield', color: '#0F8BA0', price: 8200000, saved: 4600000, start: iso(addM(ps, -11)), due: iso(addM(T, 12)), monthly: 300000, reserved: 300000, place: 'SeaBank',
+        deps: [450000, 300000, 300000, 450000, 300000, 300000, 300000, 300000, 300000, 300000, 300000].map((a, i) => dep(i + 1, a)) },
+      { id: 'vespa', name: 'Vespa Darling', icon: 'scooter', color: '#D9447E', price: 38000000, saved: 0, start: iso(T), due: iso(addM(T, 35)), monthly: 1060000, reserved: 0, place: '', deps: [] },
+      { id: 'bali', name: 'Liburan Bali', icon: 'plane', color: '#E8590C', price: 6000000, saved: 1800000, start: iso(addM(ps, -3)), due: iso(addM(T, 6)), monthly: 700000, reserved: 0, place: 'Jago', deps: [1, 2, 3].map((m) => dep(m, 600000)) },
+    ],
+    dinda: [
+      { id: 'reno', name: 'Renovasi atap rumah ortu', icon: 'house', color: '#C2255C', price: 15000000, saved: 6000000, start: iso(addM(ps, -6)), due: iso(addM(T, 9)), monthly: 1000000, reserved: 500000, place: 'BCA', deps: [1, 2, 3, 4, 5, 6].map((m) => dep(m, 1000000)) },
+      { id: 'dd', name: 'Dana darurat', icon: 'shield', color: '#0F8BA0', price: 18000000, saved: 7200000, start: iso(addM(ps, -8)), due: iso(addM(T, 18)), monthly: 600000, reserved: 0, place: 'SeaBank', deps: [1, 2, 3, 4, 5, 6, 7, 8].map((m) => dep(m, 900000)) },
+    ],
+    sekar: [
+      { id: 'cad', name: 'Dana cadangan bulan sepi', icon: 'shield', color: '#0F8BA0', price: 12000000, saved: 5400000, start: iso(addM(ps, -7)), due: iso(addM(T, 10)), monthly: 650000, reserved: 300000, place: 'Jago', deps: [1, 2, 3, 4, 5, 6].map((m) => dep(m, 900000)) },
+      { id: 'lap', name: 'Laptop kerja baru', icon: 'briefcase', color: '#6741D9', price: 18000000, saved: 3000000, start: iso(addM(ps, -2)), due: iso(addM(T, 14)), monthly: 1000000, reserved: 0, place: 'BCA', deps: [1, 2].map((m) => dep(m, 1500000)) },
+    ],
+    fajar: [
+      { id: 'sek', name: 'Dana pendidikan Kia', icon: 'graduation-cap', color: '#0E8F6E', price: 60000000, saved: 8000000, start: iso(addM(ps, -10)), due: iso(addM(T, 48)), monthly: 1100000, reserved: 500000, place: 'Reksadana', deps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((m) => dep(m, 800000)) },
+      { id: 'dd', name: 'Dana darurat keluarga', icon: 'shield', color: '#0F8BA0', price: 36000000, saved: 12000000, start: iso(addM(ps, -14)), due: iso(addM(T, 24)), monthly: 1000000, reserved: 0, place: 'SeaBank', deps: [1, 2, 3, 4, 5, 6].map((m) => dep(m, 1000000)) },
+    ],
+  };
+  s.targets = TG[who] || TG.raka;
   // aset (di luar dompet harian)
+  const k = { raka: 1, dinda: 1.6, sekar: 1.2, fajar: 2.6 }[who] || 1;
   s.assets = [
-    { id: 'a1', kind: 'tabungan', name: 'Dana darurat', sub: 'Di SeaBank', val: 4600000, hist: [2.8, 3.1, 3.4, 3.9, 4.3, 4.6] },
-    { id: 'a2', kind: 'reksadana', name: 'Reksadana', sub: 'Pasar uang', val: 3200000, hist: [2.4, 2.55, 2.7, 2.85, 3.05, 3.2], gain: '+2,1%' },
-    { id: 'a3', kind: 'emas', name: 'Emas', sub: 'Update 1 Des', val: 2900000, hist: [2.3, 2.4, 2.55, 2.6, 2.8, 2.9], gain: '+4,3%' },
+    { id: 'a1', kind: 'tabungan', name: 'Dana darurat', sub: 'Di SeaBank', val: s.targets.find((t) => t.id === 'dd')?.saved || 4600000, hist: [2.8, 3.1, 3.4, 3.9, 4.3, 4.6] },
+    { id: 'a2', kind: 'reksadana', name: 'Reksadana', sub: 'Pasar uang', val: Math.round(3200000 * k), hist: [2.4, 2.55, 2.7, 2.85, 3.05, 3.2].map((v) => +(v * k).toFixed(2)), gain: '+2,1%' },
+    { id: 'a3', kind: 'emas', name: 'Emas', sub: 'Update 1 Des', val: Math.round(2900000 * k), hist: [2.3, 2.4, 2.55, 2.6, 2.8, 2.9].map((v) => +(v * k).toFixed(2)), gain: '+4,3%' },
   ];
+  if (who === 'fajar') s.budget = { ...BUDGET0, makan: 2000000, belanja: 1600000, anak: 1200000, jajan: 400000, hobi: 100000 };
+  if (who === 'dinda') s.budget = { ...BUDGET0, kirim: 0 };
+  // ringkasan 12 bulan ke belakang (buat grafik tren di Laporan Pro)
+  for (let m = 12; m >= 1; m--) {
+    const d = addM(per.start, -m), wob = [1.04, .97, 1.1, .93, 1.0, 1.06, .95, 1.12, .99, 1.03, .96, 1.08][(d.getMonth() + 12) % 12];
+    const inc = ps0.variable ? Math.round([.7, 1.4, .9, .6, 1.5, 1.1, .8, 1.3, .65, 1.2, 1, .75][d.getMonth()] * ps0.income / 1e4) * 1e4 : ps0.income;
+    s.hist.push({ m: iso(d), in: inc, out: Math.round(inc * .86 * wob / 1e4) * 1e4 });
+  }
   s.tx.sort((a, b) => b.t.localeCompare(a.t));
-  // saldo BCA disetel biar jatah harian contoh sekitar Rp81.500, kapan pun dibuka
+  // saldo BCA disetel biar jatah harian contoh pas sama persona, kapan pun dibuka
   const left = diffD(nextPay, T);
   const locked = s.bills.filter((b) => new Date(b.next) < nextPay).reduce((a, b) => a + b.amt, 0);
-  const spentToday = SAMPLE_RECENT.filter((r) => r[0] === 0).reduce((a, r) => a + r[5], 0);
+  const reserved = s.targets.reduce((a, t) => a + (t.reserved || 0), 0);
+  const spentToday = SAMPLE_RECENT.filter((r) => r[0] === 0).reduce((a, r) => a + sc(r[5]), 0);
   const others = s.wallets.filter((w) => w.id !== 'bca').reduce((a, w) => a + w.bal, 0);
-  s.wallets[0].bal = Math.max(250000, Math.round((81500 * left + locked + 300000 - spentToday - others) / 1000) * 1000);
+  s.wallets[0].bal = Math.max(250000, Math.round((ps0.daily * left + locked + reserved - spentToday - others) / 1000) * 1000);
   s.user.since = iso(addD(T, -sd));
   return s;
+}
+// isi yang belum ada di data lama (versi sebelum ada profil dan paket)
+function migrate(s) {
+  if (!s.profile) s.profile = { inc: s.user.variable ? 'nggak' : 'tetap', tang: s.situasi === 'nikah' ? 'pasangan' : 'sendiri', anak: 0, pasKerja: false, pusing: { paylater: 'paylater', ortu: 'ortu', nikah: 'tagihan' }[s.situasi] || 'nabung', jam: true, jamBulan: 173 };
+  if (!s.user.plan) s.user.plan = 'gratis';
+  if (!s.hist) s.hist = [];
+  return s;
+}
+
+// ---------- paket: Gratis, coba Pro, Pro ----------
+const LIMIT = { dompet: 5, kewajiban: 5, target: 1 };
+const PRICE = { bulan: 25000, tahun: 199000 };
+const isPro = () => S.user.plan === 'trial' || S.user.plan === 'pro';
+const trialOver = () => S.user.plan === 'habis';
+const countOf = (k) => k === 'dompet' ? S.wallets.length : k === 'kewajiban' ? S.bills.filter((b) => !b.done).length : S.targets.length;
+const canAdd = (k) => isPro() || countOf(k) < LIMIT[k];
+// lewat batas Gratis: datanya tetap ada, cuma jadi baca-saja (urutan dibuat yang paling akhir kekunci)
+function lockedIds(k) {
+  if (isPro()) return new Set();
+  const list = k === 'dompet' ? S.wallets : k === 'kewajiban' ? S.bills.filter((b) => !b.done) : S.targets;
+  return new Set(list.slice(LIMIT[k]).map((x) => x.id));
+}
+// ---------- profil: hasil jawaban onboarding, bisa diubah di Akun > Situasi kamu ----------
+const prof = () => S.profile || {};
+const isVar = () => !!S.user.variable;
+const isFam = () => prof().tang === 'pasangan' || (prof().anak || 0) > 0;
+// rata-rata pemasukan sebulan dari 3 bulan terakhir (buat freelance)
+function avgIncome() {
+  if (!isVar()) return S.user.income || 0;
+  const T = today(); const sum = txIn(addD(T, -90), addD(T, 1)).filter((x) => x.k === 'in').reduce((a, x) => a + x.a, 0);
+  const h = (S.hist || []).slice(-3).reduce((a, x) => a + x.in, 0);
+  return Math.round(Math.max(sum, h) / 3) || S.user.income || 0;
+}
+// "setara jam kerja": nominal dibagi pendapatan per jam (173 jam kerja sebulan = 40 jam x 52 minggu / 12)
+function jamKerja(a) {
+  if (!S.profile || S.profile.jam === false || !a) return '';
+  const perJam = avgIncome() / (S.profile.jamBulan || 173); if (!perJam) return '';
+  const h = a / perJam;
+  if (h < .95) return `≈ ${Math.max(5, Math.round(h * 60 / 5) * 5)} menit kerja`;
+  if (h < 10) return `≈ ${String(Math.round(h * 2) / 2).replace('.', ',')} jam kerja`;
+  if (h < 8 * 22) return `≈ ${Math.round(h)} jam kerja`;
+  return `≈ ${String(Math.round(h / 173 * 10) / 10).replace('.', ',')} bulan kerja`;
 }
 
 // ---------- hitungan ----------

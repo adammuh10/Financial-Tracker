@@ -48,13 +48,14 @@ ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null
 
 // ---------- kerangka ----------
 const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['receipt-text', 'Transaksi', 'transaksi'], ['calendar-clock', 'Kewajiban', 'kewajiban'], ['wallet', 'Dompet', 'dompet']]],
-  ['Rencana', [['target', 'Target', 'target'], ['chart-pie', 'Budget', 'budget'], ['scale', 'Cek dulu', 'cek']]],
-  ['Pantau', [['chart-column', 'Laporan', 'laporan'], ['landmark', 'Aset', 'aset']]]];
+  ['Rencana', [['target', 'Target', 'target'], ['chart-pie', 'Budget', 'budget'], ['scale', 'Cek dulu', 'cek'], ['landmark', 'Aset', 'aset']]],
+  ['Laporan & data', [['chart-column', 'Laporan', 'laporan'], ['file-spreadsheet', 'Impor & ekspor', 'data']]]];
+// halaman di luar app (tanpa sidebar): landing, daftar/masuk, legal, onboarding
+const BARE = new Set(['landing', 'masuk', 'privasi', 'syarat', 'mulai']);
 // Logo: kucing gamagerplis, dua matanya "Rp" (garis dari ikon asli, huruf Inter ExtraBold jadi path)
 const GM = { out: 'M237 737C222 640 226 520 281 413L299 322L424 414Q512 393 598 414L725 322L743 413C798 520 802 640 787 737', mouth: 'M447 636Q480 688 512 636Q544 688 577 636', eyes: 'M363.8 583H379V561H387.3L399 583H415.6L402.3 558.6C409.4 555.4 413.4 549.1 413.4 540.3C413.4 527.2 404.5 519 390.1 519H363.8ZM379 549V531.3H386.8C394 531.3 397.7 534.3 397.7 540.3C397.7 546.2 394 549 386.9 549ZM422.1 601H437.1V575.3H437.4C439.3 579.6 443.6 583.7 450.9 583.7C461.6 583.7 470.2 575.3 470.2 559.1C470.2 542.2 461.1 534.4 451 534.4C443.3 534.4 439.2 538.9 437.4 543.2H436.9V535H422.1ZM445.8 572C440.1 572 436.7 566.9 436.7 559.1C436.7 551.1 440.1 546.1 445.8 546.1C451.6 546.1 454.7 551.2 454.7 559.1C454.7 566.9 451.5 572 445.8 572Z M553.8 583H569V561H577.3L589 583H605.6L592.3 558.6C599.4 555.4 603.4 549.1 603.4 540.3C603.4 527.2 594.5 519 580.1 519H553.8ZM569 549V531.3H576.8C584 531.3 587.7 534.3 587.7 540.3C587.7 546.2 584 549 576.9 549ZM612.1 601H627.1V575.3H627.4C629.3 579.6 633.6 583.7 640.9 583.7C651.6 583.7 660.2 575.3 660.2 559.1C660.2 542.2 651.1 534.4 641 534.4C633.3 534.4 629.2 538.9 627.4 543.2H626.9V535H612.1ZM635.8 572C630.1 572 626.7 566.9 626.7 559.1C626.7 551.1 630.1 546.1 635.8 546.1C641.6 546.1 644.7 551.2 644.7 559.1C644.7 566.9 641.5 572 635.8 572Z' };
 const gmark = (ink = '#FAF6ED', s = 24, vb = '132 172 760 760') => `<svg width="${s}" height="${s}" viewBox="${vb}" aria-hidden="true"><path d="${GM.out}" fill="none" style="stroke:${ink}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><path d="${GM.mouth}" fill="none" style="stroke:${ink}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="${GM.eyes}" style="fill:${ink}"/></svg>`;
 const G = (s = 32, bg = 'var(--brand)', ink = '#FAF6ED') => `<span class="lg" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .31)}px;background:${bg}">${gmark(ink, s)}</span>`;
-const isPro = () => S.user.plan !== 'gratis';
 function sidebar() {
   const on = ROUTE.path.split('-')[0];
   const nBill = billsDue().filter((b) => diffD(b.next, today()) <= 7).length;
@@ -62,12 +63,12 @@ function sidebar() {
   for (const [sec, items] of NAV) {
     h += `<p class="dk-sec">${sec}</p>`;
     for (const [i, t, r] of items) {
-      const n = r === 'kewajiban' && nBill ? `<span class="badge w">${nBill}</span>` : r === 'cek' && !isPro() ? '<span class="badge pro">Pro</span>' : '';
+      const n = r === 'kewajiban' && nBill ? `<span class="badge w">${nBill}</span>` : r === 'aset' && !isPro() ? '<span class="badge pro">Pro</span>' : '';
       h += `<a class="dk-nav${on === r ? ' on' : ''}" href="#${r}"${on === r ? ' aria-current="page"' : ''}>${ic(i, 19, 2)}${t}${n ? `<span class="n">${n}</span>` : ''}</a>`;
     }
   }
-  if (!isPro()) h += `<a class="dk-pro" href="#pro"><span class="row" style="gap:6px">${ic('sparkles', 16, 2)}<b style="font-size:14px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:17px">Cek dulu sebelum beli, target tanpa batas, ekspor Excel.</p><span class="btn sm" style="background:#111113;color:#fff;justify-self:start;min-height:32px">Coba 7 hari</span></a>`;
-  h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><span class="dk-av">${esc(S.user.name[0] || '?')}</span><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${isPro() ? 'Pro, masa coba' : 'Paket gratis'}</p></div><a class="x" href="#akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
+  if (!isPro()) h += `<a class="dk-pro" href="#pro"><span class="row" style="gap:6px">${ic('sparkles', 16, 2)}<b style="font-size:14px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:17px">${trialOver() ? 'Masa coba udah habis. Datamu aman, yang lewat batas jadi baca-saja.' : 'Cek keputusan besar, target tanpa batas, aset, mode berdua.'}</p><span class="btn sm" style="background:#111113;color:#fff;justify-self:start;min-height:32px">${trialOver() ? 'Lanjut Pro' : 'Coba 7 hari'}</span></a>`;
+  h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><span class="dk-av">${esc(S.user.name[0] || '?')}</span><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${planName()}</p></div><a class="x" href="#akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
   return h;
 }
 const unread = () => reminders().filter((r) => !S.read.includes(r.id)).length;
@@ -88,15 +89,18 @@ function mhead() {
 const ROUTES = [
   [/^beranda$/, 'beranda'], [/^ngitung$/, 'ngitung'], [/^transaksi$/, 'transaksi'], [/^transaksi-(\w+)$/, 'txdetail'],
   [/^dompet$/, 'dompet'], [/^dompet-tambah$/, 'dompetTambah'], [/^dompet-baru$/, 'dompetBaru'], [/^dompet-(\w+)$/, 'dompetDetail'], [/^pindah$/, 'pindah'],
-  [/^kewajiban$/, 'kewajiban'], [/^kewajiban-tambah$/, 'kewajibanTambah'], [/^kewajiban-(\w+)$/, 'kewajiban'],
-  [/^target$/, 'target'], [/^target-baru$/, 'targetBaru'], [/^target-(\w+)$/, 'target'],
-  [/^budget$/, 'budget'], [/^laporan$/, 'laporan'], [/^aset$/, 'aset'], [/^aset-tambah$/, 'asetTambah'],
-  [/^cek$/, 'cek'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^mulai-(\d)$/, 'mulai'],
+  [/^kewajiban$/, 'kewajiban'], [/^kewajiban-tambah$/, 'kewajibanTambah'], [/^lunas-(\w+)$/, 'lunas'], [/^kewajiban-(\w+)$/, 'kewajiban'],
+  [/^target$/, 'target'], [/^target-baru$/, 'targetBaru'], [/^musim$/, 'musim'], [/^target-(\w+)$/, 'target'],
+  [/^budget$/, 'budget'], [/^laporan$/, 'laporan'], [/^langganan$/, 'langganan'], [/^aset$/, 'aset'], [/^aset-tambah$/, 'asetTambah'],
+  [/^cek$/, 'cek'], [/^cek-(barang|resign|kos|keluarga)$/, 'cekJenis'], [/^nyasar-(\w+)$/, 'nyasar'],
+  [/^data$/, 'data'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^situasi$/, 'situasi'], [/^berdua$/, 'berdua'], [/^privasi-data$/, 'privasiData'], [/^hapus-akun$/, 'hapusAkun'],
+  [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^mulai-(\d)$/, 'mulai'],
+  [/^landing$/, 'landing'], [/^masuk$/, 'masuk'], [/^privasi$/, 'privasi'], [/^syarat$/, 'syarat'],
 ];
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '').replace(/\/$/, '').replace(/\//g, '-'); // nama polos kayak #kewajiban-spl
   for (const [re, name] of ROUTES) { const m = h.match(re); if (m) return { name, p: m.slice(1), path: h }; }
-  return { name: 'beranda', p: [], path: 'beranda' };
+  return h ? { name: 'notfound', p: [], path: h } : { name: 'beranda', p: [], path: 'beranda' };
 }
 function go(path) { location.hash = '#' + path; }
 
@@ -104,14 +108,15 @@ function render(keepScroll) {
   const app = document.getElementById('app');
   const prev = ROUTE.path;
   ROUTE = parseHash();
-  if (!S.onboarded && ROUTE.name !== 'mulai') { location.replace('#mulai-1'); return; }
+  if (!S.onboarded && !BARE.has(ROUTE.name)) { location.replace('#mulai-1'); return; }
   if (prev !== ROUTE.path) { UI = {}; keepScroll = false; }
   LIVE = {};
   document.documentElement.dataset.theme = S.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.theme;
-  const fn = PAGES[ROUTE.name] || PAGES.beranda;
+  const fn = PAGES[ROUTE.name] || PAGES.notfound || PAGES.beranda;
   const y = window.scrollY;
   const body = fn(...ROUTE.p);
   if (ROUTE.name === 'mulai') app.innerHTML = `<div class="onb">${body}</div><div id="toast"></div>`;
+  else if (BARE.has(ROUTE.name)) app.innerHTML = `<div class="bare">${body}</div><div id="toast"></div>`;
   else {
     app.innerHTML = `<div class="dk"><aside class="dk-side" aria-label="Menu utama">${sidebar()}</aside><div class="dk-main">${mhead()}${topbar()}<main class="dk-body" id="main" tabindex="-1">${body}</main></div></div>`
       + `<div id="catat">${CT.open ? catatPop() : ''}</div><div id="toast"></div>`;
@@ -315,7 +320,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') { const pop = document.querySelector('.ct-pop'); const f = [...pop.querySelectorAll('input,button,select,[href]')].filter((x) => !x.disabled && x.offsetParent); if (f.length) { if (e.shiftKey && t === f[0]) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && t === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
     return;
   }
-  if (e.key === '/' && !typing && ROUTE.name !== 'mulai') { e.preventDefault(); openCatat(); }
+  if (e.key === '/' && !typing && !BARE.has(ROUTE.name)) { e.preventDefault(); openCatat(); }
   if (e.key === 'Enter' && t.dataset && t.dataset.enter) { const f = ACT[t.dataset.enter]; if (f) { e.preventDefault(); if (f(t, e) === 'render') rerender(); } }
 });
 window.addEventListener('hashchange', () => { closeCatat(); render(); const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); });

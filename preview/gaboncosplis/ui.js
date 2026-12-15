@@ -198,3 +198,16 @@ const orn = {
 };
 function tint(c, a) { c = c.replace('#', ''); const v = [0, 2, 4].map((i) => parseInt(c.substr(i, 2), 16)); return '#' + v.map((x) => Math.round(255 - (255 - x) * a).toString(16).padStart(2, '0')).join(''); }
 function shade(c, a = .82) { c = c.replace('#', ''); return '#' + [0, 2, 4].map((i) => Math.round(parseInt(c.substr(i, 2), 16) * a).toString(16).padStart(2, '0')).join(''); }
+
+// ---------- paket Pro: label kecil di tempatnya, bukan popup ----------
+const planName = () => ({ trial: 'Pro, masa coba', pro: 'Pro', habis: 'Gratis, masa coba habis' }[S.user.plan] || 'Paket gratis');
+const proBadge = () => '<span class="badge pro">Pro</span>';
+// kartu ajakan Pro yang nempel di tempat fiturnya. o: { icon, cta, href, compact }
+function proCard(title, desc, o = {}) {
+  return `<div class="card pro-card" style="display:grid;gap:10px;position:relative;overflow:hidden;background:${BLUE_CARD};color:#fff;box-shadow:0 12px 26px rgba(5,73,172,.22)">`
+    + `${orn.dots('right:0;top:0', 180, 110)}<div class="row" style="gap:10px;position:relative;align-items:flex-start">${o.icon ? `<span style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;${GLASS}">${ic(o.icon, 19, 2)}</span>` : ''}`
+    + `<div style="flex:1;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:17px;line-height:22px;margin-top:6px">${title}</b><p style="font-size:14px;line-height:19px;color:rgba(255,255,255,.85);margin-top:2px">${desc}</p></div></div>`
+    + `<div class="row" style="gap:10px;position:relative;flex-wrap:wrap"><a class="btn sm" href="${o.href || '#pro'}" style="background:#fff;color:var(--brand);min-height:38px">${o.cta || (trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari')}</a><span style="font-size:13px;color:rgba(255,255,255,.8)">${rb(PRICE.bulan)} sebulan, atau ${rb(PRICE.tahun)} setahun</span></div></div>`;
+}
+// baris kecil buat item yang lewat batas Gratis
+const lockNote = (t = 'Baca-saja di paket gratis') => `<span class="badge" style="background:var(--fill);color:var(--ink-2)">${ic('lock', 12, 2.4)}${t}</span>`;
