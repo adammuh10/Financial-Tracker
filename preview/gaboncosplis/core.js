@@ -271,14 +271,15 @@ function billsDue(p = period()) { return S.bills.filter((b) => !b.done && new Da
 function billsLater(p = period()) { return S.bills.filter((b) => !b.done && new Date(b.next) >= p.next).sort((a, b) => a.next.localeCompare(b.next)); }
 function jatah() {
   const p = period(), T = today();
-  const spentToday = txIn(T, addD(T, 1)).filter(isSpend).reduce((a, x) => a + x.a, 0);
+  const spentToday = txIn(T, addD(T, 1)).filter((x) => isSpend(x) && !x.fun).reduce((a, x) => a + x.a, 0); // jajan dari uang bebas (x.fun) nggak makan jatah
   const total = totalBal();
   const locked = billsDue(p).reduce((a, b) => a + b.amt, 0);
   const reserved = S.targets.reduce((a, t) => a + (t.reserved || 0), 0);
-  const free = Math.max(0, total + spentToday - locked - reserved);
+  const fun = S.fun ? Math.max(0, S.fun.left || 0) : 0; // uang bebas dari uang nyasar, dipisah dari jatah
+  const free = Math.max(0, total + spentToday - locked - reserved - fun);
   const daily = Math.floor(free / Math.max(1, p.left) / 500) * 500;
   const left = daily - spentToday;
-  return { p, total, spentToday, locked, reserved, free, daily, left, pct: daily ? Math.max(0, left / daily) : 0 };
+  return { p, total, spentToday, locked, reserved, fun, free, daily, left, pct: daily ? Math.max(0, left / daily) : 0 };
 }
 function spentBy(from, to, fn = isSpend) { return txIn(from, to).filter(fn).reduce((a, x) => a + x.a, 0); }
 function dailySeries(n = 20) {

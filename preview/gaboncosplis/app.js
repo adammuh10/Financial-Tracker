@@ -33,23 +33,24 @@ const walletOpts = () => S.wallets.map((w) => [w.id, `${w.name} · ${rp(w.bal)}`
 const catOpts = (k) => (k === 'in' ? IN_CATS : OUT_CATS).map((c) => [c, CAT[c][0]]);
 
 // ---------- toast ----------
-function toast(msg, undo, icon = 'circle-check') {
-  TOAST = { msg, undo, icon, id: uid() };
+function toast(msg, undo, icon = 'circle-check', link) { // link opsional: { label, href } jadi tombol aksi
+  TOAST = { msg, undo, icon, link, id: uid() };
   const id = TOAST.id;
   paintToast();
-  setTimeout(() => { if (TOAST && TOAST.id === id) { TOAST = null; paintToast(); } }, undo ? 6500 : 3200);
+  setTimeout(() => { if (TOAST && TOAST.id === id) { TOAST = null; paintToast(); } }, link ? 9000 : undo ? 6500 : 3200);
 }
 function paintToast() {
   const el = document.getElementById('toast');
   if (!el) return;
-  el.innerHTML = TOAST ? `<div class="ptoast" role="status">${ic(TOAST.icon, 18, 2.2, ' style="color:var(--positive)"')}<span>${TOAST.msg}</span>${TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : ''}</div>` : '';
+  el.innerHTML = TOAST ? `<div class="ptoast" role="status">${ic(TOAST.icon, 18, 2.2, ' style="color:var(--positive)"')}<span>${TOAST.msg}</span>${TOAST.link ? `<a class="ptoast-a" href="${esc(TOAST.link.href)}" data-act="toastGo">${esc(TOAST.link.label)}</a>` : ''}${TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : ''}</div>` : '';
 }
 ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null; paintToast(); render(); } };
+ACT.toastGo = (el) => { TOAST = null; paintToast(); location.hash = el.getAttribute('href'); };
 
 // ---------- kerangka ----------
 const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['receipt-text', 'Transaksi', 'transaksi'], ['calendar-clock', 'Kewajiban', 'kewajiban'], ['wallet', 'Dompet', 'dompet']]],
-  ['Rencana', [['target', 'Target', 'target'], ['chart-pie', 'Budget', 'budget'], ['scale', 'Cek dulu', 'cek'], ['landmark', 'Aset', 'aset']]],
-  ['Laporan & data', [['chart-column', 'Laporan', 'laporan'], ['file-spreadsheet', 'Impor & ekspor', 'data']]]];
+  ['Rencana', [['target', 'Target', 'target'], ['chart-pie', 'Budget', 'budget'], ['calendar-heart', 'Kalender musiman', 'musim'], ['scale', 'Cek dulu', 'cek'], ['landmark', 'Aset', 'aset']]],
+  ['Laporan & data', [['chart-column', 'Laporan', 'laporan'], ['radar', 'Langganan', 'langganan'], ['file-spreadsheet', 'Impor & ekspor', 'data']]]];
 // halaman di luar app (tanpa sidebar): landing, daftar/masuk, legal, onboarding
 const BARE = new Set(['landing', 'masuk', 'privasi', 'syarat', 'mulai']);
 // Logo: kucing gamagerplis, dua matanya "Rp" (garis dari ikon asli, huruf Inter ExtraBold jadi path)
@@ -138,21 +139,24 @@ function ctRows() {
     const o = CT.ov[i] || {};
     return { ...r, ...o };
   });
-  return rows;
+  return typeof ctBill === 'function' ? rows.map(ctBill) : rows;
 }
 function ctImpact(rows) {
   const J = jatah();
-  const spend = rows.filter((r) => r.k === 'out' && r.a).reduce((a, r) => a + r.a, 0);
+  const spend = rows.filter((r) => r.k === 'out' && r.a && !r.bill).reduce((a, r) => a + r.a, 0);
   const inc = rows.filter((r) => r.k === 'in' && r.a).reduce((a, r) => a + r.a, 0);
   const out = [];
   if (spend) {
     const left = J.left - spend;
     out.push(left >= 0 ? [ic('wallet', 15, 2), `Jatah hari ini tinggal <b style="color:var(--ink)">${rp(left)}</b>`] : [ic('triangle-alert', 15, 2, ' style="color:var(--critical)"'), `Lewat jatah hari ini <b class="out">${rp(-left)}</b>. Besok jatahnya nyesuaiin.`]);
-    const c = rows.find((r) => r.k === 'out' && S.budget[r.cat]);
+    const c = rows.find((r) => r.k === 'out' && !r.bill && S.budget[r.cat]);
     if (c) { const p = period(); const used = spentBy(p.start, p.next, (x) => isSpend(x) && x.cat === c.cat) + rows.filter((r) => r.k === 'out' && r.cat === c.cat).reduce((a, r) => a + r.a, 0); const sisa = S.budget[c.cat] - used; out.push([ic('chart-pie', 15, 2), sisa >= 0 ? `Budget ${CAT[c.cat][0].toLowerCase()} sisa ${rb(sisa)}` : `Budget ${CAT[c.cat][0].toLowerCase()} lewat ${rb(-sisa)}`]); }
   }
   if (inc) { const p = period(); out.push([ic('trending-up', 15, 2, ' style="color:var(--positive)"'), `Jatah harian naik jadi sekitar <b style="color:var(--ink)">${rb(Math.floor((J.free + inc) / p.left / 500) * 500)}</b>`]); }
   if (rows.some((r) => r.k === 'move')) out.push([ic('info', 15, 2), 'Pindah saldo nggak ngubah jatah, uangnya cuma pindah tempat.']);
+  if (typeof ctBillImpact === 'function') out.push(...ctBillImpact(rows, J));
+  const jk = jamKerja(rows.filter((r) => r.k === 'out' && r.a).reduce((a, r) => a + r.a, 0));
+  if (jk) out.push([ic('clock', 15, 2), `Setara <b style="color:var(--ink)">${jk.replace('≈ ', '')}</b>`]);
   return out.map(([i, t]) => `<span class="row cap" style="gap:6px">${i}<span>${t}</span></span>`).join('');
 }
 function ctRow(r, i, many) {
@@ -215,7 +219,7 @@ function cfSave() {
   if (f.k !== 'move') S.lastWallet[f.cat] = f.w;
   save(); closeCatat();
   const J = jatah();
-  toast(`${esc(n)} ${rp(f.a)} kecatat${f.k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => removeTx(x.id));
+  toast(`${esc(n)} ${rp(f.a)} kecatat${f.k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => removeTx(x.id), undefined, typeof nyasarLink === 'function' ? nyasarLink([x.id]) : null);
   rerender();
 }
 function ctFoot() {
@@ -274,13 +278,13 @@ ACT.catatSave = () => {
   const ok = ctRows().filter((r) => r.a); if (!ok.length) return;
   const ids = ok.map((r) => {
     const t = r.when ? iso(r.when) : iso(new Date());
-    const x = addTx(r.k === 'move' ? { k: 'move', a: r.a, cat: 'move', w: r.w, to: r.to || (S.wallets.find((w) => w.id !== r.w) || {}).id, n: r.n, t } : { k: r.k, a: r.a, cat: r.cat, w: r.w, n: r.n || CAT[r.cat][0], t });
+    const x = r.bill ? payBill(r.bill, r.w, r.a).x : addTx(r.k === 'move' ? { k: 'move', a: r.a, cat: 'move', w: r.w, to: r.to || (S.wallets.find((w) => w.id !== r.w) || {}).id, n: r.n, t } : { k: r.k, a: r.a, cat: r.cat, w: r.w, n: r.n || CAT[r.cat][0], t });
     if (r.k !== 'move') S.lastWallet[r.cat] = r.w;
     return x.id;
   });
   save(); closeCatat();
   const J = jatah();
-  toast(ok.length > 1 ? `${ok.length} catatan kesimpen. Aman hari ini ${rp(Math.max(0, J.left))}` : `${esc(ok[0].n || CAT[ok[0].cat][0])} ${rp(ok[0].a)} kecatat${ok[0].k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => ids.forEach(removeTx));
+  toast(ok.length > 1 ? `${ok.length} catatan kesimpen. Aman hari ini ${rp(Math.max(0, J.left))}` : `${esc(ok[0].n || CAT[ok[0].cat][0])} ${rp(ok[0].a)} kecatat${ok[0].k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => ids.forEach(removeTx), undefined, typeof nyasarLink === 'function' ? nyasarLink(ids) : null);
   rerender();
 };
 

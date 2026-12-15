@@ -694,3 +694,5 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
   .tbl td,.tbl th{padding:10px 12px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+#main:focus,#main:focus-visible{outline:none}

@@ -60,7 +60,7 @@ const B = {
   linkaja: { t: 'LA', bg: '#E82127' }, ovo: { v: 'ovo', vo: 'ovo_o', bg: '#4C2A86' }, dana: { v: 'dana', vo: 'dana_o', bg: '#008CEB' },
   gopay: { v: 'gopay', vo: 'gopay_o', bg: '#00AED6' }, kredivo: { t: 'K', bg: '#E35A12' }, akulaku: { t: 'A', bg: '#E5243B' }, atome: { t: 'A', bg: '#1a1a1a', fg: '#F0FF5F' },
   indodana: { t: 'I', bg: '#F26B21' }, traveloka: { t: 'T', bg: '#0194F3' }, disney: { t: 'D+', bg: '#0E1B4D' }, vidio: { t: 'V', bg: '#E5004C' },
-  prime: { t: 'P', bg: '#00A8E1' }, canva: { t: 'C', bg: '#00C4CC' }, pdam: { t: 'PD', bg: '#0F8BA0' }, indihome: { t: 'IH', bg: '#E42313' }, bpjs: { v: 'bpjs', vo: 'bpjs', bg: '#fff', ln: 1 },
+  prime: { t: 'P', bg: '#00A8E1' }, canva: { t: 'C', bg: '#00C4CC' }, adobe: { t: 'Cc', bg: '#DA1F26' }, figma: { t: 'F', bg: '#1E1E1E' }, chatgpt: { t: 'AI', bg: '#10A37F' }, pdam: { t: 'PD', bg: '#0F8BA0' }, indihome: { t: 'IH', bg: '#E42313' }, bpjs: { v: 'bpjs', vo: 'bpjs', bg: '#fff', ln: 1 },
   pln: { v: 'pln', vo: 'pln', bg: '#F7E82E' }, krl: { v: 'kai', vo: 'kai', bg: '#fff', ln: 1 }, kmt: { v: 'kai', vo: 'kai', bg: '#fff', ln: 1 },
   cash: { i: 'banknote', bg: '#2F9E44' }, kos: { i: 'house', bg: '#9C6B3C' }, seabank_t: { t: 'SB', bg: '#FF6F00' },
 };
