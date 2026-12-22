@@ -226,7 +226,7 @@ function ckbSchemeRes() {
   const hl = X.extra <= 0 ? 'Beneran nggak ada biaya tambahan.' : X.zero ? `Cicilan 0%, tapi totalnya nambah ${rb(X.extra)}. Setara bunga ${yr} setahun.` : `Totalnya nambah ${rb(X.extra)}, setara bunga ${yr} setahun.`;
   const w1 = Math.min(price, X.total) / Math.max(1, X.total) * 100;
   return `<div class="ck-ba"><p class="ck-bah">${hl}</p><div class="st3">${stat('Total yang dibayar', rp(X.total), `${X.n}x ${rb(X.monthly)}${X.once ? ` + ${rb(X.once)} di awal` : ''}`)}${stat('Biaya tambahan', X.extra > 0 ? '+' + rb(X.extra) : 'Rp0', jk || 'di luar harga barang', '')}${stat('Setara bunga', yr, 'setahun')}</div>`
-    + `<div class="ck-cbt" style="height:12px" aria-hidden="true"><i style="width:${w1.toFixed(1)}%;background:var(--chart-1)"></i><i style="flex:1;background:var(--chart-2)"></i></div><div class="row cap" style="gap:14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--chart-1)')}Harga barang ${rb(price)}</span><span class="row" style="gap:6px">${sq('var(--chart-2)')}Biaya tambahan</span></div>`
+    + `<div class="ck-cbt" style="height:12px" aria-hidden="true"><i style="width:${w1.toFixed(1)}%;background:var(--chart-1)"></i><i style="flex:1;background:var(--chart-2)"></i></div>${keys([['var(--chart-1)', `Harga barang ${rb(price)}`], ['var(--chart-2)', 'Biaya tambahan']])}`
     + `<p class="cap ck-how">${ic('calculator', 14, 2)}<span>${X.src === 'est' ? 'Cicilannya masih kira-kira, isi angka dari checkout biar pas. ' : ''}Cara ngitung: hari ini kamu dapet barang seharga ${rb(price)}, biaya sekali bayar dianggap lunas pas checkout, cicilan mulai bulan depan. Dari arus uang itu dicari bunga per bulannya (IRR), terus disetahunin: (1 + bunga sebulan) pangkat 12, dikurang 1.</span></p></div>`;
 }
 function ckbFoot() {
@@ -289,23 +289,23 @@ function ckrCalc() {
   return R;
 }
 function ckrChart(R, W_ = 620, H = 240, fs = 11) {
-  const L = 46, Rr = 18, T = 20, B = 28, pw = W_ - L - Rr, ph = H - T - B, N = 12;
-  const ser = [['Belum ada proyek', 0, 'var(--brand)']];
-  if (R.lo) ser.push(['Lagi sepi', R.lo, '#E8590C']);
-  if (R.hi) ser.push(['Biasanya', R.hi, '#2B8A3E']);
+  const L = 6, Rr = 18, T = 20, B = 28, pw = W_ - L - Rr, ph = H - T - B, N = 12;
+  const ser = [['Belum ada proyek', 0, 'var(--chart-1)']];
+  if (R.lo) ser.push(['Lagi sepi', R.lo, 'var(--chart-2)']);
+  if (R.hi) ser.push(['Biasanya', R.hi, 'var(--chart-3)']);
   const max = Math.max(R.tab, ...ser.map(([, inc]) => Math.min(R.tab + N * (inc - R.w), R.tab * 3)), 1) * 1.08, cid = 'ckrc' + W_;
   const X = (m) => L + m / N * pw, Y = (v) => T + ph - Math.max(0, v) / max * ph;
   const unit = max >= 2e6 ? 1e6 : 1e5, tick = [1, 2, 5, 10, 20, 50].map((k) => k * unit).find((k) => max / k <= 4) || unit * 100;
   let s = `<defs><clipPath id="${cid}"><rect x="${L - 6}" y="${T}" width="${pw + 12}" height="${ph + 8}"/></clipPath></defs>`;
-  for (let v = 0; v <= max; v += tick) s += `<line x1="${L}" x2="${W_ - Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--separator)"/><text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--ink-3)">${shortAmt(v)}</text>`;
-  if (R.tgt < N) s += `<line x1="${X(R.tgt).toFixed(1)}" x2="${X(R.tgt).toFixed(1)}" y1="${T - 6}" y2="${Y(0).toFixed(1)}" stroke="var(--ink-2)" stroke-width="1.4" stroke-dasharray="3 4"/><text x="${(X(R.tgt) + 6).toFixed(1)}" y="${T + 4}" font-size="${fs}" font-weight="600" fill="var(--ink-2)">Patokan ${R.tgt} bln</text>`;
+  s += `<line x1="${L}" x2="${W_ - Rr}" y1="${f1(Y(0))}" y2="${f1(Y(0))}" ${G_BASE}/>`;
+  if (R.tgt < N) s += `<line x1="${X(R.tgt).toFixed(1)}" x2="${X(R.tgt).toFixed(1)}" y1="${T - 6}" y2="${Y(0).toFixed(1)}" ${G_REF}/>` + gt(X(R.tgt) + 6, T + 4, `Patokan ${R.tgt} bln`, { fs });
   ser.forEach(([, inc, c], i) => {
     const d = R.w - inc, end = d > 0 ? Math.min(N, R.tab / d) : N, P = [];
     for (let k = 0; k < end; k++) P.push([k, R.tab - k * d]);
     P.push([end, R.tab - end * d]);
     const pts = P.map(([m, v]) => `${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
     if (!i) s += `<polygon points="${X(0).toFixed(1)},${Y(0).toFixed(1)} ${pts} ${X(end).toFixed(1)},${Y(0).toFixed(1)}" fill="${c}" opacity=".12"/>`;
-    s += `<polyline points="${pts}" clip-path="url(#${cid})" fill="none" stroke="${c}" stroke-width="${i ? 2.2 : 3}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<polyline points="${pts}" clip-path="url(#${cid})" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
     if (d > 0 && R.tab / d <= N) {
       s += `<circle cx="${X(end).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="5" fill="var(--surface)" stroke="${c}" stroke-width="2.5"/>`;
       if (!i) s += `<text x="${(X(end) + (end < 1.5 ? 4 : 0)).toFixed(1)}" y="${(Y(0) - 12).toFixed(1)}" text-anchor="${end < 1.5 ? 'start' : end > 10.5 ? 'end' : 'middle'}" font-size="${fs + 1}" font-weight="700" fill="var(--ink)">Habis ${fmtBln(end)} bln</text>`;
@@ -315,10 +315,10 @@ function ckrChart(R, W_ = 620, H = 240, fs = 11) {
   return `<svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="Sisa tabungan 12 bulan ke depan. Tanpa proyek habis dalam ${fmtBln(R.m0)} bulan.">${s}</svg>`;
 }
 function ckrDetails(R, st) {
-  const leg = [['Belum ada proyek', R.m0, 'var(--brand)'], ...(R.lo ? [[`Lagi sepi ${rb(R.lo)}`, R.m1, '#E8590C']] : []), ...(R.hi ? [[`Biasanya ${rb(R.hi)}`, R.m2, '#2B8A3E']] : [])]
-    .map(([t, m, c]) => `<span class="row" style="gap:6px">${sq(c)}${t} · <b style="color:var(--ink)">${isFinite(m) ? fmtBln(m) + ' bln' : 'nggak habis'}</b></span>`).join('');
+  const leg = keys([['var(--chart-1)', 'Belum ada proyek', R.m0], ...(R.lo ? [['var(--chart-2)', `Lagi sepi ${rb(R.lo)}`, R.m1]] : []), ...(R.hi ? [['var(--chart-3)', `Biasanya ${rb(R.hi)}`, R.m2]] : []), ['ref', `Patokan ${R.tgt} bln`]]
+    .map(([c, t, m]) => [c, m === undefined ? t : `${t} · <b style="color:var(--ink)">${isFinite(m) ? fmtBln(m) + ' bln' : 'nggak habis'}</b>`]));
   const chart = card(ct('Sisa tabungan bulan ke bulan', '<span class="cap">12 bulan</span>') + `<div class="only-l fit">${ckrChart(R)}</div><div class="only-s fit">${ckrChart(R, 330, 210, 10)}</div>`
-    + `<div class="row cap" style="gap:6px 16px;flex-wrap:wrap">${leg}</div>`, 'cek-in' + st, 'animation-delay:80ms');
+    + leg, 'cek-in' + st, 'animation-delay:80ms');
   const inc = isVar() ? avgIncome() : S.user.income || 0, surplus = Math.round((inc - R.w) / 1e4) * 1e4;
   const subs = S.bills.filter((b) => !b.done && b.kind === 'langganan' && !/kerja/i.test(b.note || '')).reduce((a, b) => a + b.amt, 0);
   const items = [];

@@ -89,73 +89,7 @@ function ring(p, top, bot, s = 76, light = true) {
   const tr = light ? 'var(--on-hero-2)' : 'var(--fill)', fg = light ? 'var(--on-brand)' : 'var(--brand-mark)';
   return `<div style="position:relative;width:${s}px;height:${s}px;flex:none;display:grid;place-items:center"><svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="position:absolute;inset:0;transform:rotate(-90deg)" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${tr}" stroke-width="${sw}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${fg}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - Math.min(1, Math.max(0, p)))).toFixed(1)}"/></svg><b style="font-size:15px;line-height:16px;text-align:center;position:relative">${top}<small style="display:block;font-weight:500;font-size:11px;opacity:.8">${bot}</small></b></div>`;
 }
-function pbar(p, c, plan) {
-  const mk = plan != null ? `<i style="position:absolute;left:${(plan * 100).toFixed(1)}%;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink);opacity:.55"></i>` : '';
-  return `<div style="position:relative;height:8px;border-radius:999px;background:var(--fill)"><i style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%;border-radius:999px;background:${c}"></i>${mk}</div>`;
-}
-function daybars(series, J, W_ = 640, H = 220, fs = 11) {
-  const L = 40, R = 60, T = 22, Bm = 26, pw = W_ - L - R, ph = H - T - Bm;
-  const max = Math.max(J * 1.5, ...series.map((x) => x.v), 1000);
-  const Y = (v) => T + ph - v / max * ph, n = series.length, step = pw / n, bw = step * .62;
-  let s = '';
-  const tick = max > 300000 ? 100000 : 50000;
-  for (let v = 0; v <= max; v += tick) s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--separator)"/><text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--ink-3)">${v ? v / 1000 + 'rb' : '0'}</text>`;
-  series.forEach((x, i) => {
-    const xx = L + i * step + (step - bw) / 2, c = i === n - 1 ? 'var(--brand-mark)' : x.v > J ? 'var(--warning)' : 'var(--chart-muted)';
-    s += `<rect x="${xx.toFixed(1)}" y="${Y(x.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.v)).toFixed(1)}" rx="3" fill="${c}"><title>${dm(x.d)}: ${rp(x.v)}</title></rect>`;
-  });
-  s += `<line x1="${L}" x2="${W_ - R + 2}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W_ - R + 8}" y="${(Y(J) - 3).toFixed(1)}" font-size="${fs + 1}" font-weight="600" fill="var(--ink)">Jatah</text><text x="${W_ - R + 8}" y="${(Y(J) + 13).toFixed(1)}" font-size="${fs + 1}" font-weight="600" fill="var(--ink)">${rb(J)}</text>`;
-  [[0, 'start'], [Math.floor(n / 2), 'middle'], [n - 1, 'end']].forEach(([i, a]) => {
-    const x = L + i * step + step / 2 + (a === 'start' ? -(step - bw) / 2 : a === 'end' ? (step - bw) / 2 : 0);
-    s += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="${a}" font-size="${fs}" fill="var(--ink-3)">${i === n - 1 ? 'Hari ini' : dm(series[i].d)}</text>`;
-  });
-  const over = series.filter((x) => x.v > J).length;
-  return `<svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="Pengeluaran harian ${n} hari terakhir dibanding jatah ${rp(J)}. ${n - over} hari aman, ${over} hari lewat.">${s}</svg>`;
-}
-function hbar(lead, name, v, max, col, right) {
-  return `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0;display:grid;gap:5px"><div class="between" style="gap:8px"><b style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</b><span class="cap num" style="white-space:nowrap">${right}</span></div><div style="height:6px;border-radius:999px;background:var(--fill)"><i style="display:block;height:100%;width:${Math.max(2, Math.min(100, v / (max || 1) * 100)).toFixed(1)}%;border-radius:999px;background:${col}"></i></div></div></div>`;
-}
 const shortAmt = (v) => v >= 1e6 ? String(+(v / 1e6).toFixed(1)).replace('.', ',') + 'jt' : v ? Math.round(v / 1e3) + 'rb' : '0';
-function cumLine(cur, prev, len, cap, W_ = 640, H = 240, fs = 11) {
-  const L = 44, R = 64, T = 16, Bm = 26, pw = W_ - L - R, ph = H - T - Bm;
-  const max = Math.max(cap || 0, ...cur, ...prev, 1000) * 1.08;
-  const X = (i) => L + i * pw / Math.max(1, len - 1), Y = (v) => T + ph - v / max * ph;
-  const tick = max > 6e6 ? 2e6 : max > 3e6 ? 1e6 : max > 1.2e6 ? 5e5 : max > 6e5 ? 2e5 : 1e5;
-  let s = '';
-  for (let v = 0; v <= max; v += tick) s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--separator)"/><text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--ink-3)">${shortAmt(v)}</text>`;
-  const pl = (a) => a.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-  if (cap) s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(len - 1).toFixed(1)}" y2="${Y(cap).toFixed(1)}" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${(X(len - 1) + 6).toFixed(1)}" y="${(Y(cap) + 4).toFixed(1)}" font-size="${fs}" font-weight="600" fill="var(--ink-3)">Budget</text>`;
-  if (prev.length) s += `<polyline points="${pl(prev.slice(0, len))}" fill="none" stroke="var(--ink-3)" stroke-width="2" opacity=".65" stroke-linejoin="round"/>`;
-  if (cur.length) {
-    const n = cur.length - 1;
-    s += `<polygon points="${X(0)},${Y(0)} ${pl(cur)} ${X(n).toFixed(1)},${Y(0)}" fill="var(--brand)" opacity=".12"/><polyline points="${pl(cur)}" fill="none" stroke="var(--brand)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(n).toFixed(1)}" cy="${Y(cur[n]).toFixed(1)}" r="5" fill="var(--brand)" stroke="var(--surface)" stroke-width="2"/>`
-      + `<text x="${(X(n) + 9).toFixed(1)}" y="${(Y(cur[n]) - 8).toFixed(1)}" font-size="${fs + 1}" font-weight="700" fill="var(--ink)">${rb(cur[n])}</text>`;
-  }
-  [[0, 'start'], [Math.floor((len - 1) / 2), 'middle'], [len - 1, 'end']].forEach(([i, a]) => { s += `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="${a}" font-size="${fs}" fill="var(--ink-3)">Hari ${i + 1}</text>`; });
-  return `<svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="Pengeluaran numpuk periode ini ${rp(cur[cur.length - 1] || 0)}">${s}</svg>`;
-}
-function dowBars(vals, J, W_ = 330, H = 190, fs = 11) {
-  const L = 4, R = 4, T = 22, Bm = 22, pw = W_ - L - R, ph = H - T - Bm, n = vals.length, step = pw / n, bw = step * .58;
-  const max = Math.max(J * 1.3, ...vals, 1000), Y = (v) => T + ph - v / max * ph, top = Math.max(...vals);
-  let s = '';
-  vals.forEach((v, i) => { const x = L + i * step + (step - bw) / 2, c = v > J ? 'var(--warning)' : 'var(--chart-muted)';
-    s += `<rect x="${x.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" rx="4" fill="${c}"><title>${rp(v)}</title></rect>`
-      + `<text x="${(x + bw / 2).toFixed(1)}" y="${(Y(v) - 5).toFixed(1)}" text-anchor="middle" font-size="${fs - 1}" font-weight="${v === top ? 700 : 500}" fill="var(--ink${v === top ? '' : '-3'})">${shortAmt(v)}</text>`
-      + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'][i]}</text>`; });
-  s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  return `<svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="Rata-rata pengeluaran per hari dalam seminggu">${s}</svg>`;
-}
-function weekBars(cur, prev, labels, J, W_ = 330, H = 170, fs = 11) {
-  const L = 4, R = 4, T = 10, Bm = 22, pw = W_ - L - R, ph = H - T - Bm, n = cur.length, step = pw / n, bw = step * .3;
-  const max = Math.max(J * 1.3, ...cur, ...prev, 1000), Y = (v) => T + ph - v / max * ph;
-  let s = '';
-  cur.forEach((v, i) => { const m = L + i * step + step / 2;
-    s += `<rect x="${(m - bw - 1).toFixed(1)}" y="${Y(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(prev[i])).toFixed(1)}" rx="3" fill="color-mix(in srgb,var(--ink-3) 35%,var(--surface))"><title>Minggu lalu: ${rp(prev[i])}</title></rect>`
-      + `<rect x="${(m + 1).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" rx="3" fill="${v > J ? 'var(--warning)' : 'var(--brand-mark)'}"><title>${labels[i]}: ${rp(v)}</title></rect>`
-      + `<text x="${m.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)"${i === n - 1 ? ' font-weight="700"' : ''}>${labels[i]}</text>`; });
-  s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  return `<svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="7 hari terakhir dibanding minggu lalu">${s}</svg>`;
-}
 const sq = (c) => `<i style="width:10px;height:10px;border-radius:3px;background:${c};display:inline-block"></i>`;
 function spark(vals, goodUp = true, delta = '') {
   const W_ = 44, H = 22, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;

@@ -44,9 +44,9 @@ PAGES.beranda = () => {
     + `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.22);padding-top:14px">${st(cap1(gjWord()), p.left === 1 ? 'besok' : p.left + ' hari lagi')}${st('Bisa dipakai', rb(J.free))}${st('Dikunci', rb(J.locked))}</div>`
     + `<a href="#ngitung" class="row more" style="gap:6px;font-weight:600;font-size:14px;color:var(--on-brand);position:relative;z-index:1;justify-self:start">${ic('info', 15, 2.2)}Gimana ngitungnya?</a></section>`;
   const ser = dailySeries(20), od = overDays(ser, J.daily);
-  const leg = `<div class="row cap" style="gap:6px 14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--chart-muted)')}Aman</span><span class="row" style="gap:6px">${sq('var(--warning)')}Lewat jatah</span><span class="row" style="gap:6px">${sq('var(--brand-mark)')}Hari ini</span><span class="row" style="gap:6px"><i style="width:16px;border-top:2px dashed var(--ink);display:inline-block"></i>Jatah harian</span></div>`;
+  const leg = keys([['var(--chart-1)', 'Di bawah jatah'], ['var(--warning)', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]]);
   // tiap kartu dibikin lewat fungsi (c = lebar kolom), urutannya diatur berandaLayout() di pages6.js
-  const chart = (c) => card(ct('20 hari terakhir', more('Laporan lengkap', '#laporan')) + `<div class="only-l fit">${daybars(ser, J.daily, 470, 230, 12).replace('<svg ', '<svg style="overflow:visible" ')}</div><div class="only-s fit">${daybars(ser, J.daily, 300, 190, 11).replace('<svg ', '<svg style="overflow:visible" ')}</div>` + leg
+  const chart = (c) => card(ct('20 hari terakhir', more('Laporan lengkap', '#laporan')) + `<div class="only-l fit">${daybars(ser, J.daily, 600, 210, 11)}</div><div class="only-s fit">${daybars(ser, J.daily, 326, 170, 11)}</div>` + leg
     + `<p class="cap">${od.safe} hari aman, ${od.n} hari lewat.${od.top.length ? ` Lewatnya paling sering hari ${od.top.join(' sama ')}.` : ''}</p>`, c);
   const due = billsDue(p);
   const kwList = (n = 3) => (due.length ? lst(due.slice(0, n).map((b) => lia(`#kewajiban-${b.id}`, billLogo(b, 36), esc(b.name), diffD(b.next, today()) <= 1 ? `<span style="color:var(--warning);font-weight:600">${relDay(b.next)}</span>` : relDay(b.next), `<span class="v num">${rp(b.amt)}</span>`)).join(''))
@@ -70,8 +70,8 @@ PAGES.beranda = () => {
   const bg = budgetGroups();
   let bud = '';
   for (const g of ['pokok', 'gaya', 'keluarga']) {
-    const x = bg.g[g]; if (!x) continue; const [name, col] = GROUP[g]; const left = x.cap - x.used;
-    bud += `<div style="display:grid;gap:8px"><div class="between" style="flex-wrap:wrap;gap:2px 12px"><span class="row" style="gap:8px;min-width:0"><span class="dot" style="--c:${col};width:10px;height:10px;flex:none"></span><b style="font-size:15px;white-space:nowrap">${name}</b></span><span class="cap num" style="white-space:nowrap;margin-left:auto">${left >= 0 ? `<b style="color:var(--ink)">${rb(left)}</b> lagi dari ${rb(x.cap)}` : `<b class="warn">lewat ${rb(-left)}</b> dari ${rb(x.cap)}`}</span></div>${pbar(x.used / x.cap, col)}</div>`;
+    const x = bg.g[g]; if (!x) continue; const [name] = GROUP[g]; const left = x.cap - x.used;
+    bud += `<div style="display:grid;gap:8px"><div class="between" style="flex-wrap:wrap;gap:2px 12px"><b style="font-size:15px;white-space:nowrap">${name}</b><span class="cap num" style="white-space:nowrap;margin-left:auto">${left >= 0 ? `<b style="color:var(--ink)">${rb(left)}</b> lagi dari ${rb(x.cap)}` : `<b class="warn">lewat ${rb(-left)}</b> dari ${rb(x.cap)}`}</span></div>${pbar(x.used / x.cap, x.used / x.cap >= .9 ? 'var(--warning)' : '')}</div>`;
   }
   const ov = bg.over[0], sp = bg.spare.find(([c]) => !ov || c !== ov[0]);
   const warn = ov && sp ? `<div class="row" style="gap:8px 10px;padding:10px 12px;border-radius:14px;background:var(--warning-tint);flex-wrap:wrap">${ic('triangle-alert', 18, 2, ' style="color:var(--warning);flex:none"')}<p style="font-size:14px;line-height:19px;flex:1 1 170px;min-width:0"><b>${CAT[ov[0]][0].split(' ')[0]} lewat ${rb(ov[1] - ov[2])}.</b> Ambil dari ${CAT[sp[0]][0].toLowerCase()}?</p><button type="button" class="btn s sm" style="background:var(--surface);margin-left:auto;flex:none" data-act="geserGo" data-from="${sp[0]}" data-to="${ov[0]}" data-a="${Math.ceil((ov[1] - ov[2]) / 5000) * 5000}">Geser</button></div>` : '';
@@ -85,8 +85,8 @@ PAGES.beranda = () => {
   const sC = wkC.reduce((a, v) => a + v, 0), sP = wkP.reduce((a, v) => a + v, 0), dW = sC - sP;
   const week = (c) => card(ct('7 hari terakhir', sP ? badge(`${dW > 0 ? 'Naik' : 'Turun'} ${rb(Math.abs(dW))}`, dW > 0 ? 'w' : 'ok', dW > 0 ? 'trending-up' : 'trending-down') : '')
     + `<div><p class="num" style="font-weight:700;font-size:26px;line-height:32px;letter-spacing:-.02em">${rp(sC)}</p><p class="cap">Minggu lalu di hari yang sama ${rp(sP)}</p></div>`
-    + (c === 'c5' ? `<div class="fit only-l">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily, 430, 200)}</div><div class="fit only-s">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>` : `<div class="fit">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>`)
-    + `<div class="row cap" style="gap:14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--brand-mark)')}Minggu ini</span><span class="row" style="gap:6px">${sq('color-mix(in srgb,var(--ink-3) 35%,var(--surface))')}Minggu lalu</span><span class="row" style="gap:6px"><i style="width:16px;border-top:2px dashed var(--ink);display:inline-block"></i>Jatah</span></div>`, c);
+    + (c === 'c5' ? `<div class="fit only-l">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily, 420, 170)}</div><div class="fit only-s">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>` : `<div class="fit">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>`)
+    + keys([['var(--chart-1)', 'Minggu ini'], ['var(--chart-muted)', 'Minggu lalu']]), c);
   const csB = {}; txIn(p.start, p.next).filter(isSpend).forEach((x) => { csB[x.cat] = (csB[x.cat] || 0) + x.a; });
   const topB = Object.entries(csB).sort((a, b) => b[1] - a[1]).slice(0, 5), totCs = Object.values(csB).reduce((a, v) => a + v, 0);
   const cats = (c) => card(ct('Paling banyak kepake', more('Laporan', '#laporan'))
@@ -95,7 +95,7 @@ PAGES.beranda = () => {
   const allP = txIn(p.start, p.next), incP = allP.filter((x) => x.k === 'in').reduce((a, x) => a + x.a, 0), outP = allP.filter((x) => x.k === 'out').reduce((a, x) => a + x.a, 0);
   const mx = Math.max(incP, outP, J.reserved, 1), avgD = Math.round(totCs / Math.max(1, p.day)), projD = avgD * p.len;
   const flow = (c) => card(ct('Periode ini', `<span class="cap">Hari ke-${p.day} dari ${p.len}</span>`)
-    + `<div style="display:grid;gap:14px">${hbar(itile('trending-up', '#2B8A3E', 32), 'Masuk', incP, mx, 'var(--chart-1)', rb(incP))}${hbar(itile('trending-down', '#e5484d', 32), 'Keluar', outP, mx, 'var(--chart-2)', rb(outP))}${hbar(itile('piggy-bank', '#D9447E', 32), 'Disisihin', J.reserved, mx, 'var(--chart-3)', rb(J.reserved))}</div>`
+    + `<div style="display:grid;gap:14px">${hbar(itile('trending-up', 'var(--brand-mark)', 32), 'Masuk', incP, mx, '', rb(incP))}${hbar(itile('trending-down', 'var(--brand-mark)', 32), 'Keluar', outP, mx, '', rb(outP))}${hbar(itile('piggy-bank', 'var(--brand-mark)', 32), 'Disisihin', J.reserved, mx, '', rb(J.reserved))}</div>`
     + `<div style="display:grid;gap:6px;border-top:1px solid var(--separator);padding-top:12px"><div class="between"><span class="cap">Rata-rata jajan sehari</span><b class="num${avgD > J.daily ? ' warn' : ''}">${rp(avgD)}</b></div><div class="between"><span class="cap">Kalau terus gini, sampai ${gjWord()}</span><b class="num">${rb(projD)}</b></div></div>`, c);
   return head(`Hai, ${esc(S.user.name)}`, `${HARI[T.getDay()]}, ${dm(T)} · ${gjLeft(p)}`, btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' }))
     + berandaLayout({ hero, chart, kw, kwb, hari, dom, week, cats, flow, budget, target });

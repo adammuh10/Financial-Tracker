@@ -94,10 +94,11 @@ function masukCard(cls) {
     const T_ = 18, Bm = 22, ph = H_ - T_ - Bm, n = hs.length, step = (W_ - 74) / n, bw = Math.min(34, step * .56), max = Math.max(low, ...hs.map((x) => x.v), 1) * 1.12, Y = (v) => T_ + ph - v / max * ph;
     let s = '';
     hs.forEach((x, i) => { const cx = 4 + i * step + step / 2;
-      s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Y(x.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.v)).toFixed(1)}" rx="5" fill="${x.now ? 'var(--brand-mark)' : 'var(--chart-muted)'}"><title>${myLong(x.m)}: ${rp(x.v)}</title></rect>`
-        + `<text x="${cx.toFixed(1)}" y="${(Y(x.v) - 5).toFixed(1)}" text-anchor="middle" font-size="${fs - 1}" font-weight="${x.now ? 700 : 500}" fill="var(--ink${x.now ? '' : '-2'})">${shortAmt(x.v)}</text>`
-        + `<text x="${cx.toFixed(1)}" y="${H_ - 5}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)"${x.now ? ' font-weight="700"' : ''}>${x.now ? 'Bulan ini' : BLN[x.m.getMonth()]}</text>`; });
-    if (low) s += `<line x1="4" x2="${W_ - 70}" y1="${Y(low).toFixed(1)}" y2="${Y(low).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W_ - 64}" y="${(Y(low) - 2).toFixed(1)}" font-size="${fs}" font-weight="600" fill="var(--ink)">Bulan sepi</text><text x="${W_ - 64}" y="${(Y(low) + fs + 2).toFixed(1)}" font-size="${fs}" font-weight="600" fill="var(--ink)">${rb(low)}</text>`;
+      s += `<path d="${bpath(cx - bw / 2, Y(x.v), bw, Y(0) - Y(x.v))}" fill="var(--${x.now ? 'chart-1' : 'chart-muted'})"><title>${myLong(x.m)}: ${rp(x.v)}</title></path>`
+        + (x.now ? gt(cx, Y(x.v) - 6, rb(x.v), { a: 'middle', b: 1, fs }) : '')
+        + gt(cx, H_ - 5, x.now ? 'Bulan ini' : BLN[x.m.getMonth()], { a: 'middle', fs, b: x.now }); });
+    s = `<line x1="4" x2="${W_ - 70}" y1="${f1(Y(0))}" y2="${f1(Y(0))}" ${G_BASE}/>` + s;
+    if (low) s += `<line x1="4" x2="${W_ - 70}" y1="${f1(Y(low))}" y2="${f1(Y(low))}" ${G_REF}/>` + gt(W_ - 64, Y(low) - 2, 'Bulan sepi', { fs }) + gt(W_ - 64, Y(low) + fs + 2, rb(low), { fs, b: 1 });
     return `<svg width="${W_}" height="${H_}" viewBox="0 0 ${W_} ${H_}" role="img" aria-label="Uang masuk 6 bulan terakhir dibanding bulan sepi ${rp(low)}">${s}</svg>`;
   };
   const st = low ? (got >= low ? badge('Udah lewat patokan bulan sepi', 'ok', 'check') : badge(`${rb(low - got)} lagi ke patokan bulan sepi`, 'n')) : '';
@@ -358,27 +359,28 @@ ACT.ntToggle = (el) => { S.user.nt = el.checked; save(); toast(el.checked ? 'Mod
 const histM = (m) => (S.user.payday > 15 ? addM(new Date(m), 1) : new Date(m));
 function trenSvg(W_ = 720, H_ = 250, fs = 11) {
   const h = (S.hist || []).slice(-12); if (!h.length) return '';
-  const L = 44, R = 6, T_ = 14, Bm = 24, pw = W_ - L - R, ph = H_ - T_ - Bm, n = h.length, step = pw / n, bw = Math.min(16, step * .32);
+  const L = 2, R = 2, T_ = 14, Bm = 22, pw = W_ - L - R, ph = H_ - T_ - Bm, n = h.length, step = pw / n, bw = Math.min(14, step * .3);
   const max = Math.max(...h.map((x) => Math.max(x.in, x.out)), 1) * 1.1, Y = (v) => T_ + ph - v / max * ph;
   const tick = [5e5, 1e6, 2e6, 5e6, 1e7].find((k) => max / k <= 5) || 2e7;
   let s = '';
-  for (let v = 0; v <= max; v += tick) s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--separator)"/><text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--ink-3)">${shortAmt(v)}</text>`;
+  s += `<line x1="${L}" x2="${W_ - R}" y1="${f1(Y(0))}" y2="${f1(Y(0))}" ${G_BASE}/>`;
   h.forEach((x, i) => { const m = L + i * step + step / 2, d = histM(x.m);
-    s += `<rect x="${(m - bw - 1).toFixed(1)}" y="${Y(x.in).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.in)).toFixed(1)}" rx="3" fill="var(--chart-1)"><title>${myLong(d)}, masuk ${rp(x.in)}</title></rect>`
-      + `<rect x="${(m + 1).toFixed(1)}" y="${Y(x.out).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.out)).toFixed(1)}" rx="3" fill="var(--chart-2)"><title>${myLong(d)}, keluar ${rp(x.out)}</title></rect>`
-      + `<text x="${m.toFixed(1)}" y="${H_ - 6}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)">${n > 8 && W_ < 420 && i % 2 ? '' : BLN[d.getMonth()]}</text>`; });
+    s += `<path d="${bpath(m - bw - 1, Y(x.in), bw, Y(0) - Y(x.in))}" fill="var(--chart-1)"><title>${myLong(d)}, masuk ${rp(x.in)}</title></path>`
+      + `<path d="${bpath(m + 1, Y(x.out), bw, Y(0) - Y(x.out))}" fill="var(--chart-2)"><title>${myLong(d)}, keluar ${rp(x.out)}</title></path>`
+      + (n > 8 && W_ < 420 && i % 2 ? '' : gt(m, H_ - 5, BLN[d.getMonth()], { a: 'middle', fs })); });
   return `<svg width="${W_}" height="${H_}" viewBox="0 0 ${W_} ${H_}" role="img" aria-label="Pemasukan dan pengeluaran 12 bulan terakhir">${s}</svg>`;
 }
 function trenCard() {
   const h = (S.hist || []).slice(-12);
   if (!isPro()) {
-    return `<div class="g12" id="tren" style="align-items:stretch">` + card(ct(`Tren 12 bulan ${proBadge()}`) + `<div class="p6-peek" aria-hidden="true"><div class="fit">${trenSvg(720, 230, 11)}</div></div>`, 'c7')
-      + `<div class="c5">${proCard('Tren 12 bulan & unduh PDF', 'Liat pemasukan sama pengeluaranmu setahun ke belakang, terus simpan laporannya jadi PDF buat arsip atau ngajuin KPR.', { icon: 'chart-column' })}</div></div>`;
+    // DS ProLock: isinya diblur (bukan disembunyiin) + satu ajakan di atasnya
+    return `<div class="g12" id="tren">` + card(ct('Tren 12 bulan') + `<div class="gb-lock"><div class="gb-lock__blur" aria-hidden="true"><div class="only-l fit">${trenSvg(1100, 220, 12)}</div><div class="only-s fit">${trenSvg(326, 200, 11)}</div></div>`
+      + `<div class="gb-lock__over"><span class="badge pro">Pro</span><p><b>Liat pemasukan sama pengeluaranmu setahun ke belakang</b></p><p class="cap">Plus simpan laporannya jadi PDF, buat arsip atau ngajuin KPR.</p><a class="btn p sm" href="#pro" style="width:auto;padding:0 20px">${trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</a><span class="cap">${rb(PRICE.bulan)} sebulan, atau ${rb(PRICE.tahun)} setahun</span></div></div>`, 'c12') + '</div>';
   }
   if (!h.length) return '';
   const aIn = h.reduce((a, x) => a + x.in, 0) / h.length, aOut = h.reduce((a, x) => a + x.out, 0) / h.length;
   const best = h.slice().sort((a, b) => (b.in - b.out) - (a.in - a.out))[0], minus = h.filter((x) => x.out > x.in).length;
-  const leg = `<div class="row cap" style="gap:14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--chart-1)')}Pemasukan</span><span class="row" style="gap:6px">${sq('var(--chart-2)')}Pengeluaran</span></div>`;
+  const leg = keys([['var(--chart-1)', 'Pemasukan'], ['var(--chart-2)', 'Pengeluaran']]);
   return `<div class="g12" id="tren">` + card(ct('Tren 12 bulan', `<span class="cap">${my(histM(h[0].m))} sampai ${my(histM(h[h.length - 1].m))}</span>`)
     + `<div class="st3">${stat('Rata-rata masuk', rb(aIn), 'sebulan', 'in')}${stat('Rata-rata keluar', rb(aOut), 'sebulan', 'out')}${stat('Paling longgar', BULAN[histM(best.m).getMonth()], `sisa ${rb(best.in - best.out)}`)}</div>`
     + `<div class="only-l fit">${trenSvg(1100, 260, 12)}</div><div class="only-s fit">${trenSvg(340, 210, 10)}</div>` + leg
