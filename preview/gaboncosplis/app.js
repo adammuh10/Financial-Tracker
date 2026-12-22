@@ -78,13 +78,15 @@ function topbar() {
   const T = new Date();
   const dot = unread() ? '<span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--brand-mark);box-shadow:0 0 0 2px var(--surface)"></span>' : '';
   return `<div class="dk-top"><button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Ketik aja, misal "kopi 25rb gopay"</span><i class="kk" title="Pintasan">/</i></button>`
-    + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a><a class="dk-av" href="#akun" aria-label="Akun">${esc(S.user.name[0] || '?')}</a></div></div>`;
+    + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a></div></div>`;
 }
 function mhead() {
-  const menu = ROUTE.name === 'menu';
-  return `<header class="wh dk-mh"><a href="#beranda" class="wh-logo">${G(34)}<b>Gaboncosplis</b></a><div class="wh-r"><button type="button" class="btn p sm" data-act="catat" style="min-height:38px;padding:0 14px">${ic('plus', 16, 2.6)}Catat</button>`
-    + `<a class="wh-menu" href="#pengingat" aria-label="Pengingat" style="position:relative">${ic('bell', 21, 2)}${unread() ? '<span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--brand-mark)"></span>' : ''}</a>`
-    + (menu ? `<a class="wh-menu" href="#beranda" aria-label="Tutup menu">${ic('x', 22, 2.2)}</a>` : `<a class="wh-menu" href="#menu" aria-label="Buka menu">${ic('menu', 22, 2.2)}</a>`) + '</div></header>';
+  // Navbar HP: satu fokus aja. Logo, satu tombol Catat, ikon menu polos.
+  // Pengingat pindah ke dalam menu; ada yang baru = titik kecil di ikon menu.
+  const menu = ROUTE.name === 'menu', n = unread();
+  const dot = n && !menu ? '<span class="wh-dot" aria-hidden="true"></span>' : '';
+  return `<header class="wh dk-mh"><a href="#beranda" class="wh-logo">${G(32)}<b>Gaboncosplis</b></a><div class="wh-r"><button type="button" class="btn p sm wh-catat" data-act="catat">${ic('plus', 16, 2.6)}Catat</button>`
+    + (menu ? `<a class="wh-menu" href="#beranda" aria-label="Tutup menu">${ic('x', 22, 2.2)}</a>` : `<a class="wh-menu" href="#menu" aria-label="Buka menu${n ? `, ada ${n} pengingat baru` : ''}">${ic('menu', 22, 2.2)}${dot}</a>`) + '</div></header>';
 }
 
 // ---------- router ----------

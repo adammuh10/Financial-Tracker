@@ -123,3 +123,9 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .gb-lock__blur{filter:blur(6px);opacity:.6;pointer-events:none;user-select:none}
 .gb-lock__over{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:8px;text-align:center;padding:16px;background:linear-gradient(color-mix(in srgb,var(--surface) 20%,transparent),var(--surface) 62%)}
 .gb-lock__over p{margin:0;font-size:15px;line-height:20px;max-width:420px}
+
+/* Navbar HP: satu fokus (tombol Catat), ikon menu polos tanpa kotak, titik kalau ada pengingat baru */
+.wh.dk-mh .wh-menu{position:relative;background:none!important;box-shadow:none!important;border-radius:12px}
+.wh.dk-mh .wh-menu::after{display:none}
+.wh-dot{position:absolute;top:10px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--brand-mark);box-shadow:0 0 0 2px var(--surface)}
+.wh-r .btn.wh-catat{min-height:40px;padding:0 14px}
