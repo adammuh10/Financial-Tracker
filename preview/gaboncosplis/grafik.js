@@ -42,11 +42,10 @@ function daybars(series, J, W_ = 640, H = 200, fs = 11) {
   });
   s += `<line x1="${L}" x2="${W_ - R}" y1="${f1(Y(J))}" y2="${f1(Y(J))}" ${G_REF}/>`;
   const cx = (i) => L + i * step + step / 2;
-  const lab = [top]; if (last !== top && Math.abs(last - top) * step > 46) lab.push(last);
-  lab.forEach((i) => { s += gt(Math.min(W_ - 24, Math.max(24, cx(i))), Y(series[i].v) - 6, rb(series[i].v), { a: 'middle', b: 1, fs }); });
+  s += gt(Math.min(W_ - 24, Math.max(24, cx(top))), Y(series[top].v) - 6, rb(series[top].v), { a: 'middle', b: 1, fs });
   [[0, 'start'], [Math.floor(n / 2), 'middle'], [last, 'end']].forEach(([i, a]) => {
     const x = a === 'start' ? L + (step - bw) / 2 : a === 'end' ? W_ - R - (step - bw) / 2 : cx(i);
-    s += gt(x, H - 5, i === last ? 'Hari ini' : dm(series[i].d), { a, fs, b: i === last });
+    s += gt(x, H - 5, i === last ? (last !== top ? `Hari ini ${rb(series[last].v)}` : 'Hari ini') : dm(series[i].d), { a, fs, b: i === last });
   });
   const over = series.filter((x) => x.v > J).length;
   return gsvg(W_, H, `Pengeluaran harian ${n} hari terakhir dibanding jatah ${rp(J)}. ${n - over} hari aman, ${over} hari lewat. Paling gede ${rp(series[top].v)}.`, s);
