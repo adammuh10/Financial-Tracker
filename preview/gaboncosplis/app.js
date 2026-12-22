@@ -80,14 +80,19 @@ function topbar() {
   return `<div class="dk-top"><button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Ketik aja, misal "kopi 25rb gopay"</span><i class="kk" title="Pintasan">/</i></button>`
     + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a></div></div>`;
 }
+// footer kayak website biasa, cuma di HP (laptop udah punya sidebar)
+function wfoot() {
+  return `<footer class="wf only-s"><a href="#beranda" class="wf-logo">${G(22)}<b>Gaboncosplis</b></a><nav class="wf-l" aria-label="Tautan lain"><a href="#pro">Harga</a><a href="#data">Impor &amp; ekspor</a><a href="#privasi">Kebijakan privasi</a><a href="#syarat">Syarat &amp; ketentuan</a></nav><p class="cap">© ${new Date().getFullYear()} Gaboncosplis</p></footer>`;
+}
 function mhead() {
-  // Navbar HP: satu fokus aja. Logo, satu tombol Catat, ikon menu polos.
-  // Pengingat pindah ke dalam menu; ada yang baru = titik kecil di ikon menu.
+  // Navbar HP kayak website: menu di kiri, logo, udah. Catat ada di kolom ketik di atas isi halaman.
   const menu = ROUTE.name === 'menu', n = unread();
   const dot = n && !menu ? '<span class="wh-dot" aria-hidden="true"></span>' : '';
-  return `<header class="wh dk-mh"><a href="#beranda" class="wh-logo">${G(32)}<b>Gaboncosplis</b></a><div class="wh-r"><button type="button" class="btn p sm wh-catat" data-act="catat">${ic('plus', 16, 2.6)}Catat</button>`
-    + (menu ? `<a class="wh-menu" href="#beranda" aria-label="Tutup menu">${ic('x', 22, 2.2)}</a>` : `<a class="wh-menu" href="#menu" aria-label="Buka menu${n ? `, ada ${n} pengingat baru` : ''}">${ic('menu', 22, 2.2)}${dot}</a>`) + '</div></header>';
+  const btn = menu ? `<a class="wh-menu" href="#beranda" aria-label="Tutup menu">${ic('x', 22, 2.2)}</a>` : `<a class="wh-menu" href="#menu" aria-label="Buka menu${n ? `, ada ${n} pengingat baru` : ''}">${ic('menu', 22, 2.2)}${dot}</a>`;
+  return `<header class="wh dk-mh"><div class="wh-l">${btn}<a href="#beranda" class="wh-logo">${G(30)}<b>Gaboncosplis</b></a></div></header>`;
 }
+// kolom catat buat HP, sama kayak kolom catat di laptop
+const mcmd = () => ROUTE.name === 'menu' ? '' : `<button type="button" class="dk-cmd m-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Ketik aja, misal "kopi 25rb gopay"</span></button>`;
 
 // ---------- router ----------
 const ROUTES = [
@@ -124,7 +129,7 @@ function render(keepScroll) {
   if (ROUTE.name === 'mulai') app.innerHTML = `<div class="onb">${body}</div><div id="toast"></div>`;
   else if (BARE.has(ROUTE.name)) app.innerHTML = `<div class="bare">${body}</div><div id="toast"></div>`;
   else {
-    app.innerHTML = `<div class="dk"><aside class="dk-side" aria-label="Menu utama">${sidebar()}</aside><div class="dk-main">${mhead()}${topbar()}<main class="dk-body" id="main" tabindex="-1">${body}</main></div></div>`
+    app.innerHTML = `<div class="dk"><aside class="dk-side" aria-label="Menu utama">${sidebar()}</aside><div class="dk-main">${mhead()}${topbar()}<main class="dk-body" id="main" tabindex="-1">${mcmd()}${body}${wfoot()}</main></div></div>`
       + `<div id="catat">${CT.open ? catatPop() : ''}</div><div id="toast"></div>`;
   }
   paintToast();

@@ -805,33 +805,23 @@ ACT.p5duoPick = (el) => { const k = el.dataset.k, id = el.dataset.id, a = S.duo[
 
 // ---------- Menu (HP) ----------
 PAGES.menu = () => {
+  // Menu HP = navigasi website: daftar link per bagian (sama kayak sidebar laptop), bukan ubin-ubin kayak app.
   p5init();
   const J = jatah(), NW = netWorth(), bg = typeof budgetGroups === 'function' ? budgetGroups() : { over: [] }, ov = bg.over[0];
-  const days = Math.max(1, diffD(today(), S.user.since || today()) + 1);
+  const days = Math.max(1, diffD(today(), S.user.since || today()) + 1), nU = unread();
   const nb = billsDue().filter((b) => diffD(b.next, today()) <= 7).length, T0 = today(), nT = txIn(T0, addD(T0, 1)).length;
   const L = langgananList(), lgY = L.reduce((a, x) => a + x.amt, 0) * 12, M = musimList(), m0 = M.find((m) => m.big && m.days >= 21) || M[0];
-  const gnav = (i, t, s, h, b = '') => `<a href="#${h}" class="p5-gnav" style="${GLASS}">${ic(i, 20, 2)}<span style="display:grid;min-width:0"><b>${t}</b><span>${s}</span></span>${b}</a>`;
-  const dot = (n) => n ? `<span class="p5-gb">${n}</span>` : '';
-  const hero = `<div class="p5-blue" style="background:${BLUE_CARD};padding:16px">${orn.dots('right:0;top:0', 220, 180) + orn.rings('right:-54px;top:-40px', 170) + orn.spark('right:78px;top:18px', 12, CREAM, .9) + orn.spark('right:22px;top:70px', 16, BLUSH)}<div class="p5-blue-in">`
-    + `<div class="row" style="gap:12px"><span class="p5-av" style="width:50px;height:50px;font-size:20px">${esc(S.user.name[0] || '?')}</span><div style="flex:1;min-width:0"><b style="font-size:19px">${esc(S.user.name)}</b><p class="p5-mute" style="font-size:13px">${planName()}${S.user.plan === 'trial' ? `, sisa ${trialLeft()} hari` : ''} · nyatet ${days} hari</p></div><a href="#akun" aria-label="Akun dan pengaturan" class="p5-ib" style="${GLASS}">${ic('settings', 19, 2)}</a></div>`
-    + `<a href="#beranda" class="p5-safe" style="${GLASS}"><span style="display:grid"><span class="p5-mute" style="font-size:12px">${J.left < 0 ? 'Hari ini kelewat' : 'Aman jajan hari ini'}</span><b class="num" style="font-size:22px;line-height:28px">${rp(Math.abs(J.left))}</b></span><span class="p5-mute" style="font-size:12px;text-align:right">Gajian<br><b style="color:var(--on-brand);font-size:14px">${J.p.left === 1 ? 'besok' : J.p.left + ' hari lagi'}</b></span></a>`
-    + `<p class="p5-sec-w">Harian</p><div class="p5-g2">${gnav('house', 'Beranda', 'Ringkasan', 'beranda')}${gnav('receipt-text', 'Transaksi', nT ? `${nT} hari ini` : 'Belum ada', 'transaksi')}${gnav('calendar-clock', 'Kewajiban', nb ? `${nb} minggu ini` : 'Aman', 'kewajiban', dot(nb))}${gnav('wallet', 'Dompet', rb(totalBal()), 'dompet')}</div></div></div>`;
-  const ftile = ([i, c, t, s, h, b = '']) => `<a href="#${h}" class="ftile" style="--c:${c}"><span aria-hidden="true" style="position:absolute;right:-16px;bottom:-18px;color:${c};opacity:.1">${ic(i, 86, 1.6)}</span><div class="between" style="position:relative">${stile(i, c, 40)}${b}</div><div style="position:relative;min-width:0"><b style="font-size:16px">${t}</b><p class="cap">${esc(s)}</p></div></a>`;
-  const sec = (t, n) => `<div class="between" style="padding:6px 4px 0"><p class="h3">${t}</p><span class="cap">${n}</span></div>`;
-  const rencana = [['target', '#D9447E', 'Target', `${S.targets.length} target jalan`, 'target'], ['chart-pie', '#E8590C', 'Budget', ov ? `${CAT[ov[0]][0].split(' ')[0]} lewat ${rb(ov[1] - ov[2])}` : 'Semua masih aman', 'budget'],
-    ['scale', '#6741D9', 'Cek dulu', 'Sebelum keputusan besar', 'cek'], ['landmark', '#00a37a', 'Aset', isPro() ? `Bersih ${rb(NW.net)}` : 'Kekayaan bersih', 'aset', isPro() ? '' : '<span class="badge pro">Pro</span>']];
-  const lapor = [['chart-column', '#257de0', 'Laporan', 'Ke mana aja uangmu', 'laporan'], ['file-spreadsheet', '#0B8A80', 'Impor & ekspor', 'CSV, template gamagerplis', 'data']];
-  const khas = [['repeat', '#9C36B5', 'Langganan', L.length ? `${rb(lgY)} setahun` : 'Detektor langganan bocor', 'langganan'], ['calendar-heart', '#0E8F6E', 'Kalender musiman', m0 ? `${m0.n} ${p5when(m0.days)}` : 'Lebaran, kondangan, akhir tahun', 'musim']];
-  const akunRows = lst(row5('settings', '#6B7280', 'Akun & pengaturan', 'Profil, gajian, pengingat, tampilan', chev5(), '#akun')
-    + row5('user-round-check', '#0F8BA0', 'Situasi kamu', 'Pemasukan, tanggungan, yang bikin pusing', chev5(), '#situasi')
-    + row5('users', '#C2255C', 'Mode berdua', isPro() ? (S.duo.status === 'on' ? `Aktif sama ${esc(S.duo.name)}` : 'Undang pasangan') : 'Budgeting bareng pasangan', `${isPro() ? '' : '<span class="badge pro">Pro</span>'}${chev5()}`, '#berdua')
-    + row5('bell', '#E8590C', 'Pengingat', 'Tagihan, nyatet, musim', chev5(), '#pengingat')
-    + row5('shield-check', '#2B8A3E', 'Privasi & data', 'Unduh data, persetujuan, hapus akun', chev5(), '#privasi-data')
-    + row5('scroll-text', '#86868f', 'Kebijakan privasi', '', chev5(), '#privasi')
-    + row5('file-text', '#86868f', 'Syarat & ketentuan', '', chev5(), '#syarat'));
-  const proB = S.user.plan === 'pro' ? '' : `<a href="#pro" class="p5-blue p5-probn" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 200, 120)}${orn.coin('right:70px;top:12px', 30, 18)}${orn.spark('right:110px;bottom:14px', 12, BLUSH)}${orn.spark('right:22px;top:14px', 9, CREAM, .8)}`
-    + `<div style="flex:1;position:relative;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:18px;margin-top:6px">${S.user.plan === 'trial' ? `Masa coba sisa ${trialLeft()} hari` : S.user.plan === 'habis' ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</b><p class="p5-mute" style="font-size:13px">${S.user.plan === 'habis' ? 'Datamu aman, yang lewat batas jadi baca-saja' : 'Cek keputusan besar, target tanpa batas, mode berdua'}</p></div><span class="p5-arr">${ic('arrow-right', 18, 2.4)}</span></a>`;
-  const nU = unread(), baru = nU ? `<div class="card p5-grp">${row5('bell', '#E8590C', `${nU} pengingat baru`, 'Tagihan, nyatet, musim', chev5(), '#pengingat')}</div>` : '';
-  return `<h1 class="sr">Menu</h1><div class="menu-wrap p5-menu">${hero}${baru}${sec('Rencana', '4 fitur')}<div class="grid2">${rencana.map(ftile).join('')}</div>${sec('Laporan & data', '2 fitur')}<div class="grid2">${lapor.map(ftile).join('')}</div>`
-    + `${sec('Biar nggak kecolongan', 'Gratis')}<div class="grid2">${khas.map(ftile).join('')}</div>${proB}${sec('Akun & lainnya', '')}<div class="card p5-grp">${akunRows}</div></div>`;
+  const meta = {
+    beranda: J.left < 0 ? 'Hari ini kelewat' : `Aman ${rb(J.left)} hari ini`, transaksi: nT ? `${nT} hari ini` : '', kewajiban: nb ? `${nb} minggu ini` : 'Aman', dompet: rb(totalBal()),
+    target: `${S.targets.length} jalan`, budget: ov ? `${CAT[ov[0]][0].split(' ')[0]} lewat` : 'Aman', musim: m0 ? `${m0.n} ${p5when(m0.days)}` : '', aset: isPro() ? rb(NW.net) : '',
+    langganan: L.length ? `${rb(lgY)} setahun` : '', berdua: isPro() && S.duo.status === 'on' ? `Sama ${esc(S.duo.name)}` : '', pengingat: nU ? `${nU} baru` : '',
+  };
+  const badgeOf = (r) => r === 'kewajiban' && nb ? `<span class="badge w">${nb}</span>` : (r === 'aset' || r === 'berdua') && !isPro() ? '<span class="badge pro">Pro</span>' : '';
+  const link = ([i, t, r]) => `<a class="wm-a" href="#${r}">${ic(i, 19, 2)}<b>${t}</b>${badgeOf(r)}<span class="wm-m">${meta[r] || ''}</span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
+  const grp = (t, items) => `<section class="wm-g"><h2 class="wm-h">${t}</h2>${items.map(link).join('')}</section>`;
+  const note = nU ? `<a class="wm-box wm-note" href="#pengingat">${ic('bell', 19, 2)}<span class="wm-t"><b>${nU} pengingat baru</b><span class="cap">Tagihan, nyatet, musim</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>` : '';
+  const me = `<a class="wm-box" href="#akun"><span class="p5-av" style="width:40px;height:40px;font-size:16px">${esc(S.user.name[0] || '?')}</span><span class="wm-t"><b>${esc(S.user.name)}</b><span class="cap">${planName()}${S.user.plan === 'trial' ? `, sisa ${trialLeft()} hari` : ''} · nyatet ${days} hari</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
+  const akun = [['settings', 'Akun & pengaturan', 'akun'], ['user-round-check', 'Situasi kamu', 'situasi'], ['users', 'Mode berdua', 'berdua'], ['bell', 'Pengingat', 'pengingat'], ['shield-check', 'Privasi & data', 'privasi-data']];
+  const pro = S.user.plan === 'pro' ? '' : `<a class="wm-box" href="#pro"><span class="badge pro">Pro</span><span class="wm-t"><b>${S.user.plan === 'trial' ? `Masa coba sisa ${trialLeft()} hari` : S.user.plan === 'habis' ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</b><span class="cap">Cek keputusan besar, target tanpa batas, aset, mode berdua.</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
+  return `<h1 class="sr">Menu</h1><div class="wm">${note}${me}${NAV.map(([sec, items]) => grp(sec, items)).join('')}${grp('Akun', akun)}${pro}</div>`;
 };

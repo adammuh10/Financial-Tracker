@@ -248,7 +248,7 @@ PAGES.laporan = () => {
   let acc = 0; const cum = days.map((x) => (acc += x.v)); acc = 0; const cumP = prevDays.map((x) => (acc += x.v));
   const spendT = cum[cum.length - 1] || 0, prevSame = cumP[Math.min(days.length, cumP.length) - 1] || 0, dlt = spendT - prevSame;
   const avg = Math.round(spendT / Math.max(1, days.length)), proj = back ? spendT : avg * P.len, totB = Object.values(S.budget).reduce((a, v) => a + v, 0);
-  const kpi = card(`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px">${stat('Uang masuk', rp(inc), 'Gaji, freelance, dan lainnya', 'in')}`
+  const kpi = card(`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 16px">${stat('Uang masuk', rp(inc), 'Gaji, freelance, dan lainnya', 'in')}`
     + `${stat('Jajan & kebutuhan', rp(spendT), prevSame ? `${dlt > 0 ? 'Naik' : 'Turun'} ${rb(Math.abs(dlt))} dari ${PP.name} di hari yang sama` : 'Di luar kewajiban', 'out')}`
     + `${stat('Rata-rata sehari', rp(avg), `Jatah sekarang ${rp(J.daily)}`, avg > J.daily ? 'out' : '')}`
     + `${stat(back ? 'Total periode' : 'Perkiraan sampai gajian', rb(proj), totB ? `Budget ${rb(totB)}, ${proj > totB ? 'bisa lewat ' + rb(proj - totB) : 'sisa sekitar ' + rb(totB - proj)}` : '')}</div>`, '', 'grid-column:1/-1');

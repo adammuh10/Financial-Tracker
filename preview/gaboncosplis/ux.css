@@ -133,3 +133,55 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 /* Semua navbar: persegi dengan sudut kecil (DS radius-md 12px), bukan pil. Isinya ikut radius-control 8px. */
 .wh.dk-mh,.wn-in,.dk-side,.dk-pop{border-radius:var(--radius-md)!important}
 .dk-cmd,.dk-nav,.wn-links a,.dk-ib,.wh.dk-mh .wh-menu{border-radius:var(--radius-control)!important}
+
+/* ===== HP = website mobile, bukan app =====
+   Header nempel di atas selebar layar, kotak isi berbingkai tipis tanpa bayangan, jarak rapat, ada footer. */
+@media (max-width:900px){
+  .wh.dk-mh{margin:0!important;top:0!important;height:56px;border-radius:0!important;padding:0 6px 0 14px;background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:1px solid var(--separator)!important;box-shadow:none!important}
+  .wh.dk-mh::after{display:none!important}
+  .dk-body{padding:12px 12px 0;gap:12px}
+  .g12,.g2{gap:12px}
+  .dk .card{padding:14px;border-radius:var(--radius-md)!important;box-shadow:none!important;border:1px solid var(--separator)}
+  .dk-h h1{font-size:22px;line-height:28px}
+  .dk-h .sub{font-size:14px}
+  .ct h2{font-size:16px;line-height:21px}
+  .st3{gap:8px}.st3 .stat{padding:10px 12px;border-radius:var(--radius-control)}
+  .stat .v{font-size:18px;line-height:24px}
+  .lst .li{min-height:48px;padding:8px 0}
+  .hero.c5{padding:16px!important;gap:12px!important}
+  .hero-big{font-size:min(38px,calc((100cqi - 8px) / (var(--n,9) * .66)))!important}
+}
+.dk-body>.wf{margin:12px -12px 0;padding:18px 16px 28px;border-top:1px solid var(--separator);background:var(--surface);display:grid;gap:12px}
+.wf-logo{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-size:15px;justify-self:start}
+.wf-l{display:flex;flex-wrap:wrap;gap:8px 18px}
+.wf-l a{color:var(--ink-2);font-size:14px;text-decoration:none}
+/* menu HP: daftar link */
+.wm{display:grid;gap:12px;max-width:680px}
+.wm-box{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--separator);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);text-decoration:none}
+.wm-t{flex:1;display:grid;gap:1px;min-width:0}.wm-t b{font-size:15px}
+.wm-note>svg:first-child{color:var(--warning)}
+.wm-g{background:var(--surface);border:1px solid var(--separator);border-radius:var(--radius-md);overflow:hidden}
+.wm-h{margin:0;padding:12px 14px 4px;font-size:12px;line-height:16px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.wm-a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px 0 14px;color:var(--ink);text-decoration:none;border-top:1px solid var(--separator)}
+.wm-h+.wm-a{border-top:0}
+.wm-a>svg:first-child{color:var(--ink-2);flex:none}
+.wm-a b{font-weight:500;font-size:15px;white-space:nowrap}
+.wm-m{margin-left:auto;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wm-c{color:var(--ink-3);flex:none}
+.wm-a b{flex:none}
+@media (max-width:900px){
+  .gb-heat__grid>*{aspect-ratio:auto!important;height:34px;max-height:none}
+}
+@media (max-width:900px){.g12>.kpi-s{grid-column:span 6}.g12>.kpi-s:last-child{grid-column:1/-1}}
+/* navbar HP: menu kiri + logo; kolom catat di atas isi */
+.wh-l{display:flex;align-items:center;gap:2px;min-width:0}
+.m-cmd{display:none}
+@media (max-width:900px){
+  .wh.dk-mh{padding:0 14px 0 4px}
+  .m-cmd{display:flex;max-width:none;height:46px;font-size:15px}
+}
+@media (max-width:900px){
+  .m-cmd{background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--separator)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .m-cmd::after{display:none!important}
+}
+@media (max-width:900px){.pro-page{margin:-12px -12px 0}}

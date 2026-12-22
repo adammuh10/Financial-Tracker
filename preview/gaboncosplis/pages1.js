@@ -146,9 +146,9 @@ function txStats() {
   const bills = all.filter((x) => x.k === 'out' && x.bill).reduce((a, x) => a + x.a, 0);
   const days = Math.max(1, Math.min(p.len, diffD(today(), p.start) + 1));
   const avg = Math.round(all.filter(isSpend).reduce((a, x) => a + x.a, 0) / days / 500) * 500, J = jatah();
-  return card(stat('Uang masuk', rp(inn), all.find((x) => x.cat === 'gaji') ? `Gaji ${dm(all.find((x) => x.cat === 'gaji').t)}` : 'Belum ada gaji kecatat', 'in'), 'c4')
-    + card(stat('Uang keluar', rp(out), `Termasuk kewajiban ${rp(bills)}`, 'out'), 'c4')
-    + card(stat('Rata-rata jajan sehari', rp(avg), avg <= J.daily ? `Jatahmu ${rp(J.daily)}. Masih di bawah.` : `Jatahmu ${rp(J.daily)}. Agak di atas.`), 'c4');
+  return card(stat('Uang masuk', rp(inn), all.find((x) => x.cat === 'gaji') ? `Gaji ${dm(all.find((x) => x.cat === 'gaji').t)}` : 'Belum ada gaji kecatat', 'in'), 'c4 kpi-s')
+    + card(stat('Uang keluar', rp(out), `Termasuk kewajiban ${rp(bills)}`, 'out'), 'c4 kpi-s')
+    + card(stat('Rata-rata jajan sehari', rp(avg), avg <= J.daily ? `Jatahmu ${rp(J.daily)}. Masih di bawah.` : `Jatahmu ${rp(J.daily)}. Agak di atas.`), 'c4 kpi-s');
 }
 PAGES.transaksi = () => {
   const p = period(), pp = period(addD(p.start, -1));
