@@ -54,24 +54,9 @@ const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['receipt-text', 'Tran
 // halaman di luar app (tanpa sidebar): landing, daftar/masuk, legal, onboarding
 const BARE = new Set(['landing', 'masuk', 'privasi', 'syarat', 'mulai']);
 // Logo: kucing gamagerplis, dua matanya "Rp" (garis dari ikon asli, huruf Inter ExtraBold jadi path)
-// logo: kucing rezeki (setengah badan, satu tangan dadah, satu megang koin Rp), krem di atas ubin biru
-const GM_C = '#FAF6ED', GM_B = '#0549AC', GM_P = '#EAC6B8', GM_R = '#E08A74', GM_O = '#D9C8AE';
-const gmark = (s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">`
-  + `<path transform="translate(12 17) scale(.4167)" d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="${GM_P}"/>`
-  + `<path d="M20 104C19 86 26 69 38 63H58C70 69 77 86 76 104Z" fill="${GM_C}"/>`
-  + `<path d="M68 74C74 66 77 56 78 46" fill="none" stroke="${GM_C}" stroke-width="12" stroke-linecap="round"/>`
-  + `<ellipse cx="78.5" cy="40" rx="8" ry="8.6" fill="${GM_C}" stroke="${GM_O}" stroke-width="1.6"/><path d="M75 34.5v3.5M78.5 33.5v4M82 34.5v3.5" stroke="${GM_O}" stroke-width="1.4" stroke-linecap="round"/>`
-  + `<g transform="translate(-4 0)"><path d="M29 37C28 29 28 21 30 14C31 11 34 10.5 36 12.5L44.5 20.5C48 19.6 52 19.6 55.5 20.5L64 12.5C66 10.5 69 11 70 14C72 21 72 29 71 37C75 43 75.5 51 71.5 57C67 63 59 66 50 66C41 66 33 63 28.5 57C24.5 51 25 43 29 37Z" fill="${GM_C}"/>`
-  + `<path d="M33.5 18 41.5 25.5 34.5 29Z M66.5 18 58.5 25.5 65.5 29Z" fill="${GM_P}" stroke="${GM_P}" stroke-width="2.4" stroke-linejoin="round"/>`
-  + `<path d="M36.5 44Q40.5 38.5 44.5 44M55.5 44Q59.5 38.5 63.5 44" fill="none" stroke="${GM_B}" stroke-width="4.4" stroke-linecap="round"/>`
-  + `<ellipse cx="34" cy="51.5" rx="4" ry="2.5" fill="${GM_P}"/><ellipse cx="66" cy="51.5" rx="4" ry="2.5" fill="${GM_P}"/>`
-  + `<path d="M47.4 49.5h5.2l-2.6 3.2z" fill="${GM_R}" stroke="${GM_R}" stroke-width="2" stroke-linejoin="round"/>`
-  + `<path d="M50 52.7q-2.8 4-6.8 2M50 52.7q2.8 4 6.8 2" fill="none" stroke="${GM_B}" stroke-width="2.8" stroke-linecap="round"/></g>`
-  + `<circle cx="44" cy="84" r="15" fill="#E7B5A0" stroke="#C4876F" stroke-width="1.65"/><path d="M34.7 78.75A10.8 10.8 0 0 1 49.25 74.7" fill="none" stroke="#FBE6DC" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>`
-  + `<text x="44" y="88.95" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="13.5" letter-spacing="-.04em" fill="#7A4A37">Rp</text>`
-  + `<ellipse cx="29" cy="83" rx="7" ry="6.2" fill="${GM_C}" stroke="${GM_O}" stroke-width="1.6"/><path d="M26.5 79.5v3M31.5 79.5v3" stroke="${GM_O}" stroke-width="1.4" stroke-linecap="round"/></svg>`;
-// bg selain biru = logo ditaruh di atas latar biru, jadi dikasih bingkai putih
-const G = (s = 32, bg) => `<span class="lg gm${bg && bg !== 'var(--brand)' ? ' on' : ''}" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .31)}px">${gmark(s)}</span>`;
+const GM = { out: 'M237 737C222 640 226 520 281 413L299 322L424 414Q512 393 598 414L725 322L743 413C798 520 802 640 787 737', mouth: 'M447 636Q480 688 512 636Q544 688 577 636', eyes: 'M363.8 583H379V561H387.3L399 583H415.6L402.3 558.6C409.4 555.4 413.4 549.1 413.4 540.3C413.4 527.2 404.5 519 390.1 519H363.8ZM379 549V531.3H386.8C394 531.3 397.7 534.3 397.7 540.3C397.7 546.2 394 549 386.9 549ZM422.1 601H437.1V575.3H437.4C439.3 579.6 443.6 583.7 450.9 583.7C461.6 583.7 470.2 575.3 470.2 559.1C470.2 542.2 461.1 534.4 451 534.4C443.3 534.4 439.2 538.9 437.4 543.2H436.9V535H422.1ZM445.8 572C440.1 572 436.7 566.9 436.7 559.1C436.7 551.1 440.1 546.1 445.8 546.1C451.6 546.1 454.7 551.2 454.7 559.1C454.7 566.9 451.5 572 445.8 572Z M553.8 583H569V561H577.3L589 583H605.6L592.3 558.6C599.4 555.4 603.4 549.1 603.4 540.3C603.4 527.2 594.5 519 580.1 519H553.8ZM569 549V531.3H576.8C584 531.3 587.7 534.3 587.7 540.3C587.7 546.2 584 549 576.9 549ZM612.1 601H627.1V575.3H627.4C629.3 579.6 633.6 583.7 640.9 583.7C651.6 583.7 660.2 575.3 660.2 559.1C660.2 542.2 651.1 534.4 641 534.4C633.3 534.4 629.2 538.9 627.4 543.2H626.9V535H612.1ZM635.8 572C630.1 572 626.7 566.9 626.7 559.1C626.7 551.1 630.1 546.1 635.8 546.1C641.6 546.1 644.7 551.2 644.7 559.1C644.7 566.9 641.5 572 635.8 572Z' };
+const gmark = (ink = '#FAF6ED', s = 24, vb = '132 172 760 760') => `<svg width="${s}" height="${s}" viewBox="${vb}" aria-hidden="true"><path d="${GM.out}" fill="none" style="stroke:${ink}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><path d="${GM.mouth}" fill="none" style="stroke:${ink}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="${GM.eyes}" style="fill:${ink}"/></svg>`;
+const G = (s = 32, bg = 'var(--brand)', ink = '#FAF6ED') => `<span class="lg" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .31)}px;background:${bg}">${gmark(ink, s)}</span>`;
 function sidebar() {
   const on = ROUTE.path.split('-')[0];
   const nBill = billsDue().filter((b) => diffD(b.next, today()) <= 7).length;
