@@ -124,9 +124,17 @@ PAGES.landing = () => {
   ];
   const faq = `<section class="lp-sec alt" id="lp-faq"><div class="wrap-w">${head('faq', 'Tanya jawab', 'Yang sering ditanyain.', '', true)}<div class="lp-faq">`
     + FAQ.map(([q, a], i) => `<details class="lp-q"${i === 0 ? ' open' : ''}><summary>${q}${ic('chevron-down', 20, 2.2)}</summary><div>${a}</div></details>`).join('') + '</div></div></section>';
-  const band = `<section class="lp-sec lp-end"><div class="wrap-w"><div class="lp-band" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 360, 260)}${orn.rings('right:-90px;top:-110px', 320)}<span class="hide-s">${orn.coin('right:200px;top:-18px', 64, -14)}${orn.coin('right:150px;bottom:-22px', 40, 14, true)}${orn.spark('left:46%;top:26px', 14, '#eac6b8')}</span>`
-    + `<div style="position:relative"><h2>Gajian berikutnya, kamu udah tau aman jajan berapa.</h2><p>Daftar cuma semenit. Pro bisa dicoba 7 hari, tanpa kartu.</p></div>`
-    + `<a class="btn" href="#masuk" data-act="auth" data-tab="daftar" style="position:relative;background:#fff;color:var(--brand)">Mulai gratis${ic('arrow-right', 18, 2.4)}</a></div></div></section>`;
+  const band = `<section class="lp-sec lp-end"><div class="wrap-w"><div class="lp-band" style="background:${BLUE_CARD}">`
+    + `<span class="lp-band-orn" aria-hidden="true">${orn.dots('right:0;top:0', 520, 340)}${orn.rings('right:-90px;top:-110px', 340)}${orn.spark('left:44%;top:30px', 14, '#eac6b8')}${orn.spark('right:34px;bottom:36px', 10, '#faf6ed', .8)}${orn.squiggle('left:56px;bottom:28px', 96, '#eac6b8', .55)}</span>`
+    + `<div class="lp-band-l"><span class="lp-band-eb">${ic('sparkles', 14, 2.2)}Mulai dari gajian ini</span><h2>Gajian berikutnya, kamu udah tau aman jajan berapa.</h2><p>Daftar cuma semenit. Pro bisa dicoba 7 hari, tanpa kartu.</p>`
+    + `<div class="lp-band-cta"><a class="btn" href="#masuk" data-act="auth" data-tab="daftar" style="background:#fff;color:var(--brand)">Mulai gratis${ic('arrow-right', 18, 2.4)}</a><a class="btn lp-band-g" href="#landing" data-act="lpTo" data-to="harga">Liat harga</a></div>`
+    + `<ul class="lp-band-ck">${['Tanpa iklan', 'Nggak nyambung ke bank', 'Ekspor CSV gratis'].map((t) => `<li>${ic('circle-check', 16, 2.2)}${t}</li>`).join('')}</ul></div>`
+    + `<div class="lp-band-r" aria-hidden="true">${orn.coin('left:-20px;bottom:46px', 38, 14)}`
+    + `<div class="lp-bw" style="${GLASS}"><div class="between"><span class="lp-bw-k">Aman jajan hari ini</span><span class="lp-bw-pill">${ic('calendar', 12, 2.4)}Gajian 10 hari lagi</span></div><b class="num lp-bw-v">Rp81.500</b>`
+    + `<div class="lp-bw-bar"><i style="width:62%"></i></div><div class="lp-bw-st"><span><em>Kepake</em><b class="num">Rp31rb</b></span><span><em>Bisa dipakai</em><b class="num">Rp815rb</b></span><span><em>Dikunci</em><b class="num">Rp1,28jt</b></span></div></div>`
+    + `<div class="lp-bw-c lp-bw-c1">${logo('shopee', 32)}<div style="flex:1;min-width:0"><b>Cicilan HP</b><p class="cap">Besok · Rp450.000</p></div>${badge('Dikunci', 'ok', 'lock')}</div>`
+    + `<div class="lp-bw-c lp-bw-c2">${tile('jajan', 30)}<div style="flex:1;min-width:0"><b>Kopi</b><p class="cap">GoPay · barusan</p></div><b class="num out">-Rp25.000</b></div>${orn.coin('right:-14px;top:-20px', 56, -14, true)}</div>`
+    + `</div></div></section>`;
   return `<div class="lp">${webNav()}<main>${hero}${cara}${fitur}${who}${harga}${faq}${band}</main>${webFoot()}</div>`;
 };
 
@@ -299,7 +307,7 @@ window.addEventListener('hashchange', () => setTimeout(lgSpy, 0));
 // ============ 404 ============
 PAGES.notfound = () => {
   const path = ROUTE.path || '';
-  return `<section class="nf card"><div class="nf-art" aria-hidden="true"><span class="nf-ring"></span><span class="nf-disc">${gmark('var(--brand)', 128)}</span><span class="nf-tag num">404</span>`
+  return `<section class="nf card"><div class="nf-art" aria-hidden="true"><span class="nf-ring"></span><span class="nf-disc">${G(112)}</span><span class="nf-tag num">404</span>`
     + `${orn.spark('left:18px;top:34px', 16, '#eac6b8')}${orn.spark('right:22px;bottom:40px', 12, 'var(--brand)', .55)}${orn.spark('right:8px;top:70px', 9, '#eac6b8', .9)}</div>`
     + `<div style="display:grid;gap:8px;justify-items:center"><h1 class="nf-h">Halaman ini nggak ketemu</h1><p class="sub">Linknya mungkin salah ketik, atau halamannya udah pindah. Tenang, jatahmu aman.</p></div>`
     + (path ? `<code class="nf-path">#${esc(path)}</code>` : '')
