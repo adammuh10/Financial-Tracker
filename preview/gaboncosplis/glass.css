@@ -61,7 +61,11 @@
 /* landing: menu atas jadi kapsul kaca */
 .wn{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;padding-top:12px}
 .wn-in{border-radius:999px;padding:0 10px 0 18px;height:64px;max-width:1136px}
-.wn-links a:hover{background:rgba(255,255,255,.6)}
+/* kapsul landing lewat di atas biru tua sama latar terang, jadi kacanya dibikin tebal biar tulisan selalu kebaca */
+.wn .wn-in{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.90));-webkit-backdrop-filter:blur(40px) saturate(1.15);backdrop-filter:blur(40px) saturate(1.15);box-shadow:var(--lg-rim),0 14px 34px -12px rgba(0,22,74,.45),0 2px 8px rgba(0,22,74,.10)}
+:root[data-theme="dark"] .wn .wn-in{background:var(--lg-sheen),linear-gradient(180deg,rgba(40,40,46,.94),rgba(26,26,30,.88))}
+.wn-links a{color:var(--ink);font-weight:600}
+.wn-links a:hover{background:var(--lg-lens);color:var(--brand)}
 
 /* kartu, daftar, tabel: kaca beku tebal */
 :where(.card,.list,.tbl){-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}
