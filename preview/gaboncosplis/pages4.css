@@ -4,10 +4,10 @@
 .ck-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center;padding:30px 32px;border-radius:26px;color:var(--on-brand);box-shadow:0 14px 30px rgba(var(--hero-rgb),.26)}
 .ck-hl{position:relative;display:grid;gap:12px;justify-items:start;max-width:620px}
 .ck-ht{font-weight:800;font-size:32px;line-height:38px;letter-spacing:-.025em}
-.ck-hs{font-size:15px;line-height:21px;color:rgba(var(--on-rgb),.85)}
+.ck-hs{font-size:15px;line-height:21px;color:var(--on-hero-2)}
 .ck-q{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:14px;font-size:14px;line-height:19px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24)}
 .ck-q svg{margin-top:1px}
-.ck-qs{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#faf6ed}
+.ck-qs{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--on-hero)}
 .ck-art{position:relative;height:210px}
 .ck-core{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:34px;display:grid;place-items:center;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 16px 30px rgba(3,30,80,.25);animation:cekFloat 4.5s ease-in-out infinite}
 .ck-chip{position:absolute;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 8px 18px rgba(3,30,80,.18);transform:rotate(var(--r))}
@@ -63,13 +63,13 @@
 .ck-sch .ct h2{display:flex;align-items:center;gap:8px}
 .ck-ba{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--separator)}
 .ck-bah{font-weight:700;font-size:18px;line-height:24px;letter-spacing:-.01em}
-.ck-how{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.ck-how{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2)}
 .ck-how svg{margin-top:2px;flex:none}
 .ck-cb{display:grid;gap:6px}
 .ck-cbt{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--fill);gap:2px}
 .ck-cbt i{display:block;height:100%}
 .ck-fxrow{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--brand-tint);font-size:14px;line-height:19px}
-.ck-sgi{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--bg);flex-wrap:wrap}
+.ck-sgi{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--surface-2);flex-wrap:wrap}
 .ck-sgi>div{flex:1 1 180px}
 .ck-sgi b{display:block;font-size:15px;line-height:20px}
 .ck-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-items:center}
@@ -78,7 +78,7 @@
 .ck-vs .inp{min-height:48px;padding:0 12px}
 .ck-cl{display:flex;gap:12px;align-items:flex-start}
 .ck-cl>.t{margin-top:22px}
-.ck-note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--bg);font-size:14px;line-height:19px;color:var(--ink-2)}
+.ck-note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:14px;line-height:19px;color:var(--ink-2)}
 .ck-note svg{margin-top:2px;flex:none;color:var(--ink-3)}
 .ck-lnk{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--brand-text);cursor:pointer;text-align:left}
 
@@ -100,9 +100,9 @@
 .nys-hl,.nys-hr{position:relative;display:grid;gap:6px;justify-items:start}
 .nys-hr{justify-items:stretch;gap:0}
 .nys-tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
-.nys-lb{font-size:15px;font-weight:500;color:rgba(var(--on-rgb),.88);margin-top:4px}
+.nys-lb{font-size:15px;font-weight:500;color:var(--on-hero-2);margin-top:4px}
 .nys-big{font-weight:800;font-size:48px;line-height:54px;letter-spacing:-.03em}
-.nys-sub{font-size:14px;line-height:19px;color:rgba(var(--on-rgb),.82)}
+.nys-sub{font-size:14px;line-height:19px;color:var(--on-hero-2)}
 .nys-bar{display:flex;gap:3px;height:16px;padding:3px;border-radius:999px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
 .nys-bar i{display:block;height:100%;border-radius:999px;min-width:6px;transition:flex .25s}
 .nys-leg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}

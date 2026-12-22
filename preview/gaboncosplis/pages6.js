@@ -94,7 +94,7 @@ function masukCard(cls) {
     const T_ = 18, Bm = 22, ph = H_ - T_ - Bm, n = hs.length, step = (W_ - 74) / n, bw = Math.min(34, step * .56), max = Math.max(low, ...hs.map((x) => x.v), 1) * 1.12, Y = (v) => T_ + ph - v / max * ph;
     let s = '';
     hs.forEach((x, i) => { const cx = 4 + i * step + step / 2;
-      s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Y(x.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.v)).toFixed(1)}" rx="5" fill="${x.now ? 'var(--brand-mark)' : 'color-mix(in srgb,var(--ink-3) 40%,var(--surface))'}"><title>${myLong(x.m)}: ${rp(x.v)}</title></rect>`
+      s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Y(x.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.v)).toFixed(1)}" rx="5" fill="${x.now ? 'var(--brand-mark)' : 'var(--chart-muted)'}"><title>${myLong(x.m)}: ${rp(x.v)}</title></rect>`
         + `<text x="${cx.toFixed(1)}" y="${(Y(x.v) - 5).toFixed(1)}" text-anchor="middle" font-size="${fs - 1}" font-weight="${x.now ? 700 : 500}" fill="var(--ink${x.now ? '' : '-2'})">${shortAmt(x.v)}</text>`
         + `<text x="${cx.toFixed(1)}" y="${H_ - 5}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)"${x.now ? ' font-weight="700"' : ''}>${x.now ? 'Bulan ini' : BLN[x.m.getMonth()]}</text>`; });
     if (low) s += `<line x1="4" x2="${W_ - 70}" y1="${Y(low).toFixed(1)}" y2="${Y(low).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W_ - 64}" y="${(Y(low) - 2).toFixed(1)}" font-size="${fs}" font-weight="600" fill="var(--ink)">Bulan sepi</text><text x="${W_ - 64}" y="${(Y(low) + fs + 2).toFixed(1)}" font-size="${fs}" font-weight="600" fill="var(--ink)">${rb(low)}</text>`;
@@ -111,7 +111,7 @@ function masukCard(cls) {
 // keluarga: budget kebutuhan rumah + keluarga, kategori Anak ditaruh paling depan
 function famBudgetCard(cls) {
   const bg = budgetGroups(), p = bg.p;
-  const mini = ([c, u, k]) => `<div class="p6-mini">${tile(c, 30)}<div style="flex:1;min-width:0;display:grid;gap:5px"><div class="between" style="gap:6px"><span style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SHORT[c] || CAT[c][0])}</span><span class="cap num" style="white-space:nowrap">${u > k ? `<b class="out">lewat ${rb(u - k)}</b>` : `<b style="color:var(--ink)">${rb(k - u)}</b> lagi`}</span></div>${pbar(k ? u / k : 0, CAT[c][2])}</div></div>`;
+  const mini = ([c, u, k]) => `<div class="p6-mini">${tile(c, 30)}<div style="flex:1;min-width:0;display:grid;gap:5px"><div class="between" style="gap:6px"><span style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(SHORT[c] || CAT[c][0])}</span><span class="cap num" style="white-space:nowrap">${u > k ? `<b class="warn">lewat ${rb(u - k)}</b>` : `<b style="color:var(--ink)">${rb(k - u)}</b> lagi`}</span></div>${pbar(k ? u / k : 0, CAT[c][2])}</div></div>`;
   const add = `<button type="button" class="p6-mini" data-act="famAnak" style="border:0;font:inherit;cursor:pointer;text-align:left;box-shadow:inset 0 0 0 1.5px var(--separator);background:none">${tile('anak', 30)}<div style="flex:1;min-width:0"><b style="font-size:13.5px">Anak &amp; sekolah</b><p class="cap">Belum ada budget. Atur</p></div></button>`;
   const grp = (g, order) => {
     const x = bg.g[g]; const [name, col] = GROUP[g];
@@ -120,13 +120,13 @@ function famBudgetCard(cls) {
     if (!cats.length && !needAnak) return '';
     const left = x ? x.cap - x.used : 0;
     return `<div style="display:grid;gap:10px"><div class="between" style="gap:4px 10px;flex-wrap:wrap"><span class="row" style="gap:8px"><span class="dot" style="--c:${col};width:10px;height:10px"></span><b style="font-size:15px">${name}</b></span>`
-      + (x ? `<span class="cap num" style="margin-left:auto">${left >= 0 ? `<b style="color:var(--ink)">${rb(left)}</b> lagi dari ${rb(x.cap)}` : `<b class="out">lewat ${rb(-left)}</b> dari ${rb(x.cap)}`}</span>` : '') + '</div>'
+      + (x ? `<span class="cap num" style="margin-left:auto">${left >= 0 ? `<b style="color:var(--ink)">${rb(left)}</b> lagi dari ${rb(x.cap)}` : `<b class="warn">lewat ${rb(-left)}</b> dari ${rb(x.cap)}`}</span>` : '') + '</div>'
       + `<div class="p6-fam">${(needAnak ? add : '') + cats.map(mini).join('')}</div></div>`;
   };
   const gy = bg.g.gaya;
   return card(ct('Budget keluarga', more('Atur budget', '#budget')) + `<p class="cap" style="margin-top:-8px">Periode ${p.name} · kebutuhan rumah, anak, sama keluarga</p>`
     + grp('keluarga', ['anak', 'kirim', 'hadiah']) + grp('pokok', ['makan', 'belanja', 'sehat', 'transport'])
-    + (gy ? `<div class="between" style="gap:6px 12px;flex-wrap:wrap;border-top:1px solid var(--separator);padding-top:12px"><span class="row" style="gap:8px"><span class="dot" style="--c:${GROUP.gaya[1]};width:10px;height:10px"></span><span style="font-size:14px;font-weight:500">Gaya hidup</span></span><span class="cap num">${gy.cap - gy.used >= 0 ? `<b style="color:var(--ink)">${rb(gy.cap - gy.used)}</b> lagi dari ${rb(gy.cap)}` : `<b class="out">lewat ${rb(gy.used - gy.cap)}</b> dari ${rb(gy.cap)}`}</span></div>` : ''), cls);
+    + (gy ? `<div class="between" style="gap:6px 12px;flex-wrap:wrap;border-top:1px solid var(--separator);padding-top:12px"><span class="row" style="gap:8px"><span class="dot" style="--c:${GROUP.gaya[1]};width:10px;height:10px"></span><span style="font-size:14px;font-weight:500">Gaya hidup</span></span><span class="cap num">${gy.cap - gy.used >= 0 ? `<b style="color:var(--ink)">${rb(gy.cap - gy.used)}</b> lagi dari ${rb(gy.cap)}` : `<b class="warn">lewat ${rb(gy.used - gy.cap)}</b> dari ${rb(gy.cap)}`}</span></div>` : ''), cls);
 }
 ACT.famAnak = () => { go('budget'); setTimeout(() => { UI['b.edit'] = '1'; rerender(); }, 0); };
 
@@ -179,7 +179,7 @@ function kwLocked(b) {
 function kwSimLink(b) {
   if (!b.total || b.done) return '';
   const plan = b.extra ? `<p class="cap row" style="gap:6px">${ic('bookmark', 14, 2)}Rencanamu: bayar lebih ${rb(b.extra)} sebulan, lunas ${myLong(b.extraEnd)}.</p>` : '';
-  return `<a class="li" href="#lunas-${b.id}" style="padding:10px 12px;border-radius:14px;background:var(--bg);min-height:0">${itile('calculator', '#257de0', 36)}<div class="m"><b style="font-size:15px">Simulasi pelunasan</b><span>Kalau bayar lebih tiap bulan, lunas kapan?</span></div>${isPro() ? '' : proBadge()}${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>` + plan;
+  return `<a class="li" href="#lunas-${b.id}" style="padding:10px 12px;border-radius:14px;background:var(--surface-2);min-height:0">${itile('calculator', '#257de0', 36)}<div class="m"><b style="font-size:15px">Simulasi pelunasan</b><span>Kalau bayar lebih tiap bulan, lunas kapan?</span></div>${isPro() ? '' : proBadge()}${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>` + plan;
 }
 function kwLimitPage() {
   const act = S.bills.filter((b) => !b.done);
@@ -200,7 +200,7 @@ PAGES.lunas = (id) => {
   const b = S.bills.find((x) => x.id === id);
   const back = ['Kewajiban', b ? '#kewajiban-' + b.id : '#kewajiban'];
   if (!b) return head('Simulasi pelunasan', '', '', back) + `<div class="g12"><div class="c6">${card('<p class="h3">Kewajibannya udah nggak ada</p><a class="brand" href="#kewajiban">Balik ke daftar</a>')}</div></div>`;
-  if (!b.total || b.done) return head('Simulasi pelunasan', esc(b.name), '', back) + `<div class="g12"><div class="c6">${card(`<p class="h3">${b.done ? 'Udah lunas, mantap' : 'Simulasi ini buat cicilan'}</p><p class="cap">${b.done ? `${esc(b.name)} udah nggak ada sisanya.` : `${esc(b.name)} bukan cicilan, jadi nggak ada tenor yang bisa dipercepat.`}</p>`)}</div></div>`;
+  if (!b.total || b.done) return head('Simulasi pelunasan', esc(b.name), '', back) + `<div class="g12"><div class="c6">${card(`${b.done ? illu('sukses-lunas', 220) : ''}<p class="h3">${b.done ? 'Udah lunas, mantap' : 'Simulasi ini buat cicilan'}</p><p class="cap">${b.done ? `${esc(b.name)} udah nggak ada sisanya.` : `${esc(b.name)} bukan cicilan, jadi nggak ada tenor yang bisa dipercepat.`}</p>`)}</div></div>`;
   const C0 = lunasCalc(b, 0, b.rate);
   const info = card(`<div class="row" style="gap:12px">${billLogo(b, 48)}<div style="flex:1;min-width:0"><p class="h3">${esc(b.name)}</p><p class="cap">${esc(b.note || '')} · ${rp(b.amt)} sebulan</p></div></div>`
     + `<div class="st3">${stat('Sisa tenor', `${C0.left} bulan`, `dari ${b.total} bulan`)}${stat('Sisa utang', rb(C0.sisa), 'Semua sisa cicilan')}${stat('Lunas normal', my(C0.end0))}</div>`
@@ -247,7 +247,7 @@ function lunasResult(b, C, peek) {
   const hemat = rate ? `<b class="num in">${rb(C.save)}</b>` : '<b style="font-size:15px">Isi bunganya dulu</b>';
   const dJ = Math.round(C.X / Math.max(1, J.p.len) / 500) * 500;
   const eff = card(`<div class="st3">${stat('Kira-kira hemat bunga', hemat, rate ? `Bunga ${rb(C.I)} sebulan nggak kepake ${C.faster} kali` : 'Biar bisa dihitung')}${stat('Bebas cicilan', my(bebas2), bebas2 < bebas0 ? `Tadinya ${my(bebas0)}` : lastOther && lastOther >= C.end2 ? 'Nunggu cicilan lain' : 'Sama kayak sekarang')}</div>`
-    + (C.X ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg);align-items:flex-start">${ic('wallet', 18, 2, ' style="color:var(--ink-2);flex:none"')}<p style="font-size:14px;line-height:19px;flex:1">${all ? `Butuh sekitar ${rb(C.prem + C.I)} sekaligus. Uang yang bisa dipakai sampai ${gjWord()} sekarang ${rb(J.free)}${C.prem + C.I > J.free ? ', jadi belum cukup kalau diambil dari situ' : ''}.` : `Selama ${C.m2} bulan, uang yang dikunci tiap bulan nambah ${rb(C.X)}. Jatah harianmu jadi sekitar ${rp(dJ)} lebih kecil sehari.`}</p></div>` : '')
+    + (C.X ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);align-items:flex-start">${ic('wallet', 18, 2, ' style="color:var(--ink-2);flex:none"')}<p style="font-size:14px;line-height:19px;flex:1">${all ? `Butuh sekitar ${rb(C.prem + C.I)} sekaligus. Uang yang bisa dipakai sampai ${gjWord()} sekarang ${rb(J.free)}${C.prem + C.I > J.free ? ', jadi belum cukup kalau diambil dari situ' : ''}.` : `Selama ${C.m2} bulan, uang yang dikunci tiap bulan nambah ${rb(C.X)}. Jatah harianmu jadi sekitar ${rp(dJ)} lebih kecil sehari.`}</p></div>` : '')
     + `<p class="cap">Hitungan kasar pakai bunga flat dari pokok awal. Aturan pelunasan tiap aplikasi beda, kadang ada biaya pelunasan dipercepat. Cek dulu di ${esc(b.name)}.</p>`
     + (peek ? '' : `<div class="row" style="gap:10px;justify-content:flex-end;flex-wrap:wrap">${b.extra ? btn('Hapus rencana', 's', { act: 'lnSave', data: { id: b.id, x: 0 }, style: 'width:auto;padding:0 20px' }) : ''}${btn(C.X ? `Simpan rencana +${rb(C.X)}` : 'Simpan rencana', 'p', { act: 'lnSave', data: { id: b.id, x: C.X }, disabled: !C.X, style: 'width:auto;padding:0 20px' })}</div>`));
   return heroL + eff;
@@ -272,7 +272,7 @@ function dompetLimit(sel) {
 }
 function dompetLockedList() {
   const lk = lockedIds('dompet'); if (!lk.size) return '';
-  return `<div style="display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--bg)"><p class="row" style="gap:8px;font-size:14px;font-weight:600">${ic('lock', 15, 2.2)}Baca-saja di paket gratis</p>${lst(S.wallets.filter((w) => lk.has(w.id)).map((w) => lia(`#dompet-${w.id}`, wlogo(w.id, 32), esc(w.name), 'Saldonya tetap kehitung ke jatahmu', `<span class="v num">${rp(w.bal)}</span>`)).join(''))}</div>`;
+  return `<div style="display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface-2)"><p class="row" style="gap:8px;font-size:14px;font-weight:600">${ic('lock', 15, 2.2)}Baca-saja di paket gratis</p>${lst(S.wallets.filter((w) => lk.has(w.id)).map((w) => lia(`#dompet-${w.id}`, wlogo(w.id, 32), esc(w.name), 'Saldonya tetap kehitung ke jatahmu', `<span class="v num">${rp(w.bal)}</span>`)).join(''))}</div>`;
 }
 function dompetLockedDetail(w) {
   return card(`<span style="justify-self:start">${lockNote()}</span><p class="cap">Saldo ${esc(w.name)} tetap kehitung ke jatahmu, tapi di paket gratis cuma ${LIMIT.dompet} dompet yang bisa diubah atau disesuaiin.</p>` + proCard('Dompet tanpa batas', `Sesuaiin saldo ${esc(w.name)} lagi, plus tambah dompet sebanyak yang kamu punya.`, { icon: 'wallet' }));
@@ -364,8 +364,8 @@ function trenSvg(W_ = 720, H_ = 250, fs = 11) {
   let s = '';
   for (let v = 0; v <= max; v += tick) s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--separator)"/><text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--ink-3)">${shortAmt(v)}</text>`;
   h.forEach((x, i) => { const m = L + i * step + step / 2, d = histM(x.m);
-    s += `<rect x="${(m - bw - 1).toFixed(1)}" y="${Y(x.in).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.in)).toFixed(1)}" rx="3" fill="var(--positive)"><title>${myLong(d)}, masuk ${rp(x.in)}</title></rect>`
-      + `<rect x="${(m + 1).toFixed(1)}" y="${Y(x.out).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.out)).toFixed(1)}" rx="3" fill="color-mix(in srgb,var(--critical) 72%,var(--surface))"><title>${myLong(d)}, keluar ${rp(x.out)}</title></rect>`
+    s += `<rect x="${(m - bw - 1).toFixed(1)}" y="${Y(x.in).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.in)).toFixed(1)}" rx="3" fill="var(--chart-1)"><title>${myLong(d)}, masuk ${rp(x.in)}</title></rect>`
+      + `<rect x="${(m + 1).toFixed(1)}" y="${Y(x.out).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.out)).toFixed(1)}" rx="3" fill="var(--chart-2)"><title>${myLong(d)}, keluar ${rp(x.out)}</title></rect>`
       + `<text x="${m.toFixed(1)}" y="${H_ - 6}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)">${n > 8 && W_ < 420 && i % 2 ? '' : BLN[d.getMonth()]}</text>`; });
   return `<svg width="${W_}" height="${H_}" viewBox="0 0 ${W_} ${H_}" role="img" aria-label="Pemasukan dan pengeluaran 12 bulan terakhir">${s}</svg>`;
 }
@@ -378,7 +378,7 @@ function trenCard() {
   if (!h.length) return '';
   const aIn = h.reduce((a, x) => a + x.in, 0) / h.length, aOut = h.reduce((a, x) => a + x.out, 0) / h.length;
   const best = h.slice().sort((a, b) => (b.in - b.out) - (a.in - a.out))[0], minus = h.filter((x) => x.out > x.in).length;
-  const leg = `<div class="row cap" style="gap:14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--positive)')}Pemasukan</span><span class="row" style="gap:6px">${sq('color-mix(in srgb,var(--critical) 72%,var(--surface))')}Pengeluaran</span></div>`;
+  const leg = `<div class="row cap" style="gap:14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--chart-1)')}Pemasukan</span><span class="row" style="gap:6px">${sq('var(--chart-2)')}Pengeluaran</span></div>`;
   return `<div class="g12" id="tren">` + card(ct('Tren 12 bulan', `<span class="cap">${my(histM(h[0].m))} sampai ${my(histM(h[h.length - 1].m))}</span>`)
     + `<div class="st3">${stat('Rata-rata masuk', rb(aIn), 'sebulan', 'in')}${stat('Rata-rata keluar', rb(aOut), 'sebulan', 'out')}${stat('Paling longgar', BULAN[histM(best.m).getMonth()], `sisa ${rb(best.in - best.out)}`)}</div>`
     + `<div class="only-l fit">${trenSvg(1100, 260, 12)}</div><div class="only-s fit">${trenSvg(340, 210, 10)}</div>` + leg

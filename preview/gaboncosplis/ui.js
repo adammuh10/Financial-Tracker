@@ -59,7 +59,8 @@ const card = (inner, cls = '', style = '', tag = 'section') => `<${tag} class="c
 const ct = (t, right = '') => `<div class="ct"><h2>${t}</h2>${right}</div>`;
 const more = (t, href) => `<a class="brand more" href="${href}" style="font-weight:600;font-size:14px">${t}</a>`;
 const lst = (rows) => `<div class="lst">${rows}</div>`;
-const stat = (lbl, v, note = '', cls = '') => `<div class="stat"><p class="cap" style="font-weight:500">${lbl}</p><p class="v ${cls}">${v}</p>${note ? `<p class="cap">${note}</p>` : ''}</div>`;
+// angka uang berwarna (masuk hijau, keluar merah) selalu pakai tanda + atau minus (DS: jangan cuma ngandelin warna)
+const stat = (lbl, v, note = '', cls = '') => `<div class="stat"><p class="cap" style="font-weight:500">${lbl}</p><p class="v ${cls}">${/^Rp/.test(v) && cls === 'in' ? '+' : /^Rp/.test(v) && cls === 'out' ? '-' : ''}${v}</p>${note ? `<p class="cap">${note}</p>` : ''}</div>`;
 function head(title, sub = '', acts = '', back) {
   const b = back ? `<a class="back${back[2] ? ' back-s' : ''}" href="${back[1]}" style="margin:-10px 0 -4px">${ic('chevron-left', 18, 2.4)}${back[0]}</a>` : '';
   return `<div class="dk-h"><div>${b}<h1>${title}</h1>${sub ? `<p class="sub" style="margin-top:4px">${sub}</p>` : ''}</div><div class="acts">${acts}</div></div>`;
@@ -85,7 +86,7 @@ const txRow = (x, withDay) => `<a class="li" href="#transaksi-${x.id}">${txLead(
 // ---------- grafik kecil ----------
 function ring(p, top, bot, s = 76, light = true) {
   const r = s * .41, c = 2 * Math.PI * r, sw = s * .092;
-  const tr = light ? 'rgba(var(--on-rgb),.22)' : 'var(--fill)', fg = light ? 'var(--on-brand)' : 'var(--brand-mark)';
+  const tr = light ? 'var(--on-hero-2)' : 'var(--fill)', fg = light ? 'var(--on-brand)' : 'var(--brand-mark)';
   return `<div style="position:relative;width:${s}px;height:${s}px;flex:none;display:grid;place-items:center"><svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="position:absolute;inset:0;transform:rotate(-90deg)" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${tr}" stroke-width="${sw}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${fg}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - Math.min(1, Math.max(0, p)))).toFixed(1)}"/></svg><b style="font-size:15px;line-height:16px;text-align:center;position:relative">${top}<small style="display:block;font-weight:500;font-size:11px;opacity:.8">${bot}</small></b></div>`;
 }
 function pbar(p, c, plan) {
@@ -100,7 +101,7 @@ function daybars(series, J, W_ = 640, H = 220, fs = 11) {
   const tick = max > 300000 ? 100000 : 50000;
   for (let v = 0; v <= max; v += tick) s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--separator)"/><text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" font-size="${fs}" fill="var(--ink-3)">${v ? v / 1000 + 'rb' : '0'}</text>`;
   series.forEach((x, i) => {
-    const xx = L + i * step + (step - bw) / 2, c = i === n - 1 ? 'var(--brand)' : x.v > J ? 'var(--critical)' : 'color-mix(in srgb,var(--ink-3) 55%,var(--surface))';
+    const xx = L + i * step + (step - bw) / 2, c = i === n - 1 ? 'var(--brand-mark)' : x.v > J ? 'var(--warning)' : 'var(--chart-muted)';
     s += `<rect x="${xx.toFixed(1)}" y="${Y(x.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.v)).toFixed(1)}" rx="3" fill="${c}"><title>${dm(x.d)}: ${rp(x.v)}</title></rect>`;
   });
   s += `<line x1="${L}" x2="${W_ - R + 2}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W_ - R + 8}" y="${(Y(J) - 3).toFixed(1)}" font-size="${fs + 1}" font-weight="600" fill="var(--ink)">Jatah</text><text x="${W_ - R + 8}" y="${(Y(J) + 13).toFixed(1)}" font-size="${fs + 1}" font-weight="600" fill="var(--ink)">${rb(J)}</text>`;
@@ -137,7 +138,7 @@ function dowBars(vals, J, W_ = 330, H = 190, fs = 11) {
   const L = 4, R = 4, T = 22, Bm = 22, pw = W_ - L - R, ph = H - T - Bm, n = vals.length, step = pw / n, bw = step * .58;
   const max = Math.max(J * 1.3, ...vals, 1000), Y = (v) => T + ph - v / max * ph, top = Math.max(...vals);
   let s = '';
-  vals.forEach((v, i) => { const x = L + i * step + (step - bw) / 2, c = v > J ? 'var(--critical)' : 'color-mix(in srgb,var(--ink-3) 55%,var(--surface))';
+  vals.forEach((v, i) => { const x = L + i * step + (step - bw) / 2, c = v > J ? 'var(--warning)' : 'var(--chart-muted)';
     s += `<rect x="${x.toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" rx="4" fill="${c}"><title>${rp(v)}</title></rect>`
       + `<text x="${(x + bw / 2).toFixed(1)}" y="${(Y(v) - 5).toFixed(1)}" text-anchor="middle" font-size="${fs - 1}" font-weight="${v === top ? 700 : 500}" fill="var(--ink${v === top ? '' : '-3'})">${shortAmt(v)}</text>`
       + `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'][i]}</text>`; });
@@ -150,7 +151,7 @@ function weekBars(cur, prev, labels, J, W_ = 330, H = 170, fs = 11) {
   let s = '';
   cur.forEach((v, i) => { const m = L + i * step + step / 2;
     s += `<rect x="${(m - bw - 1).toFixed(1)}" y="${Y(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(prev[i])).toFixed(1)}" rx="3" fill="color-mix(in srgb,var(--ink-3) 35%,var(--surface))"><title>Minggu lalu: ${rp(prev[i])}</title></rect>`
-      + `<rect x="${(m + 1).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" rx="3" fill="${v > J ? 'var(--critical)' : 'var(--brand-mark)'}"><title>${labels[i]}: ${rp(v)}</title></rect>`
+      + `<rect x="${(m + 1).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" rx="3" fill="${v > J ? 'var(--warning)' : 'var(--brand-mark)'}"><title>${labels[i]}: ${rp(v)}</title></rect>`
       + `<text x="${m.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)"${i === n - 1 ? ' font-weight="700"' : ''}>${labels[i]}</text>`; });
   s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
   return `<svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="7 hari terakhir dibanding minggu lalu">${s}</svg>`;
@@ -159,15 +160,29 @@ const sq = (c) => `<i style="width:10px;height:10px;border-radius:3px;background
 function spark(vals, goodUp = true, delta = '') {
   const W_ = 44, H = 22, mn = Math.min(...vals), mx = Math.max(...vals), rg = mx - mn || 1;
   const pts = vals.map((v, i) => [2 + i * (W_ - 4) / (vals.length - 1), H - 3 - (v - mn) / rg * (H - 6)]);
-  const up = vals[vals.length - 1] >= vals[0], good = up === goodUp, c = good ? 'var(--positive)' : 'var(--critical)';
+  const up = vals[vals.length - 1] >= vals[0], good = up === goodUp, c = good ? 'var(--positive)' : 'var(--warning)';
   const p = pts.map((q) => q.map((n) => n.toFixed(1)).join(',')).join(' '), [lx, ly] = pts[pts.length - 1];
   return `<span style="display:grid;justify-items:center;gap:1px;flex:none"><svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" aria-hidden="true"><polygon points="2,${H} ${p} ${lx.toFixed(1)},${H}" fill="${c}" opacity=".12"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.4" fill="${c}"/></svg>${delta ? `<span style="font-size:10.5px;font-weight:600;color:${c}">${up ? '▲' : '▼'} ${delta}</span>` : ''}</span>`;
 }
 
 // ---------- kartu dompet ----------
+// warna tulisan di kartu dompet: putih atau hitam, pilih yang kontrasnya paling aman di semua titik gradien (DS: teks 4.5:1)
+function inkOn(bg) {
+  // balikin [gradien, warna tulisan]. Warna brand dipertahanin, titik gradien yang kurang kontras digeser dikit (terang/gelap) sampai 4.5:1
+  const hx = bg.match(/#[0-9a-f]{6}/gi) || []; if (!hx.length) return [bg, '#fff', 'rgba(0,0,0,.18)'];
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+  const lum = (c) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const W = [255, 255, 255], K = [17, 17, 19];
+  const minC = (ink) => Math.min(...hx.map((h) => cr(rgb(h), ink)));
+  const ink = minC(W) >= minC(K) ? W : K, to = ink === W ? [0, 0, 0] : [255, 255, 255];
+  const fix = (h) => { let c = rgb(h); for (let t = 0; t < 40 && cr(c, ink) < 4.6; t++) c = c.map((v, k) => Math.round(v + (to[k] - v) * .04)); return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''); };
+  return [bg.replace(/#[0-9a-f]{6}/gi, fix), ink === W ? '#fff' : '#111113', ink === W ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.4)'];
+}
 function wcard(w, o = {}) {
   const h = o.h || 214, front = o.front !== false;
-  const [bg, mot] = w.custom ? [`linear-gradient(135deg,${w.c1} 0%,${w.c2} 100%)`, 'umum'] : (WC[w.brand] || ['linear-gradient(135deg,#4a4a52,#1f1f24)', 'umum']);
+  const [bg0, mot] = w.custom ? [`linear-gradient(135deg,${w.c1} 0%,${w.c2} 100%)`, 'umum'] : (WC[w.brand] || ['linear-gradient(135deg,#4a4a52,#1f1f24)', 'umum']);
+  const [bg, ink, chipBg] = inkOn(bg0);
   const pct = o.pct ?? '';
   const top = `<div style="position:relative;display:flex;align-items:center;gap:12px;padding:15px 16px 0">${logoInv(w, 38)}<div style="flex:1;min-width:0;display:grid"><b style="font-size:17px;line-height:22px">${esc(w.name)}</b><span style="font-size:12.5px;line-height:17px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.sub ?? w.sub ?? '')}</span></div><b class="num" style="font-size:18px;letter-spacing:-.01em;text-shadow:0 1px 3px rgba(0,0,0,.18)">${o.hide ? 'Rp•••••' : rp(w.bal)}</b></div>`;
   let bot = '';
@@ -177,18 +192,19 @@ function wcard(w, o = {}) {
     if (!w.custom && IMPRINT[w.brand]) { const [v, ww, y] = IMPRINT[w.brand]; mid += `<span aria-hidden="true" style="position:absolute;right:18px;top:${y}px;opacity:.92;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))">${lgsvg(v, ww)}</span>`; }
     if (w.custom) mid += `<span aria-hidden="true" style="position:absolute;right:16px;top:62px;font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em;opacity:.16">${esc(w.init)}</span>`;
     const orn = w.brand === 'kmt' ? ic('nfc', 22, 2, ' style="opacity:.85"') : '';
-    bot = `${mid}<div style="position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:8px"><span style="font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)">${w.custom ? 'Kartu buatanmu' : WTYPE[w.type] || ''}</span><span style="flex:1"></span>${orn}<span style="font-size:13px;font-weight:600;opacity:.92">${pct}</span></div>`;
+    bot = `${mid}<div style="position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:8px"><span style="font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:var(--radius-sm);background:${chipBg}">${w.custom ? 'Kartu buatanmu' : WTYPE[w.type] || ''}</span><span style="flex:1"></span>${orn}<span style="font-size:13px;font-weight:600;opacity:.92">${pct}</span></div>`;
   }
   const mt = o.overlap ? `margin-top:-${h - o.overlap}px;` : '';
   const tag = o.href ? 'a' : 'div';
-  return `<${tag}${o.href ? ` href="${o.href}"` : ''} aria-label="${esc(w.name)}, saldo ${rp(w.bal)}" style="display:block;position:relative;height:${h}px;${mt}border-radius:22px;overflow:hidden;color:#fff;text-decoration:none;background:${bg};box-shadow:0 -6px 18px rgba(0,0,0,.14),0 10px 24px rgba(0,0,0,.10)"><svg viewBox="0 0 358 214" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">${MOTIF[mot]()}</svg><span aria-hidden="true" style="position:absolute;inset:0;border-radius:inherit;background:linear-gradient(140deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,0) 38%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.4)"></span>${top}${bot}</${tag}>`;
+  return `<${tag}${o.href ? ` href="${o.href}"` : ''} aria-label="${esc(w.name)}, saldo ${rp(w.bal)}" style="display:block;position:relative;height:${h}px;${mt}border-radius:22px;overflow:hidden;color:${ink};text-decoration:none;background:${bg};box-shadow:0 -6px 18px rgba(0,0,0,.14),0 10px 24px rgba(0,0,0,.10)"><svg viewBox="0 0 358 214" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">${MOTIF[mot]()}</svg><span aria-hidden="true" style="position:absolute;inset:0;border-radius:inherit;background:linear-gradient(140deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,0) 38%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.4)"></span>${top}${bot}</${tag}>`;
 }
 
 // ---------- gaya biru gamager (Menu, Akun, Pro) ----------
 const NOISE = 'url(data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .42 0 0 0 -.1'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>").replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + ')';
-const BLUE = `${NOISE},radial-gradient(120% 70% at 100% 0%,rgba(var(--glow-rgb),.55),rgba(var(--glow-rgb),0) 60%),linear-gradient(180deg,var(--hero-hi) 0%,var(--hero) 52%,var(--hero-lo) 100%)`;
-const BLUE_CARD = `${NOISE},radial-gradient(90% 120% at 100% 0%,rgba(var(--glow-rgb),.6),rgba(var(--glow-rgb),0) 62%),linear-gradient(150deg,var(--hero-hi) 0%,var(--hero) 60%,var(--hero-lo) 100%)`;
-const GLASS = '--lq:1;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.9),inset -1px -1px 0 rgba(255,255,255,.36),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 10px 18px -12px rgba(255,255,255,.5),0 8px 18px -10px rgba(0,22,74,.45)';
+// hero DS: gradien dari hero-2 ke hero, ikut palet. Tanpa cahaya terang di belakang teks biar kontrasnya kejaga
+const BLUE = `${NOISE},linear-gradient(180deg,var(--hero-2) 0%,var(--hero) 60%)`;
+const BLUE_CARD = `${NOISE},linear-gradient(150deg,var(--hero-2) 0%,var(--hero) 62%)`;
+const GLASS = '--lq:1;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.9),inset -1px -1px 0 rgba(255,255,255,.36),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 10px 18px -12px rgba(255,255,255,.5),0 8px 18px -10px rgba(16,16,24,.45)';
 const orn = {
   dots: (pos, w = 240, h = 260, at = '100% 0%') => `<span aria-hidden="true" style="position:absolute;${pos};width:${w}px;height:${h}px;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 17px,rgba(255,255,255,.17) 17px 18px),repeating-linear-gradient(90deg,transparent 0 71px,rgba(255,255,255,.08) 71px 72px);-webkit-mask-image:radial-gradient(circle at ${at},#000 0%,transparent 70%);mask-image:radial-gradient(circle at ${at},#000 0%,transparent 70%)"></span>`,
   spark: (pos, s, col, op = 1) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" style="position:absolute;${pos};opacity:${op};pointer-events:none"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" style="fill:${col}"/></svg>`,
@@ -206,8 +222,8 @@ const proBadge = () => '<span class="badge pro">Pro</span>';
 function proCard(title, desc, o = {}) {
   return `<div class="card pro-card" style="display:grid;gap:10px;position:relative;overflow:hidden;background:${BLUE_CARD};color:var(--on-brand);box-shadow:0 12px 26px rgba(var(--hero-rgb),.22)">`
     + `${orn.dots('right:0;top:0', 180, 110)}<div class="row" style="gap:10px;position:relative;align-items:flex-start">${o.icon ? `<span style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;${GLASS}">${ic(o.icon, 19, 2)}</span>` : ''}`
-    + `<div style="flex:1;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:17px;line-height:22px;margin-top:6px">${title}</b><p style="font-size:14px;line-height:19px;color:rgba(var(--on-rgb),.85);margin-top:2px">${desc}</p></div></div>`
-    + `<div class="row" style="gap:10px;position:relative;flex-wrap:wrap"><a class="btn sm" href="${o.href || '#pro'}" style="background:#fff;color:var(--brand);min-height:38px">${o.cta || (trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari')}</a><span style="font-size:13px;color:rgba(var(--on-rgb),.8)">${rb(PRICE.bulan)} sebulan, atau ${rb(PRICE.tahun)} setahun</span></div></div>`;
+    + `<div style="flex:1;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:17px;line-height:22px;margin-top:6px">${title}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${desc}</p></div></div>`
+    + `<div class="row" style="gap:10px;position:relative;flex-wrap:wrap"><a class="btn sm" href="${o.href || '#pro'}" style="background:#fff;color:var(--brand-ink);min-height:38px">${o.cta || (trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari')}</a><span style="font-size:13px;color:var(--on-hero-2)">${rb(PRICE.bulan)} sebulan, atau ${rb(PRICE.tahun)} setahun</span></div></div>`;
 }
 // baris kecil buat item yang lewat batas Gratis
 const lockNote = (t = 'Baca-saja di paket gratis') => `<span class="badge" style="background:var(--fill);color:var(--ink-2)">${ic('lock', 12, 2.4)}${t}</span>`;

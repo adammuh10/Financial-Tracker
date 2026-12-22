@@ -1,16 +1,7 @@
-/* ===== Palet warna utama: biru gamagerplis (default), pink Blush, oranye, kuning Citrus =====
-   Dipilih user di Akun > Tampilan, bisa digabung sama mode terang/gelap.
-   Token: --brand isian tombol/kartu, --on-brand tulisan di atasnya, --brand-text tulisan/ikon di permukaan,
-   --brand-ink tulisan di atas putih, --brand-mark batang grafik. Pink & oranye pakai nada yang lebih tua biar
-   tulisan putih lolos 4,5:1. Citrus (D5D85D/DFDF75) terang banget, jadi tulisan di atasnya gelap. */
-:root{--on-rgb:255,255,255;--brand-ink:#0549ac;--brand-mark:var(--brand);--wall-l:url(wall-app.webp);--wall-d:url(wall-dark.webp);--wall-h:url(wall-hero.webp)}
-:root[data-pal="pink"]{--brand:#b1165b;--brand-pressed:#8b0f49;--brand-text:#b1165b;--brand-ink:#b1165b;--brand-tint:#ffeaee;--hero:#b1165b;--hero-hi:#d33068;--hero-lo:#940f52;--hero-rgb:177,22,91;--glow-rgb:254,189,199;--on-hero-2:#fddae1;--glass-tint:rgba(177,22,91,.88);--glass-lens:rgba(177,22,91,.10);--wall-l:url(wall-app-pink.webp);--wall-d:url(wall-dark-pink.webp);--wall-h:url(wall-hero-pink.webp)}
-:root[data-pal="pink"][data-theme="dark"]{--brand:#cb346c;--brand-pressed:#b1165b;--brand-text:#fb99b0;--brand-tint:#411522;--glass-tint:rgba(203,52,108,.92);--glass-lens:rgba(251,153,176,.20)}
-:root[data-pal="oranye"]{--brand:#b6420f;--brand-pressed:#922f0a;--brand-text:#b6420f;--brand-ink:#b6420f;--brand-tint:#ffeee2;--hero:#b6420f;--hero-hi:#c65508;--hero-lo:#9d300f;--hero-rgb:182,66,15;--glow-rgb:254,200,154;--on-hero-2:#fee2cc;--glass-tint:rgba(182,66,15,.88);--glass-lens:rgba(182,66,15,.10);--wall-l:url(wall-app-oranye.webp);--wall-d:url(wall-dark-oranye.webp);--wall-h:url(wall-hero-oranye.webp)}
-:root[data-pal="oranye"][data-theme="dark"]{--brand:#c94e0c;--brand-pressed:#b6420f;--brand-text:#f8aa6d;--brand-tint:#3e1b0b;--glass-tint:rgba(201,78,12,.92);--glass-lens:rgba(248,170,109,.20)}
-:root[data-pal="kuning"]{--brand:#d5d85d;--brand-pressed:#cacc4a;--brand-text:#565703;--brand-ink:#565703;--brand-mark:#8b8c15;--brand-tint:#f6f8da;--on-brand:#1a1b04;--on-rgb:26,27,4;--hero:#d5d85d;--hero-hi:#dfdf75;--hero-lo:#cacc4a;--hero-rgb:213,216,93;--glow-rgb:250,251,214;--on-hero-2:#3a3b06;--glass-tint:rgba(213,216,93,.92);--glass-lens:rgba(86,87,3,.12);--wall-l:url(wall-app-kuning.webp);--wall-d:url(wall-dark-kuning.webp);--wall-h:url(wall-hero-kuning.webp)}
-:root[data-pal="kuning"][data-theme="dark"]{--brand:#d5d85d;--brand-pressed:#cacc4a;--brand-text:#dfdf75;--brand-mark:#d5d85d;--brand-tint:#2a2b0a;--on-brand:#1a1b04;--glass-lens:rgba(223,223,117,.18)}
-/* Citrus: aksen blush/peach di atas latar citrus nggak kebaca, ganti ke hijau zaitun tua */
-:root[data-pal="kuning"] .ln-hero h1 em{background:linear-gradient(95deg,#3d5a00 0%,#565703 100%);-webkit-background-clip:text;background-clip:text}
-:root[data-pal="kuning"] .ln-num{background:linear-gradient(180deg,#6b6c08,#4a4b03);-webkit-background-clip:text;background-clip:text}
-:root[data-pal="kuning"] .ln-trust svg{color:#565703}
+/* ===== Palet warna utama (Gaboncosplis Design System) =====
+   Token warna dan pemetaan lima palet (Biru, Burgundy, Pink, Oranye, Citrus) ada di ds.css.
+   Dipilih user di Akun > Tampilan, bebas digabung sama mode Terang, Gelap, atau Ikut HP.
+   File ini cuma buat pengecualian kecil yang nggak bisa diatur lewat token. */
+
+/* Palet terang (Pink, Oranye, Citrus): hero-nya terang dan aksennya mirip warna hero, jadi garis bawah judul landing pakai on-hero-2 biar tetap keliatan */
+[data-pal="pink"] .ln-hero h1 em,[data-pal="oranye"] .ln-hero h1 em,[data-pal="citrus"] .ln-hero h1 em{text-decoration-color:var(--on-hero-2)}

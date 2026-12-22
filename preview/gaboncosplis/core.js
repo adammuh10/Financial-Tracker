@@ -418,4 +418,4 @@ function parseLine(text) {
 }
 
 // warna utama yang bisa dipilih user: [nama, warna bulatan di pemilih]
-const PALS = { biru: ['Biru', '#0549ac'], pink: ['Pink Blush', 'linear-gradient(135deg,#f6c9d3,#b1165b)'], oranye: ['Oranye', 'linear-gradient(135deg,#fec89a,#b6420f)'], kuning: ['Kuning Citrus', 'linear-gradient(135deg,#DFDF75,#D5D85D)'] };
+const PALS = { biru: ['Biru', '#0549ac', 'Tenang dan fokus. Warna bawaan.'], burgundy: ['Burgundy', '#4d1821', 'Kalem dan elegan.'], pink: ['Pink', '#f4c8ce', 'Lembut dan santai.'], oranye: ['Oranye', '#f77314', 'Hangat dan semangat.'], citrus: ['Citrus', '#d5d85d', 'Segar dan cerah.'] };

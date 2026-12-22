@@ -69,21 +69,21 @@ function sidebar() {
       h += `<a class="dk-nav${on === r ? ' on' : ''}" href="#${r}"${on === r ? ' aria-current="page"' : ''}>${ic(i, 19, 2)}${t}${n ? `<span class="n">${n}</span>` : ''}</a>`;
     }
   }
-  if (!isPro()) h += `<a class="dk-pro" href="#pro"><span class="row" style="gap:6px">${ic('sparkles', 16, 2)}<b style="font-size:14px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:17px">${trialOver() ? 'Masa coba udah habis. Datamu aman, yang lewat batas jadi baca-saja.' : 'Cek keputusan besar, target tanpa batas, aset, mode berdua.'}</p><span class="btn sm" style="background:#111113;color:#fff;justify-self:start;min-height:32px">${trialOver() ? 'Lanjut Pro' : 'Coba 7 hari'}</span></a>`;
+  if (!isPro()) h += `<a class="dk-pro" href="#pro"><span class="row" style="gap:6px">${ic('sparkles', 16, 2)}<b style="font-size:14px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:17px">${trialOver() ? 'Masa coba udah habis. Datamu aman, yang lewat batas jadi baca-saja.' : 'Cek keputusan besar, target tanpa batas, aset, mode berdua.'}</p><span class="btn sm" style="background:var(--brand);color:var(--on-brand);justify-self:start;min-height:32px">${trialOver() ? 'Lanjut Pro' : 'Coba 7 hari'}</span></a>`;
   h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><span class="dk-av">${esc(S.user.name[0] || '?')}</span><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${planName()}</p></div><a class="x" href="#akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
   return h;
 }
 const unread = () => reminders().filter((r) => !S.read.includes(r.id)).length;
 function topbar() {
   const T = new Date();
-  const dot = unread() ? '<span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--critical);box-shadow:0 0 0 2px var(--surface)"></span>' : '';
+  const dot = unread() ? '<span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--brand-mark);box-shadow:0 0 0 2px var(--surface)"></span>' : '';
   return `<div class="dk-top"><button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Ketik aja, misal "kopi 25rb gopay"</span><i class="kk" title="Pintasan">/</i></button>`
     + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a><a class="dk-av" href="#akun" aria-label="Akun">${esc(S.user.name[0] || '?')}</a></div></div>`;
 }
 function mhead() {
   const menu = ROUTE.name === 'menu';
   return `<header class="wh dk-mh"><a href="#beranda" class="wh-logo">${G(34)}<b>Gaboncosplis</b></a><div class="wh-r"><button type="button" class="btn p sm" data-act="catat" style="min-height:38px;padding:0 14px">${ic('plus', 16, 2.6)}Catat</button>`
-    + `<a class="wh-menu" href="#pengingat" aria-label="Pengingat" style="position:relative">${ic('bell', 21, 2)}${unread() ? '<span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--critical)"></span>' : ''}</a>`
+    + `<a class="wh-menu" href="#pengingat" aria-label="Pengingat" style="position:relative">${ic('bell', 21, 2)}${unread() ? '<span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--brand-mark)"></span>' : ''}</a>`
     + (menu ? `<a class="wh-menu" href="#beranda" aria-label="Tutup menu">${ic('x', 22, 2.2)}</a>` : `<a class="wh-menu" href="#menu" aria-label="Buka menu">${ic('menu', 22, 2.2)}</a>`) + '</div></header>';
 }
 
@@ -114,6 +114,7 @@ function render(keepScroll) {
   if (prev !== ROUTE.path) { UI = {}; keepScroll = false; }
   LIVE = {};
   document.documentElement.dataset.theme = S.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.theme;
+  if (S.pal === 'kuning') S.pal = 'citrus';
   document.documentElement.dataset.pal = PALS[S.pal] ? S.pal : 'biru'; // warna utama pilihan user (Akun > Tampilan)
   const fn = PAGES[ROUTE.name] || PAGES.notfound || PAGES.beranda;
   const y = window.scrollY;
@@ -150,7 +151,7 @@ function ctImpact(rows) {
   const out = [];
   if (spend) {
     const left = J.left - spend;
-    out.push(left >= 0 ? [ic('wallet', 15, 2), `Jatah hari ini tinggal <b style="color:var(--ink)">${rp(left)}</b>`] : [ic('triangle-alert', 15, 2, ' style="color:var(--critical)"'), `Lewat jatah hari ini <b class="out">${rp(-left)}</b>. Besok jatahnya nyesuaiin.`]);
+    out.push(left >= 0 ? [ic('wallet', 15, 2), `Jatah hari ini tinggal <b style="color:var(--ink)">${rp(left)}</b>`] : [ic('triangle-alert', 15, 2, ' style="color:var(--warning)"'), `Lewat jatah hari ini <b class="out">${rp(-left)}</b>. Besok jatahnya nyesuaiin.`]);
     const c = rows.find((r) => r.k === 'out' && !r.bill && S.budget[r.cat]);
     if (c) { const p = period(); const used = spentBy(p.start, p.next, (x) => isSpend(x) && x.cat === c.cat) + rows.filter((r) => r.k === 'out' && r.cat === c.cat).reduce((a, r) => a + r.a, 0); const sisa = S.budget[c.cat] - used; out.push([ic('chart-pie', 15, 2), sisa >= 0 ? `Budget ${CAT[c.cat][0].toLowerCase()} sisa ${rb(sisa)}` : `Budget ${CAT[c.cat][0].toLowerCase()} lewat ${rb(-sisa)}`]); }
   }
@@ -203,7 +204,7 @@ function cfForm() {
   const f = cfVals(), move = f.k === 'move';
   const wo = S.wallets.map((w) => [w.id, `${w.name} · ${rp(w.bal)}`]);
   const sel = (k, opts, cur, l) => `<label class="inp fsel-w">${selectBox(k, opts, cur, l, 'cfSet')}</label>`;
-  const kinds = [['out', '<span class="dot" style="--c:var(--critical)"></span>Uang keluar'], ['in', '<span class="dot" style="--c:var(--positive)"></span>Uang masuk'], ['move', ic('arrow-left-right', 14, 2) + 'Pindah saldo']]
+  const kinds = [['out', '<span class="dot" style="--c:var(--expense)"></span>Uang keluar'], ['in', '<span class="dot" style="--c:var(--income)"></span>Uang masuk'], ['move', ic('arrow-left-right', 14, 2) + 'Pindah saldo']]
     .map(([m, t]) => pill(t, f.k === m, 'cfKind', { m })).join('');
   return `<div class="row" style="gap:6px;padding:0 4px;flex-wrap:wrap">${kinds}</div>`
     + `<div style="display:grid;gap:14px;padding:14px 16px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)">`
@@ -233,7 +234,7 @@ function ctFoot() {
 }
 function ctModes() {
   const rows = ctRows(); const auto = rows[0] ? rows[0].k : 'out'; const cur = CT.mode || auto;
-  return [['out', '<span class="dot" style="--c:var(--critical)"></span>Uang keluar'], ['in', '<span class="dot" style="--c:var(--positive)"></span>Uang masuk'], ['move', ic('arrow-left-right', 14, 2) + 'Pindah saldo']]
+  return [['out', '<span class="dot" style="--c:var(--expense)"></span>Uang keluar'], ['in', '<span class="dot" style="--c:var(--income)"></span>Uang masuk'], ['move', ic('arrow-left-right', 14, 2) + 'Pindah saldo']]
     .map(([m, t]) => pill(t, cur === m, 'ctMode', { m })).join('');
 }
 function catatPop() {

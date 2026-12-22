@@ -141,10 +141,10 @@ PAGES.akun = () => {
   const jamOn = pf.jam !== false;
   const jamBelow = jamOn ? `<div class="row" style="gap:10px;flex-wrap:wrap"><label class="inp p5-inp" style="width:110px"><input class="fi num" inputmode="numeric" data-in="ak.jb" data-act="p5jamBulan" data-enter="p5blur" value="${esc(val('ak.jb', String(pf.jamBulan || 173)))}" aria-label="Jam kerja sebulan" maxlength="3"></label><span class="cap">jam kerja sebulan</span></div>`
     + `<p class="cap" style="margin-top:8px">Contoh: kopi Rp25.000 <b style="color:var(--ink)">${jamKerja(25000) || 'belum kebaca, isi pemasukan dulu'}</b>. Dihitung dari ${isVar() ? 'rata-rata pemasukan 3 bulan terakhir' : 'gaji sebulan'} dibagi jam kerja. 173 jam = 40 jam seminggu.</p>` : '';
-  // warna utama: radio bulatan warna, label tetap ditulis biar nggak cuma ngandelin warna
-  const pal = `<div class="p5-pal" role="radiogroup" aria-label="Warna utama">${Object.entries(PALS).map(([k, [t, c]]) => { const on = (S.pal || 'biru') === k; return `<button type="button" role="radio" aria-checked="${on}" class="p5-sw${on ? ' on' : ''}" data-act="palet" data-v="${k}"><i style="background:${c};color:${k === 'kuning' ? '#1a1b04' : '#fff'}">${on ? ic('check', 14, 3) : ''}</i><span>${t}</span></button>`; }).join('')}</div>`;
+  // warna utama (DS: radio group, bulatan warna + nama + satu baris deskripsi, nama selalu ditulis)
+  const pal = `<p class="cap p5-palsub">Ganti kapan aja. Angka dan isi kamu nggak berubah.</p><div class="p5-pal" role="radiogroup" aria-label="Warna utama">${Object.entries(PALS).map(([k, [t, c, d]]) => { const on = (S.pal || 'biru') === k; return `<button type="button" role="radio" aria-checked="${on}" aria-describedby="pal-d-${k}" class="p5-sw${on ? ' on' : ''}" data-act="palet" data-v="${k}"><i class="p5-dot" style="--sw:${c}" aria-hidden="true"></i><span class="p5-swt"><b>${t}</b><small id="pal-d-${k}">${d}</small></span><span class="p5-swc" aria-hidden="true">${on ? ic('check', 18, 2.6) : ''}</span></button>`; }).join('')}</div>`;
   const tampil = grp5('Tampilan & hitungan', lst(rowB5('sun-moon', '#6B7280', 'Tampilan', 'Terang, gelap, atau ngikutin HP', theme)
-    + rowB5('palette', 'var(--brand)', 'Warna utama', 'Tombol, kartu utama, sama latar ikut warna ini', pal)
+    + rowB5('palette', 'var(--brand)', 'Warna utama', 'Tombol, kartu utama, grafik, ilustrasi, sama latar ikut warna ini', pal)
     + rowB5('clock', '#B45309', 'Setara jam kerja', 'Nominal ditampilin juga dalam jam kerja', jamBelow, sw(jamOn, 'p5jamOn', 'Setara jam kerja'))));
 
   const kunci = grp5('Keamanan', lst(row5('fingerprint', 'var(--brand)', 'Masuk pakai passkey', S.security.passkey ? 'Nyala di perangkat ini. Nggak perlu password' : 'Pakai sidik jari, wajah, atau PIN HP. Nggak perlu inget password', sw(S.security.passkey, 'p5passkey', 'Masuk pakai passkey'))
@@ -160,7 +160,9 @@ PAGES.akun = () => {
     + `<div class="c7 p5-col">${o5(3, profil)}${o5(4, gajian)}${o5(5, peng)}${o5(6, tampil)}${o5(7, cats)}</div></div>`;
 };
 ACT.theme = (el) => { S.theme = el.dataset.v; save(); return 'render'; };
-ACT.palet = (el) => { S.pal = el.dataset.v; save(); toast(`Warna utama diganti ke ${PALS[S.pal][0]}`); return 'render'; };
+// ganti palet: warna crossfade 240ms (DS gerak: Ganti palet), tanpa reload
+const palAnim = () => { const h = document.documentElement; h.classList.add('gb-pal-anim'); clearTimeout(palAnim.t); palAnim.t = setTimeout(() => h.classList.remove('gb-pal-anim'), 320); };
+ACT.palet = (el) => { const lama = S.pal || 'biru'; if (el.dataset.v === lama) return; palAnim(); S.pal = el.dataset.v; save(); toast(`Warna utama diganti ke ${PALS[S.pal][0]}.`, () => { palAnim(); S.pal = lama; }, 'palette'); return 'render'; };
 ACT.payday = (el) => { S.user.payday = +el.value; save(); toast(`Gajian diubah ke tanggal ${el.value}. Jatahmu dihitung ulang`); return 'render'; };
 ACT.p5nop = () => {};
 ACT.p5prof = (el) => {
@@ -337,21 +339,21 @@ PAGES.pro = () => {
   const st = S.user.plan, pl = val('pro.p', S.user.cycle || 'y'), price = pl === 'y' ? PRICE.tahun : PRICE.bulan;
   const plan = (k, t, p, s, b = '') => { const on = pl === k; return `<button type="button" class="p5-plan${on ? ' on' : ''}" data-act="setr" data-k="pro.p" data-v="${k}" aria-pressed="${on}">`
     + (on ? '<span class="p5-rd on"><i></i></span>' : '<span class="p5-rd"></span>')
-    + `<div style="flex:1;text-align:left;min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><b style="font-size:16px">${t}</b>${b}</div><p style="font-size:13px;color:rgba(var(--on-rgb),.8)">${s}</p></div><b class="num" style="font-size:17px">${p}</b></button>`; };
+    + `<div style="flex:1;text-align:left;min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><b style="font-size:16px">${t}</b>${b}</div><p style="font-size:13px;color:var(--on-hero-2)">${s}</p></div><b class="num" style="font-size:17px">${p}</b></button>`; };
   const picker = plan('y', 'Tahunan', rp(PRICE.tahun), 'Sekitar Rp16.600 sebulan', '<span class="badge pro">Hemat 34%</span>') + plan('m', 'Bulanan', rp(PRICE.bulan), 'Bayar tiap bulan');
   const wbtn = (label, act) => btn(label, 'p', { act, style: 'background:#fff;color:var(--brand-ink)' });
-  const note = (t) => `<p style="font-size:13px;line-height:18px;color:rgba(var(--on-rgb),.82);text-align:center">${t}</p>`;
+  const note = (t) => `<p style="font-size:13px;line-height:18px;color:var(--on-hero-2);text-align:center">${t}</p>`;
   let panel;
   if (st === 'trial') {
     const n = trialLeft(), end = S.user.trialEnd || addD(today(), n);
-    panel = p5glass(`<div class="between"><b style="font-size:16px">Lagi masa coba Pro</b><span class="badge pro">Sisa ${n} hari</span></div><div class="p5-tbar"><i style="width:${Math.round((7 - Math.min(7, n)) / 7 * 100)}%"></i></div><p style="font-size:13px;line-height:18px;color:rgba(var(--on-rgb),.85)">Selesai ${dmy5(end)}. Kalau nggak lanjut, akunmu balik ke Gratis sendiri. Datamu tetap aman.</p>`)
+    panel = p5glass(`<div class="between"><b style="font-size:16px">Lagi masa coba Pro</b><span class="badge pro">Sisa ${n} hari</span></div><div class="p5-tbar"><i style="width:${Math.round((7 - Math.min(7, n)) / 7 * 100)}%"></i></div><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">Selesai ${dmy5(end)}. Kalau nggak lanjut, akunmu balik ke Gratis sendiri. Datamu tetap aman.</p>`)
       + picker + wbtn(`Lanjut Pro, ${rp(price)}`, 'p5buy') + note('Bayarnya lewat QRIS, e-wallet, atau virtual account.');
   } else if (st === 'pro') {
-    panel = p5glass(`<div class="row" style="gap:10px">${ic('badge-check', 24, 2)}<b style="font-size:18px">Kamu udah Pro</b></div><p style="font-size:14px;line-height:19px;color:rgba(var(--on-rgb),.88)">Paket ${S.user.cycle === 'm' ? 'bulanan' : 'tahunan'}, aktif sampai <b style="color:var(--on-brand)">${dmy5(S.user.proUntil || addM(today(), 12))}</b>. Kami ingetin H-3 sebelum habis, jadi kamu yang mutusin mau lanjut atau nggak.</p>`)
+    panel = p5glass(`<div class="row" style="gap:10px">${ic('badge-check', 24, 2)}<b style="font-size:18px">Kamu udah Pro</b></div><p style="font-size:14px;line-height:19px;color:var(--on-hero-2)">Paket ${S.user.cycle === 'm' ? 'bulanan' : 'tahunan'}, aktif sampai <b style="color:var(--on-brand)">${dmy5(S.user.proUntil || addM(today(), 12))}</b>. Kami ingetin H-3 sebelum habis, jadi kamu yang mutusin mau lanjut atau nggak.</p>`)
       + wbtn('Perpanjang sekarang', 'p5renew') + btn('Balik ke paket gratis (simulasi)', 's sm', { act: 'proOff', style: 'background:rgba(255,255,255,.16);color:var(--on-brand);justify-self:center' });
   } else if (st === 'habis') {
     const lk = [['dompet', 'dompet'], ['kewajiban', 'kewajiban'], ['target', 'target']].map(([k, t]) => [lockedIds(k).size, t]).filter(([n]) => n);
-    panel = p5glass(`<b style="font-size:16px">Masa coba udah habis</b><p style="font-size:14px;line-height:19px;color:rgba(var(--on-rgb),.88)">Datamu aman, yang lewat batas jadi baca-saja.</p>${lk.length || S.assets.length ? `<div class="p5-lk">${lk.map(([n, t]) => `<span style="${GLASS}">${ic('lock', 12, 2.4)}${n} ${t}</span>`).join('')}${S.assets.length ? `<span style="${GLASS}">${ic('lock', 12, 2.4)}Aset</span>` : ''}</div>` : ''}`)
+    panel = p5glass(`<b style="font-size:16px">Masa coba udah habis</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2)">Datamu aman, yang lewat batas jadi baca-saja.</p>${lk.length || S.assets.length ? `<div class="p5-lk">${lk.map(([n, t]) => `<span style="${GLASS}">${ic('lock', 12, 2.4)}${n} ${t}</span>`).join('')}${S.assets.length ? `<span style="${GLASS}">${ic('lock', 12, 2.4)}Aset</span>` : ''}</div>` : ''}`)
       + picker + wbtn(`Lanjut Pro, ${rp(price)}`, 'p5buy') + note('Begitu lanjut, semuanya kebuka lagi kayak semula.');
   } else {
     panel = picker + wbtn('Coba Pro 7 hari, tanpa kartu', 'proOn') + note('Abis 7 hari, kalau nggak lanjut, akunmu balik ke Gratis. Datamu tetap aman.');
@@ -359,7 +361,7 @@ PAGES.pro = () => {
   const feat = [['scale', 'Semua Cek keputusan besar', 'Nyicil, resign, pindah kos, nikah atau punya anak. Lengkap sama rinciannya'], ['credit-card', 'Biaya asli paylater & cicilan 0%', 'Skema checkout diubah jadi biaya per tahun'], ['calculator', 'Simulasi pelunasan', 'Kapan bebas cicilan kalau dilunasin lebih cepet'],
     ['target', 'Target tanpa batas', 'Plus tabungan musiman otomatis tiap gajian'], ['gem', 'Aset & kekayaan bersih', 'Tabungan, investasi, barang, dikurangi utang'], ['chart-line', 'Tren 12 bulan & PDF', 'Liat polanya setahun, unduh laporannya'],
     ['sliders-horizontal', 'Budget naik-turun', 'Buat freelancer, ngikutin bulan sepi sama ramai'], ['users', 'Mode berdua', 'Budget bareng pasangan, dompet pribadi tetap privat']];
-  const fl = `<div class="p5-feat">${feat.map(([i, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start"><span class="p5-ico" style="${GLASS}">${ic(i, 19, 2)}</span><div style="min-width:0"><b style="font-size:16px">${t}</b><p style="font-size:13px;line-height:18px;color:rgba(var(--on-rgb),.8)">${s}</p></div></div>`).join('')}</div>`;
+  const fl = `<div class="p5-feat">${feat.map(([i, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start"><span class="p5-ico" style="${GLASS}">${ic(i, 19, 2)}</span><div style="min-width:0"><b style="font-size:16px">${t}</b><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">${s}</p></div></div>`).join('')}</div>`;
   const ORN = orn.dots('right:0;top:20px', 300, 320) + orn.rings('right:-84px;top:236px', 236) + `<span class="only-l">${orn.coin('right:42px;top:58px', 64, -14) + orn.coin('right:126px;top:40px', 32, 12, true)}</span>`
     + `<span class="only-s">${orn.coin('right:20px;top:10px', 38, -14) + orn.coin('right:66px;top:14px', 22, 12, true)}</span>` + orn.spark('right:40px;top:160px', 18, BLUSH) + orn.spark('right:170px;top:92px', 11, CREAM, .85);
   const hTitle = st === 'pro' ? 'Makasih udah Pro.' : st === 'trial' ? 'Lagi nyobain Pro.' : 'Atur uang tanpa nebak-nebak.';
@@ -610,7 +612,7 @@ PAGES.langganan = () => {
     return hd + `<div class="g12">${card(`<div class="p5-empty">${stile('repeat', '#9C36B5', 56)}<b style="font-size:19px">Belum ada langganan yang kebaca</b><p class="cap">Catat pembayaran langganan pakai kategori Langganan, atau tambahin di Kewajiban. Begitu kebaca berulang tiap bulan, muncul di sini.</p>${btn('Tambah ke Kewajiban', 's sm', { href: '#kewajiban-tambah' })}</div>`, 'c7')}${how}</div>`;
   }
   const jk = jamKerja(yr);
-  const hero = p5blue(`<div class="p5-lh"><div style="display:grid;gap:6px;align-content:start;min-width:0"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Detektor langganan bocor</p><span class="badge" style="background:rgba(255,255,255,.2);color:var(--on-brand)">Gratis</span></div>`
+  const hero = p5blue(`<div class="p5-lh"><div style="display:grid;gap:6px;align-content:start;min-width:0"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Detektor langganan bocor</p><span class="badge" style="background:transparent;color:var(--on-hero);box-shadow:inset 0 0 0 1px var(--on-hero-2)">Gratis</span></div>`
     + `<p class="p5-big">Langgananmu ${rb(yr)} setahun</p><p class="p5-mute">${L.length} langganan, ${rp(mon)} sebulan.${jk ? ` Setara ${jk.replace('≈ ', '')}.` : ''}</p></div>`
     + `<div class="p5-lgo">${L.slice(0, 6).map((x) => `<span class="p5-lgo-i">${p5subLogo(x.name, 44, x.brand)}</span>`).join('')}</div></div>`
     + (off.length ? p5glass(`<div class="row" style="gap:10px">${ic('piggy-bank', 22, 2)}<p style="font-size:15px;line-height:20px;flex:1">Kalau ${off.length} yang nggak kepake distop, kamu hemat <b>${rp(hemat)}</b> setahun.</p></div>`) : p5glass(`<div class="row" style="gap:10px">${ic('hand-pointer', 20, 2)}<p style="font-size:14px;line-height:19px;flex:1">Masih kepake semua? Matiin yang udah jarang dipakai, nanti kebaca hematnya berapa.</p></div>`)),
@@ -684,12 +686,12 @@ function musimCard(cls = '') {
 function p5timeline(L, W_, H_ = 132, lanes = 3, labels = true) {
   const T = today(), start = new Date(T.getFullYear(), T.getMonth(), 1), end = addM(start, 13), span = diffD(end, start);
   const X = (d) => 14 + diffD(d, start) / span * (W_ - 28), ax = H_ - 28;
-  let s = `<line x1="14" x2="${W_ - 14}" y1="${ax}" y2="${ax}" stroke="rgba(var(--on-rgb),.35)" stroke-width="1.5"/>`;
-  for (let m = 0; m <= 12; m++) { const d = addM(start, m), x = X(d); s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${ax - 4}" y2="${ax + 4}" stroke="rgba(var(--on-rgb),.45)"/>`; if (labels || m % 2 === 0) s += `<text x="${(x + (W_ - 28) / 26).toFixed(1)}" y="${H_ - 8}" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.75)">${BLN[d.getMonth()]}</text>`; }
+  let s = `<line x1="14" x2="${W_ - 14}" y1="${ax}" y2="${ax}" stroke="var(--on-hero-2)" stroke-width="1.5"/>`;
+  for (let m = 0; m <= 12; m++) { const d = addM(start, m), x = X(d); s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${ax - 4}" y2="${ax + 4}" stroke="var(--on-hero-2)"/>`; if (labels || m % 2 === 0) s += `<text x="${(x + (W_ - 28) / 26).toFixed(1)}" y="${H_ - 8}" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.75)">${BLN[d.getMonth()]}</text>`; }
   const tx = X(T); s += `<circle cx="${tx.toFixed(1)}" cy="${ax}" r="5" fill="var(--on-brand)"/><text x="${tx.toFixed(1)}" y="${ax - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-brand)">Hari ini</text>`;
   L.filter((x) => x.d < end).forEach((x, i) => {
     const cx = X(x.d), cy = 18 + (i % lanes) * (lanes > 2 ? 24 : 30), r = 11, flip = cx > W_ - 70;
-    s += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${cy + r}" y2="${ax}" stroke="rgba(var(--on-rgb),.4)" stroke-dasharray="2 3"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${x.c}" stroke="#fff" stroke-width="2"/>`
+    s += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${cy + r}" y2="${ax}" stroke="var(--on-hero-2)" stroke-dasharray="2 3"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${x.c}" stroke="#fff" stroke-width="2"/>`
       + `<svg x="${(cx - 7).toFixed(1)}" y="${cy - 7}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[x.i] || ''}</svg>`
       + (labels ? `<text x="${(flip ? cx - r - 5 : cx + r + 5).toFixed(1)}" y="${cy + 4}" font-size="12" font-weight="600" fill="#fff"${flip ? ' text-anchor="end"' : ''}>${x.sh}</text>` : '');
   });

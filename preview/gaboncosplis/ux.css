@@ -13,7 +13,7 @@ a.more{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
 .back{min-height:44px}
 
 /* chip "lewat jatah" di hero: hangat, bukan merah */
-.badge.lw{background:#eac6b8;color:#111113;margin-right:4px;vertical-align:1px}
+.badge.lw{background:var(--warning-tint);color:var(--ink);margin-right:4px;vertical-align:1px}
 
 @media (max-width:900px){
   /* tombol kecil, chip, segmented: tampilan tetap ramping, area sentuhnya 44px */
@@ -33,18 +33,52 @@ a.more{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
 }
 
 /* mode gelap: kartu hangat (Pro, bebas cicilan, rapor) ikut gelap biar nggak silau, tulisannya terang */
-:root[data-theme="dark"] .dk-pro,:root[data-theme="dark"] .p6-bebas,:root[data-theme="dark"] #rapor{background:linear-gradient(160deg,#4a3128 0%,#2c2420 100%)!important;color:var(--ink)!important}
-:root[data-theme="dark"] .p5-strip{background:var(--cream);color:var(--ink)!important}
-:root[data-theme="dark"] .p5-gb{background:var(--blush);color:var(--ink)}
 
 /* mockup HP di landing itu foto produk: selalu tampil terang biar kebaca di mode gelap */
-.ln-scr,.ln-fl{--bg:#f2f2f6;--surface:#fff;--surface-2:#f7f7fa;--ink:#111113;--ink-2:#5c5c66;--ink-3:#6a6a73;--separator:#d9d9e0;--fill:rgba(118,118,128,.12);--brand-text:var(--hero);--brand-tint:var(--brand-tint);--critical:#c0352b;--positive:#1a7a3a;--positive-tint:#e6f4ea;--shadow-card:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);color:var(--ink)}
+.ln-scr,.ln-fl{--bg:#f2f2f6;--surface:#fff;--surface-2:#f7f7fa;--ink:#111113;--ink-2:#5c5c66;--ink-3:#6a6a73;--separator:#d9d9e0;--fill:rgba(118,118,128,.12);--brand-text:var(--brand-ink);--brand-tint:var(--brand-tint);--critical:#c0352b;--expense:#c0352b;--income:#1a7a3a;--positive:#1a7a3a;--positive-tint:#e6f4ea;--shadow-card:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);color:var(--ink)}
 
 :root[data-theme="dark"] .p6-bebas a.more{color:var(--brand-text)!important}
 
-/* pemilih warna utama (Akun > Tampilan): bulatan warna + nama, area sentuh 44px+ */
-.p5-pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
-.p5-sw{display:grid;grid-template-rows:30px auto;justify-items:center;align-content:start;gap:6px;min-height:84px;padding:12px 4px 10px;border:0;border-radius:14px;background:var(--surface-2);font:inherit;font-size:12.5px;line-height:15px;font-weight:600;color:var(--ink-2);cursor:pointer;text-align:center}
-.p5-sw i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 4px 10px -4px rgba(0,0,0,.4)}
-.p5-sw.on{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--brand-text)}
+/* pemilih warna utama (Akun > Tampilan), pola dari Gaboncosplis Design System:
+   daftar radio, bulatan warna + nama + deskripsi, yang kepilih dapet centang dan garis brand-text 2px */
+.p5-palsub{margin:6px 0 0}
+.p5-pal{display:grid;gap:6px;margin-top:10px}
+.p5-sw{display:grid;grid-template-columns:28px minmax(0,1fr) 20px;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border:0;border-radius:var(--radius-control);background:var(--surface-2);font:inherit;color:var(--ink);cursor:pointer;text-align:left;box-shadow:inset 0 0 0 1px var(--separator);transition:box-shadow var(--dur-cepat) var(--ease-smooth),background var(--dur-cepat) var(--ease-smooth)}
+.p5-sw.on{background:var(--brand-tint);box-shadow:inset 0 0 0 2px var(--brand-text)}
 .p5-sw:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px}
+.p5-dot{width:28px;height:28px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.p5-swt{display:grid;gap:1px;min-width:0}
+.p5-swt b{font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+.p5-swt small{font-size:13px;line-height:18px;color:var(--ink-2)}
+.p5-swc{color:var(--brand-text);display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){.p5-sw{transition:none}}
+
+/* ===== Bentuk kontrol (Gaboncosplis Design System) =====
+   Tombol, tombol ikon, chip, segmented, input, kolom cari: kotak dengan sudut kecil radius-control (8px), gaya tombol modern.
+   Badge dan label kecil: radius-sm. Bulat penuh cuma buat switch, track progress, avatar, titik status, dan bulatan warna. */
+.btn,.btn.sm,.dk .btn,.dk .btn.sm,.gb-btn,.au-g,.ln-btn-g,.ln-btn-w,.ln .btn,.wn-cta,.ln-p-a,.lp-p-a,.ln-ph-catat,.p5-mk,.ptoast-a,.ptoast button,
+.pill,.chip,.fpill,.ob-pill,.p5-cat,.ob-day,.kc,.gb-chip,.lgpick,
+.dk-ib,.wh-menu,.p5-ib,.swap,button.x,.gb-iconbtn,
+.dk-nav,.lgl-tabs a,.lgl-toc a,.lgl-other,
+.inp,label.inp,.srch,.dk-cmd,.ct-in,.gb-input{border-radius:var(--radius-control)!important}
+.seg2,.au-tabs,.ob-seg,.p5-seg4,.gb-seg,.ck-seg{border-radius:calc(var(--radius-control) + 2px)!important}
+.seg2>*,.au-tabs button,.ob-seg>*,.p5-seg4>*,.gb-seg button,.ck-seg>*{border-radius:calc(var(--radius-control) - 2px)!important}
+.badge,.p5-chip,.ln-kick,.ln-pill,.lp-tag,.nf-tag,.nys-tag,.ck-pill{border-radius:var(--radius-sm)!important}
+.ptoast,.gb-toast{border-radius:var(--radius-md)!important}
+
+/* ===== Gerak (Gaboncosplis DS, sistem gerak) =====
+   Tekan: mengecil ke .97, lepas mantul. Animasi hias jalan sekali pas kejadiannya, nggak nge-loop.
+   Ganti palet: semua warna crossfade 240ms, tanpa reload. Di reduced-motion semua langsung di posisi akhir. */
+.btn,.pill,.chip,.p5-sw,.dk-nav{transition:transform var(--dur-tap) var(--ease-bouncy),background-color var(--dur-cepat) var(--ease-snappy),color var(--dur-cepat) var(--ease-snappy)}
+.btn:active,.pill:active,.chip:active,.p5-sw:active{transform:scale(.97)}
+.cek-float,.cek-tw,.cek-scale svg,.cek-scale::before,.cek-scale::after,.nf-ring,.ck-core{animation-iteration-count:1!important}
+.cek-scale::before,.cek-scale::after{border-color:color-mix(in srgb,var(--brand-mark) 35%,transparent)!important}
+html.gb-pal-anim,html.gb-pal-anim *,html.gb-pal-anim *::before,html.gb-pal-anim *::after{transition:background-color var(--dur-dasar) var(--ease-smooth),color var(--dur-dasar) var(--ease-smooth),border-color var(--dur-dasar) var(--ease-smooth),fill var(--dur-dasar) var(--ease-smooth),stroke var(--dur-dasar) var(--ease-smooth),box-shadow var(--dur-dasar) var(--ease-smooth)!important}
+@media (prefers-reduced-motion:reduce){.btn:active,.pill:active,.chip:active,.p5-sw:active{transform:none}html.gb-pal-anim,html.gb-pal-anim *{transition:none!important}}
+
+/* ===== Target sentuh (Gaboncosplis DS aturan 8): semua yang bisa di-tap minimal 44px (token touch) =====
+   Varian kecil (.sm, pill, chip) tetap keliatan ringkas, tapi tinggi area tap-nya 44px. */
+.p5-seg4>*,.days>button,.btn.sm,.btn.g,.pill,.chip,.fpill,.ob-pill,.p5-cat,.gb-chip,.gb-seg button,.lgpick,select.fsel,.au-tabs button,.ck-seg>*,.ob-seg>*,.seg2>*,.ln-p-a,.lp-p-a,.wn-cta,.p5-mk,.ptoast-a{min-height:var(--touch)!important}
+.gb-toast button{height:auto;min-height:var(--touch)}
+button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!important;min-height:var(--touch)!important}
+.ck-lnk,.au-link,button.brand{min-height:var(--touch);display:inline-flex;align-items:center}

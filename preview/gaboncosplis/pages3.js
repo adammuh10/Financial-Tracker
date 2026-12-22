@@ -34,7 +34,7 @@ ACT.obDemo = (el) => { const who = el.dataset.who, th = S.theme, pl = S.pal; S =
 // ============ landing ============
 function lpBars(vals, hi, J, W_ = 230, H = 74, cols) {
   const n = vals.length, step = W_ / n, bw = step * .62, mx = Math.max(...vals, J || 0) * 1.08, Y = (v) => H - v / mx * H;
-  let s = vals.map((v, i) => `<rect x="${(i * step + (step - bw) / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - Y(v)).toFixed(1)}" rx="3" fill="${cols ? cols(v, i) : i === hi ? 'var(--brand-mark)' : v > J ? 'var(--critical)' : 'color-mix(in srgb,var(--ink-3) 45%,var(--surface))'}"/>`).join('');
+  let s = vals.map((v, i) => `<rect x="${(i * step + (step - bw) / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - Y(v)).toFixed(1)}" rx="3" fill="${cols ? cols(v, i) : i === hi ? 'var(--brand-mark)' : v > J ? 'var(--warning)' : 'var(--chart-muted)'}"/>`).join('');
   if (J) s += `<line x1="0" x2="${W_}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
   return `<svg viewBox="0 0 ${W_} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
 }
@@ -311,8 +311,7 @@ window.addEventListener('hashchange', () => setTimeout(lgSpy, 0));
 // ============ 404 ============
 PAGES.notfound = () => {
   const path = ROUTE.path || '';
-  return `<section class="nf card"><div class="nf-art" aria-hidden="true"><span class="nf-ring"></span><span class="nf-disc">${gmark('var(--brand)', 132, 'var(--brand-tint)', '30 40 190 180')}</span><span class="nf-tag num">404</span>`
-    + `${orn.spark('left:18px;top:34px', 16, '#eac6b8')}${orn.spark('right:22px;bottom:40px', 12, 'var(--brand)', .55)}${orn.spark('right:8px;top:70px', 9, '#eac6b8', .9)}</div>`
+  return `<section class="nf card">${illu('404-halaman-nggak-ketemu', 280)}`
     + `<div style="display:grid;gap:8px;justify-items:center"><h1 class="nf-h">Halaman ini nggak ketemu</h1><p class="sub">Linknya mungkin salah ketik, atau halamannya udah pindah. Tenang, jatahmu aman.</p></div>`
     + (path ? `<code class="nf-path">#${esc(path)}</code>` : '')
     + `<div class="nf-acts">${btn('Ke Beranda', 'p', { href: '#beranda', icon: 'house' })}${btn('Catat', 's', { act: 'catat', icon: 'pencil-line' })}</div>`
@@ -418,7 +417,7 @@ PAGES.mulai = (n) => {
         + '<p class="cap">Data contoh kesimpen di browser ini aja. Kapan pun bisa mulai dari nol lewat Akun.</p></div>'
       : btn('Liat pakai data contoh dulu', 's', { act: 'setr', data: { k: 'o.demo', v: '1' } });
     return wrap(`<div class="onb-hero"><span aria-hidden="true" class="onb-orn">${orn.dots('right:0;top:0', 260, 260) + orn.rings('right:-70px;top:-60px', 240) + orn.coin('right:26px;top:18px', 56, -14) + orn.coin('right:96px;top:30px', 30, 12, true) + orn.spark('left:52%;top:30px', 14, '#eac6b8') + orn.spark('right:150px;top:200px', 12, '#faf6ed', .8)}</span>`
-      + `<div style="position:relative;display:grid;gap:10px">${OB.name ? `<span class="ob-hai">Hai, ${esc(OB.name)}</span>` : G(52, '#fff', 'var(--brand)')}<h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;max-width:330px">Tiap hari tau aman jajan berapa.</h1><p style="font-size:16px;line-height:22px;color:rgba(var(--on-rgb),.85);max-width:340px">Catat cukup ngetik "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p></div></div>`
+      + `<div style="position:relative;display:grid;gap:10px">${OB.name ? `<span class="ob-hai">Hai, ${esc(OB.name)}</span>` : G(52, '#fff', 'var(--brand)')}<h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;max-width:330px">Tiap hari tau aman jajan berapa.</h1><p style="font-size:16px;line-height:22px;color:var(--on-hero-2);max-width:340px">Catat cukup ngetik "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p></div></div>`
       + `<div class="onb-body">${[['pencil-line', '#257de0', 'Nyatet sekalimat', 'Banyak sekaligus juga bisa, pisahin pakai koma'], ['lock', '#0B8A80', 'Kewajiban dikunci', 'Paylater, kos, kiriman ortu nggak ganggu jatah harian'], ['target', '#D9447E', 'Target kebaca', 'Tau sebulan perlu nyisihin berapa']].map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 40)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}`
       + `<div style="display:grid;gap:8px;margin-top:8px">${btn('Mulai, cuma 1 menit', 'p', { act: 'obGo', data: { n: 2 } })}${demo}</div>`
       + `<p class="cap" style="text-align:center">${OB.signed ? 'Jawabanmu bisa diubah kapan aja di Akun.' : 'Udah punya akun? <a class="brand" href="#masuk" data-act="auth" data-tab="masuk" style="font-weight:600">Masuk</a>'}</p></div>`);

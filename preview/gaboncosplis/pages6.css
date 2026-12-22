@@ -2,8 +2,8 @@
 .p6-col{display:flex;flex-direction:column;gap:20px;min-width:0}
 .p6-note{display:flex;align-items:center;gap:10px 14px;padding:12px 16px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow-card);flex-wrap:wrap}
 .p6-kwb{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
-.p6-bebas{position:relative;overflow:hidden;border-radius:18px;padding:18px;display:grid;gap:14px;align-content:start;background:linear-gradient(160deg,#eac6b8 0%,#faf6ed 58%,#f2e3d6 100%);color:#111113}
-.p6-bebas a{color:var(--hero)}
+.p6-bebas{position:relative;overflow:hidden;border-radius:18px;padding:18px;display:grid;gap:14px;align-content:start;background:var(--cream);color:var(--ink)}
+.p6-bebas a{color:var(--brand-text)}
 .p6-mini{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg);min-width:0}
 .p6-fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
 .p6-steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--bg)}

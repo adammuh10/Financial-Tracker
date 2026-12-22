@@ -44,7 +44,7 @@ PAGES.beranda = () => {
     + `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.22);padding-top:14px">${st(cap1(gjWord()), p.left === 1 ? 'besok' : p.left + ' hari lagi')}${st('Bisa dipakai', rb(J.free))}${st('Dikunci', rb(J.locked))}</div>`
     + `<a href="#ngitung" class="row more" style="gap:6px;font-weight:600;font-size:14px;color:var(--on-brand);position:relative;z-index:1;justify-self:start">${ic('info', 15, 2.2)}Gimana ngitungnya?</a></section>`;
   const ser = dailySeries(20), od = overDays(ser, J.daily);
-  const leg = `<div class="row cap" style="gap:6px 14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('color-mix(in srgb,var(--ink-3) 55%,var(--surface))')}Aman</span><span class="row" style="gap:6px">${sq('var(--critical)')}Lewat jatah</span><span class="row" style="gap:6px">${sq('var(--brand-mark)')}Hari ini</span><span class="row" style="gap:6px"><i style="width:16px;border-top:2px dashed var(--ink);display:inline-block"></i>Jatah harian</span></div>`;
+  const leg = `<div class="row cap" style="gap:6px 14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--chart-muted)')}Aman</span><span class="row" style="gap:6px">${sq('var(--warning)')}Lewat jatah</span><span class="row" style="gap:6px">${sq('var(--brand-mark)')}Hari ini</span><span class="row" style="gap:6px"><i style="width:16px;border-top:2px dashed var(--ink);display:inline-block"></i>Jatah harian</span></div>`;
   // tiap kartu dibikin lewat fungsi (c = lebar kolom), urutannya diatur berandaLayout() di pages6.js
   const chart = (c) => card(ct('20 hari terakhir', more('Laporan lengkap', '#laporan')) + `<div class="only-l fit">${daybars(ser, J.daily, 470, 230, 12).replace('<svg ', '<svg style="overflow:visible" ')}</div><div class="only-s fit">${daybars(ser, J.daily, 300, 190, 11).replace('<svg ', '<svg style="overflow:visible" ')}</div>` + leg
     + `<p class="cap">${od.safe} hari aman, ${od.n} hari lewat.${od.top.length ? ` Lewatnya paling sering hari ${od.top.join(' sama ')}.` : ''}</p>`, c);
@@ -71,7 +71,7 @@ PAGES.beranda = () => {
   let bud = '';
   for (const g of ['pokok', 'gaya', 'keluarga']) {
     const x = bg.g[g]; if (!x) continue; const [name, col] = GROUP[g]; const left = x.cap - x.used;
-    bud += `<div style="display:grid;gap:8px"><div class="between" style="flex-wrap:wrap;gap:2px 12px"><span class="row" style="gap:8px;min-width:0"><span class="dot" style="--c:${col};width:10px;height:10px;flex:none"></span><b style="font-size:15px;white-space:nowrap">${name}</b></span><span class="cap num" style="white-space:nowrap;margin-left:auto">${left >= 0 ? `<b style="color:var(--ink)">${rb(left)}</b> lagi dari ${rb(x.cap)}` : `<b class="out">lewat ${rb(-left)}</b> dari ${rb(x.cap)}`}</span></div>${pbar(x.used / x.cap, col)}</div>`;
+    bud += `<div style="display:grid;gap:8px"><div class="between" style="flex-wrap:wrap;gap:2px 12px"><span class="row" style="gap:8px;min-width:0"><span class="dot" style="--c:${col};width:10px;height:10px;flex:none"></span><b style="font-size:15px;white-space:nowrap">${name}</b></span><span class="cap num" style="white-space:nowrap;margin-left:auto">${left >= 0 ? `<b style="color:var(--ink)">${rb(left)}</b> lagi dari ${rb(x.cap)}` : `<b class="warn">lewat ${rb(-left)}</b> dari ${rb(x.cap)}`}</span></div>${pbar(x.used / x.cap, col)}</div>`;
   }
   const ov = bg.over[0], sp = bg.spare.find(([c]) => !ov || c !== ov[0]);
   const warn = ov && sp ? `<div class="row" style="gap:8px 10px;padding:10px 12px;border-radius:14px;background:var(--warning-tint);flex-wrap:wrap">${ic('triangle-alert', 18, 2, ' style="color:var(--warning);flex:none"')}<p style="font-size:14px;line-height:19px;flex:1 1 170px;min-width:0"><b>${CAT[ov[0]][0].split(' ')[0]} lewat ${rb(ov[1] - ov[2])}.</b> Ambil dari ${CAT[sp[0]][0].toLowerCase()}?</p><button type="button" class="btn s sm" style="background:var(--surface);margin-left:auto;flex:none" data-act="geserGo" data-from="${sp[0]}" data-to="${ov[0]}" data-a="${Math.ceil((ov[1] - ov[2]) / 5000) * 5000}">Geser</button></div>` : '';
@@ -95,8 +95,8 @@ PAGES.beranda = () => {
   const allP = txIn(p.start, p.next), incP = allP.filter((x) => x.k === 'in').reduce((a, x) => a + x.a, 0), outP = allP.filter((x) => x.k === 'out').reduce((a, x) => a + x.a, 0);
   const mx = Math.max(incP, outP, J.reserved, 1), avgD = Math.round(totCs / Math.max(1, p.day)), projD = avgD * p.len;
   const flow = (c) => card(ct('Periode ini', `<span class="cap">Hari ke-${p.day} dari ${p.len}</span>`)
-    + `<div style="display:grid;gap:14px">${hbar(itile('trending-up', '#2B8A3E', 32), 'Masuk', incP, mx, 'var(--positive)', rb(incP))}${hbar(itile('trending-down', '#e5484d', 32), 'Keluar', outP, mx, 'var(--critical)', rb(outP))}${hbar(itile('piggy-bank', '#D9447E', 32), 'Disisihin', J.reserved, mx, '#D9447E', rb(J.reserved))}</div>`
-    + `<div style="display:grid;gap:6px;border-top:1px solid var(--separator);padding-top:12px"><div class="between"><span class="cap">Rata-rata jajan sehari</span><b class="num${avgD > J.daily ? ' out' : ''}">${rp(avgD)}</b></div><div class="between"><span class="cap">Kalau terus gini, sampai ${gjWord()}</span><b class="num">${rb(projD)}</b></div></div>`, c);
+    + `<div style="display:grid;gap:14px">${hbar(itile('trending-up', '#2B8A3E', 32), 'Masuk', incP, mx, 'var(--chart-1)', rb(incP))}${hbar(itile('trending-down', '#e5484d', 32), 'Keluar', outP, mx, 'var(--chart-2)', rb(outP))}${hbar(itile('piggy-bank', '#D9447E', 32), 'Disisihin', J.reserved, mx, 'var(--chart-3)', rb(J.reserved))}</div>`
+    + `<div style="display:grid;gap:6px;border-top:1px solid var(--separator);padding-top:12px"><div class="between"><span class="cap">Rata-rata jajan sehari</span><b class="num${avgD > J.daily ? ' warn' : ''}">${rp(avgD)}</b></div><div class="between"><span class="cap">Kalau terus gini, sampai ${gjWord()}</span><b class="num">${rb(projD)}</b></div></div>`, c);
   return head(`Hai, ${esc(S.user.name)}`, `${HARI[T.getDay()]}, ${dm(T)} · ${gjLeft(p)}`, btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' }))
     + berandaLayout({ hero, chart, kw, kwb, hari, dom, week, cats, flow, budget, target });
 };
@@ -131,7 +131,7 @@ function txFilter() {
 }
 function txTable() {
   const { list } = txFilter(); const n = +val('t.n', 30);
-  if (!list.length) return `<div class="card" style="text-align:center;padding:32px"><p class="h3">Nggak ketemu</p><p class="cap" style="margin-top:4px">Coba kata lain, atau ganti filternya.</p></div>`;
+  if (!list.length) return `<div class="card" style="text-align:center;padding:24px 32px 32px">${illu('kosong-pencarian', 200)}<p class="h3">Nggak ketemu</p><p class="cap" style="margin-top:4px">Coba kata lain, atau ganti filternya.</p></div>`;
   const trs = list.slice(0, n).map((x) => { const w = W(x.w), t = W(x.to);
     return `<tr data-act="open" data-href="#transaksi-${x.id}" tabindex="0"><td><b style="font-weight:600">${dm(x.t)}</b><br><span class="cap">${hm(x.t)}</span></td><td><div class="cell">${txLead(x, 28)}<a href="#transaksi-${x.id}" style="font-weight:600">${esc(x.n)}</a></div></td>`
       + `<td class="hide-s"><span class="row" style="gap:8px"><span class="dot" style="--c:${CAT[x.cat]?.[2] || '#999'}"></span>${esc(CAT[x.cat]?.[0] || '')}</span></td>`
@@ -222,7 +222,7 @@ PAGES.dompet = () => {
 // form pindah saldo, dipakai di Dompet sama halaman Pindah
 function pside(lbl, key, cur, other) {
   const w = W(cur);
-  return `<label style="position:relative;display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--bg);cursor:pointer"><span class="lbl" style="margin:0">${lbl}</span>`
+  return `<label style="position:relative;display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface-2);cursor:pointer"><span class="lbl" style="margin:0">${lbl}</span>`
     + `<span class="row" style="gap:12px">${wlogo(cur, 40)}<span style="flex:1;display:grid"><b style="font-size:17px">${esc(w ? w.name : 'Pilih')}</b><span style="font-size:15px;font-weight:500">Saldo ${rp(w ? w.bal : 0)}</span></span>${ic('chevron-down', 20, 2, ' style="color:var(--ink-3)"')}</span>`
     + `<select class="cover" data-act="setr" data-k="${key}" aria-label="${lbl} dompet">${S.wallets.filter((x) => x.id !== other).map((x) => `<option value="${x.id}"${x.id === cur ? ' selected' : ''}>${esc(x.name)} · ${rp(x.bal)}</option>`).join('')}</select></label>`;
 }
@@ -236,7 +236,7 @@ function pindahLive() {
   if (!f || !t) return '';
   const after = (w, nb) => `<div class="row" style="gap:6px 10px;flex-wrap:wrap"><span class="row" style="gap:10px;flex:1 1 120px;min-width:0">${wlogo(w.id, 28)}<b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.name)}</b></span><span class="row" style="gap:6px;margin-left:auto;white-space:nowrap;flex:none"><span class="cap num">${rp(w.bal)}</span>${ic('arrow-right', 14, 2.2, ' style="color:var(--ink-3)"')}<b class="num">${rp(nb)}</b></span></div>`;
   const kurang = a + fee > f.bal;
-  return `<div style="display:grid;gap:10px;padding:12px 14px;border-radius:16px;background:var(--bg)"><p style="font-weight:600;font-size:15px">Setelah dipindah</p>${after(f, f.bal - a - fee)}${after(t, t.bal + a)}</div>`
+  return `<div style="display:grid;gap:10px;padding:12px 14px;border-radius:16px;background:var(--surface-2)"><p style="font-weight:600;font-size:15px">Setelah dipindah</p>${after(f, f.bal - a - fee)}${after(t, t.bal + a)}</div>`
     + (kurang ? `<p class="row cap out" style="gap:8px;font-weight:600">${ic('circle-alert', 16, 2)}Saldo ${esc(f.name)} nggak cukup. Kalau saldonya beda, sesuaiin dulu di dompetnya.</p>`
       : `<p class="row cap" style="gap:8px;align-items:flex-start">${ic('info', 16, 2)}<span>Jatah harianmu nggak berubah, uangnya cuma pindah tempat.${fee ? ` Admin ${rp(fee)} kecatat sebagai pengeluaran.` : ''}</span></p>`)
     + btn(a ? `Pindahin ${rp(a)}` : 'Pindahin', 'p', { act: 'pindah', disabled: !a || kurang });
@@ -298,7 +298,7 @@ PAGES.dompetTambah = () => {
   const grid = () => {
     const q = val('wt.q').toLowerCase().trim(), f = val('wt.f', '');
     const list = WBRANDS.filter(([k, n, t]) => (!q || n.toLowerCase().includes(q) || k.includes(q)) && (!f || t === f || (f === 'kartu' && (t === 'kartu' || t === 'tunai'))));
-    if (!list.length) return `<div class="card flat" style="background:var(--bg);text-align:center;display:grid;gap:8px;padding:20px"><b>"${esc(q)}" belum ada di daftar</b><p class="cap">Santai, bikin kartunya sendiri aja. Namanya, warnanya, bebas.</p><a class="btn p sm" href="#dompet-baru" style="justify-self:center">Bikin kartu sendiri</a></div>`;
+    if (!list.length) return `<div class="card flat" style="background:var(--surface-2);text-align:center;display:grid;gap:8px;padding:20px"><b>"${esc(q)}" belum ada di daftar</b><p class="cap">Santai, bikin kartunya sendiri aja. Namanya, warnanya, bebas.</p><a class="btn p sm" href="#dompet-baru" style="justify-self:center">Bikin kartu sendiri</a></div>`;
     return `<div class="logo-grid">${list.map(([k, n]) => { const has = S.wallets.some((w) => w.brand === k && !w.custom), on = val('wt.sel') === k;
       return `<button type="button" class="lgpick${on ? ' on' : ''}" data-act="wtSel" data-k="${k}" aria-pressed="${on}"><span style="position:relative">${logo(k, 52, 16)}${has ? `<span class="tick">${ic('check', 11, 3.2)}</span>` : ''}</span><span class="tiny" style="color:var(--ink);font-weight:600">${n}</span></button>`; }).join('')}</div>`;
   };
@@ -312,14 +312,14 @@ PAGES.dompetTambah = () => {
   };
   void f; void sel;
   return head('Tambah dompet', 'Bank, e-wallet, kartu, atau tunai', '', ['Dompet', '#dompet'])
-    + `<div class="g12"><div class="c7" style="display:grid;gap:20px">` + card(`<label class="srch" style="background:var(--bg)">${ic('search', 17, 2)}<input class="fi" data-in="wt.q" value="${esc(val('wt.q'))}" placeholder="Cari bank atau e-wallet" aria-label="Cari dompet" style="font-size:16px"></label>`
+    + `<div class="g12"><div class="c7" style="display:grid;gap:20px">` + card(`<label class="srch" style="background:var(--surface-2)">${ic('search', 17, 2)}<input class="fi" data-in="wt.q" value="${esc(val('wt.q'))}" placeholder="Cari bank atau e-wallet" aria-label="Cari dompet" style="font-size:16px"></label>`
       + `<div style="display:flex;gap:6px;flex-wrap:wrap">${[['', 'Semua'], ['bank', 'Bank'], ['ewallet', 'E-wallet'], ['kartu', 'Kartu & tunai']].map(([v, t]) => pill(t, val('wt.f', '') === v, 'setr', { k: 'wt.f', v })).join('')}</div>`
       + `<p class="lbl" style="margin:4px 0 0">Paling banyak dipakai</p>` + live('wtg', grid)
       + `<p class="cap">Nggak ada di daftar? <a class="brand" href="#dompet-baru" style="font-weight:600">Bikin kartu sendiri</a>, namanya bebas dan saldonya tetap kehitung ke jatahmu.</p>`)
     + `<a class="card" href="#dompet-baru" style="display:flex;align-items:center;gap:14px">${ccardMini()}<div style="flex:1"><b style="font-size:16px">Bank kamu nggak ada di sini?</b><p class="cap">Bikin kartu sendiri. Namanya, jenisnya, warnanya kamu yang atur.</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a></div>`
     + `<div class="c5">${card(live('wtr', right, 'div', ' style="display:grid;gap:14px"'))}</div></div>`;
 };
-const ccardMini = () => `<span style="width:64px;height:42px;border-radius:9px;flex:none;position:relative;overflow:hidden;background:linear-gradient(135deg,#8a6cf0,#6a4ce2);box-shadow:0 4px 10px rgba(106,76,226,.3)"><svg viewBox="0 0 358 214" preserveAspectRatio="xMaxYMid slice" style="position:absolute;inset:0;width:100%;height:100%">${MOTIF.umum()}</svg><span style="position:absolute;left:7px;top:6px;color:#fff;font-weight:800;font-size:11px">AB</span></span>`;
+const ccardMini = () => `<span aria-hidden="true" style="width:64px;height:42px;border-radius:9px;flex:none;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--hero-2),var(--hero));box-shadow:0 4px 10px rgba(var(--hero-rgb),.3)"><svg viewBox="0 0 358 214" preserveAspectRatio="xMaxYMid slice" style="position:absolute;inset:0;width:100%;height:100%">${MOTIF.umum()}</svg><span style="position:absolute;left:7px;top:6px;color:var(--on-hero);font-weight:800;font-size:11px">AB</span></span>`;
 ACT.wtSel = (el) => { UI['wt.sel'] = el.dataset.k; refreshLive(); };
 ACT.wtAdd = () => {
   if (!canAdd('dompet')) return 'render';
@@ -394,7 +394,7 @@ function kdetail(b) {
   const paidBox = pn.length ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:14px;background:var(--positive-tint);align-items:flex-start">${ic('circle-check', 18, 2.2, ' style="color:var(--positive);flex:none"')}<span style="font-size:14px;line-height:19px"><b>Udah dibayar bulan ini${pn.length > 1 ? `, ${pn.length} kali` : ''}.</b> Terakhir ${dm(pn[0].t)}. ${b.done ? '' : `Berikutnya ${dm(b.next)}.`}${pn.length > 1 ? ' Salah pencet? Buka pembayarannya di Riwayat, terus hapus.' : ''}</span></div>` : '';
   const wid = val('k.w', b.w && W(b.w) ? b.w : S.wallets[0].id), w = W(wid);
   if (b.vary && UI['k.a'] == null) UI['k.a'] = String(b.amt);
-  const paysel = `<label class="row" style="position:relative;gap:12px;padding:10px 12px;border-radius:14px;background:var(--bg);cursor:pointer"><span class="cap">Bayar pakai</span><span class="row" style="gap:8px;flex:1">${wlogo(wid, 28)}<b>${esc(w.name)}</b><span class="cap num">saldo ${rp(w.bal)}</span></span>${ic('chevron-down', 18, 2, ' style="color:var(--ink-3)"')}<select class="cover" data-act="setr" data-k="k.w" aria-label="Bayar pakai dompet">${S.wallets.map((x) => `<option value="${x.id}"${x.id === wid ? ' selected' : ''}>${esc(x.name)} · ${rp(x.bal)}</option>`).join('')}</select></label>`;
+  const paysel = `<label class="row" style="position:relative;gap:12px;padding:10px 12px;border-radius:14px;background:var(--surface-2);cursor:pointer"><span class="cap">Bayar pakai</span><span class="row" style="gap:8px;flex:1">${wlogo(wid, 28)}<b>${esc(w.name)}</b><span class="cap num">saldo ${rp(w.bal)}</span></span>${ic('chevron-down', 18, 2, ' style="color:var(--ink-3)"')}<select class="cover" data-act="setr" data-k="k.w" aria-label="Bayar pakai dompet">${S.wallets.map((x) => `<option value="${x.id}"${x.id === wid ? ' selected' : ''}>${esc(x.name)} · ${rp(x.bal)}</option>`).join('')}</select></label>`;
   return card(`<div class="row" style="gap:14px">${billLogo(b, 56)}<div style="flex:1"><p class="h2">${esc(b.name)}</p><p class="sub">${esc(b.note || '')}${b.total ? ` · ${b.total} bulan` : ''}</p></div>${lk ? lockNote('Baca-saja') : btn('Ubah', 's sm', { icon: 'pencil', is: 15, act: 'setr', data: { k: 'k.edit', v: '1' } })}</div>`
     + `<div class="between" style="align-items:flex-end;flex-wrap:wrap"><p class="num" style="font-weight:700;font-size:36px;line-height:42px;letter-spacing:-.03em">${b.vary ? '±' : ''}${rp(b.amt)}<span class="sub" style="font-weight:500">/bulan${b.vary ? ', kira-kira' : ''}</span></p>`
     + (b.done ? badge('Lunas', 'ok', 'check') : badge(`Jatuh tempo ${k === 0 ? 'hari ini, ' : k === 1 ? 'besok, ' : k > 1 && k < 7 ? HARI[new Date(b.next).getDay()] + ', ' : ''}${dm(b.next)}`, k <= 1 ? 'w' : 'n', 'clock')) + '</div>'
@@ -431,7 +431,7 @@ const KPOP = { paylater: [['shopee', 'SPayLater'], ['kredivo', 'Kredivo'], ['gop
 PAGES.kewajibanTambah = () => {
   if (!canAdd('kewajiban')) return kwLimitPage(); // batas paket Gratis, ada di pages6.js
   const t = val('kt.t', 'langganan'), ty = KTYPES.find((x) => x[0] === t), cic = t === 'paylater' || t === 'cicilan';
-  const tiles = `<div class="grid4" style="gap:8px">${KTYPES.map(([k, i, n]) => `<button type="button" class="kc kt${t === k ? ' on' : ''}" data-act="ktType" data-v="${k}" aria-pressed="${t === k}" style="flex-direction:column;gap:6px;min-height:84px;justify-content:center;background:var(--bg);text-align:center">${itile(i, t === k ? '#257de0' : '#6B7280', 36)}<b style="font-size:13px">${n}</b></button>`).join('')}</div>`;
+  const tiles = `<div class="grid4" style="gap:8px">${KTYPES.map(([k, i, n]) => `<button type="button" class="kc kt${t === k ? ' on' : ''}" data-act="ktType" data-v="${k}" aria-pressed="${t === k}" style="flex-direction:column;gap:6px;min-height:84px;justify-content:center;background:var(--surface-2);text-align:center">${itile(i, t === k ? '#257de0' : '#6B7280', 36)}<b style="font-size:13px">${n}</b></button>`).join('')}</div>`;
   const pop = KPOP[t] ? fld('Yang sering', `<div style="display:flex;gap:14px;flex-wrap:wrap">${KPOP[t].map(([k, n]) => `<button type="button" class="lgpick${val('kt.b') === k ? ' on' : ''}" data-act="ktBrand" data-b="${k}" data-n="${esc(n)}" style="width:auto">${logo(k, 48, 14)}<span class="tiny" style="color:var(--ink);font-weight:600">${n}</span></button>`).join('')}</div><p class="cap">Nggak ada di sini? Tulis aja namanya di kolom Namanya, tetep kesimpen dan kehitung.</p>`) : '';
   const day = val('kt.d', String(new Date().getDate()));
   const vary = val('kt.v', t === 'tagihan' ? '1' : '') === '1';
