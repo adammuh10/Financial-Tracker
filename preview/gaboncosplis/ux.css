@@ -1,0 +1,50 @@
+/* ===== UX pass: aturan yang berlaku buat semua layar =====
+   1. Teks lolos kontras WCAG AA (4,5:1), terang maupun gelap.
+   2. Target sentuh di HP minimal 44px (patokan Apple), area klik dilebarin tanpa ngubah tampilan.
+   3. Link di dalam kalimat dikasih garis bawah, nggak cuma beda warna.
+   4. Nggak menghakimi: lewat jatah pakai warna hangat, bukan merah marah (prinsip IA no. 6).
+   5. Mode gelap: kartu hangat ikut gelap, tulisannya tetap kebaca. */
+
+/* link di dalam kalimat */
+p a:not(.btn):not(.pill):not(.more),li a.brand,label a,.ln-q a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+
+/* link berdiri sendiri (Semua, Laporan lengkap, Gimana ngitungnya?): area kliknya 44px, letaknya nggak geser */
+a.more{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
+.back{min-height:44px}
+
+/* chip "lewat jatah" di hero: hangat, bukan merah */
+.badge.lw{background:#eac6b8;color:#111113;margin-right:4px;vertical-align:1px}
+
+@media (max-width:900px){
+  /* tombol kecil, chip, segmented: tampilan tetap ramping, area sentuhnya 44px */
+  .btn.sm,.dk .btn.sm{min-height:40px}
+  .pill{min-height:38px}
+  .fpill{min-height:44px}
+  .btn.sm,button.pill,a.pill{position:relative}
+  .btn.sm::after,button.pill::after,a.pill::after{content:"";position:absolute;inset:-3px -2px}
+  .seg2>*,.au-tabs button{min-height:42px}
+  .wh-menu,.wh-r .wh-menu{width:44px;height:44px}
+  button.x,.wn-links a{position:relative}
+  button.x::after,.wn-links a::after{content:"";position:absolute;inset:-5px}
+  .gb-seg button,.p5-cat,.lgl-tabs a,.lgl-toc a{min-height:44px}
+  .lgl-tabs a{display:inline-flex;align-items:center}
+  /* link di footer dan nama transaksi di tabel: area sentuh 44px, jarak antar baris tetap */
+  .wf-col a,.wf-bot a,.tbl td a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0}
+}
+
+/* mode gelap: kartu hangat (Pro, bebas cicilan, rapor) ikut gelap biar nggak silau, tulisannya terang */
+:root[data-theme="dark"] .dk-pro,:root[data-theme="dark"] .p6-bebas,:root[data-theme="dark"] #rapor{background:linear-gradient(160deg,#4a3128 0%,#2c2420 100%)!important;color:var(--ink)!important}
+:root[data-theme="dark"] .p5-strip{background:var(--cream);color:var(--ink)!important}
+:root[data-theme="dark"] .p5-gb{background:var(--blush);color:var(--ink)}
+
+/* mockup HP di landing itu foto produk: selalu tampil terang biar kebaca di mode gelap */
+.ln-scr,.ln-fl{--bg:#f2f2f6;--surface:#fff;--surface-2:#f7f7fa;--ink:#111113;--ink-2:#5c5c66;--ink-3:#6a6a73;--separator:#d9d9e0;--fill:rgba(118,118,128,.12);--brand-text:var(--hero);--brand-tint:var(--brand-tint);--critical:#c0352b;--positive:#1a7a3a;--positive-tint:#e6f4ea;--shadow-card:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);color:var(--ink)}
+
+:root[data-theme="dark"] .p6-bebas a.more{color:var(--brand-text)!important}
+
+/* pemilih warna utama (Akun > Tampilan): bulatan warna + nama, area sentuh 44px+ */
+.p5-pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.p5-sw{display:grid;grid-template-rows:30px auto;justify-items:center;align-content:start;gap:6px;min-height:84px;padding:12px 4px 10px;border:0;border-radius:14px;background:var(--surface-2);font:inherit;font-size:12.5px;line-height:15px;font-weight:600;color:var(--ink-2);cursor:pointer;text-align:center}
+.p5-sw i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 4px 10px -4px rgba(0,0,0,.4)}
+.p5-sw.on{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--brand-text)}
+.p5-sw:focus-visible{outline:2px solid var(--brand-text);outline-offset:2px}

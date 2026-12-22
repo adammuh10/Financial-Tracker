@@ -75,7 +75,7 @@ function sample(who = 'raka') {
   const ps0 = PERSONA[who] || PERSONA.raka, T = today(), P = ps0.P;
   const at = (daysAgo, t) => { const [h, m] = t.split('.').map(Number); const d = addD(T, -daysAgo); d.setHours(h, m); return iso(d); };
   const s = {
-    v: 1, onboarded: false, theme: 'light', persona: who,
+    v: 1, onboarded: false, theme: 'light', pal: 'biru', persona: who,
     situasi: { raka: 'paylater', dinda: 'ortu', sekar: 'sendiri', fajar: 'nikah' }[who] || 'sendiri',
     profile: { ...ps0.profile, jam: true, jamBulan: 173 },
     user: { name: ps0.name, email: ps0.email, payday: P, income: ps0.income, low: ps0.low || 0, high: ps0.high || 0, plan: 'gratis', variable: !!ps0.variable },
@@ -416,3 +416,6 @@ function parseOne(src, ctx = {}) {
 function parseLine(text) {
   return text.split(/[;\n]|,(?!\d)|\s+dan\s+(?=\D*\d)/i).map((x) => x.trim()).filter(Boolean).map((x) => parseOne(x)).filter((x) => x.src);
 }
+
+// warna utama yang bisa dipilih user: [nama, warna bulatan di pemilih]
+const PALS = { biru: ['Biru', '#0549ac'], pink: ['Pink Blush', 'linear-gradient(135deg,#f6c9d3,#b1165b)'], oranye: ['Oranye', 'linear-gradient(135deg,#fec89a,#b6420f)'], kuning: ['Kuning Citrus', 'linear-gradient(135deg,#DFDF75,#D5D85D)'] };

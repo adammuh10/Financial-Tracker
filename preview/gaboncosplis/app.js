@@ -114,6 +114,7 @@ function render(keepScroll) {
   if (prev !== ROUTE.path) { UI = {}; keepScroll = false; }
   LIVE = {};
   document.documentElement.dataset.theme = S.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.theme;
+  document.documentElement.dataset.pal = PALS[S.pal] ? S.pal : 'biru'; // warna utama pilihan user (Akun > Tampilan)
   const fn = PAGES[ROUTE.name] || PAGES.notfound || PAGES.beranda;
   const y = window.scrollY;
   const body = fn(...ROUTE.p);

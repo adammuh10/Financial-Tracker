@@ -206,7 +206,7 @@ function ckbHero() {
   return `<div class="cek-hero" style="--c:${col};--c2:${shade(col, .62)}">` + orn.dots('right:0;top:0', 220, 180) + orn.rings('right:-60px;top:-64px', 210, .22)
     + `<span class="cek-tw">${orn.spark('right:136px;top:24px', 13, '#fff', .9)}</span><span class="cek-tw">${orn.spark('right:14px;top:124px', 10, '#fff', .8)}</span>`
     + `<span class="cek-float" aria-hidden="true">${ic(icn, 50, 1.7)}</span>`
-    + `<span class="badge" style="justify-self:start;position:relative;background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)">${ic(icn, 12, 2.4)}${esc(CAT[c][0])}</span><b class="cek-nm">${esc(nm)}</b><span class="num cek-pr">${price ? rp(price) : 'Rp...'}</span></div>`;
+    + `<span class="badge" style="justify-self:start;position:relative;background:rgba(255,255,255,.2);color:var(--on-brand);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)">${ic(icn, 12, 2.4)}${esc(CAT[c][0])}</span><b class="cek-nm">${esc(nm)}</b><span class="num cek-pr">${price ? rp(price) : 'Rp...'}</span></div>`;
 }
 // kartu "Biaya asli": isiannya di luar bagian live biar fokus ketikan nggak ilang
 function ckbSchemeCard() {
@@ -226,7 +226,7 @@ function ckbSchemeRes() {
   const hl = X.extra <= 0 ? 'Beneran nggak ada biaya tambahan.' : X.zero ? `Cicilan 0%, tapi totalnya nambah ${rb(X.extra)}. Setara bunga ${yr} setahun.` : `Totalnya nambah ${rb(X.extra)}, setara bunga ${yr} setahun.`;
   const w1 = Math.min(price, X.total) / Math.max(1, X.total) * 100;
   return `<div class="ck-ba"><p class="ck-bah">${hl}</p><div class="st3">${stat('Total yang dibayar', rp(X.total), `${X.n}x ${rb(X.monthly)}${X.once ? ` + ${rb(X.once)} di awal` : ''}`)}${stat('Biaya tambahan', X.extra > 0 ? '+' + rb(X.extra) : 'Rp0', jk || 'di luar harga barang', X.extra > 0 ? 'out' : '')}${stat('Setara bunga', yr, 'setahun')}</div>`
-    + `<div class="ck-cbt" style="height:12px" aria-hidden="true"><i style="width:${w1.toFixed(1)}%;background:var(--brand)"></i><i style="flex:1;background:var(--critical)"></i></div><div class="row cap" style="gap:14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--brand)')}Harga barang ${rb(price)}</span><span class="row" style="gap:6px">${sq('var(--critical)')}Biaya tambahan</span></div>`
+    + `<div class="ck-cbt" style="height:12px" aria-hidden="true"><i style="width:${w1.toFixed(1)}%;background:var(--brand)"></i><i style="flex:1;background:var(--critical)"></i></div><div class="row cap" style="gap:14px;flex-wrap:wrap"><span class="row" style="gap:6px">${sq('var(--brand-mark)')}Harga barang ${rb(price)}</span><span class="row" style="gap:6px">${sq('var(--critical)')}Biaya tambahan</span></div>`
     + `<p class="cap ck-how">${ic('calculator', 14, 2)}<span>${X.src === 'est' ? 'Cicilannya masih kira-kira, isi angka dari checkout biar pas. ' : ''}Cara ngitung: hari ini kamu dapet barang seharga ${rb(price)}, biaya sekali bayar dianggap lunas pas checkout, cicilan mulai bulan depan. Dari arus uang itu dicari bunga per bulannya (IRR), terus disetahunin: (1 + bunga sebulan) pangkat 12, dikurang 1.</span></p></div>`;
 }
 function ckbFoot() {

@@ -29,12 +29,12 @@ ACT.lpTo = (el) => {
 };
 ACT.auth = (el) => { AUTH_TAB = el.dataset.tab === 'masuk' ? 'masuk' : 'daftar'; if (ROUTE.name === 'masuk') { delete UI['m.err']; delete UI['m.msg']; return 'render'; } go('masuk'); };
 // data contoh: dipakai di landing sama langkah 1 onboarding
-ACT.obDemo = (el) => { const who = el.dataset.who, th = S.theme; S = sample(who); S.onboarded = true; S.theme = th; save(); go('beranda'); toast(`Ini data contoh punya ${PERSONA[who].name}. Coba catat sesuatu`); };
+ACT.obDemo = (el) => { const who = el.dataset.who, th = S.theme, pl = S.pal; S = sample(who); S.onboarded = true; S.theme = th; S.pal = pl; save(); go('beranda'); toast(`Ini data contoh punya ${PERSONA[who].name}. Coba catat sesuatu`); };
 
 // ============ landing ============
 function lpBars(vals, hi, J, W_ = 230, H = 74, cols) {
   const n = vals.length, step = W_ / n, bw = step * .62, mx = Math.max(...vals, J || 0) * 1.08, Y = (v) => H - v / mx * H;
-  let s = vals.map((v, i) => `<rect x="${(i * step + (step - bw) / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - Y(v)).toFixed(1)}" rx="3" fill="${cols ? cols(v, i) : i === hi ? 'var(--brand)' : v > J ? 'var(--critical)' : 'color-mix(in srgb,var(--ink-3) 45%,var(--surface))'}"/>`).join('');
+  let s = vals.map((v, i) => `<rect x="${(i * step + (step - bw) / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - Y(v)).toFixed(1)}" rx="3" fill="${cols ? cols(v, i) : i === hi ? 'var(--brand-mark)' : v > J ? 'var(--critical)' : 'color-mix(in srgb,var(--ink-3) 45%,var(--surface))'}"/>`).join('');
   if (J) s += `<line x1="0" x2="${W_}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
   return `<svg viewBox="0 0 ${W_} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
 }
@@ -98,7 +98,7 @@ PAGES.landing = () => {
     + `<div class="ln-stage">${lnPhone()}`
     + fl('ln-f1', `<div class="lp-type">${ic('pencil-line', 15, 2.2)}<code>kopi 25rb gopay</code><i class="kk">Enter</i></div><div class="row" style="gap:10px">${tile('jajan', 32)}<div style="flex:1"><b>Kopi</b><p class="cap">Jajan · GoPay</p></div><b class="num out">-Rp25.000</b></div>`)
     + fl('ln-f2', `<div class="row" style="gap:10px">${logo('shopee', 34)}<div style="flex:1"><b>SPayLater</b><p class="cap">Besok · cicilan HP</p></div></div><div class="between"><b class="num">Rp450.000</b>${badge('Dikunci', 'ok', 'lock')}</div>`)
-    + fl('ln-f3 hide-s', `<span class="ln-fl-i" style="--c:#0549ac">${ic('calendar', 16, 2.4)}</span><div><p class="cap">Gajian</p><b>10 hari lagi</b></div>`)
+    + fl('ln-f3 hide-s', `<span class="ln-fl-i" style="--c:var(--brand)">${ic('calendar', 16, 2.4)}</span><div><p class="cap">Gajian</p><b>10 hari lagi</b></div>`)
     + fl('ln-f4 hide-s', `<span class="ln-fl-i" style="--c:#1a7a3a">${ic('trending-up', 16, 2.4)}</span><div><p class="cap">Hemat hari ini</p><b>Besok jatahnya naik</b></div>`)
     + `</div></div></section>`;
   // cara kerja
@@ -174,9 +174,9 @@ PAGES.masuk = () => {
 };
 function auErr(k, msg) { UI['m.err'] = k; UI['m.msg'] = msg; rerender(); const i = document.querySelector(k === 'm.ok' ? '.au-ck.bad input' : `[data-in="${k}"]`); if (i) i.focus(); }
 function auNew(name, email) {
-  const th = S.theme, promo = !!val('m.promo', false);
+  const th = S.theme, pl = S.pal, promo = !!val('m.promo', false);
   onbReset(); Object.assign(OB, { name, email, signed: !!name, promo });
-  AF = {}; S.onboarded = false; S.theme = th; save(); go('mulai-1');
+  AF = {}; S.onboarded = false; S.theme = th; S.pal = pl; save(); go('mulai-1');
   toast(name ? `Akunmu udah jadi, ${esc(name)}. Atur dulu sebentar ya` : 'Akunmu udah jadi. Atur dulu sebentar ya');
 }
 function auIn() { AF = {}; if (S.onboarded) { go('beranda'); toast(`Selamat datang lagi, ${esc(S.user.name)}`); } else go('mulai-1'); }
@@ -389,7 +389,7 @@ function obBuild() {
   const budget = obBudgets();
   const lo = OB.low || OB.high, hi = OB.high || OB.low, side = !v && (OB.inc === 'campur' || OB.extraOn);
   return {
-    v: 1, onboarded: true, theme: (S && S.theme) || 'light', persona: null,
+    v: 1, onboarded: true, theme: (S && S.theme) || 'light', pal: (S && S.pal) || 'biru', persona: null,
     situasi: OB.pusing === 'ortu' ? 'ortu' : OB.tang === 'pasangan' ? 'nikah' : OB.pusing === 'paylater' ? 'paylater' : 'sendiri',
     profile: { inc: OB.inc || 'tetap', tang: OB.tang, anak: OB.anak, pasKerja: OB.tang === 'pasangan' && !!OB.pasKerja, pusing: OB.pusing || 'nabung', jam: true, jamBulan: 173 },
     user: { name: OB.name || 'Kamu', email: OB.email || '', payday: v ? 1 : OB.payday, income: v ? Math.round((lo + hi) / 2 / 1000) * 1000 : OB.income, low: v ? lo : 0, high: v ? hi : 0,
@@ -418,7 +418,7 @@ PAGES.mulai = (n) => {
         + '<p class="cap">Data contoh kesimpen di browser ini aja. Kapan pun bisa mulai dari nol lewat Akun.</p></div>'
       : btn('Liat pakai data contoh dulu', 's', { act: 'setr', data: { k: 'o.demo', v: '1' } });
     return wrap(`<div class="onb-hero"><span aria-hidden="true" class="onb-orn">${orn.dots('right:0;top:0', 260, 260) + orn.rings('right:-70px;top:-60px', 240) + orn.coin('right:26px;top:18px', 56, -14) + orn.coin('right:96px;top:30px', 30, 12, true) + orn.spark('left:52%;top:30px', 14, '#eac6b8') + orn.spark('right:150px;top:200px', 12, '#faf6ed', .8)}</span>`
-      + `<div style="position:relative;display:grid;gap:10px">${OB.name ? `<span class="ob-hai">Hai, ${esc(OB.name)}</span>` : G(52, '#fff', 'var(--brand)')}<h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;max-width:330px">Tiap hari tau aman jajan berapa.</h1><p style="font-size:16px;line-height:22px;color:rgba(255,255,255,.85);max-width:340px">Catat cukup ngetik "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p></div></div>`
+      + `<div style="position:relative;display:grid;gap:10px">${OB.name ? `<span class="ob-hai">Hai, ${esc(OB.name)}</span>` : G(52, '#fff', 'var(--brand)')}<h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;max-width:330px">Tiap hari tau aman jajan berapa.</h1><p style="font-size:16px;line-height:22px;color:rgba(var(--on-rgb),.85);max-width:340px">Catat cukup ngetik "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p></div></div>`
       + `<div class="onb-body">${[['pencil-line', '#257de0', 'Nyatet sekalimat', 'Banyak sekaligus juga bisa, pisahin pakai koma'], ['lock', '#0B8A80', 'Kewajiban dikunci', 'Paylater, kos, kiriman ortu nggak ganggu jatah harian'], ['target', '#D9447E', 'Target kebaca', 'Tau sebulan perlu nyisihin berapa']].map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 40)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}`
       + `<div style="display:grid;gap:8px;margin-top:8px">${btn('Mulai, cuma 1 menit', 'p', { act: 'obGo', data: { n: 2 } })}${demo}</div>`
       + `<p class="cap" style="text-align:center">${OB.signed ? 'Jawabanmu bisa diubah kapan aja di Akun.' : 'Udah punya akun? <a class="brand" href="#masuk" data-act="auth" data-tab="masuk" style="font-weight:600">Masuk</a>'}</p></div>`);
@@ -504,7 +504,7 @@ PAGES.mulai = (n) => {
   const glass = (l, val_, s) => `<div class="ob-gl" style="${GLASS}"><span>${l}</span><b class="num">${val_}</b><small>${s}</small></div>`;
   const prof = [{ tetap: 'Gaji tetap', nggak: 'Pemasukan nggak tentu', campur: 'Gaji plus sampingan' }[OB.inc || 'tetap'], OB.tang === 'pasangan' ? (OB.pasKerja ? 'Berdua, sama-sama kerja' : 'Ada pasangan') : 'Sendiri', OB.anak ? `${OB.anak === 3 ? '3+' : OB.anak} anak` : '', { paylater: 'Paylater & cicilan', ortu: 'Kiriman ortu', tagihan: 'Tagihan bulanan', nabung: 'Susah nabung' }[OB.pusing] || ''].filter(Boolean);
   const short = J.locked + J.reserved - J.total;
-  const msg = !J.total ? `Saldonya belum diisi, jadi jatahnya masih Rp0. <a href="#mulai-4" data-act="obGo" data-n="4" style="color:#fff;text-decoration:underline">Isi saldo dulu</a>, atau nanti aja di Dompet.`
+  const msg = !J.total ? `Saldonya belum diisi, jadi jatahnya masih Rp0. <a href="#mulai-4" data-act="obGo" data-n="4" style="color:var(--on-brand);text-decoration:underline">Isi saldo dulu</a>, atau nanti aja di Dompet.`
     : short > 0 ? `Saldo sekarang belum nutup kewajiban sampai ${end}, kurang ${rp(short)}. Nggak apa-apa, nanti kebaca begitu ada uang masuk.`
       : !J.locked ? `Belum ada kewajiban yang jatuh tempo sebelum ${end}, jadi ${rp(J.free)} dibagi rata ${J.p.left} hari.`
         : `Dari ${rp(J.total)} di ${T0.wallets.length} dompet, ${rp(J.locked)} dikunci buat kewajiban sampai ${end}. Sisanya ${rp(J.free)} dibagi rata ${J.p.left} hari.`;
@@ -515,7 +515,7 @@ PAGES.mulai = (n) => {
     + `<div class="ob-gls">${glass('Saldo', rb(J.total), `di ${T0.wallets.length} dompet`)}${glass('Dikunci', rb(J.locked), `${T0.bills.filter((b) => new Date(b.next) < J.p.next).length} kewajiban`)}${glass('Dibagi', `${J.p.left} hari`, v ? `sampai ${dm(addD(J.p.next, -1))}` : 'sampai gajian')}</div>`
     + `<p class="ob-msg">${msg}</p></section>`
     + `<div class="ob-prof"><div class="between"><span class="cap">Disesuaiin buat situasimu</span><a class="brand" href="#mulai-2" data-act="obGo" data-n="2">Ubah</a></div><div class="ob-prof-l">${prof.map((t) => `<span class="pill sm">${esc(t)}</span>`).join('')}</div></div>`
-    + `<div class="ob-pro">${stile('sparkles', '#0549ac', 40)}<div><b>Pro aktif 7 hari, tanpa kartu</b><p class="cap">Sampai ${dm(addD(today(), 7))} semua fitur kebuka, termasuk Cek keputusan besar sama biaya asli paylater. Abis itu balik ke Gratis sendiri, datamu tetap aman.</p></div></div>`
+    + `<div class="ob-pro">${stile('sparkles', 'var(--brand)', 40)}<div><b>Pro aktif 7 hari, tanpa kartu</b><p class="cap">Sampai ${dm(addD(today(), 7))} semua fitur kebuka, termasuk Cek keputusan besar sama biaya asli paylater. Abis itu balik ke Gratis sendiri, datamu tetap aman.</p></div></div>`
     + `<div class="card" style="display:grid;gap:12px">${tips.map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 36)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}</div>`
     + `${btn('Masuk ke Beranda', 'p', { act: 'obDone', icon: 'arrow-right' })}</div>`);
 };

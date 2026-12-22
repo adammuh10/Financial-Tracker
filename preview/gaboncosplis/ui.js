@@ -43,7 +43,7 @@ function tile(cat, s = 36, icon, color, solid) {
 }
 const itile = (icon, color, s = 36) => tile(null, s, icon, color);
 function stile(i, c, s = 32) {
-  return `<span style="width:${s}px;height:${s}px;flex:none;border-radius:${Math.round(s * .32)}px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,${c} 72%,#fff),${c});box-shadow:0 5px 12px color-mix(in srgb,${c} 32%,transparent),inset 0 1px 0 rgba(255,255,255,.35)">${ic(i, Math.round(s * .52), 2.1)}</span>`;
+  return `<span style="width:${s}px;height:${s}px;flex:none;border-radius:${Math.round(s * .32)}px;display:grid;place-items:center;color:${/--brand/.test(c) ? 'var(--on-brand)' : '#fff'};background:linear-gradient(145deg,color-mix(in srgb,${c} 72%,#fff),${c});box-shadow:0 5px 12px color-mix(in srgb,${c} 32%,transparent),inset 0 1px 0 rgba(255,255,255,.35)">${ic(i, Math.round(s * .52), 2.1)}</span>`;
 }
 const li = (lead, title, sub = '', val = '', attrs = '') => `<div class="li"${attrs}>${lead}<div class="m"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${val}</div>`;
 const lia = (href, lead, title, sub = '', val = '', st = '') => `<a class="li" href="${href}"${st ? ` style="${st}"` : ''}>${lead}<div class="m"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>${val}</a>`;
@@ -57,11 +57,11 @@ const btn = (label, cls = 'p', o = {}) => {
 };
 const card = (inner, cls = '', style = '', tag = 'section') => `<${tag} class="card ${cls}" style="display:grid;gap:14px;align-content:start;${style}">${inner}</${tag}>`;
 const ct = (t, right = '') => `<div class="ct"><h2>${t}</h2>${right}</div>`;
-const more = (t, href) => `<a class="brand" href="${href}" style="font-weight:600;font-size:14px">${t}</a>`;
+const more = (t, href) => `<a class="brand more" href="${href}" style="font-weight:600;font-size:14px">${t}</a>`;
 const lst = (rows) => `<div class="lst">${rows}</div>`;
 const stat = (lbl, v, note = '', cls = '') => `<div class="stat"><p class="cap" style="font-weight:500">${lbl}</p><p class="v ${cls}">${v}</p>${note ? `<p class="cap">${note}</p>` : ''}</div>`;
 function head(title, sub = '', acts = '', back) {
-  const b = back ? `<a class="back${back[2] ? ' back-s' : ''}" href="${back[1]}" style="min-height:0;margin-bottom:6px">${ic('chevron-left', 18, 2.4)}${back[0]}</a>` : '';
+  const b = back ? `<a class="back${back[2] ? ' back-s' : ''}" href="${back[1]}" style="margin:-10px 0 -4px">${ic('chevron-left', 18, 2.4)}${back[0]}</a>` : '';
   return `<div class="dk-h"><div>${b}<h1>${title}</h1>${sub ? `<p class="sub" style="margin-top:4px">${sub}</p>` : ''}</div><div class="acts">${acts}</div></div>`;
 }
 const pill = (t, on, act, data = {}) => `<button type="button" class="pill${on ? ' on' : ''}" data-act="${act}" ${Object.entries(data).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')} aria-pressed="${on ? 'true' : 'false'}">${t}</button>`;
@@ -85,7 +85,7 @@ const txRow = (x, withDay) => `<a class="li" href="#transaksi-${x.id}">${txLead(
 // ---------- grafik kecil ----------
 function ring(p, top, bot, s = 76, light = true) {
   const r = s * .41, c = 2 * Math.PI * r, sw = s * .092;
-  const tr = light ? 'rgba(255,255,255,.22)' : 'var(--fill)', fg = light ? '#fff' : 'var(--brand)';
+  const tr = light ? 'rgba(var(--on-rgb),.22)' : 'var(--fill)', fg = light ? 'var(--on-brand)' : 'var(--brand-mark)';
   return `<div style="position:relative;width:${s}px;height:${s}px;flex:none;display:grid;place-items:center"><svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="position:absolute;inset:0;transform:rotate(-90deg)" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${tr}" stroke-width="${sw}"/><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${fg}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - Math.min(1, Math.max(0, p)))).toFixed(1)}"/></svg><b style="font-size:15px;line-height:16px;text-align:center;position:relative">${top}<small style="display:block;font-weight:500;font-size:11px;opacity:.8">${bot}</small></b></div>`;
 }
 function pbar(p, c, plan) {
@@ -150,7 +150,7 @@ function weekBars(cur, prev, labels, J, W_ = 330, H = 170, fs = 11) {
   let s = '';
   cur.forEach((v, i) => { const m = L + i * step + step / 2;
     s += `<rect x="${(m - bw - 1).toFixed(1)}" y="${Y(prev[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(prev[i])).toFixed(1)}" rx="3" fill="color-mix(in srgb,var(--ink-3) 35%,var(--surface))"><title>Minggu lalu: ${rp(prev[i])}</title></rect>`
-      + `<rect x="${(m + 1).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" rx="3" fill="${v > J ? 'var(--critical)' : 'var(--brand)'}"><title>${labels[i]}: ${rp(v)}</title></rect>`
+      + `<rect x="${(m + 1).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(v)).toFixed(1)}" rx="3" fill="${v > J ? 'var(--critical)' : 'var(--brand-mark)'}"><title>${labels[i]}: ${rp(v)}</title></rect>`
       + `<text x="${m.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)"${i === n - 1 ? ' font-weight="700"' : ''}>${labels[i]}</text>`; });
   s += `<line x1="${L}" x2="${W_ - R}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
   return `<svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="7 hari terakhir dibanding minggu lalu">${s}</svg>`;
@@ -186,12 +186,12 @@ function wcard(w, o = {}) {
 
 // ---------- gaya biru gamager (Menu, Akun, Pro) ----------
 const NOISE = 'url(data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  .42 0 0 0 -.1'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>").replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29') + ')';
-const BLUE = `${NOISE},radial-gradient(120% 70% at 100% 0%,rgba(122,172,250,.55),rgba(122,172,250,0) 60%),linear-gradient(180deg,#1b62c8 0%,#0549ac 52%,#0a4ba9 100%)`;
-const BLUE_CARD = `${NOISE},radial-gradient(90% 120% at 100% 0%,rgba(122,172,250,.6),rgba(122,172,250,0) 62%),linear-gradient(150deg,#1b62c8 0%,#0549ac 60%,#0a4ba9 100%)`;
+const BLUE = `${NOISE},radial-gradient(120% 70% at 100% 0%,rgba(var(--glow-rgb),.55),rgba(var(--glow-rgb),0) 60%),linear-gradient(180deg,var(--hero-hi) 0%,var(--hero) 52%,var(--hero-lo) 100%)`;
+const BLUE_CARD = `${NOISE},radial-gradient(90% 120% at 100% 0%,rgba(var(--glow-rgb),.6),rgba(var(--glow-rgb),0) 62%),linear-gradient(150deg,var(--hero-hi) 0%,var(--hero) 60%,var(--hero-lo) 100%)`;
 const GLASS = '--lq:1;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.9),inset -1px -1px 0 rgba(255,255,255,.36),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 10px 18px -12px rgba(255,255,255,.5),0 8px 18px -10px rgba(0,22,74,.45)';
 const orn = {
   dots: (pos, w = 240, h = 260, at = '100% 0%') => `<span aria-hidden="true" style="position:absolute;${pos};width:${w}px;height:${h}px;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 17px,rgba(255,255,255,.17) 17px 18px),repeating-linear-gradient(90deg,transparent 0 71px,rgba(255,255,255,.08) 71px 72px);-webkit-mask-image:radial-gradient(circle at ${at},#000 0%,transparent 70%);mask-image:radial-gradient(circle at ${at},#000 0%,transparent 70%)"></span>`,
-  spark: (pos, s, col, op = 1) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" style="position:absolute;${pos};opacity:${op};pointer-events:none"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" fill="${col}"/></svg>`,
+  spark: (pos, s, col, op = 1) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" style="position:absolute;${pos};opacity:${op};pointer-events:none"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z" style="fill:${col}"/></svg>`,
   rings: (pos, s, op = .16) => `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 100 100" style="position:absolute;${pos};pointer-events:none"><circle cx="50" cy="50" r="49" fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width=".7"/><circle cx="50" cy="50" r="36" fill="none" stroke="#fff" stroke-opacity="${(op * .8).toFixed(2)}" stroke-width=".7" stroke-dasharray="2 3"/><circle cx="50" cy="50" r="23" fill="none" stroke="#fff" stroke-opacity="${(op * .6).toFixed(2)}" stroke-width=".7"/></svg>`,
   coin: (pos, s, rot = -14, blush) => `<span aria-hidden="true" style="position:absolute;${pos};width:${s}px;height:${s}px;border-radius:50%;transform:rotate(${rot}deg);display:grid;place-items:center;background:${blush ? 'linear-gradient(145deg,#f6ddd2,#d9a993)' : 'linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.12))'};color:${blush ? '#7a4a37' : '#fff'};font-weight:800;font-size:${Math.round(s * .3)}px;letter-spacing:-.02em;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.08),0 10px 22px rgba(3,30,80,.22);pointer-events:none">Rp</span>`,
   squiggle: (pos, w, col, op = .8) => `<svg aria-hidden="true" width="${w}" height="18" viewBox="0 0 120 18" style="position:absolute;${pos};opacity:${op};pointer-events:none"><path d="M2 9c8-9 12 9 20 0s12 9 20 0 12 9 20 0 12 9 20 0 12 9 20 0 12 9 16 0" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/></svg>`,
@@ -204,10 +204,10 @@ const planName = () => ({ trial: 'Pro, masa coba', pro: 'Pro', habis: 'Gratis, m
 const proBadge = () => '<span class="badge pro">Pro</span>';
 // kartu ajakan Pro yang nempel di tempat fiturnya. o: { icon, cta, href, compact }
 function proCard(title, desc, o = {}) {
-  return `<div class="card pro-card" style="display:grid;gap:10px;position:relative;overflow:hidden;background:${BLUE_CARD};color:#fff;box-shadow:0 12px 26px rgba(5,73,172,.22)">`
+  return `<div class="card pro-card" style="display:grid;gap:10px;position:relative;overflow:hidden;background:${BLUE_CARD};color:var(--on-brand);box-shadow:0 12px 26px rgba(var(--hero-rgb),.22)">`
     + `${orn.dots('right:0;top:0', 180, 110)}<div class="row" style="gap:10px;position:relative;align-items:flex-start">${o.icon ? `<span style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;${GLASS}">${ic(o.icon, 19, 2)}</span>` : ''}`
-    + `<div style="flex:1;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:17px;line-height:22px;margin-top:6px">${title}</b><p style="font-size:14px;line-height:19px;color:rgba(255,255,255,.85);margin-top:2px">${desc}</p></div></div>`
-    + `<div class="row" style="gap:10px;position:relative;flex-wrap:wrap"><a class="btn sm" href="${o.href || '#pro'}" style="background:#fff;color:var(--brand);min-height:38px">${o.cta || (trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari')}</a><span style="font-size:13px;color:rgba(255,255,255,.8)">${rb(PRICE.bulan)} sebulan, atau ${rb(PRICE.tahun)} setahun</span></div></div>`;
+    + `<div style="flex:1;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:17px;line-height:22px;margin-top:6px">${title}</b><p style="font-size:14px;line-height:19px;color:rgba(var(--on-rgb),.85);margin-top:2px">${desc}</p></div></div>`
+    + `<div class="row" style="gap:10px;position:relative;flex-wrap:wrap"><a class="btn sm" href="${o.href || '#pro'}" style="background:#fff;color:var(--brand);min-height:38px">${o.cta || (trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari')}</a><span style="font-size:13px;color:rgba(var(--on-rgb),.8)">${rb(PRICE.bulan)} sebulan, atau ${rb(PRICE.tahun)} setahun</span></div></div>`;
 }
 // baris kecil buat item yang lewat batas Gratis
 const lockNote = (t = 'Baca-saja di paket gratis') => `<span class="badge" style="background:var(--fill);color:var(--ink-2)">${ic('lock', 12, 2.4)}${t}</span>`;

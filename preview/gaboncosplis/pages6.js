@@ -33,10 +33,10 @@ function bebasPanel() {
   if (!last) return bebasRow();
   const per = c.reduce((a, x) => a + x.b.amt, 0);
   const rows = c.map((x) => `<div style="display:grid;gap:6px"><div class="row" style="gap:8px">${billLogo(x.b, 26)}<b style="flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.b.name)}</b><span style="font-size:12.5px;font-weight:600;white-space:nowrap;opacity:.75">lunas ${my(x.end)}</span></div>`
-    + `<div style="height:6px;border-radius:999px;background:rgba(17,17,19,.1)"><i style="display:block;height:100%;width:${(x.b.paid / x.b.total * 100).toFixed(0)}%;border-radius:999px;background:#0549ac"></i></div><span style="font-size:12px;opacity:.7">${x.b.paid} dari ${x.b.total} kali udah dibayar</span></div>`).join('');
-  return `<div class="p6-bebas">${orn.spark('right:16px;top:14px', 22, '#0549ac', .9)}${orn.spark('right:44px;top:40px', 11, '#f47230', .9)}`
+    + `<div style="height:6px;border-radius:999px;background:rgba(17,17,19,.1)"><i style="display:block;height:100%;width:${(x.b.paid / x.b.total * 100).toFixed(0)}%;border-radius:999px;background:var(--brand)"></i></div><span style="font-size:12px;opacity:.7">${x.b.paid} dari ${x.b.total} kali udah dibayar</span></div>`).join('');
+  return `<div class="p6-bebas">${orn.spark('right:16px;top:14px', 22, 'var(--brand)', .9)}${orn.spark('right:44px;top:40px', 11, '#f47230', .9)}`
     + `<div><p style="font-size:13px;font-weight:600;opacity:.7">Kapan bebas cicilan</p><p style="font-weight:800;font-size:30px;line-height:36px;letter-spacing:-.03em">${myLong(last.end)}</p><p style="font-size:13.5px;line-height:18px;opacity:.78">${cap1(blnLagi(monthsTo(last.end)))}. Abis itu ${rb(per)} sebulan balik ke jatahmu.</p></div>`
-    + `<div style="display:grid;gap:12px">${rows}</div><a href="#lunas-${last.b.id}" class="row" style="gap:6px;font-weight:600;font-size:14px;color:#0549ac;justify-self:start">${ic('calculator', 15, 2.2)}Simulasi pelunasan${isPro() ? '' : ' ' + proBadge()}</a></div>`;
+    + `<div style="display:grid;gap:12px">${rows}</div><a href="#lunas-${last.b.id}" class="row more" style="gap:6px;font-weight:600;font-size:14px;color:var(--brand-text);justify-self:start">${ic('calculator', 15, 2.2)}Simulasi pelunasan${isPro() ? '' : ' ' + proBadge()}</a></div>`;
 }
 
 // ---------- Beranda: urutan kartu nyesuaiin profil, isinya tetap sama ----------
@@ -94,7 +94,7 @@ function masukCard(cls) {
     const T_ = 18, Bm = 22, ph = H_ - T_ - Bm, n = hs.length, step = (W_ - 74) / n, bw = Math.min(34, step * .56), max = Math.max(low, ...hs.map((x) => x.v), 1) * 1.12, Y = (v) => T_ + ph - v / max * ph;
     let s = '';
     hs.forEach((x, i) => { const cx = 4 + i * step + step / 2;
-      s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Y(x.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.v)).toFixed(1)}" rx="5" fill="${x.now ? 'var(--brand)' : 'color-mix(in srgb,var(--ink-3) 40%,var(--surface))'}"><title>${myLong(x.m)}: ${rp(x.v)}</title></rect>`
+      s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${Y(x.v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y(0) - Y(x.v)).toFixed(1)}" rx="5" fill="${x.now ? 'var(--brand-mark)' : 'color-mix(in srgb,var(--ink-3) 40%,var(--surface))'}"><title>${myLong(x.m)}: ${rp(x.v)}</title></rect>`
         + `<text x="${cx.toFixed(1)}" y="${(Y(x.v) - 5).toFixed(1)}" text-anchor="middle" font-size="${fs - 1}" font-weight="${x.now ? 700 : 500}" fill="var(--ink${x.now ? '' : '-2'})">${shortAmt(x.v)}</text>`
         + `<text x="${cx.toFixed(1)}" y="${H_ - 5}" text-anchor="middle" font-size="${fs}" fill="var(--ink-3)"${x.now ? ' font-weight="700"' : ''}>${x.now ? 'Bulan ini' : BLN[x.m.getMonth()]}</text>`; });
     if (low) s += `<line x1="4" x2="${W_ - 70}" y1="${Y(low).toFixed(1)}" y2="${Y(low).toFixed(1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W_ - 64}" y="${(Y(low) - 2).toFixed(1)}" font-size="${fs}" font-weight="600" fill="var(--ink)">Bulan sepi</text><text x="${W_ - 64}" y="${(Y(low) + fs + 2).toFixed(1)}" font-size="${fs}" font-weight="600" fill="var(--ink)">${rb(low)}</text>`;

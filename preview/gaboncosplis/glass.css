@@ -23,8 +23,8 @@
 }
 
 /* latar: wallpaper fluid pastel di atas, sisanya polos kayak versi lama */
-.dk,.onb,.au{background:url(wall-app.webp) center top/max(100%,1800px) auto no-repeat,var(--lq-base)}
-:root[data-theme="dark"] .dk,:root[data-theme="dark"] .onb,:root[data-theme="dark"] .au{background-image:url(wall-dark.webp)}
+.dk,.onb,.au{background:var(--wall-l) center top/max(100%,1800px) auto no-repeat,var(--lq-base)}
+:root[data-theme="dark"] .dk,:root[data-theme="dark"] .onb,:root[data-theme="dark"] .au{background-image:var(--wall-d)}
 @media (max-width:900px){.dk,.onb,.au{background-size:auto 760px}}
 
 /* ---------- bahan kaca ---------- */
@@ -84,15 +84,15 @@
 .wn{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;padding-top:12px}
 .wn-in{border-radius:999px;padding:0 10px 0 18px;height:64px;max-width:1136px}
 .wn-links a{color:var(--ink);font-weight:600;border-radius:999px}
-.wn-links a:hover{background:rgba(255,255,255,.7);color:var(--brand)}
+.wn-links a:hover{background:rgba(255,255,255,.7);color:var(--brand-ink)}
 .wn .wn-logo,.wn-links a{transition:color .25s}
-.wn.lq-dark .wn-logo,.wn.lq-dark .wn-links a{color:#fff;text-shadow:0 1px 2px rgba(0,20,60,.3)}
-.wn.lq-dark .wn-links a:hover{background:rgba(255,255,255,.16);color:#fff}
-.wn.lq-dark .btn.p{background:linear-gradient(180deg,#fff,#eef3fb);color:var(--brand);box-shadow:inset 0 1px 0 #fff,0 8px 18px -10px rgba(0,12,48,.6)}
+.wn.lq-dark .wn-logo,.wn.lq-dark .wn-links a{color:var(--on-brand);text-shadow:0 1px 2px rgba(0,20,60,.3)}
+.wn.lq-dark .wn-links a:hover{background:rgba(255,255,255,.16);color:var(--on-brand)}
+.wn.lq-dark .btn.p{background:linear-gradient(180deg,#fff,#eef3fb);color:var(--brand-ink);box-shadow:inset 0 1px 0 #fff,0 8px 18px -10px rgba(0,12,48,.6)}
 
 /* ---------- tombol ---------- */
 /* tombol utama: kaca biru berkilap */
-.btn.p{background:radial-gradient(120% 75% at 50% -22%,rgba(255,255,255,.42),rgba(255,255,255,0) 58%),linear-gradient(180deg,#1f67cc 0%,#0549ac 58%,#0844a0 100%);box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.7),inset -1px -1px 0 rgba(255,255,255,.22),inset 0 -4px 10px -4px rgba(0,22,74,.45),0 10px 20px -10px rgba(5,73,172,.7)}
+.btn.p{background:radial-gradient(120% 75% at 50% -22%,rgba(255,255,255,.42),rgba(255,255,255,0) 58%),linear-gradient(180deg,var(--hero-hi) 0%,var(--hero) 58%,var(--hero-lo) 100%);box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.7),inset -1px -1px 0 rgba(255,255,255,.22),inset 0 -4px 10px -4px rgba(0,22,74,.45),0 10px 20px -10px rgba(var(--hero-rgb),.7)}
 /* tombol kedua dan chip: gelembung kaca putih di atas kartu */
 .btn.s,.pill:not(.on){background:linear-gradient(180deg,#fff 0%,#eef2f8 100%);box-shadow:inset 1.5px 1.5px 0 -.5px #fff,inset 0 0 0 1px rgba(12,32,78,.08),0 4px 10px -6px rgba(12,32,78,.3)}
 .pill.on{box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.3),0 4px 12px -6px rgba(12,32,78,.4)}
@@ -103,7 +103,7 @@
 :root[data-theme="dark"] .seg2>*.on,:root[data-theme="dark"] .au-tabs button.on{background:var(--surface-2)}
 
 /* ---------- kartu biru: tepi berkilap ---------- */
-.hero,.cek-hero,.ck-hero,.nys-hero,.ob-hero,.onb-hero,.p5-blue,.p6-lhero,.lp-band,.lp-plan.pro{box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -20px 34px -26px rgba(0,16,60,.65),0 18px 40px -18px rgba(5,73,172,.55)}
+.hero,.cek-hero,.ck-hero,.nys-hero,.ob-hero,.onb-hero,.p5-blue,.p6-lhero,.lp-band,.lp-plan.pro{box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -20px 34px -26px rgba(0,16,60,.65),0 18px 40px -18px rgba(var(--hero-rgb),.55)}
 
 /* ---------- aksesibilitas ---------- */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -119,3 +119,8 @@
 }
 /* tanggal di bar atas laptop duduk di atas wallpaper biru, jadi warnanya ditebelin */
 .dk-tr .cap{color:var(--ink);font-weight:600}
+
+/* mode gelap: ubin di dalam kartu naik satu tingkat (abu tua), bukan hitam; latar halaman tetap gelap */
+:root[data-theme="dark"]{--bg:#2a2a2e}
+html[data-theme="dark"],html[data-theme="dark"] body{background:var(--lq-base)}
+:root[data-theme="dark"] .wh-menu{background:rgba(255,255,255,.1);box-shadow:inset 1px 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.08);color:var(--ink)}
