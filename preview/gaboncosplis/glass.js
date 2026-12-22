@@ -54,7 +54,7 @@
     const fd = document.createElementNS(NS, 'feDisplacementMap');
     for (const [k, v] of [['in', 'SourceGraphic'], ['in2', 'm'], ['scale', scale], ['xChannelSelector', 'R'], ['yChannelSelector', 'B']]) fd.setAttribute(k, v);
     f.append(fi, fd); defs.appendChild(f);
-    sheet.textContent += `[data-lq="${id}"][data-lq]{backdrop-filter:url(#${id}) var(--lq-fx);-webkit-backdrop-filter:var(--lq-fx)}\n`;
+    sheet.textContent += `@media not (prefers-reduced-transparency:reduce){[data-lq="${id}"]{backdrop-filter:url(#${id}) var(--lq-fx)!important;-webkit-backdrop-filter:var(--lq-fx)!important}}\n`;
     made.add(id);
     return id;
   }
