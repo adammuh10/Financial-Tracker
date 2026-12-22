@@ -1,107 +1,121 @@
-/* ===== Liquid Glass, gaya Apple =====
-   Lapisan navigasi (header HP, sidebar + bar catat laptop, menu landing, popover) jadi kaca yang melayang di atas konten.
-   Konten (kartu, daftar, tabel) pakai kaca beku yang lebih tebal biar tetap kebaca.
-   Tombol utama jadi kaca biru berkilap, tombol kedua dan chip jadi kaca bening.
-   Latar dikasih warna lembut biar kacanya keliatan nembus. */
-:root:not([data-theme="dark"]){
-  --lg-wall:radial-gradient(70% 45% at 0% 0%,rgba(47,123,224,.20),rgba(47,123,224,0) 70%),radial-gradient(55% 38% at 100% 4%,rgba(234,198,184,.70),rgba(234,198,184,0) 70%),radial-gradient(60% 40% at 92% 62%,rgba(122,172,250,.20),rgba(122,172,250,0) 70%),radial-gradient(65% 42% at 4% 96%,rgba(234,198,184,.50),rgba(234,198,184,0) 70%),linear-gradient(180deg,#edf1f8 0%,#f4f1ec 100%);
-  --lg-fill:linear-gradient(180deg,rgba(255,255,255,.68) 0%,rgba(255,255,255,.44) 100%);
-  --lg-fill-thick:linear-gradient(180deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.70) 100%);
-  --lg-rim:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.45);
-  --lg-depth:inset 0 -14px 26px -20px rgba(5,73,172,.38);
-  --lg-shadow:0 14px 34px -12px rgba(12,32,78,.30),0 2px 8px rgba(12,32,78,.07);
-  --lg-sheen:radial-gradient(120% 70% at 22% -18%,rgba(255,255,255,.75),rgba(255,255,255,0) 58%);
-  --lg-lens:linear-gradient(180deg,rgba(5,73,172,.17),rgba(5,73,172,.09));
-  --card:rgba(255,255,255,.76);
-  --shadow-card:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),0 12px 30px -16px rgba(12,32,78,.24),0 1px 3px rgba(12,32,78,.06);
+/* ===== Liquid Glass v2: setengah versi lama, setengah Apple =====
+   Konten (kartu, daftar, tabel, form) balik solid kayak versi lama: putih bersih, tajam, gampang dibaca.
+   Yang jadi kaca cuma lapisan navigasi dan kontrol: header, sidebar, bar catat, tombol ikon, kartu ngambang landing.
+   Kacanya liquid glass beneran: tengahnya bening, tepinya membiaskan latar (glass.js), ada garis cahaya di tepi.
+   Latarnya wallpaper fluid warna brand biar ada yang dibiaskan. */
+:root{
+  --lq-base:#f1f2f6;
+  --lq-light:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.36) 100%);
+  --lq-clear:radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.26),rgba(255,255,255,0) 55%),radial-gradient(80% 70% at 90% 110%,rgba(255,255,255,.14),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  --lq-rim-l:inset 1.5px 1.5px 0 -.5px #fff,inset -1px -1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.34),inset 0 12px 22px -16px rgba(255,255,255,.95),inset 0 -12px 22px -16px rgba(5,40,110,.14);
+  --lq-rim-c:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.92),inset -1px -1px 0 rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 12px 22px -16px rgba(255,255,255,.6),inset 0 -12px 22px -16px rgba(0,10,40,.28);
+  --lq-drop:0 14px 34px -14px rgba(8,30,80,.30),0 2px 6px -2px rgba(8,30,80,.10);
+  --lq-fx-l:blur(5px) saturate(1.9) brightness(1.05);
+  --lq-fx-c:blur(1px) saturate(1.15) brightness(1.08);
+  --shadow-card:0 1px 2px rgba(12,32,78,.05),0 8px 24px -10px rgba(12,32,78,.14);
 }
 :root[data-theme="dark"]{
-  --lg-wall:radial-gradient(70% 45% at 0% 0%,rgba(47,123,224,.30),rgba(47,123,224,0) 70%),radial-gradient(55% 38% at 100% 4%,rgba(224,138,116,.22),rgba(224,138,116,0) 70%),linear-gradient(180deg,#0b0d14,#101014);
-  --lg-fill:linear-gradient(180deg,rgba(58,58,66,.62),rgba(30,30,36,.48));
-  --lg-fill-thick:linear-gradient(180deg,rgba(48,48,54,.88),rgba(30,30,36,.78));
-  --lg-rim:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.10);
-  --lg-depth:inset 0 -14px 26px -20px rgba(122,172,250,.25);
-  --lg-shadow:0 14px 34px -12px rgba(0,0,0,.6);
-  --lg-sheen:radial-gradient(120% 70% at 22% -18%,rgba(255,255,255,.16),rgba(255,255,255,0) 58%);
-  --lg-lens:linear-gradient(180deg,rgba(122,172,250,.26),rgba(122,172,250,.14));
-  --card:rgba(28,28,31,.78);
+  --lq-base:#0b0d14;
+  --lq-light:linear-gradient(180deg,rgba(64,66,78,.56) 0%,rgba(32,34,42,.42) 100%);
+  --lq-rim-l:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.4),inset -1px -1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 12px 22px -16px rgba(255,255,255,.22);
+  --lq-drop:0 14px 34px -14px rgba(0,0,0,.6);
+  --lq-fx-l:blur(6px) saturate(1.6) brightness(.95);
 }
 
-/* latar: biar kaca punya sesuatu buat dibiaskan */
-.dk,.onb,.au{background:var(--lg-wall)}
+/* latar: wallpaper fluid pastel di atas, sisanya polos kayak versi lama */
+.dk,.onb,.au{background:url(wall-app.webp) center top/max(100%,1800px) auto no-repeat,var(--lq-base)}
+:root[data-theme="dark"] .dk,:root[data-theme="dark"] .onb,:root[data-theme="dark"] .au{background-image:url(wall-dark.webp)}
+@media (max-width:900px){.dk,.onb,.au{background-size:auto 760px}}
 
-/* bahan kaca yang dipakai bareng */
-.dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.dk-pop{
-  background:var(--lg-sheen),var(--lg-fill);
-  -webkit-backdrop-filter:blur(24px) saturate(1.9);backdrop-filter:blur(24px) saturate(1.9);
-  box-shadow:var(--lg-rim),var(--lg-depth),var(--lg-shadow);
+/* ---------- bahan kaca ---------- */
+/* kaca terang (tulisan gelap): header, sidebar, bar catat, tombol ikon, menu landing, kartu ngambang */
+.dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.ln-fl{
+  --lq-fx:var(--lq-fx-l);--lq-bend:.9;
+  background:var(--lq-light);
+  -webkit-backdrop-filter:var(--lq-fx);backdrop-filter:var(--lq-fx);
+  box-shadow:var(--lq-rim-l),var(--lq-drop);
   border:0;
 }
+/* kaca bening (tulisan putih) di atas bagian biru */
+.ln-pill,.ln .btn.ln-btn-g,.ln-p,.wn.lq-dark .wn-in{
+  --lq-fx:var(--lq-fx-c);--lq-bend:1.25;
+  background:var(--lq-clear);
+  -webkit-backdrop-filter:var(--lq-fx);backdrop-filter:var(--lq-fx);
+  box-shadow:var(--lq-rim-c),0 16px 36px -16px rgba(0,12,48,.55);
+}
+/* ubin kaca di dalam kartu biru (GLASS di ui.js) */
+[style*="--lq:1"]{--lq-fx:blur(1px) saturate(1.15) brightness(1.1);--lq-bend:1.1;-webkit-backdrop-filter:var(--lq-fx);backdrop-filter:var(--lq-fx)}
 
-/* laptop: sidebar jadi panel kaca yang melayang */
-.dk-side{top:12px;height:calc(100vh - 24px);margin:12px 0 12px 12px;border-radius:30px;border-right:0}
-.dk-nav{border-radius:999px}
-.dk-nav:hover{background:rgba(255,255,255,.55);color:var(--ink)}
-.dk-nav.on{background:var(--lg-lens);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(5,73,172,.08)}
+/* garis cahaya di tepi: terang di kiri atas dan kanan bawah, kayak kaca kena lampu */
+.dk-cmd,.wn-in,.ln-pill,.ln .btn.ln-btn-g,.ln-p{position:relative}
+.dk-side::after,.wh.dk-mh::after,.dk-cmd::after,.dk-ib::after,.wn-in::after,.ln-fl::after,.ln-pill::after,.ln .btn.ln-btn-g::after,.ln-p::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:1;
+  background:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.3) 18%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 62%,rgba(255,255,255,.35) 84%,rgba(255,255,255,.9) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+}
+:root[data-theme="dark"] .dk-side::after,:root[data-theme="dark"] .wh.dk-mh::after,:root[data-theme="dark"] .dk-cmd::after,:root[data-theme="dark"] .dk-ib::after{opacity:.4}
+
+/* ---------- laptop ---------- */
+.dk-side{top:12px;height:calc(100vh - 24px);margin:12px 0 12px 12px;border-radius:30px;border-right:0;padding:14px 12px 12px}
+.dk-logo{padding:6px 10px 10px}
+.dk-sec{padding:12px 12px 5px}
+.dk-nav{min-height:38px;border-radius:999px}
+.dk-nav:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+.dk-nav.on{background:#fff;color:var(--brand-text);box-shadow:0 1px 2px rgba(12,32,78,.06),0 6px 14px -8px rgba(12,32,78,.3)}
+:root[data-theme="dark"] .dk-nav.on{background:rgba(255,255,255,.14);color:#fff}
 .dk-me{border-top:1px solid rgba(255,255,255,.7)}
 .dk-pro{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.4),0 8px 18px -10px rgba(122,60,40,.45)}
-
-/* laptop: bar atas jadi kaca bening tanpa garis, isinya kapsul kaca */
+/* bar atas bening, isinya kapsul kaca */
 .dk-top{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;height:76px;padding:0 32px 0 28px}
-.dk-top::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
-.dk-cmd{height:48px;border-radius:999px;padding:0 7px 0 18px;color:var(--ink-2);background:var(--lg-sheen),var(--lg-fill-thick)}
+.dk-cmd{height:48px;border-radius:999px;padding:0 7px 0 18px;color:var(--ink-2)}
+.dk-cmd:hover{box-shadow:var(--lq-rim-l),var(--lq-drop)}
 .dk-ib{width:44px;height:44px;border-radius:50%}
 .kk{background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(12,32,78,.08)}
-.dk-pop{border-radius:30px;background:var(--lg-sheen),var(--lg-fill-thick);-webkit-backdrop-filter:blur(36px) saturate(1.9);backdrop-filter:blur(36px) saturate(1.9)}
+/* popover catat: kaca tebal, isinya form jadi harus kebaca penuh */
+.dk-pop{border-radius:30px;border:0;background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.86));-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:var(--lq-rim-l),0 30px 70px -20px rgba(8,30,80,.4)}
+:root[data-theme="dark"] .dk-pop{background:linear-gradient(180deg,rgba(44,44,50,.95),rgba(28,28,32,.9))}
 .dk-scrim{background:rgba(17,24,40,.18);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 
-/* HP: header jadi kapsul kaca yang melayang */
-.wh.dk-mh{top:8px;margin:8px 10px 0;height:58px;border-radius:24px;padding:0 6px 0 12px}
+/* ---------- HP: header jadi kapsul kaca yang melayang ---------- */
+.wh.dk-mh{top:8px;margin:8px 10px 0;height:58px;border-radius:29px;padding:0 6px 0 12px;border-bottom:0}
+.wh-menu{border-radius:50%;background:rgba(255,255,255,.5);box-shadow:inset 1px 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.5)}
 
-/* landing: menu atas jadi kapsul kaca */
+/* ---------- landing: menu atas ---------- */
 .wn{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;padding-top:12px}
 .wn-in{border-radius:999px;padding:0 10px 0 18px;height:64px;max-width:1136px}
-/* kapsul landing lewat di atas biru tua sama latar terang, jadi kacanya dibikin tebal biar tulisan selalu kebaca */
-.wn .wn-in{background:var(--lg-sheen),linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.90));-webkit-backdrop-filter:blur(40px) saturate(1.15);backdrop-filter:blur(40px) saturate(1.15);box-shadow:var(--lg-rim),0 14px 34px -12px rgba(0,22,74,.45),0 2px 8px rgba(0,22,74,.10)}
-:root[data-theme="dark"] .wn .wn-in{background:var(--lg-sheen),linear-gradient(180deg,rgba(40,40,46,.94),rgba(26,26,30,.88))}
-.wn-links a{color:var(--ink);font-weight:600}
-.wn-links a:hover{background:var(--lg-lens);color:var(--brand)}
+.wn-links a{color:var(--ink);font-weight:600;border-radius:999px}
+.wn-links a:hover{background:rgba(255,255,255,.7);color:var(--brand)}
+.wn .wn-logo,.wn-links a{transition:color .25s}
+.wn.lq-dark .wn-logo,.wn.lq-dark .wn-links a{color:#fff;text-shadow:0 1px 2px rgba(0,20,60,.3)}
+.wn.lq-dark .wn-links a:hover{background:rgba(255,255,255,.16);color:#fff}
+.wn.lq-dark .btn.p{background:linear-gradient(180deg,#fff,#eef3fb);color:var(--brand);box-shadow:inset 0 1px 0 #fff,0 8px 18px -10px rgba(0,12,48,.6)}
 
-/* kartu, daftar, tabel: kaca beku tebal */
-:where(.card,.list,.tbl){-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}
-
+/* ---------- tombol ---------- */
 /* tombol utama: kaca biru berkilap */
-.btn.p{background:radial-gradient(120% 75% at 50% -22%,rgba(255,255,255,.45),rgba(255,255,255,0) 58%),linear-gradient(180deg,#1f67cc 0%,#0549ac 58%,#0844a0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -4px 10px -4px rgba(0,22,74,.45),0 10px 20px -10px rgba(5,73,172,.7)}
-/* tombol kedua, chip, pill: kaca bening */
-.btn.s,.pill:not(.on){background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.58));-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(12,32,78,.09),0 4px 12px -6px rgba(12,32,78,.28)}
-.pill.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -6px rgba(12,32,78,.4)}
-:root[data-theme="dark"] .btn.s,:root[data-theme="dark"] .pill:not(.on){background:linear-gradient(180deg,rgba(80,80,90,.7),rgba(50,50,58,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
-
-/* segmented: jempol kaca */
+.btn.p{background:radial-gradient(120% 75% at 50% -22%,rgba(255,255,255,.42),rgba(255,255,255,0) 58%),linear-gradient(180deg,#1f67cc 0%,#0549ac 58%,#0844a0 100%);box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.7),inset -1px -1px 0 rgba(255,255,255,.22),inset 0 -4px 10px -4px rgba(0,22,74,.45),0 10px 20px -10px rgba(5,73,172,.7)}
+/* tombol kedua dan chip: gelembung kaca putih di atas kartu */
+.btn.s,.pill:not(.on){background:linear-gradient(180deg,#fff 0%,#eef2f8 100%);box-shadow:inset 1.5px 1.5px 0 -.5px #fff,inset 0 0 0 1px rgba(12,32,78,.08),0 4px 10px -6px rgba(12,32,78,.3)}
+.pill.on{box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.3),0 4px 12px -6px rgba(12,32,78,.4)}
+:root[data-theme="dark"] .btn.s,:root[data-theme="dark"] .pill:not(.on){background:linear-gradient(180deg,rgba(80,80,90,.8),rgba(50,50,58,.7));box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.08)}
+/* segmented: jempol putih */
 .seg2,.au-tabs{background:rgba(118,118,128,.13);box-shadow:inset 0 1px 2px rgba(12,32,78,.08)}
-.seg2>*.on,.au-tabs button.on{background:linear-gradient(180deg,#fff,rgba(255,255,255,.86));box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(12,32,78,.05),0 4px 12px -4px rgba(12,32,78,.25)}
+.seg2>*.on,.au-tabs button.on{background:#fff;box-shadow:inset 1.5px 1.5px 0 -.5px #fff,0 0 0 .5px rgba(12,32,78,.05),0 4px 12px -4px rgba(12,32,78,.25)}
+:root[data-theme="dark"] .seg2>*.on,:root[data-theme="dark"] .au-tabs button.on{background:var(--surface-2)}
 
+/* ---------- kartu biru: tepi berkilap ---------- */
+.hero,.cek-hero,.ck-hero,.nys-hero,.ob-hero,.onb-hero,.p5-blue,.p6-lhero,.lp-band,.lp-plan.pro{box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -20px 34px -26px rgba(0,16,60,.65),0 18px 40px -18px rgba(5,73,172,.55)}
+
+/* ---------- aksesibilitas ---------- */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.dk-pop{background:var(--surface)}
+  .dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.ln-fl,.dk-pop{background:var(--surface)}
 }
 @media (prefers-reduced-transparency:reduce){
-  .dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.dk-pop{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
-  :root:not([data-theme="dark"]){--card:var(--surface)}
+  .dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.ln-fl,.dk-pop{background:var(--surface);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media (max-width:900px){
   .dk-pop{border-radius:26px}
-}
-
-/* kartu biru: tepi kaca berkilap biar nyatu sama gaya liquid glass */
-.hero,.cek-hero,.ck-hero,.nys-hero,.ob-hero,.onb-hero,.p5-blue,.p6-lhero,.lp-band,.lp-plan.pro{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -20px 34px -26px rgba(0,16,60,.65),0 18px 40px -18px rgba(5,73,172,.55)}
-
-/* laptop: sidebar sedikit dirapetin biar muat di layar 900px */
-.dk-side{padding:14px 12px 12px}
-.dk-logo{padding:6px 10px 10px}
-.dk-sec{padding:12px 12px 5px}
-.dk-nav{min-height:38px}
-
-@media (max-width:900px){
   .wn{padding-top:8px}
   .wn-in{height:60px;padding:0 8px 0 14px;margin:0 10px;width:auto}
 }
+/* tanggal di bar atas laptop duduk di atas wallpaper biru, jadi warnanya ditebelin */
+.dk-tr .cap{color:var(--ink);font-weight:600}

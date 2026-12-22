@@ -1,10 +1,11 @@
 /* ===== Landing baru: biru gamagerplis + liquid glass, gaya halaman produk Apple ===== */
-.ln{background:var(--lg-wall,#f2f2f6);color:var(--ink)}
+.ln{background:var(--lq-base,#f2f2f6);color:var(--ink)}
 .ln main{display:block}
-.ln-blue-bg,.ln-hero,.ln-blue,.ln-band,.ln-plan.pro{background:radial-gradient(55% 60% at 12% 0%,rgba(47,123,224,.85),rgba(47,123,224,0) 70%),radial-gradient(45% 55% at 92% 18%,rgba(234,198,184,.42),rgba(234,198,184,0) 70%),radial-gradient(70% 55% at 50% 108%,rgba(122,172,250,.55),rgba(122,172,250,0) 70%),linear-gradient(180deg,#0549ac 0%,#043a8a 100%);color:#fff}
+.ln-blue-bg,.ln-hero,.ln-blue,.ln-band,.ln-plan.pro{background:url(wall-hero.webp) center/cover no-repeat,#0549ac;color:#fff}
+.ln-blue{background-position:center 70%}.ln-band{background-position:30% center}.ln-plan.pro{background-position:70% center}
 
 /* bola cahaya lembut di latar biru, biar kacanya punya sesuatu buat dibiaskan */
-.ln-orbs{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.ln-orbs{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
 .ln-orbs i{position:absolute;border-radius:50%;filter:blur(46px);opacity:.55}
 .ln-orbs i:nth-child(1){width:420px;height:420px;left:-120px;top:-140px;background:#2f7be0}
 .ln-orbs i:nth-child(2){width:360px;height:360px;right:-80px;top:80px;background:#eac6b8;opacity:.38}
@@ -13,7 +14,7 @@
 
 /* tombol di atas biru */
 .ln .btn.ln-btn-w{background:linear-gradient(180deg,#fff 0%,#eef3fb 100%);color:var(--brand);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.8),0 14px 28px -12px rgba(0,12,48,.6)}
-.ln .btn.ln-btn-g{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));color:#fff;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.22),0 10px 24px -14px rgba(0,12,48,.6)}
+.ln .btn.ln-btn-g{color:#fff}
 .ln .ln-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .ln .ln-cta .btn{width:auto;min-height:54px;padding:0 26px;border-radius:999px;font-size:17px}
 .ln-trust{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;font-size:14px;color:rgba(255,255,255,.82)}
@@ -25,7 +26,7 @@
 .ln-hero{position:relative;overflow:hidden;padding-top:88px}
 .ln-hero-in{position:relative;display:grid;justify-items:center;text-align:center;padding-top:76px}
 .ln-copy{display:grid;justify-items:center;gap:22px;max-width:860px}
-.ln-pill{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px 0 9px;border-radius:999px;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2)}
+.ln-pill{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px 0 9px;border-radius:999px;font-weight:600;font-size:14px;color:#fff}
 .ln-pill .lg{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
 .ln-hero h1{margin:0;font-weight:800;font-size:80px;line-height:80px;letter-spacing:-.05em;text-wrap:balance}
 .ln-hero h1 em{font-style:normal;background:linear-gradient(95deg,#faf6ed 0%,#eac6b8 45%,#f2a48c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -56,7 +57,7 @@
 .ln-ph-row>b{font-size:13px}
 
 /* kartu kaca yang ngambang di sekitar HP */
-.ln-fl{position:absolute;display:grid;gap:10px;padding:12px 14px;border-radius:22px;text-align:left;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.72));-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.6),0 28px 50px -22px rgba(0,12,48,.7)}
+.ln-fl{position:absolute;display:grid;gap:10px;padding:12px 14px;border-radius:22px;text-align:left;color:var(--ink)}
 .ln-fl b{font-size:15px}
 .ln-f1{width:300px;left:2%;top:58px;transform:rotate(-3deg)}
 .ln-f2{width:250px;right:3%;top:40px;transform:rotate(3deg)}
@@ -75,8 +76,8 @@
 .ln-head.on-blue p{color:rgba(255,255,255,.82)}
 
 /* kaca putih buat kartu konten */
-.ln-step,.ln-tile,.ln-plan,.ln-q{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.62));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.65),0 24px 50px -30px rgba(12,32,78,.38),0 2px 6px rgba(12,32,78,.05)}
-.ln-well{display:grid;gap:12px;align-content:start;padding:16px;border-radius:22px;background:rgba(255,255,255,.82);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(12,32,78,.06),0 8px 20px -14px rgba(12,32,78,.3)}
+.ln-step,.ln-tile,.ln-plan,.ln-q{position:relative;overflow:hidden;background:var(--surface);box-shadow:0 1px 2px rgba(12,32,78,.05),0 14px 34px -18px rgba(12,32,78,.22)}
+.ln-well{display:grid;gap:12px;align-content:start;padding:16px;border-radius:22px;background:var(--surface-2);box-shadow:inset 0 0 0 1px rgba(12,32,78,.05)}
 .ln-well b{font-size:15px}
 
 /* cara kerja */
@@ -106,7 +107,7 @@
 .ln-blue{overflow:hidden}
 .ln-blue .ln-head h2{color:#fff}
 .ln-who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.ln-p{display:grid;gap:14px;align-content:start;padding:22px;border-radius:30px;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.18),0 24px 44px -26px rgba(0,10,40,.7)}
+.ln-p{display:grid;gap:14px;align-content:start;padding:22px;border-radius:30px;color:#fff}
 .ln-p b{font-size:17px}.ln-p .row p{margin:0;font-size:13px;color:rgba(255,255,255,.75)}
 .ln-p .lp-av{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 .ln-p-t{margin:0;font-size:15.5px;line-height:23px;color:rgba(255,255,255,.92)}
@@ -115,7 +116,7 @@
 /* harga */
 .ln-price{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:960px;margin:0 auto}
 .ln-plan{display:grid;gap:20px;align-content:start;padding:32px;border-radius:36px}
-.ln-plan.pro{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.16),0 34px 60px -30px rgba(5,73,172,.75)}
+.ln-plan.pro{box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.16),0 34px 60px -30px rgba(5,73,172,.75)}
 .ln-pn{margin:0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
 .ln-amt{margin:6px 0 2px;font-weight:800;font-size:52px;line-height:56px;letter-spacing:-.04em}
 .ln-amt small{font-size:17px;font-weight:600;letter-spacing:0;opacity:.8;margin-left:4px}
@@ -189,3 +190,6 @@
   .ln-band h2{font-size:32px;line-height:36px}
   .ln-band p{font-size:16px}
 }
+
+/* kartu ngambang di hero: kaca terang yang lebih tebal biar isinya kebaca, tepinya tetap membiaskan */
+.ln-fl{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.6))}
