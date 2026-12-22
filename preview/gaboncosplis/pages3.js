@@ -38,83 +38,94 @@ function lpBars(vals, hi, J, W_ = 230, H = 74, cols) {
   if (J) s += `<line x1="0" x2="${W_}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
   return `<svg viewBox="0 0 ${W_} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
 }
-function lpArt() {
-  const st = (l, v) => `<div><p>${l}</p><b class="num">${v}</b></div>`;
-  return `<div class="lp-stage"><span class="hide-s">${orn.coin('right:-14px;top:72px', 58, -14, true)}${orn.coin('left:8px;bottom:150px', 34, 12, true)}</span>`
-    + `<div class="lp-jc" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 260, 200)}${orn.rings('right:-70px;top:-80px', 230)}${orn.spark('right:110px;top:22px', 12, '#faf6ed', .9)}`
-    + `<div class="lp-jc-top"><div><p class="lb">Aman jajan hari ini</p><p class="lp-jc-big num">Rp50.500</p><p class="sb">Kepake Rp31.000 dari jatah Rp81.500. Kewajiban udah dikunci.</p></div>${ring(.62, '62%', 'sisa', 84)}</div>`
-    + `<div class="lp-jc-st">${st('Gajian', '10 hari lagi')}${st('Bisa dipakai', 'Rp815rb')}${st('Dikunci', 'Rp1,28jt')}</div></div>`
-    + `<div class="lp-chip lp-c1"><div class="lp-type">${ic('pencil-line', 15, 2.2)}<code>kopi 25rb gopay</code><i class="kk">Enter</i></div><div class="row" style="gap:10px">${tile('jajan', 36)}<div style="flex:1"><b>Kopi</b><p class="cap">Jajan · GoPay</p></div><b class="num out">-Rp25.000</b></div></div>`
-    + `<div class="lp-chip lp-c2"><div class="row" style="gap:10px">${logo('shopee', 36)}<div style="flex:1"><b>SPayLater</b><p class="cap">Besok · cicilan HP</p></div><div style="display:grid;justify-items:end;gap:4px"><b class="num">Rp450.000</b>${badge('Dikunci', 'ok', 'lock')}</div></div></div>`
-    + `<div class="lp-chip lp-c3">${ic('trending-up', 16, 2.4)}<span>Hemat hari ini, besok jatahnya naik</span></div></div>`;
+// mockup HP di hero: layar beranda versi mini
+function lnPhone() {
+  const row = (lead, t, s, v) => `<div class="ln-ph-row">${lead}<div><b>${t}</b><p>${s}</p></div>${v}</div>`;
+  return `<div class="ln-phone" aria-hidden="true"><div class="ln-scr">`
+    + `<div class="ln-ph-bar"><b class="num">9:41</b><span class="ln-ph-isl"></span><span class="ln-ph-st"><svg width="16" height="10" viewBox="0 0 16 10"><rect x="0" y="6" width="3" height="4" rx="1"/><rect x="4.3" y="4" width="3" height="6" rx="1"/><rect x="8.6" y="2" width="3" height="8" rx="1"/><rect x="12.9" y="0" width="3" height="10" rx="1"/></svg>${ic('wifi', 13, 2.6)}<svg width="22" height="11" viewBox="0 0 22 11"><rect x=".5" y=".5" width="18" height="10" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="13" height="7" rx="1.6"/><rect x="19.6" y="3.5" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div>`
+    + `<div class="ln-ph-head">${G(26)}<b>Gaboncosplis</b><span class="ln-ph-catat">${ic('plus', 12, 2.8)}Catat</span></div>`
+    + `<p class="ln-ph-hai">Hai, Raka</p><p class="ln-ph-sub">Selasa · 10 hari lagi gajian</p>`
+    + `<div class="ln-ph-hero" style="background:${BLUE_CARD}"><div class="ln-ph-ht"><div><p>Aman jajan hari ini</p><b class="num">Rp81.500</b></div>${ring(.62, '62%', 'sisa', 54)}</div>`
+    + `<div class="ln-ph-hs"><span><em>Kepake</em><b class="num">Rp31rb</b></span><span><em>Bisa dipakai</em><b class="num">Rp815rb</b></span><span><em>Dikunci</em><b class="num">Rp1,28jt</b></span></div></div>`
+    + `<p class="ln-ph-sec">Hari ini</p><div class="ln-ph-list">`
+    + row(tile('jajan', 30), 'Kopi', 'Jajan · GoPay', '<b class="num out">-Rp25rb</b>')
+    + row(logo('krl', 30), 'KRL', 'Transport · KMT', '<b class="num out">-Rp6rb</b>')
+    + row(tile('makan', 30), 'Makan siang', 'Makan · OVO', '<b class="num out">-Rp28rb</b>')
+    + `</div></div></div>`;
 }
-function lpFeat() {
-  const row = (lead, t, s, v) => `<div class="row" style="gap:10px">${lead}<div style="flex:1"><b>${t}</b>${s ? `<p class="cap">${s}</p>` : ''}</div>${v}</div>`;
+// enam fitur khas buat bento
+function lnFeat() {
+  const row = (lead, t, s, v) => `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0"><b>${t}</b>${s ? `<p class="cap">${s}</p>` : ''}</div>${v}</div>`;
   const leg = (c, t) => `<span class="row" style="gap:6px"><span class="dot" style="--c:${c}"></span>${t}</span>`;
   const chip = (i, t) => `<span class="lp-tag">${ic(i, 15, 2.2)}${t}</span>`;
   const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   return [
-    ['split', '#0E8F6E', 'Bagi-bagi uang nyasar', 'Dapet THR, bonus, atau proyek dadakan? Langsung kebagi buat lunasin cicilan, nambah cadangan, sama uang bebas yang nggak ganggu jatah harian. Nggak abis gitu aja.',
+    ['split', '#0E8F6E', 'Bagi-bagi uang nyasar', 'Dapet THR, bonus, atau proyek dadakan? Langsung kebagi buat lunasin cicilan, nambah cadangan, sama uang bebas. Nggak abis gitu aja.',
       row(tile('bonus', 34), 'Bonus', 'Masuk ke BCA', '<b class="num in">+Rp2.000.000</b>')
       + '<div class="lp-split"><i style="flex:5;background:#0F8BA0"></i><i style="flex:3;background:#E8590C"></i><i style="flex:2;background:#D9447E"></i></div>'
-      + `<div class="lp-leg cap">${leg('#0F8BA0', 'Lunasin Rp1jt')}${leg('#E8590C', 'Cadangan Rp600rb')}${leg('#D9447E', 'Bebas Rp400rb')}</div>`],
-    ['scale', '#6741D9', 'Cek dulu sebelum keputusan besar', 'Mau nyicil HP, resign, pindah kos, nikah, atau punya anak? Liat dulu efeknya ke jatah harian sama tabunganmu.',
-      `<div class="lp-tags">${chip('smartphone', 'Nyicil HP')}${chip('briefcase', 'Resign')}${chip('house', 'Pindah kos')}${chip('baby', 'Nikah &amp; punya anak')}</div>`
-      + `<p class="lp-res">${ic('arrow-right', 15, 2.4)}<span>Nyicil Rp450rb x 12: jatah harian jadi <b class="num">Rp66,5rb</b></span></p>`],
-    ['calendar-days', '#E8590C', 'Kalender pengeluaran musiman', 'Lebaran, tahun ajaran baru, sampai liburan akhir tahun kebaca dari jauh. Nyicil nabungnya bisa dari sekarang.',
-      `<div class="lp-mon">${lpBars([40, 36, 92, 44, 40, 42, 84, 40, 38, 42, 50, 96], -1, 0, 240, 58, (v) => v > 80 ? '#E8590C' : 'color-mix(in srgb,var(--ink-3) 35%,var(--surface))')}<div class="lp-mon-l">${months.map((m) => `<span>${m}</span>`).join('')}</div></div>`
-      + `<div class="lp-tags">${chip('moon-star', 'Lebaran')}${chip('school', 'Masuk sekolah')}${chip('plane', 'Akhir tahun')}</div>`],
-    ['clock', '#257de0', 'Setara jam kerja', 'Harga barang diterjemahin ke jam kerja kamu, biar kerasa dulu sebelum checkout.',
-      row(tile('pribadi', 34, 'footprints'), 'Sepatu lari', 'Rp899.000', `<span class="lp-jam">${ic('clock', 14, 2.2)}≈ 21 jam kerja</span>`)
-      + row(tile('jajan', 34), 'Kopi susu', 'Rp35.000', `<span class="lp-jam">${ic('clock', 14, 2.2)}≈ 50 menit kerja</span>`)
-      + '<p class="cap lp-tot">Contoh buat gaji Rp7,5jt sebulan. Bisa dimatiin kalau nggak suka.</p>'],
-    ['radar', '#9C36B5', 'Detektor langganan bocor', 'Langganan yang diem-diem kepotong tiap bulan dikumpulin jadi satu, lengkap sama totalnya setahun.',
-      row(logo('youtube', 30), 'YouTube Premium', '', '<span class="num cap">Rp59rb</span>') + row(logo('icloud', 30), 'iCloud 50GB', '', '<span class="num cap">Rp15rb</span>') + row(itile('dumbbell', '#9C36B5', 30), 'Gym', '', '<span class="num cap">Rp299rb</span>')
-      + `<div class="between lp-tot"><span class="cap">Total sebulan</span><b class="num">Rp373rb</b></div><div class="between" style="margin-top:-4px"><span class="cap">Setahun</span><b class="num">${rb(373000 * 12)}</b></div>`],
-    ['badge-percent', '#C2255C', 'Biaya asli paylater &amp; cicilan 0%', 'Biaya layanan, bunga, sama dendanya dihitung jadi satu angka. Biar ketauan cicilan 0% beneran 0% atau nggak.',
+      + `<div class="lp-leg cap">${leg('#0F8BA0', 'Lunasin Rp1jt')}${leg('#E8590C', 'Cadangan Rp600rb')}${leg('#D9447E', 'Bebas Rp400rb')}</div>`, 'w4'],
+    ['scale', '#6741D9', 'Cek dulu sebelum keputusan besar', 'Nyicil HP, resign, pindah kos, sampai nikah. Liat dulu efeknya ke jatah harianmu.',
+      `<div class="lp-tags">${chip('smartphone', 'Nyicil HP')}${chip('briefcase', 'Resign')}${chip('house', 'Pindah kos')}${chip('baby', 'Nikah')}</div>`
+      + `<p class="lp-res">${ic('arrow-right', 15, 2.4)}<span>Nyicil Rp450rb x 12: jatah jadi <b class="num">Rp66,5rb</b> sehari</span></p>`, 'w2'],
+    ['clock', '#257de0', 'Setara jam kerja', 'Harga barang diterjemahin ke jam kerjamu, biar kerasa dulu sebelum checkout.',
+      row(tile('pribadi', 34, 'footprints'), 'Sepatu lari', 'Rp899.000', '')
+      + `<span class="lp-jam">${ic('clock', 14, 2.2)}≈ 21 jam kerja</span>`, 'w2'],
+    ['calendar-days', '#E8590C', 'Kalender musiman', 'Lebaran, masuk sekolah, sampai liburan akhir tahun kebaca dari jauh.',
+      `<div class="lp-mon">${lpBars([40, 36, 92, 44, 40, 42, 84, 40, 38, 42, 50, 96], -1, 0, 240, 58, (v) => v > 80 ? '#E8590C' : 'color-mix(in srgb,var(--ink-3) 35%,var(--surface))')}<div class="lp-mon-l">${months.map((m) => `<span>${m}</span>`).join('')}</div></div>`, 'w2'],
+    ['radar', '#9C36B5', 'Detektor langganan bocor', 'Langganan yang diem-diem kepotong tiap bulan dikumpulin, lengkap sama totalnya setahun.',
+      row(logo('youtube', 28), 'YouTube Premium', '', '<span class="num cap">Rp59rb</span>') + row(logo('icloud', 28), 'iCloud 50GB', '', '<span class="num cap">Rp15rb</span>')
+      + `<div class="between lp-tot"><span class="cap">Setahun</span><b class="num">${rb(373000 * 12)}</b></div>`, 'w2'],
+    ['badge-percent', '#C2255C', 'Biaya asli paylater &amp; cicilan 0%', 'Biaya layanan, bunga, sama denda dihitung jadi satu angka. Biar ketauan cicilan 0% beneran 0% atau nggak.',
       row(logo('shopee', 34), 'Cicilan HP', 'Rp450.000 x 12 bulan', '<span class="badge n">Promo 0%</span>')
       + `<div class="between lp-tot"><span class="cap">Harga HP</span><b class="num">Rp4.500.000</b></div><div class="between"><span class="cap">Total dicicil</span><b class="num">Rp5.400.000</b></div>`
-      + `<div class="between lp-tot"><span class="cap">Biaya aslinya</span><b class="num warn">+Rp900.000 (20%)</b></div>`, true],
-  ].map(([i, c, t, d, vis, pro]) => `<article class="lp-f" style="--c:${c}"><span class="lp-f-bg" aria-hidden="true">${ic(i, 120, 1.4)}</span><div class="row" style="gap:12px;position:relative">${stile(i, c, 44)}${pro ? '<span class="badge pro" style="margin-left:auto">Pro</span>' : ''}</div>`
-    + `<h3>${t}</h3><p class="lp-f-d">${d}</p><div class="lp-mini">${vis}</div></article>`).join('');
+      + `<div class="between lp-tot"><span class="cap">Biaya aslinya</span><b class="num warn">+Rp900.000 (20%)</b></div>`, 'w6', true],
+  ].map(([i, c, t, d, vis, w, pro]) => `<article class="ln-tile ${w}" style="--c:${c}"><div class="ln-tile-t"><div class="row" style="gap:12px">${stile(i, c, 44)}${pro ? '<span class="badge pro">Pro</span>' : ''}</div>`
+    + `<h3>${t}</h3><p>${d}</p></div><div class="ln-well">${vis}</div></article>`).join('');
 }
 PAGES.landing = () => {
   const chk = (t) => `<span>${ic('circle-check', 17, 2.2)}${t}</span>`;
-  const cta = (t, cls = 'p') => `<a class="btn ${cls}" href="#masuk" data-act="auth" data-tab="daftar">${t}${ic('arrow-right', 18, 2.4)}</a>`;
-  const head = (id, kick, h, sub, center) => `<div class="lp-head${center ? ' c' : ''}"><p class="lp-kick">${kick}</p><h2 class="lp-h2">${h}</h2>${sub ? `<p class="lp-sub">${sub}</p>` : ''}</div>`;
-  const hero = `<section class="lp-hero" id="lp-top"><span class="lp-hero-bg" aria-hidden="true"></span><div class="wrap-w lp-hero-in">`
-    + `<div class="lp-copy"><span class="lp-eye"><span class="lp-eye-i">${ic('sparkles', 13, 2.2)}</span>Atur uang harian tanpa nebak-nebak</span>`
-    + `<h1 class="lp-h1">Tiap hari tau <em>aman jajan</em> berapa.</h1>`
-    + `<p class="lp-lead">Catat sekalimat kayak "kopi 25rb gopay". Cicilan, tagihan, sama kiriman ortu dikunci duluan, sisanya dibagi rata sampai gajian.</p>`
-    + `<div class="lp-cta">${cta('Mulai gratis')}<a class="btn s" href="#landing" data-act="lpTo" data-to="cara">Liat cara kerjanya</a></div>`
-    + `<div class="lp-trust">${chk('Gratis buat kebutuhan harian')}${chk('Tanpa iklan')}${chk('Nggak nyambung ke rekening bank')}</div></div>`
-    + `<div class="lp-art">${lpArt()}</div></div></section>`;
+  const go_ = (t, cls) => `<a class="btn ${cls}" href="#masuk" data-act="auth" data-tab="daftar">${t}${ic('arrow-right', 18, 2.4)}</a>`;
+  const head = (kick, h, sub, light) => `<div class="ln-head${light ? ' on-blue' : ''}"><span class="ln-kick">${kick}</span><h2>${h}</h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
+  const orbs = (k) => `<span class="ln-orbs ${k}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+  // hero
+  const fl = (cls, inner) => `<div class="ln-fl ${cls}" aria-hidden="true">${inner}</div>`;
+  const hero = `<section class="ln-hero" id="lp-top">${orbs('o1')}<div class="wrap-w ln-hero-in">`
+    + `<div class="ln-copy"><span class="ln-pill">${G(22)}Buat yang gajian bulanan di Jakarta</span>`
+    + `<h1>Tiap hari tau <em>aman jajan</em> berapa.</h1>`
+    + `<p class="ln-lead">Catat sekalimat kayak "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p>`
+    + `<div class="ln-cta">${go_('Mulai gratis', 'ln-btn-w')}<a class="btn ln-btn-g" href="#landing" data-act="lpTo" data-to="cara">Liat cara kerjanya</a></div>`
+    + `<div class="ln-trust">${chk('Gratis buat harian')}${chk('Tanpa iklan')}${chk('Nggak nyambung ke rekening bank')}</div></div>`
+    + `<div class="ln-stage">${lnPhone()}`
+    + fl('ln-f1', `<div class="lp-type">${ic('pencil-line', 15, 2.2)}<code>kopi 25rb gopay</code><i class="kk">Enter</i></div><div class="row" style="gap:10px">${tile('jajan', 32)}<div style="flex:1"><b>Kopi</b><p class="cap">Jajan · GoPay</p></div><b class="num out">-Rp25.000</b></div>`)
+    + fl('ln-f2', `<div class="row" style="gap:10px">${logo('shopee', 34)}<div style="flex:1"><b>SPayLater</b><p class="cap">Besok · cicilan HP</p></div></div><div class="between"><b class="num">Rp450.000</b>${badge('Dikunci', 'ok', 'lock')}</div>`)
+    + fl('ln-f3 hide-s', `<span class="ln-fl-i" style="--c:#0549ac">${ic('calendar', 16, 2.4)}</span><div><p class="cap">Gajian</p><b>10 hari lagi</b></div>`)
+    + fl('ln-f4 hide-s', `<span class="ln-fl-i" style="--c:#1a7a3a">${ic('trending-up', 16, 2.4)}</span><div><p class="cap">Hemat hari ini</p><b>Besok jatahnya naik</b></div>`)
+    + `</div></div></section>`;
   // cara kerja
   const mrow = (lead, t, s, v) => `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0"><b>${t}</b><p class="cap">${s}</p></div>${v}</div>`;
   const lock = (a) => `<span class="row num" style="gap:6px;font-weight:600">${a}${ic('lock', 14, 2.4, ' style="color:var(--positive)"')}</span>`;
   const steps = [
-    ['Catat sekalimat', 'Ketik kayak lagi ngechat. Banyak sekaligus juga bisa, tinggal pisahin pakai koma.',
+    ['pencil-line', 'Catat sekalimat', 'Ketik kayak lagi ngechat. Banyak sekaligus juga bisa, pisahin pakai koma.',
       `<div class="lp-type">${ic('pencil-line', 15, 2.2)}<code>kopi 25rb gopay, krl 6rb</code></div>` + mrow(tile('jajan', 34), 'Kopi', 'Jajan · GoPay', '<b class="num out">-Rp25.000</b>') + mrow(logo('krl', 34), 'KRL', 'Transport · KMT', '<b class="num out">-Rp6.000</b>')],
-    ['Kewajiban dikunci duluan', 'Kos, cicilan, paylater, tagihan, sampai kiriman ortu disisihin dulu sebelum jatah dihitung.',
+    ['lock', 'Kewajiban dikunci duluan', 'Kos, cicilan, paylater, tagihan, sampai kiriman ortu disisihin sebelum jatah dihitung.',
       mrow(logo('kos', 34), 'Kos', 'Tiap tanggal 1', lock('Rp1,8jt')) + mrow(logo('shopee', 34), 'SPayLater', 'Besok', lock('Rp450rb')) + mrow(logo('bpjs', 34), 'BPJS Kesehatan', 'Tiap tanggal 10', lock('Rp100rb'))],
-    ['Sisanya dibagi rata sampai gajian', 'Tiap pagi dihitung ulang. Hari ini hemat, besok jatahnya naik dikit.',
+    ['wallet', 'Sisanya dibagi rata', 'Tiap pagi dihitung ulang sampai gajian. Hari ini hemat, besok jatahnya naik dikit.',
       `<div class="lp-eq"><div><p class="cap">Bisa dipakai</p><b class="num">Rp815rb</b></div><span>:</span><div><p class="cap">Sampai gajian</p><b class="num">10 hari</b></div><span>=</span><div class="res"><p class="cap">Sehari</p><b class="num">Rp81,5rb</b></div></div>`
       + lpBars([62, 74, 104, 55, 48, 126, 70, 58, 66, 31], 9, 81.5, 260, 64)],
   ];
-  const cara = `<section class="lp-sec" id="lp-cara"><div class="wrap-w">${head('cara', 'Cara kerjanya', 'Dari gajian ke gajian, jatahmu kebaca tiap pagi.', 'Nggak perlu bikin tabel atau nyambungin rekening. Cukup catat, sisanya Gaboncosplis yang ngitung.')}`
-    + `<div class="lp-steps">${steps.map(([t, d, v], i) => `<article class="lp-step"><span class="lp-num">${i + 1}</span><h3>${t}</h3><p>${d}</p><div class="lp-mini">${v}</div></article>`).join('')}</div></div></section>`;
-  const fitur = `<section class="lp-sec alt" id="lp-fitur"><div class="wrap-w">${head('fitur', 'Fitur khas', 'Yang nggak ada di catatan keuangan biasa.', 'Enam hal kecil yang bikin keputusan soal uang jadi lebih enteng.')}<div class="lp-feat">${lpFeat()}</div></div></section>`;
-  const who = `<section class="lp-sec lp-blue" id="lp-buat" style="background:${BLUE}">${orn.dots('right:0;top:0', 420, 360)}${orn.rings('right:-120px;top:-140px', 420)}<span class="hide-s">${orn.spark('left:7%;top:72px', 16, '#eac6b8')}${orn.squiggle('left:5%;bottom:48px', 120, '#eac6b8', .7)}</span>`
-    + `<div class="wrap-w" style="position:relative">${head('buat', 'Buat siapa', 'Situasinya beda-beda, jatahnya tetap kebaca.', 'Pas daftar kamu jawab tiga pertanyaan singkat. Isi dan saran nyesuaiin situasimu, bentuk aplikasinya tetap sama.')}`
-    + `<div class="lp-who">${[['raka', 'SPayLater sama Kredivo dikunci duluan. Jatah jajanmu tetap jelas, nggak kepotong cicilan diem-diem.'], ['dinda', 'Kiriman buat ortu masuk kewajiban. Nggak kelupaan, nggak ganggu jatah harian.'], ['sekar', 'Bayaran klien nggak tentu? Jatah dihitung dari uang yang udah masuk, bukan dari tebakan.'], ['fajar', 'Jatah belanja buat sekeluarga. Daycare sama BPJS keluarga aman dikunci duluan.']]
-      .map(([k, t]) => `<article class="lp-p"><div class="row" style="gap:12px"><span class="lp-av" style="--c:${WHO[k][0]}">${PERSONA[k].name[0]}</span><div><b>${PERSONA[k].name}</b><p>${WHO[k][1]}</p></div></div><p class="lp-p-t">${t}</p><button type="button" class="lp-p-a" data-act="obDemo" data-who="${k}">Liat contoh ${PERSONA[k].name}${ic('arrow-right', 15, 2.4)}</button></article>`).join('')}</div></div></section>`;
-  const li = (t, c) => `<li>${ic('check', 17, 2.6, c ? ` style="color:${c}"` : '')}<span>${t}</span></li>`;
-  const harga = `<section class="lp-sec" id="lp-harga"><div class="wrap-w">${head('harga', 'Harga', 'Gratis buat sehari-hari. Pro kalau mau lebih.', 'Paket Gratis udah lengkap buat kebutuhan harian. Pro buat yang mau ngitung keputusan besar sama ngatur bareng pasangan.', true)}<div class="lp-price">`
-    + `<article class="lp-plan"><div><p class="lp-pn">Gratis</p><p class="lp-amt num">Rp0</p><p class="cap">Buat kebutuhan harian</p></div>${cta('Mulai gratis', 's')}<ul class="lp-list">${['Catat sekalimat, banyak sekaligus juga bisa', 'Jatah aman harian sampai gajian', 'Sampai 5 dompet dan 5 kewajiban', '1 target tabungan', 'Budget per kategori', 'Pengingat sebelum jatuh tempo', 'Ekspor CSV kapan aja', 'Tanpa iklan'].map((t) => li(t, 'var(--positive)')).join('')}</ul></article>`
-    + `<article class="lp-plan pro" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 260, 220)}${orn.coin('right:24px;top:22px', 52, -14)}${orn.coin('right:84px;top:16px', 26, 12, true)}`
-    + `<div style="position:relative"><p class="lp-pn">Pro <span class="badge pro">Coba 7 hari</span></p><p class="lp-amt num">Rp25.000<small>/bulan</small></p><p class="lp-pro-s">atau Rp199.000 setahun, sekitar Rp16.600 sebulan</p></div>`
-    + `<div style="position:relative;display:grid;gap:8px"><a class="btn" href="#masuk" data-act="auth" data-tab="daftar" style="background:#fff;color:var(--brand)">Coba Pro 7 hari${ic('arrow-right', 18, 2.4)}</a><p class="lp-pro-s" style="text-align:center">Tanpa kartu. Abis 7 hari otomatis balik ke Gratis.</p></div>`
-    + `<ul class="lp-list" style="position:relative"><li class="lp-li-h">Semua yang ada di Gratis, plus:</li>${['Semua Cek keputusan besar, tanpa batas', 'Biaya asli paylater', 'Simulasi pelunasan', 'Target tanpa batas', 'Aset &amp; kekayaan bersih', 'Budget naik-turun buat freelancer', 'Mode berdua', 'Tabungan musiman otomatis', 'Tren 12 bulan &amp; unduh PDF'].map((t) => li(t, '#eac6b8')).join('')}</ul></article></div></div></section>`;
+  const cara = `<section class="ln-sec" id="lp-cara"><div class="wrap-w">${head('Cara kerjanya', 'Tiga langkah, jatahmu kebaca tiap pagi.', 'Nggak perlu bikin tabel atau nyambungin rekening. Cukup catat, sisanya Gaboncosplis yang ngitung.')}`
+    + `<div class="ln-steps">${steps.map(([i, t, d, v], n) => `<article class="ln-step"><div class="ln-step-h"><span class="ln-num num">0${n + 1}</span><span class="ln-step-i">${ic(i, 20, 2.2)}</span></div><h3>${t}</h3><p>${d}</p><div class="ln-well">${v}</div></article>`).join('')}</div></div></section>`;
+  const fitur = `<section class="ln-sec" id="lp-fitur"><div class="wrap-w">${head('Fitur khas', 'Yang nggak ada di catatan keuangan biasa.', 'Enam hal kecil yang bikin keputusan soal uang jadi lebih enteng.')}<div class="ln-bento">${lnFeat()}</div></div></section>`;
+  const who = `<section class="ln-sec ln-blue" id="lp-buat">${orbs('o2')}<div class="wrap-w" style="position:relative">${head('Buat siapa', 'Situasinya beda-beda, jatahnya tetap kebaca.', 'Pas daftar kamu jawab tiga pertanyaan singkat. Saran sama isinya nyesuaiin situasimu.', true)}`
+    + `<div class="ln-who">${[['raka', 'SPayLater sama Kredivo dikunci duluan. Jatah jajan tetap jelas.'], ['dinda', 'Kiriman buat ortu masuk kewajiban. Nggak kelupaan, nggak ganggu jatah.'], ['sekar', 'Bayaran klien nggak tentu? Jatah dihitung dari uang yang udah masuk.'], ['fajar', 'Jatah belanja sekeluarga. Daycare sama BPJS keluarga dikunci duluan.']]
+      .map(([k, t]) => `<article class="ln-p"><div class="row" style="gap:12px"><span class="lp-av" style="--c:${WHO[k][0]}">${PERSONA[k].name[0]}</span><div><b>${PERSONA[k].name}</b><p>${WHO[k][1]}</p></div></div><p class="ln-p-t">${t}</p><button type="button" class="ln-p-a" data-act="obDemo" data-who="${k}">Liat contoh ${PERSONA[k].name}${ic('arrow-right', 15, 2.4)}</button></article>`).join('')}</div></div></section>`;
+  const li = (t) => `<li>${ic('check', 16, 2.8)}<span>${t}</span></li>`;
+  const harga = `<section class="ln-sec" id="lp-harga"><div class="wrap-w">${head('Harga', 'Gratis buat sehari-hari. Pro kalau mau lebih.', 'Paket Gratis udah lengkap buat harian. Pro buat keputusan besar sama ngatur bareng pasangan.')}<div class="ln-price">`
+    + `<article class="ln-plan"><div><p class="ln-pn">Gratis</p><p class="ln-amt num">Rp0</p><p class="cap">Selamanya, buat kebutuhan harian</p></div>${go_('Mulai gratis', 'p')}<ul class="ln-list">${['Catat sekalimat, banyak sekaligus juga bisa', 'Jatah aman harian sampai gajian', 'Sampai 5 dompet dan 5 kewajiban', '1 target tabungan', 'Budget per kategori', 'Pengingat sebelum jatuh tempo', 'Ekspor CSV kapan aja', 'Tanpa iklan'].map(li).join('')}</ul></article>`
+    + `<article class="ln-plan pro">${orbs('o3')}<div style="position:relative"><p class="ln-pn">Pro <span class="badge pro">Coba 7 hari</span></p><p class="ln-amt num">Rp25.000<small>/bulan</small></p><p class="ln-pro-s">atau Rp199.000 setahun, sekitar Rp16.600 sebulan</p></div>`
+    + `<div style="position:relative">${go_('Coba Pro 7 hari', 'ln-btn-w')}</div>`
+    + `<ul class="ln-list" style="position:relative"><li class="ln-li-h">Semua yang ada di Gratis, plus:</li>${['Semua Cek keputusan besar', 'Biaya asli paylater', 'Simulasi pelunasan', 'Target tanpa batas', 'Aset &amp; kekayaan bersih', 'Budget naik-turun buat freelancer', 'Mode berdua', 'Tabungan musiman otomatis', 'Tren 12 bulan &amp; unduh PDF'].map(li).join('')}</ul></article></div>`
+    + `<p class="ln-note">${ic('shield-check', 16, 2.2)}Tanpa kartu. Abis 7 hari otomatis balik ke Gratis, datanya tetap aman.</p></div></section>`;
   const FAQ = [
     ['Datanya disimpen di mana?', 'Di server Gaboncosplis, jadi catatanmu bisa dibuka dari HP sama laptop. Penyedia hosting dan lokasi servernya ditulis lengkap di <a class="brand" href="#privasi">Kebijakan privasi</a>.'],
     ['Aman nggak?', 'Gaboncosplis nggak nyambung ke rekening bank dan nggak pernah minta PIN atau password bank. Semua angka kamu sendiri yang nyatet, jadi nggak ada yang bisa mindahin uangmu dari sini. Data keuangan juga termasuk data pribadi yang bersifat spesifik menurut UU Pelindungan Data Pribadi, jadi penanganannya lebih ketat.'],
@@ -122,20 +133,13 @@ PAGES.landing = () => {
     ['Bedanya sama aplikasi bank apa?', 'Aplikasi bank cuma nunjukin saldo di bank itu. Gaboncosplis ngumpulin semua dompet (bank, e-wallet, sampai cash), ngunci cicilan sama tagihan duluan, terus ngasih tau aman jajan berapa hari ini sampai gajian.'],
     ['Pemasukanku nggak tentu, bisa pakai?', 'Bisa. Buat freelancer, periodenya ikut bulan kalender dan jatahnya dihitung dari uang yang udah masuk aja. Bayaran yang belum cair nggak ikut dihitung.'],
   ];
-  const faq = `<section class="lp-sec alt" id="lp-faq"><div class="wrap-w">${head('faq', 'Tanya jawab', 'Yang sering ditanyain.', '', true)}<div class="lp-faq">`
-    + FAQ.map(([q, a], i) => `<details class="lp-q"${i === 0 ? ' open' : ''}><summary>${q}${ic('chevron-down', 20, 2.2)}</summary><div>${a}</div></details>`).join('') + '</div></div></section>';
-  const band = `<section class="lp-sec lp-end"><div class="wrap-w"><div class="lp-band" style="background:${BLUE_CARD}">`
-    + `<span class="lp-band-orn" aria-hidden="true">${orn.dots('right:0;top:0', 520, 340)}${orn.rings('right:-90px;top:-110px', 340)}${orn.spark('left:44%;top:30px', 14, '#eac6b8')}${orn.spark('right:34px;bottom:36px', 10, '#faf6ed', .8)}${orn.squiggle('left:56px;bottom:28px', 96, '#eac6b8', .55)}</span>`
-    + `<div class="lp-band-l"><span class="lp-band-eb">${ic('sparkles', 14, 2.2)}Mulai dari gajian ini</span><h2>Gajian berikutnya, kamu udah tau aman jajan berapa.</h2><p>Daftar cuma semenit. Pro bisa dicoba 7 hari, tanpa kartu.</p>`
-    + `<div class="lp-band-cta"><a class="btn" href="#masuk" data-act="auth" data-tab="daftar" style="background:#fff;color:var(--brand)">Mulai gratis${ic('arrow-right', 18, 2.4)}</a><a class="btn lp-band-g" href="#landing" data-act="lpTo" data-to="harga">Liat harga</a></div>`
-    + `<ul class="lp-band-ck">${['Tanpa iklan', 'Nggak nyambung ke bank', 'Ekspor CSV gratis'].map((t) => `<li>${ic('circle-check', 16, 2.2)}${t}</li>`).join('')}</ul></div>`
-    + `<div class="lp-band-r" aria-hidden="true">${orn.coin('left:-20px;bottom:46px', 38, 14)}`
-    + `<div class="lp-bw" style="${GLASS}"><div class="between"><span class="lp-bw-k">Aman jajan hari ini</span><span class="lp-bw-pill">${ic('calendar', 12, 2.4)}Gajian 10 hari lagi</span></div><b class="num lp-bw-v">Rp81.500</b>`
-    + `<div class="lp-bw-bar"><i style="width:62%"></i></div><div class="lp-bw-st"><span><em>Kepake</em><b class="num">Rp31rb</b></span><span><em>Bisa dipakai</em><b class="num">Rp815rb</b></span><span><em>Dikunci</em><b class="num">Rp1,28jt</b></span></div></div>`
-    + `<div class="lp-bw-c lp-bw-c1">${logo('shopee', 32)}<div style="flex:1;min-width:0"><b>Cicilan HP</b><p class="cap">Besok · Rp450.000</p></div>${badge('Dikunci', 'ok', 'lock')}</div>`
-    + `<div class="lp-bw-c lp-bw-c2">${tile('jajan', 30)}<div style="flex:1;min-width:0"><b>Kopi</b><p class="cap">GoPay · barusan</p></div><b class="num out">-Rp25.000</b></div>${orn.coin('right:-14px;top:-20px', 56, -14, true)}</div>`
-    + `</div></div></section>`;
-  return `<div class="lp">${webNav()}<main>${hero}${cara}${fitur}${who}${harga}${faq}${band}</main>${webFoot()}</div>`;
+  const faq = `<section class="ln-sec" id="lp-faq"><div class="wrap-w ln-faq-in"><div class="ln-faq-h">${head('Tanya jawab', 'Yang sering ditanyain.', 'Belum ketemu jawabannya? Kirim email aja, dibales sama orang beneran.')}</div><div class="ln-faq">`
+    + FAQ.map(([q, a], i) => `<details class="ln-q"${i === 0 ? ' open' : ''}><summary>${q}<span class="ln-q-i">${ic('plus', 18, 2.4)}</span></summary><div>${a}</div></details>`).join('') + '</div></div></section>';
+  const band = `<section class="ln-sec ln-end"><div class="wrap-w"><div class="ln-band">${orbs('o4')}<div class="ln-band-in">`
+    + `<span class="ln-band-icon">${G(84)}</span><h2>Gajian berikutnya, kamu udah tau aman jajan berapa.</h2><p>Daftar cuma semenit. Pro bisa dicoba 7 hari, tanpa kartu.</p>`
+    + `<div class="ln-cta">${go_('Mulai gratis', 'ln-btn-w')}<a class="btn ln-btn-g" href="#landing" data-act="lpTo" data-to="harga">Liat harga</a></div>`
+    + `<div class="ln-trust">${chk('Tanpa iklan')}${chk('Nggak nyambung ke bank')}${chk('Ekspor CSV gratis')}</div></div></div></div></section>`;
+  return `<div class="lp ln">${webNav()}<main>${hero}${cara}${fitur}${who}${harga}${faq}${band}</main>${webFoot()}</div>`;
 };
 
 // ============ daftar / masuk ============

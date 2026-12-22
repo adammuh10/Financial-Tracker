@@ -97,12 +97,7 @@
 .dk-sec{padding:12px 12px 5px}
 .dk-nav{min-height:38px}
 
-/* landing: kapsul menu ngambang di atas hero, bukan di atas strip putih */
-.wn:has(+main>.lp-hero){margin-bottom:-76px}
-.wn+main>.lp-hero .lp-hero-in{padding-top:148px}
 @media (max-width:900px){
   .wn{padding-top:8px}
-  .wn:has(+main>.lp-hero){margin-bottom:-68px}
   .wn-in{height:60px;padding:0 8px 0 14px;margin:0 10px;width:auto}
-  .wn+main>.lp-hero .lp-hero-in{padding-top:104px}
 }
