@@ -307,7 +307,7 @@ window.addEventListener('hashchange', () => setTimeout(lgSpy, 0));
 // ============ 404 ============
 PAGES.notfound = () => {
   const path = ROUTE.path || '';
-  return `<section class="nf card"><div class="nf-art" aria-hidden="true"><span class="nf-ring"></span><span class="nf-disc">${gmark('var(--brand)', 128)}</span><span class="nf-tag num">404</span>`
+  return `<section class="nf card"><div class="nf-art" aria-hidden="true"><span class="nf-ring"></span><span class="nf-disc">${gmark('var(--brand)', 132, 'var(--brand-tint)', '30 40 190 180')}</span><span class="nf-tag num">404</span>`
     + `${orn.spark('left:18px;top:34px', 16, '#eac6b8')}${orn.spark('right:22px;bottom:40px', 12, 'var(--brand)', .55)}${orn.spark('right:8px;top:70px', 9, '#eac6b8', .9)}</div>`
     + `<div style="display:grid;gap:8px;justify-items:center"><h1 class="nf-h">Halaman ini nggak ketemu</h1><p class="sub">Linknya mungkin salah ketik, atau halamannya udah pindah. Tenang, jatahmu aman.</p></div>`
     + (path ? `<code class="nf-path">#${esc(path)}</code>` : '')

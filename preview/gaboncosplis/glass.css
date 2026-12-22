@@ -1,0 +1,108 @@
+/* ===== Liquid Glass, gaya Apple =====
+   Lapisan navigasi (header HP, sidebar + bar catat laptop, menu landing, popover) jadi kaca yang melayang di atas konten.
+   Konten (kartu, daftar, tabel) pakai kaca beku yang lebih tebal biar tetap kebaca.
+   Tombol utama jadi kaca biru berkilap, tombol kedua dan chip jadi kaca bening.
+   Latar dikasih warna lembut biar kacanya keliatan nembus. */
+:root:not([data-theme="dark"]){
+  --lg-wall:radial-gradient(70% 45% at 0% 0%,rgba(47,123,224,.20),rgba(47,123,224,0) 70%),radial-gradient(55% 38% at 100% 4%,rgba(234,198,184,.70),rgba(234,198,184,0) 70%),radial-gradient(60% 40% at 92% 62%,rgba(122,172,250,.20),rgba(122,172,250,0) 70%),radial-gradient(65% 42% at 4% 96%,rgba(234,198,184,.50),rgba(234,198,184,0) 70%),linear-gradient(180deg,#edf1f8 0%,#f4f1ec 100%);
+  --lg-fill:linear-gradient(180deg,rgba(255,255,255,.68) 0%,rgba(255,255,255,.44) 100%);
+  --lg-fill-thick:linear-gradient(180deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.70) 100%);
+  --lg-rim:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.45);
+  --lg-depth:inset 0 -14px 26px -20px rgba(5,73,172,.38);
+  --lg-shadow:0 14px 34px -12px rgba(12,32,78,.30),0 2px 8px rgba(12,32,78,.07);
+  --lg-sheen:radial-gradient(120% 70% at 22% -18%,rgba(255,255,255,.75),rgba(255,255,255,0) 58%);
+  --lg-lens:linear-gradient(180deg,rgba(5,73,172,.17),rgba(5,73,172,.09));
+  --card:rgba(255,255,255,.76);
+  --shadow-card:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.6),0 12px 30px -16px rgba(12,32,78,.24),0 1px 3px rgba(12,32,78,.06);
+}
+:root[data-theme="dark"]{
+  --lg-wall:radial-gradient(70% 45% at 0% 0%,rgba(47,123,224,.30),rgba(47,123,224,0) 70%),radial-gradient(55% 38% at 100% 4%,rgba(224,138,116,.22),rgba(224,138,116,0) 70%),linear-gradient(180deg,#0b0d14,#101014);
+  --lg-fill:linear-gradient(180deg,rgba(58,58,66,.62),rgba(30,30,36,.48));
+  --lg-fill-thick:linear-gradient(180deg,rgba(48,48,54,.88),rgba(30,30,36,.78));
+  --lg-rim:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.10);
+  --lg-depth:inset 0 -14px 26px -20px rgba(122,172,250,.25);
+  --lg-shadow:0 14px 34px -12px rgba(0,0,0,.6);
+  --lg-sheen:radial-gradient(120% 70% at 22% -18%,rgba(255,255,255,.16),rgba(255,255,255,0) 58%);
+  --lg-lens:linear-gradient(180deg,rgba(122,172,250,.26),rgba(122,172,250,.14));
+  --card:rgba(28,28,31,.78);
+}
+
+/* latar: biar kaca punya sesuatu buat dibiaskan */
+.dk,.onb,.au{background:var(--lg-wall)}
+
+/* bahan kaca yang dipakai bareng */
+.dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.dk-pop{
+  background:var(--lg-sheen),var(--lg-fill);
+  -webkit-backdrop-filter:blur(24px) saturate(1.9);backdrop-filter:blur(24px) saturate(1.9);
+  box-shadow:var(--lg-rim),var(--lg-depth),var(--lg-shadow);
+  border:0;
+}
+
+/* laptop: sidebar jadi panel kaca yang melayang */
+.dk-side{top:12px;height:calc(100vh - 24px);margin:12px 0 12px 12px;border-radius:30px;border-right:0}
+.dk-nav{border-radius:999px}
+.dk-nav:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+.dk-nav.on{background:var(--lg-lens);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(5,73,172,.08)}
+.dk-me{border-top:1px solid rgba(255,255,255,.7)}
+.dk-pro{box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.4),0 8px 18px -10px rgba(122,60,40,.45)}
+
+/* laptop: bar atas jadi kaca bening tanpa garis, isinya kapsul kaca */
+.dk-top{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;height:76px;padding:0 32px 0 28px}
+.dk-top::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.dk-cmd{height:48px;border-radius:999px;padding:0 7px 0 18px;color:var(--ink-2);background:var(--lg-sheen),var(--lg-fill-thick)}
+.dk-ib{width:44px;height:44px;border-radius:50%}
+.kk{background:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(12,32,78,.08)}
+.dk-pop{border-radius:30px;background:var(--lg-sheen),var(--lg-fill-thick);-webkit-backdrop-filter:blur(36px) saturate(1.9);backdrop-filter:blur(36px) saturate(1.9)}
+.dk-scrim{background:rgba(17,24,40,.18);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+
+/* HP: header jadi kapsul kaca yang melayang */
+.wh.dk-mh{top:8px;margin:8px 10px 0;height:58px;border-radius:24px;padding:0 6px 0 12px}
+
+/* landing: menu atas jadi kapsul kaca */
+.wn{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;padding-top:12px}
+.wn-in{border-radius:999px;padding:0 10px 0 18px;height:64px;max-width:1136px}
+.wn-links a:hover{background:rgba(255,255,255,.6)}
+
+/* kartu, daftar, tabel: kaca beku tebal */
+:where(.card,.list,.tbl){-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}
+
+/* tombol utama: kaca biru berkilap */
+.btn.p{background:radial-gradient(120% 75% at 50% -22%,rgba(255,255,255,.45),rgba(255,255,255,0) 58%),linear-gradient(180deg,#1f67cc 0%,#0549ac 58%,#0844a0 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -4px 10px -4px rgba(0,22,74,.45),0 10px 20px -10px rgba(5,73,172,.7)}
+/* tombol kedua, chip, pill: kaca bening */
+.btn.s,.pill:not(.on){background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.58));-webkit-backdrop-filter:blur(14px) saturate(1.7);backdrop-filter:blur(14px) saturate(1.7);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(12,32,78,.09),0 4px 12px -6px rgba(12,32,78,.28)}
+.pill.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px -6px rgba(12,32,78,.4)}
+:root[data-theme="dark"] .btn.s,:root[data-theme="dark"] .pill:not(.on){background:linear-gradient(180deg,rgba(80,80,90,.7),rgba(50,50,58,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08)}
+
+/* segmented: jempol kaca */
+.seg2,.au-tabs{background:rgba(118,118,128,.13);box-shadow:inset 0 1px 2px rgba(12,32,78,.08)}
+.seg2>*.on,.au-tabs button.on{background:linear-gradient(180deg,#fff,rgba(255,255,255,.86));box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(12,32,78,.05),0 4px 12px -4px rgba(12,32,78,.25)}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.dk-pop{background:var(--surface)}
+}
+@media (prefers-reduced-transparency:reduce){
+  .dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.dk-pop{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root:not([data-theme="dark"]){--card:var(--surface)}
+}
+@media (max-width:900px){
+  .dk-pop{border-radius:26px}
+}
+
+/* kartu biru: tepi kaca berkilap biar nyatu sama gaya liquid glass */
+.hero,.cek-hero,.ck-hero,.nys-hero,.ob-hero,.onb-hero,.p5-blue,.p6-lhero,.lp-band,.lp-plan.pro{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -20px 34px -26px rgba(0,16,60,.65),0 18px 40px -18px rgba(5,73,172,.55)}
+
+/* laptop: sidebar sedikit dirapetin biar muat di layar 900px */
+.dk-side{padding:14px 12px 12px}
+.dk-logo{padding:6px 10px 10px}
+.dk-sec{padding:12px 12px 5px}
+.dk-nav{min-height:38px}
+
+/* landing: kapsul menu ngambang di atas hero, bukan di atas strip putih */
+.wn:has(+main>.lp-hero){margin-bottom:-76px}
+.wn+main>.lp-hero .lp-hero-in{padding-top:148px}
+@media (max-width:900px){
+  .wn{padding-top:8px}
+  .wn:has(+main>.lp-hero){margin-bottom:-68px}
+  .wn-in{height:60px;padding:0 8px 0 14px;margin:0 10px;width:auto}
+  .wn+main>.lp-hero .lp-hero-in{padding-top:104px}
+}
