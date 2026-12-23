@@ -92,7 +92,7 @@ PAGES.akun = () => {
   const sit = card(ct('Situasi kamu', more('Ubah', '#situasi'))
     + `<div class="p5-sit">${[[I[2], I[3], 'Pemasukan', I[0]], [pf.tang === 'pasangan' || pf.anak ? 'users' : 'user-round', '#C2255C', 'Tanggungan', tangText(pf)], [Pz[1], Pz[2], 'Paling bikin pusing', Pz[0]]]
       .map(([i, c, l, v]) => `<a href="#situasi" class="p5-sit-i">${stile(i, c, 32)}<div style="min-width:0"><span class="cap">${l}</span><b>${v}</b></div></a>`).join('')}</div>`
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:1px"')}<span>Cuma dari jawabanmu, nggak ditebak dari transaksi. Dipakai buat ngatur isi Beranda sama saran.</span></p>`);
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:1px"')}<span>Dari jawabanmu, nggak ditebak dari transaksi. Dipakai buat ngatur isi Beranda sama saran.</span></p>`);
 
   // mode berdua
   const D = S.duo;
