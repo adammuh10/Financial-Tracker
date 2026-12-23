@@ -393,3 +393,17 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
   --jt-m1:rgba(214,196,36,.5);--jt-m2:rgba(52,158,98,.58);--jt-m3:rgba(36,138,172,.48);--jt-m4:rgba(226,230,120,.22);
   --jt-g:linear-gradient(90deg,#F6EE8A,#FFFFFF 55%,#B8F0D2);--jt-gd:linear-gradient(180deg,#FFFFFF,#E9F2A6);
   --jt-c1:rgba(246,230,96,.3);--jt-c2:rgba(130,220,170,.3);--jt-c3:rgba(200,236,150,.26)}
+
+/* tombol sekunder di judul halaman duduk langsung di atas latar berwarna: kasih lapisan lebih tebal + tepi biar keliatan */
+.dk-h .acts .btn.s{background:color-mix(in srgb,var(--brand-text) 13%,var(--surface));color:var(--brand-text);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand-text) 30%,transparent),0 8px 18px -12px color-mix(in srgb,var(--brand-text) 70%,transparent)}
+[data-theme="dark"] .dk-h .acts .btn.s{background:color-mix(in srgb,var(--brand-text) 20%,var(--surface))}
+
+/* saldo per dompet turun satu tingkat dari total di judul kartu, biar hirarkinya keliatan */
+.li .v.wv{font-weight:500}
+
+/* Citrus: grafik pakai kuning-lime citrus (D5D85D/DFDF75), bukan zaitun gelap */
+[data-pal="citrus"]{--dn-1:#BABD12;--dn-2:#DCDE68;--dn-o:#E4E5CC;--chart-1:#C3C61E;--seq-1:#EEF0B8;--seq-2:#DFE17E;--seq-3:#CBCE3A;--seq-4:#AFB20C}
+:root[data-theme="dark"][data-pal="citrus"]{--dn-1:#B9BC1A;--dn-2:#E2E47E;--dn-o:#4E4F45;--chart-1:#D5D85D;--seq-1:#44460F;--seq-2:#7E8114;--seq-3:#B5B82A;--seq-4:#DFE26C}
+/* isi bar & titik data di Citrus terang ikut kuning citrus (ikon tetap pakai brand-mark biar kebaca) */
+[data-pal="citrus"]:not([data-theme="dark"]){--brand-bar:#C3C61E}

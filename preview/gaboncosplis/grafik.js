@@ -192,7 +192,7 @@ function dowBars(vals, J, W_ = 330, H = 170, fs = 11) {
 }
 
 // ---------- bar progres (DS BudgetBar): isi brand-mark, lewat / mepet warning ----------
-const fillOf = (c, p) => (c === 'var(--warning)' || p > 1 ? 'var(--warning)' : 'var(--brand-mark)');
+const fillOf = (c, p) => (c === 'var(--warning)' || p > 1 ? 'var(--warning)' : 'var(--brand-bar,var(--brand-mark))');
 function pbar(p, c, plan) {
   const mk = plan != null ? `<i style="position:absolute;left:${(Math.min(1, plan) * 100).toFixed(1)}%;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink);opacity:.55"></i>` : '';
   return `<div style="position:relative;height:8px;border-radius:999px;background:var(--fill)"><i style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(c, p)}"></i>${mk}</div>`;

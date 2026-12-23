@@ -34,7 +34,7 @@ ACT.obDemo = (el) => { const who = el.dataset.who, th = S.theme, pl = S.pal; S =
 // ============ landing ============
 function lpBars(vals, hi, J, W_ = 230, H = 74, cols) {
   const n = vals.length, step = W_ / n, bw = step * .62, mx = Math.max(...vals, J || 0) * 1.08, Y = (v) => H - v / mx * H;
-  let s = vals.map((v, i) => `<rect x="${(i * step + (step - bw) / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - Y(v)).toFixed(1)}" rx="3" fill="${cols ? cols(v, i) : i === hi ? 'var(--brand-mark)' : v > J ? 'var(--warning)' : 'var(--chart-muted)'}"/>`).join('');
+  let s = vals.map((v, i) => `<rect x="${(i * step + (step - bw) / 2).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - Y(v)).toFixed(1)}" rx="3" fill="${cols ? cols(v, i) : i === hi ? 'var(--brand-bar,var(--brand-mark))' : v > J ? 'var(--warning)' : 'var(--chart-muted)'}"/>`).join('');
   if (J) s += `<line x1="0" x2="${W_}" y1="${Y(J).toFixed(1)}" y2="${Y(J).toFixed(1)}" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="4 4"/>`;
   return `<svg viewBox="0 0 ${W_} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
 }

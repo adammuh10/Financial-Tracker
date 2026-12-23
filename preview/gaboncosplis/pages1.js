@@ -70,7 +70,7 @@ PAGES.beranda = () => {
   const bigAmt = over ? (rp(nextD).length > 11 ? rb(nextD) : rp(nextD)) : heroAmt;
   const hero = heroCard(J, over, bigAmt);
   const ser = dailySeries(20), od = overDays(ser, J.daily);
-  const leg = keys([['linear-gradient(var(--dn-2),var(--dn-1));border-radius:50%', 'Di bawah jatah'], ['linear-gradient(var(--db-w2),var(--warning));border-radius:50%', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]]);
+  const leg = keys([['linear-gradient(var(--dn-2),var(--dn-1));border-radius:50%', 'Aman'], ['linear-gradient(var(--db-w2),var(--warning));border-radius:50%', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]], 'flex-wrap:nowrap;justify-content:space-between;white-space:nowrap');
   // tiap kartu dibikin lewat fungsi (c = lebar kolom), urutannya diatur berandaLayout() di pages6.js
   const chart = (c) => card(ct('20 hari terakhir', more('Laporan lengkap', '#laporan')) + `<div class="only-l fit">${daybars(ser, J.daily, 600, 210, 11)}</div><div class="only-s fit">${daybars(ser, J.daily, 326, 214, 11)}</div>` + leg
     + `<p class="cap">${od.safe} hari aman, ${od.n} hari lewat.${od.top.length ? ` Lewatnya paling sering hari ${od.top.join(' sama ')}.` : ''}</p>`, c);
@@ -91,7 +91,7 @@ PAGES.beranda = () => {
     + more('Semua transaksi', '#transaksi'), c);
   const wlk = lockedIds('dompet');
   const dom = (c) => card(ct('Dompet', `<b class="num">${rp(totalBal())}</b>`)
-    + lst(S.wallets.map((w) => lia(`#dompet-${w.id}`, wlogo(w.id, 36), esc(w.name), wlk.has(w.id) ? lockNote('Baca-saja') : esc(w.sub || WTYPE[w.type] || ''), `<span class="v num">${rp(w.bal)}</span>`)).join(''))
+    + lst(S.wallets.map((w) => lia(`#dompet-${w.id}`, wlogo(w.id, 36), esc(w.name), wlk.has(w.id) ? lockNote('Baca-saja') : esc(w.sub || WTYPE[w.type] || ''), `<span class="v num wv">${rp(w.bal)}</span>`)).join(''))
     + `<a class="btn s sm" href="#pindah" style="justify-self:start">${ic('arrow-left-right', 16, 2)}Pindahin saldo</a>`, c);
   const bg = budgetGroups();
   let bud = '';
@@ -132,7 +132,7 @@ ACT.geserGo = (el) => { go('budget'); setTimeout(() => { UI['g.from'] = el.datas
 PAGES.ngitung = () => {
   const J = jatah(), p = J.p;
   const row = (i, c, t, s, v, cls = '') => `<div class="li" style="padding:10px 0;min-height:0">${itile(i, c, 36)}<div class="m"><b style="font-size:15px;font-weight:600;white-space:normal">${t}</b>${s ? `<span style="white-space:normal">${s}</span>` : ''}</div><span class="v num ${cls}">${v}</span></div>`;
-  const days = Array.from({ length: p.left }, (_, k) => `<i title="${dm(addD(today(), k))}" style="flex:1;height:${k === 0 ? 34 : 26}px;border-radius:5px;background:${k === 0 ? 'var(--brand-mark)' : 'color-mix(in srgb,var(--brand-mark) 22%,var(--surface))'}"></i>`).join('');
+  const days = Array.from({ length: p.left }, (_, k) => `<i title="${dm(addD(today(), k))}" style="flex:1;height:${k === 0 ? 34 : 26}px;border-radius:5px;background:${k === 0 ? 'var(--brand-bar,var(--brand-mark))' : 'color-mix(in srgb,var(--brand-mark) 22%,var(--surface))'}"></i>`).join('');
   const steps = card(lst(row('wallet', '#0B8A80', 'Uangmu di semua dompet', `${S.wallets.length} dompet`, rp(J.total))
     + row('rotate-ccw', '#6B7280', 'Ditambah yang kepake hari ini', 'Biar jatah hari ini nggak berubah tiap kamu jajan', '+' + rp(J.spentToday))
     + row('lock', '#257de0', `Dikurangin kewajiban ${gjUntil()}`, `${billsDue(p).length} tagihan sampai ${dm(addD(p.next, -1))}`, '-' + rp(J.locked), 'out')
