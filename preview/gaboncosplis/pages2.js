@@ -203,8 +203,8 @@ PAGES.laporan = () => {
   // heatmap DS: makin banyak makin pekat (seq-1..4, ikut palet), lewat jatah = warning, yang paling boros dikasih cincin
   const off = (P.start.getDay() + 6) % 7, topD = days.reduce((m, x, i) => (x.v > days[m].v ? i : m), 0);
   const lvl = (v) => (v > J.daily ? 'var(--warning)' : v <= 0 ? 'var(--fill)' : `var(--seq-${Math.min(4, Math.max(1, Math.ceil(v / J.daily * 4)))})`);
-  const cells = Array.from({ length: P.len }, (_, k) => { const d = addD(P.start, k), x = days[k];
-      if (!x) return `<i class="gb-heat__future" title="${dm(d)}"></i>`;
+  // cuma hari yang udah lewat (sampai hari ini) yang digambar, biar jumlah kotak = jumlah hari di judul
+  const cells = days.map((x, k) => { const d = x.d;
       const over = x.v > J.daily;
       return `<i title="${dm(d)}: ${rp(x.v)}${over ? ', lewat jatah' : ''}" class="${k === topD ? 'gb-heat__max' : ''}" style="background:${lvl(x.v)}">${over ? ic('arrow-up', 12, 3) : ''}</i>`; }).join('');
   const heat = `<div class="gb-heat"><div class="gb-heat__head">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((d) => `<span>${d}</span>`).join('')}</div><div class="gb-heat__grid" role="img" aria-label="Pengeluaran per hari periode ${P.name}. ${aman} hari aman, ${lewat.length} hari lewat jatah. Paling boros ${dm(days[topD].d)} ${rp(days[topD].v)}.">${'<i class="gb-heat__pad"></i>'.repeat(off)}${cells}</div>`
@@ -256,15 +256,18 @@ PAGES.laporan = () => {
     + `${stat('Rata-rata sehari', rp(avg), `Jatah sekarang ${rp(J.daily)}`, avg > J.daily ? 'out' : '')}`
     + `${stat(back ? 'Total periode' : 'Perkiraan sampai gajian', rb(proj), totB ? `Budget ${rb(totB)}, ${proj > totB ? 'bisa lewat ' + rb(proj - totB) : 'sisa sekitar ' + rb(totB - proj)}` : '')}</div>`, '', 'grid-column:1/-1');
   const nm2 = [P.name.slice(0, 3), PP.name.slice(0, 3)];
-  const cumC = card(ct('Pengeluaran numpuk', `<span class="cap">Dibanding ${PP.name}</span>`) + `<div class="only-l fit">${cumLine(cum, cumP, P.len, totB, 700, 240, 11, nm2)}</div><div class="only-s fit">${cumLine(cum, cumP, P.len, totB, 326, 190, 11, nm2)}</div>`
-    + keys([['var(--chart-1)', `Periode ${P.name}`], ['cmp', `Periode ${PP.name}`]])
+  const gBase = totB || Math.max(cumP[cumP.length - 1] || 0, spendT, 1), gOpt = { pn: PP.name, cn: P.name, bn: totB ? 'budget' : `total ${PP.name}`, sub: totB ? 'budget kepake' : `dari total ${PP.name}` };
+  const gRows = [['background:linear-gradient(90deg,var(--dn-2),var(--dn-1))', P.name, rb(spendT)], ...(prevSame ? [['border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2.5px var(--ink)', `${PP.name}, hari yang sama`, rb(prevSame)]] : []), ['background:color-mix(in srgb,var(--ink) 12%,transparent)', totB ? 'Budget' : `Total ${PP.name}`, rb(gBase)]];
+  const cumC = card(ct('Pengeluaran numpuk', `<span class="cap">Dibanding ${PP.name}</span>`)
+    + `<div class="only-l" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center"><div class="fit">${budGauge(spendT, prevSame, gBase, 360, { ...gOpt, big: 48, fs: 14, n: 36 })}</div>${statKeys(gRows, 1, '16px 16px')}</div>`
+    + `<div class="only-s" style="display:grid;gap:14px"><div class="fit">${budGauge(spendT, prevSame, gBase, 326, gOpt)}</div>${statKeys(gRows.map((r) => [r[0], r[1].split(',')[0], r[2]]), gRows.length)}</div>`
     + `<p class="cap">${prevSame ? `${dlt > 0 ? 'Lebih boros' : 'Lebih hemat'} ${rb(Math.abs(dlt))} dari ${PP.name} di hari yang sama. ` : ''}${totB ? (spendT > totB ? `Udah lewat budget ${rb(spendT - totB)}.` : `Budget masih sisa ${rb(totB - spendT)}.`) : ''}</p>`, 'c8');
   const dw = [0, 0, 0, 0, 0, 0, 0], dn = [0, 0, 0, 0, 0, 0, 0];
   [...days, ...prevDays].forEach((x) => { const i = (x.d.getDay() + 6) % 7; dw[i] += x.v; dn[i]++; });
   const dav = dw.map((v, i) => dn[i] ? Math.round(v / dn[i]) : 0), hi = dav.indexOf(Math.max(...dav)), lo = dav.indexOf(Math.min(...dav));
   const DN = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-  const dowC = card(ct('Rata-rata per hari') + `<div class="fit">${dowBars(dav, J.daily, 320, 170)}</div>`
-    + `<p class="cap">Paling boros hari ${DN[hi]} (${rb(dav[hi])}), paling hemat ${DN[lo]} (${rb(dav[lo])}). Garis putus-putus = jatah harian.</p>`, 'c4');
+  const dowC = card(ct('Rata-rata per hari') + `<div class="only-l fit">${dowBars(dav, J.daily, 320, 182)}</div><div class="only-s fit">${dowBars(dav, J.daily, 320, 170)}</div>`
+    + `<p class="cap">Paling boros hari ${DN[hi]} (${rb(dav[hi])}), paling hemat ${DN[lo]} (${rb(dav[lo])}). Garis titik-titik = jatah harian.</p>`, 'c4');
   const wsp = {}; txIn(P.start, P.next).filter(isSpend).forEach((x) => { wsp[x.w] = (wsp[x.w] || 0) + x.a; });
   const wl = Object.entries(wsp).sort((a, b) => b[1] - a[1]);
   const wsC = card(ct('Kepake dari dompet mana') + (wl.length ? `<div style="display:grid;gap:14px">${wl.map(([id, v]) => hbar(wlogo(id, 32), esc(W(id)?.name || 'Dompet dihapus'), v, wl[0][1], 'var(--brand-mark)', `${rb(v)} · ${Math.round(v / (spendT || 1) * 100)}%`)).join('')}</div>` : '<p class="cap">Belum ada.</p>'), '', 'flex:1');
