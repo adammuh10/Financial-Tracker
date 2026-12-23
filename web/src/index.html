@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0549ac">
+<meta property="og:title" content="Gaboncosplis">
+<meta property="og:description" content="Tiap hari tau aman jajan berapa.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <title>Gaboncosplis</title>
-<meta name="claude:search" content="Prototype web aplikasi keuangan pribadi Gaboncosplis yang bisa dipencet, dengan data contoh. Orang nyatet pengeluaran pakai satu kalimat kayak kopi 25rb gopay, liat jatah aman jajan harian sampai gajian, ngatur dompet, cicilan, target tabungan, budget, laporan, dan aset. Ada lima pilihan warna utama (biru, burgundy, pink, oranye, citrus) plus mode terang dan gelap, kartu dompet berwarna, sidebar di laptop dan header di HP. Mirip aplikasi budgeting atau money tracker.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<meta name="description" content="Gaboncosplis: catat pengeluaran sekalimat, langsung tau aman jajan berapa hari ini sampai gajian. Cicilan, paylater, sama tagihan dikunci duluan.">
+<meta name="claude:search" content="Website aplikasi keuangan pribadi Gaboncosplis, bisa daftar pakai email dan kata sandi, datanya kesimpen di browser. Orang nyatet pengeluaran pakai satu kalimat kayak kopi 25rb gopay, liat jatah aman jajan harian sampai gajian, ngatur dompet, cicilan, target tabungan, budget, laporan, dan aset. Ada lima pilihan warna utama (biru, burgundy, pink, oranye, citrus) plus mode terang dan gelap, kartu dompet berwarna, sidebar di laptop dan header di HP. Mirip aplikasi budgeting atau money tracker.">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="ds.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="pages3.css">
@@ -20,16 +22,20 @@
 <link rel="stylesheet" href="glass.css">
 <link rel="stylesheet" href="landing.css">
 <link rel="stylesheet" href="ux.css">
+<link rel="stylesheet" href="motion.css">
 </head>
 <body>
 <div id="app"><p style="padding:24px;font-family:system-ui,sans-serif">Lagi buka Gaboncosplis...</p></div>
-<noscript><p style="padding:24px;font-family:system-ui,sans-serif">Prototype ini butuh JavaScript nyala.</p></noscript>
+<noscript><p style="padding:24px;font-family:system-ui,sans-serif">Gaboncosplis butuh JavaScript nyala.</p></noscript>
 <script src="data.js"></script>
 <script src="core.js"></script>
+<script src="akun.js"></script>
 <script src="icons.js"></script>
 <script src="ui.js"></script>
 <script src="grafik.js"></script>
 <script src="illu.js"></script>
+<script src="vendor/morphdom.js"></script>
+<script src="motion.js"></script>
 <script src="app.js"></script>
 <script src="pages1.js"></script>
 <script src="pages2.js"></script>

@@ -1,0 +1,122 @@
+/* ===== Sistem gerak Gaboncosplis (DS: Sistem gerak, 15 pola) =====
+   Gaya diam tiap elemen = posisi akhir animasinya, jadi kalau animasi dimatiin semua tetap bener.
+   Animasi CSS jalan pas elemennya masuk ke halaman; perubahan isi tanpa ganti halaman dibikin pakai
+   diff DOM (morphdom), jadi elemen lama nggak dibikin ulang dan transisinya bisa diinterupsi. */
+
+/* easing pegas asli (sama kayak bundle.css DS); browser lama tetap pakai cubic-bezier dari ds.css */
+@supports (transition-timing-function:linear(0,1)){
+  :root{
+    --ease-smooth:linear(0,0.029,0.099,0.189,0.286,0.381,0.471,0.553,0.625,0.687,0.741,0.787,0.826,0.858,0.884,0.906,0.924,0.939,0.951,0.96,0.968,0.975,0.98,0.984,0.987,0.99,0.992,0.994,0.995,0.996,0.997,0.997,1);
+    --ease-snappy:linear(0,0.032,0.109,0.211,0.323,0.435,0.54,0.634,0.716,0.786,0.843,0.889,0.925,0.952,0.973,0.987,0.998,1.004,1.008,1.01,1.011,1.011,1.01,1.009,1.008,1.007,1.005,1.004,1.003,1.003,1.002,1.001,1);
+    --ease-bouncy:linear(0,0.051,0.174,0.333,0.5,0.657,0.792,0.9,0.98,1.034,1.066,1.081,1.083,1.076,1.065,1.051,1.037,1.025,1.014,1.006,1,0.996,0.994,0.993,0.993,0.994,0.995,0.996,0.997,0.998,0.999,1,1);
+  }
+}
+
+@keyframes m-up{from{transform:translateY(8px);opacity:0}}
+@keyframes m-fade{from{opacity:0}}
+@keyframes m-out{to{transform:translateY(8px);opacity:0}}
+@keyframes m-fade-out{to{opacity:0}}
+@keyframes m-grow-y{from{transform:scaleY(0)}}
+@keyframes m-grow-x{from{transform:scaleX(0)}}
+@keyframes m-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes m-ring{from{stroke-dashoffset:var(--c)}}
+@keyframes m-sweep{from{stroke-dasharray:0 var(--c)}}
+@keyframes m-pop{0%{transform:scale(1)}45%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes m-tile{from{transform:scale(.6);opacity:0}}
+@keyframes m-name{from{transform:translateX(-8px);opacity:0}}
+@keyframes m-digit{from{transform:translateY(100%)}}
+@keyframes m-shake{0%,100%{transform:none}15%{transform:translateX(-6px)}35%{transform:translateX(5px)}55%{transform:translateX(-3px)}75%{transform:translateX(1.5px)}}
+@keyframes m-pill-in{from{transform:translate(-50%,-10px) scale(.9);opacity:0}}
+@keyframes m-pill-out{to{transform:translate(-50%,-6px);opacity:0}}
+
+/* 4. Halaman masuk: tiap blok naik 8px + fade, nyusul 60ms (maksimal 6 langkah) */
+.m-in{animation:m-up var(--dur-masuk) var(--ease-smooth) both;animation-delay:var(--bd,0ms)}
+
+/* 2. Logo masuk: tile pop, nama geser 8px */
+.m-logo .lg{animation:m-tile var(--dur-angka) var(--ease-bouncy) both}
+.m-logo .lg + b{display:inline-block;animation:m-name var(--dur-angka) var(--ease-bouncy) 80ms both}
+
+/* 8. Grafik tumbuh: batang dari dasar, jeda per batang */
+.m-bar{transform-box:fill-box;transform-origin:50% 100%;animation:m-grow-y var(--dur-angka) var(--ease-smooth) both;animation-delay:calc(var(--bd,0ms) + 120ms + var(--md,0ms))}
+/* 9. Garis tergambar dari kiri, area fade nyusul */
+.m-line{animation:m-reveal var(--dur-angka) var(--ease-smooth) both;animation-delay:calc(var(--bd,0ms) + 120ms)}
+.m-area{animation:m-fade var(--dur-angka) var(--ease-smooth) both;animation-delay:calc(var(--bd,0ms) + 120ms + var(--dur-angka) * .5)}
+/* label, gelembung angka, titik ujung: muncul abis grafiknya jadi */
+.m-late{animation:m-fade var(--dur-dasar) var(--ease-smooth) both;animation-delay:calc(var(--bd,0ms) + 120ms + var(--dur-angka) * .8)}
+/* meteran budget: segmen nyala satu-satu searah jarum jam */
+.m-seg{animation:m-fade var(--dur-cepat) var(--ease-smooth) both;animation-delay:calc(var(--bd,0ms) + 120ms + var(--md,0ms))}
+/* 10. Donut nyapu: tiap potong muncul searah jarum jam */
+.m-arc{animation:m-sweep var(--da,var(--dur-angka)) linear both;animation-delay:calc(var(--bd,0ms) + 120ms + var(--md,0ms))}
+/* 7. Ring nutup: progres naik, pop kecil di 100% */
+.m-ring{animation:m-ring var(--dur-angka) var(--ease-smooth) both;animation-delay:calc(var(--bd,0ms) + 120ms)}
+.m-ring-full{animation:m-pop var(--dur-dasar) var(--ease-bouncy) both;animation-delay:calc(var(--bd,0ms) + 120ms + var(--dur-angka))}
+/* progress bar, meteran jatah, batang legenda, batang bertumpuk */
+.m-fill,.jt-meter > i,.gb-seg > i,.gb-lb__b > span{transform-origin:0 50%;animation:m-grow-x var(--dur-angka) var(--ease-smooth) both;animation-delay:calc(var(--bd,0ms) + 120ms)}
+.gb-seg > i:nth-child(2),.jt-meter > i:nth-child(2){animation-delay:calc(var(--bd,0ms) + 180ms)}
+.gb-seg > i:nth-child(3){animation-delay:calc(var(--bd,0ms) + 240ms)}
+.gb-seg > i:nth-child(4){animation-delay:calc(var(--bd,0ms) + 300ms)}
+.gb-seg > i:nth-child(n+5){animation-delay:calc(var(--bd,0ms) + 360ms)}
+.m-fade{animation:m-fade var(--dur-masuk) var(--ease-smooth) both;animation-delay:calc(var(--bd,0ms) + 120ms)}
+
+/* 6. Angka bergulir: tiap digit geser vertikal, jeda 60ms per digit */
+.m-dg{display:inline-block;overflow:hidden;vertical-align:top;line-height:inherit}
+.m-dg > span{display:inline-block;animation:m-digit var(--dur-angka) var(--ease-snappy) both;animation-delay:var(--md,0ms)}
+
+/* 1. Tekan: mengecil ke .97, lepas mantul (tombol, chip, pilihan) */
+.btn,.pill,.chip,.p5-sw,.dk-nav,.seg2 > button,.ob-seg > button,.ob-ch,.ob-who,.x,.au-eye,.wm-a,.p5-cat,.p5-per,.au-g,.dk-cmd,.ln-btn{transition:transform var(--dur-tap) var(--ease-bouncy),background-color var(--dur-cepat) var(--ease-snappy),color var(--dur-cepat) var(--ease-snappy),border-color var(--dur-cepat) var(--ease-snappy),box-shadow var(--dur-cepat) var(--ease-snappy)}
+.seg2 > button:active,.ob-seg > button:active,.ob-ch:active,.ob-who:active,.x:active,.au-eye:active,.p5-cat:active,.p5-per:active,.dk-nav:active{transform:scale(.97)}
+.btn:disabled:active,.btn[aria-disabled="true"]:active{transform:none}
+/* kartu dan baris yang bisa dipencet: mengecil tipis aja */
+a.card,a.li,button.li{transition:transform var(--dur-tap) var(--ease-bouncy),background-color var(--dur-cepat) var(--ease-snappy),box-shadow var(--dur-cepat) var(--ease-snappy)}
+a.card:active,a.li:active,button.li:active{transform:scale(.985)}
+
+/* 15. Switch: knob geser, latar jadi positive */
+.gb-switch{transition:background-color var(--dur-cepat) var(--ease-snappy)}
+.gb-switch::after{transition:transform var(--dur-cepat) var(--ease-snappy),width var(--dur-cepat) var(--ease-snappy)}
+
+/* 14. Input salah: goyang teredam, pesan fade */
+.inp.bad,.au-ck.bad{animation:m-shake var(--dur-dasar) var(--ease-snappy)}
+.au-err,.f-err,.cap.err{animation:m-fade var(--dur-dasar) var(--ease-smooth) both}
+
+/* toast: masuk dari bawah, keluar lebih cepat */
+.ptoast{animation:none}
+.ptoast.m-tin{animation:m-up var(--dur-masuk) var(--ease-bouncy) both}
+.ptoast.m-gone{animation:m-out var(--dur-cepat) var(--ease-exit) both}
+/* Catat: panel masuk, keluar lebih cepat */
+.ct-pop.m-gone,.ct-scrim.m-gone{animation:m-fade-out var(--dur-cepat) var(--ease-exit) both}
+
+/* 5. Tersimpan: pill di bawah header, hilang sendiri 3 detik */
+.m-saved{position:fixed;left:50%;z-index:70;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:7px 14px 7px 10px;border-radius:999px;background:var(--glass-thick,var(--surface));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:var(--shadow-glass,0 6px 20px rgba(0,0,0,.12)),inset 0 0 0 1px var(--glass-rim,var(--separator));font-size:14px;line-height:18px;font-weight:600;color:var(--ink);pointer-events:none;animation:m-pill-in var(--dur-cepat) var(--ease-bouncy) both}
+.m-saved svg{color:var(--positive)}
+.m-saved.m-gone{animation:m-pill-out var(--dur-cepat) var(--ease-exit) both}
+
+/* 11. Lunas / target tercapai: lingkaran pop, centang digambar, konfeti 10 titik warna palet */
+.m-cele{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none}
+.m-cele-c{position:relative;width:104px;height:104px;border-radius:50%;background:var(--positive);display:grid;place-items:center;box-shadow:0 12px 32px color-mix(in srgb,var(--positive) 40%,transparent);animation:m-tile var(--dur-rayakan) var(--ease-bouncy) both}
+.m-cele-c svg path{stroke-dasharray:1;stroke-dashoffset:0;animation:m-check calc(var(--dur-rayakan) * .5) var(--ease-smooth) calc(var(--dur-rayakan) * .3) both}
+@keyframes m-check{from{stroke-dashoffset:1}}
+.m-cele i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c);opacity:0;animation:m-confetti var(--dur-rayakan) var(--ease-bouncy) calc(var(--dur-rayakan) * .2) both}
+@keyframes m-confetti{0%{opacity:1;transform:translate(0,0) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+.m-cele.m-gone{animation:m-fade-out var(--dur-cepat) var(--ease-exit) both}
+
+/* 13. Skeleton ke isi: kilau jalan, isi fade masuk */
+.m-skel{border-radius:8px;background:linear-gradient(90deg,var(--fill) 0%,color-mix(in srgb,var(--fill) 40%,var(--surface)) 50%,var(--fill) 100%);background-size:200% 100%;animation:gb-shimmer 1.2s linear infinite}
+
+/* tombol yang lagi nunggu (masuk, daftar, unduh gambar) */
+.btn[aria-busy="true"]{pointer-events:none}
+.btn .gb-spin{width:18px;height:18px;border-width:2.2px}
+
+/* 6. Kurangi gerakan: semua langsung di posisi akhir. Ganti palet tetap jalan, cuma tanpa crossfade */
+@media (prefers-reduced-motion:reduce){
+  .m-in,.m-logo .lg,.m-logo .lg + b,.m-bar,.m-line,.m-area,.m-late,.m-seg,.m-arc,.m-ring,.m-ring-full,.m-fill,.jt-meter > i,.gb-seg > i,.gb-lb__b > span,.m-fade,.m-dg > span,.inp.bad,.au-ck.bad,.au-err,.ptoast.m-tin,.ptoast.m-gone,.m-saved,.m-cele,.m-cele *{animation:none!important}
+  .btn,.pill,.chip,.p5-sw,.dk-nav,.gb-switch,.gb-switch::after,a.card,a.li,button.li{transition:none!important}
+  .btn:active,.pill:active,.chip:active,a.card:active,a.li:active,button.li:active,.seg2 > button:active,.ob-seg > button:active,.ob-ch:active,.x:active,.dk-nav:active{transform:none!important}
+}
+
+/* cetak laporan (Unduh PDF): cuma isi halaman, tanpa menu */
+@media print{
+  .dk-side,.dk-mh,.dk-top,.m-cmd,.wf,#catat,#toast,.m-saved,.no-print{display:none!important}
+  .dk,.dk-main,.dk-body{display:block!important;margin:0!important;padding:0!important}
+  body{background:#fff!important}
+  .card{break-inside:avoid}
+}

@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: halaman publik (landing, daftar/masuk, privasi, syarat), halaman 404, onboarding */
+/* Gaboncosplis: halaman publik (landing, daftar/masuk, privasi, syarat), halaman 404, onboarding */
 'use strict';
 
 // ============ kerangka situs publik ============
@@ -30,7 +30,7 @@ ACT.lpTo = (el) => {
 };
 ACT.auth = (el) => { AUTH_TAB = el.dataset.tab === 'masuk' ? 'masuk' : 'daftar'; if (ROUTE.name === 'masuk') { delete UI['m.err']; delete UI['m.msg']; return 'render'; } go('masuk'); };
 // data contoh: dipakai di landing sama langkah 1 onboarding
-ACT.obDemo = (el) => { const who = el.dataset.who, th = S.theme, pl = S.pal; S = sample(who); S.onboarded = true; S.theme = th; S.pal = pl; save(); go('beranda'); toast(`Ini data contoh punya ${PERSONA[who].name}. Coba catat sesuatu`); };
+ACT.obDemo = (el) => { const who = el.dataset.who; demoMulai(who); go('beranda'); toast(`Ini data contoh punya ${PERSONA[who].name}. Coba catat sesuatu`); };
 
 // ============ landing ============
 function lpBars(vals, hi, J, W_ = 230, H = 74, cols) {
@@ -144,21 +144,22 @@ PAGES.landing = () => {
 };
 
 // ============ daftar / masuk ============
-const GLOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const okEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
-function auKeep() { AF = {}; Object.keys(UI).forEach((k) => { if (k.startsWith('m.') && k !== 'm.err' && k !== 'm.msg' && k !== 'm.pw') AF[k] = UI[k]; }); }
+function auKeep() { AF = {}; Object.keys(UI).forEach((k) => { if (k.startsWith('m.') && !['m.err', 'm.msg', 'm.pw', 'm.busy'].includes(k)) AF[k] = UI[k]; }); }
 PAGES.masuk = () => {
   if (!Object.keys(UI).some((k) => k.startsWith('m.'))) Object.assign(UI, AF);
   const d = AUTH_TAB === 'daftar', err = val('m.err'), msg = val('m.msg');
   const tab = (k, t) => `<button type="button" class="${AUTH_TAB === k ? 'on' : ''}" data-act="auth" data-tab="${k}" aria-pressed="${AUTH_TAB === k}">${t}</button>`;
   const inp = (k, type, ph, label, icon, ac) => `<label class="inp au-in${err === k ? ' bad' : ''}">${ic(icon, 18, 2, ' style="color:var(--ink-3)"')}<input class="fi" type="${type}" data-in="${k}" data-enter="${d ? 'auDaftar' : 'auMasuk'}" value="${esc(val(k))}" placeholder="${ph}" aria-label="${label}" autocomplete="${ac}"${err === k ? ' aria-invalid="true"' : ''}></label>`;
   const ck = (k, inner, bad) => `<label class="gb-check au-ck${bad ? ' bad' : ''}"><input type="checkbox" data-act="set" data-k="${k}"${val(k, false) ? ' checked' : ''}><span>${inner}</span></label>`;
+  const pw = inp('m.pw', val('m.show') ? 'text' : 'password', d ? 'Minimal 8 karakter' : 'Kata sandimu', 'Kata sandi', 'lock', d ? 'new-password' : 'current-password').replace('</label>', `<button type="button" class="au-eye" data-act="setr" data-k="m.show" data-v="${val('m.show') ? '' : '1'}" aria-label="${val('m.show') ? 'Sembunyiin' : 'Liat'} kata sandi">${ic(val('m.show') ? 'eye-off' : 'eye', 18, 2)}</button></label>`);
   const fields = d
-    ? fld('Nama panggilan', inp('m.name', 'text', 'misal: Raka', 'Nama panggilan', 'user-round', 'given-name')) + fld('Email', inp('m.email', 'email', 'nama@email.com', 'Email', 'mail', 'email'))
+    ? fld('Nama panggilan', inp('m.name', 'text', 'misal: Raka', 'Nama panggilan', 'user-round', 'given-name')) + fld('Email', inp('m.email', 'email', 'nama@email.com', 'Email', 'mail', 'email')) + fld('Kata sandi', pw)
     : fld('Email', inp('m.email', 'email', 'nama@email.com', 'Email', 'mail', 'email'))
-      + `<div style="display:grid;gap:8px"><span class="between"><span class="lbl" style="margin:0">Kata sandi</span><button type="button" class="au-link" data-act="auForgot">Lupa kata sandi?</button></span>${inp('m.pw', val('m.show') ? 'text' : 'password', 'Kata sandimu', 'Kata sandi', 'lock', 'current-password').replace('</label>', `<button type="button" class="au-eye" data-act="setr" data-k="m.show" data-v="${val('m.show') ? '' : '1'}" aria-label="${val('m.show') ? 'Sembunyiin' : 'Liat'} kata sandi">${ic(val('m.show') ? 'eye-off' : 'eye', 18, 2)}</button></label>`)}</div>`;
+      + `<div style="display:grid;gap:8px"><span class="between"><span class="lbl" style="margin:0">Kata sandi</span><button type="button" class="au-link" data-act="auForgot">Lupa kata sandi?</button></span>${pw}</div>`;
   const consent = d ? `<div class="au-cks">${ck('m.ok', 'Aku setuju sama <a class="brand" href="#syarat">Syarat &amp; ketentuan</a> dan <a class="brand" href="#privasi">Kebijakan privasi</a> <em>(wajib)</em>', err === 'm.ok')}${ck('m.promo', 'Kirimin aku kabar fitur baru sama promo lewat email <em>(boleh nggak)</em>')}</div>` : '';
-  const go_ = () => { auKeep(); return d ? `<button type="button" class="btn p" data-act="auDaftar"${val('m.ok') ? '' : ' disabled aria-describedby="au-need"'}>Daftar gratis</button>${val('m.ok') ? '' : `<p class="cap au-need" id="au-need">${ic('info', 14, 2.2)}Centang persetujuan dulu ya, baru bisa daftar.</p>`}` : `<button type="button" class="btn p" data-act="auMasuk">Masuk</button>`; };
+  const busy = val('m.busy'), spin = busy ? '<span class="gb-spin" aria-hidden="true"></span>' : '';
+  const go_ = () => { auKeep(); return d ? `<button type="button" class="btn p" data-act="auDaftar"${busy ? ' aria-busy="true"' : ''}${val('m.ok') ? '' : ' disabled aria-describedby="au-need"'}>${spin}Daftar gratis</button>${val('m.ok') ? '' : `<p class="cap au-need" id="au-need">${ic('info', 14, 2.2)}Centang persetujuan dulu ya, baru bisa daftar.</p>`}` : `<button type="button" class="btn p" data-act="auMasuk"${busy ? ' aria-busy="true"' : ''}>${spin}Masuk</button>`; };
   const side = `<aside class="au-side" style="background:${BLUE}">${orn.dots('right:0;top:0', 380, 380)}${orn.rings('right:-110px;top:-120px', 380)}${orn.coin('right:56px;top:300px', 62, -14)}${orn.coin('right:140px;top:268px', 30, 12, true)}${orn.spark('left:48%;top:120px', 14, '#eac6b8')}${orn.squiggle('left:56px;bottom:96px', 110, '#eac6b8', .7)}`
     + `<a class="au-brand" href="#landing">${G(40, '#fff', 'var(--brand)')}<b>Gaboncosplis</b></a>`
     + `<div class="au-pitch"><h2>Gajian berikutnya, udah tau aman jajan berapa.</h2><div class="au-mini" style="${GLASS}"><p>Aman jajan hari ini</p><b class="num">Rp81.500</b><span>${ic('lock', 13, 2.4)}Rp1,28jt kewajiban udah dikunci</span></div>`
@@ -167,7 +168,6 @@ PAGES.masuk = () => {
   return `<div class="au">${side}<main class="au-main"><div class="au-top"><a class="au-home only-s" href="#landing">${G(32)}<b>Gaboncosplis</b></a><a class="back only-l" href="#landing">${ic('chevron-left', 18, 2.4)}Halaman utama</a></div>`
     + `<div class="au-form"><div><h1 class="h1">${d ? 'Bikin akun gratis' : 'Masuk lagi'}</h1><p class="sub" style="margin-top:6px">${d ? 'Cuma semenit. Abis itu langsung kebaca jatah harianmu.' : 'Lanjutin catatanmu dari HP atau laptop.'}</p></div>`
     + `<div class="seg2 au-tabs" role="group" aria-label="Daftar atau masuk">${tab('daftar', 'Daftar')}${tab('masuk', 'Masuk')}</div>`
-    + `<button type="button" class="au-g" data-act="auGoogle">${GLOGO}Lanjut pakai Google</button><p class="au-or">atau pakai email</p>`
     + fields + consent + (msg ? `<p class="au-err" role="alert">${ic('circle-alert', 16, 2.2)}<span>${msg}</span></p>` : '')
     + live('mgo', go_, 'div', ' class="au-go"')
     + `<p class="au-safe">${ic('shield-check', 18, 2.2)}<span>Gaboncosplis nggak nyambung ke rekening bank dan nggak pernah minta PIN. Datamu bisa diekspor atau dihapus kapan aja.</span></p>`
@@ -175,32 +175,41 @@ PAGES.masuk = () => {
 };
 function auErr(k, msg) { UI['m.err'] = k; UI['m.msg'] = msg; rerender(); const i = document.querySelector(k === 'm.ok' ? '.au-ck.bad input' : `[data-in="${k}"]`); if (i) i.focus(); }
 function auNew(name, email) {
-  const th = S.theme, pl = S.pal, promo = !!val('m.promo', false);
-  onbReset(); Object.assign(OB, { name, email, signed: !!name, promo });
-  AF = {}; S.onboarded = false; S.theme = th; S.pal = pl; save(); go('mulai-1');
-  toast(name ? `Akunmu udah jadi, ${esc(name)}. Atur dulu sebentar ya` : 'Akunmu udah jadi. Atur dulu sebentar ya');
+  const promo = !!val('m.promo', false);
+  onbReset(); Object.assign(OB, { name, email, signed: true, promo });
+  AF = {}; const th = S.theme, pl = S.pal; load(); S.theme = th; S.pal = pl; save(); go('mulai-1');
+  toast(`Akunmu udah jadi, ${esc(name)}. Atur dulu sebentar ya`);
 }
-function auIn() { AF = {}; if (S.onboarded) { go('beranda'); toast(`Selamat datang lagi, ${esc(S.user.name)}`); } else go('mulai-1'); }
-ACT.auDaftar = () => {
+function auIn() {
+  AF = {}; const th = S.theme, pl = S.pal; load();
+  if (S.onboarded) { const to = AUTH_NEXT && !BARE.has(parseRoute(AUTH_NEXT).name) ? AUTH_NEXT : 'beranda'; AUTH_NEXT = ''; go(to); toast(`Selamat datang lagi, ${esc(S.user.name)}`); return; }
+  // onboarding belum kelar: lanjut dari awal, nama sama email udah keisi
+  S.theme = th; S.pal = pl; const a = akunNow(); onbReset(); if (a) Object.assign(OB, { name: a.name, email: a.email, signed: true, promo: !!a.promo }); go('mulai-1');
+}
+let AUTH_NEXT = ''; // halaman yang tadi mau dibuka sebelum diminta masuk
+async function auRun(fn) { // kunci tombol selama kata sandi diolah, biar nggak kepencet dua kali
+  if (UI['m.busy']) return; UI['m.busy'] = 1; delete UI['m.err']; delete UI['m.msg']; rerender();
+  try { return await fn(); } catch (e) { return { err: 'm.pw', msg: 'Browser ini belum bisa ngamanin kata sandi. Coba pakai Chrome, Safari, atau Firefox versi baru.' }; } finally { delete UI['m.busy']; }
+}
+ACT.auDaftar = async () => {
   if (!val('m.ok')) return auErr('m.ok', 'Centang persetujuan Syarat &amp; ketentuan dulu ya.');
-  const name = String(val('m.name', '')).trim(), email = String(val('m.email', '')).trim();
+  const name = String(val('m.name', '')).trim(), email = String(val('m.email', '')).trim(), pw = String(val('m.pw', ''));
   if (!name) return auErr('m.name', 'Nama panggilannya diisi dulu ya.');
   if (!okEmail(email)) return auErr('m.email', 'Emailnya kayaknya belum bener. Cek lagi ya.');
-  auNew(name, email);
+  if (pw.length < 8) return auErr('m.pw', 'Kata sandinya minimal 8 karakter ya.');
+  const r = await auRun(() => akunDaftar(name, email, pw, !!val('m.promo', false)));
+  if (!r) return; if (r.err) return auErr(r.err, r.msg);
+  auNew(name, normEmail(email));
 };
-ACT.auMasuk = () => {
-  if (!okEmail(String(val('m.email', '')).trim())) return auErr('m.email', 'Emailnya kayaknya belum bener. Cek lagi ya.');
-  if (!val('m.pw')) return auErr('m.pw', 'Kata sandinya belum diisi.');
+ACT.auMasuk = async () => {
+  const email = String(val('m.email', '')).trim(), pw = String(val('m.pw', ''));
+  if (!okEmail(email)) return auErr('m.email', 'Emailnya kayaknya belum bener. Cek lagi ya.');
+  if (!pw) return auErr('m.pw', 'Kata sandinya belum diisi.');
+  const r = await auRun(() => akunMasuk(email, pw));
+  if (!r) return; if (r.err) return auErr(r.err, r.msg);
   auIn();
 };
-ACT.auGoogle = () => {
-  if (AUTH_TAB === 'daftar') {
-    if (!val('m.ok')) return auErr('m.ok', 'Centang persetujuan Syarat &amp; ketentuan dulu ya, baru bisa lanjut pakai Google.');
-    return auNew('', '');
-  }
-  auIn();
-};
-ACT.auForgot = () => toast('Di versi asli, link buat ganti kata sandi dikirim ke emailmu', null, 'mail');
+ACT.auForgot = () => toast('Link ganti kata sandi lewat email nyala begitu akun online. Sekarang akunmu masih kesimpen di browser ini aja', null, 'mail');
 
 // ============ kebijakan privasi & syarat ============
 const ul = (items) => `<ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul>`;
@@ -211,7 +220,7 @@ const LEGAL = {
     intro: `Gaboncosplis dikelola oleh ${phd('NAMA PT')} ("kami"), beralamat di ${phd('ALAMAT')}. Kebijakan ini disusun mengikuti Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) dan berlaku buat semua yang pakai Gaboncosplis, baik paket Gratis maupun Pro.`,
     secs: [
       ['data', 'Data yang dikumpulkan', '<p>Kami cuma ngumpulin data yang kamu kasih sendiri waktu daftar dan pakai Gaboncosplis:</p>' + ul([
-        '<b>Data akun:</b> nama panggilan, email, dan kata sandi. Kalau kamu masuk pakai Google, kami nerima nama dan email dari akun Googlemu.',
+        '<b>Data akun:</b> nama panggilan, email, dan kata sandi. Kata sandimu nggak pernah disimpen polos, cuma versi acaknya (hash).',
         '<b>Data keuangan yang kamu catat:</b> transaksi, saldo dompet, kewajiban (cicilan, paylater, tagihan, kiriman), target, budget, dan aset. Menurut UU PDP, data keuangan pribadi termasuk <b>data pribadi yang bersifat spesifik</b>.',
         '<b>Situasi kamu:</b> jawaban waktu daftar, yaitu tipe pemasukan, ada pasangan atau nggak, jumlah anak, dan hal yang paling bikin pusing. Buat anak, yang disimpen cuma jumlahnya, tanpa nama atau tanggal lahir.',
         '<b>Data langganan Pro:</b> paket yang dipilih, tanggal mulai dan berakhir, sama status pembayarannya.',
@@ -233,7 +242,6 @@ const LEGAL = {
       ])],
       ['pihak', 'Pihak lain yang terlibat', '<p>Buat ngejalanin Gaboncosplis, kami kerja sama dengan beberapa pihak. Mereka cuma boleh makai datamu buat keperluan layanan ini:</p>' + ul([
         `<b>Penyedia hosting:</b> ${phd('PENYEDIA HOSTING')}, tempat datamu disimpen. Lokasi server: ${phd('LOKASI SERVER')}.`,
-        '<b>Login Google:</b> kalau kamu pilih masuk pakai Google. Kami nggak pernah nerima kata sandi Googlemu.',
         `<b>Penyedia pembayaran:</b> ${phd('PENYEDIA PEMBAYARAN')}, buat proses langganan Pro. Data kartu atau rekening yang kamu masukin waktu bayar diproses langsung oleh mereka.`,
       ]) + '<p>Di luar itu, datamu cuma dibuka kalau diwajibkan peraturan perundang-undangan.</p>'],
       ['lama', 'Berapa lama disimpen', `<p>Datamu disimpen selama akunmu aktif. Kalau kamu hapus akun, datamu dihapus paling lambat ${phd('JANGKA WAKTU HAPUS')} setelahnya, kecuali data yang wajib disimpen lebih lama menurut peraturan, misalnya bukti pembayaran Pro.</p>`],
@@ -254,7 +262,7 @@ const LEGAL = {
     intro: `Dengan daftar dan pakai Gaboncosplis, kamu setuju sama syarat ini. Layanan ini dikelola oleh ${phd('NAMA PT')}, beralamat di ${phd('ALAMAT')}.`,
     secs: [
       ['akun', 'Akun', ul([
-        'Kamu daftar pakai email atau akun Google, dan data yang kamu isi harus bener.',
+        'Kamu daftar pakai email sama kata sandi, dan data yang kamu isi harus bener.',
         'Satu akun buat satu orang. Jaga kata sandimu dan kabarin kami kalau ada yang aneh sama akunmu.',
         'Semua yang kamu catat tetap punyamu. Kami cuma makai data itu sesuai <a class="brand" href="#privasi">Kebijakan privasi</a>.',
         'Akun bisa kami batasi kalau dipakai buat hal yang melanggar hukum atau ngeganggu layanan.',
@@ -273,7 +281,7 @@ const LEGAL = {
       ['batas', 'Batas tanggung jawab', '<p>Kami berusaha bikin hitungan yang akurat dan layanan yang selalu nyala, tapi Gaboncosplis disediakan apa adanya. Sejauh diizinkan hukum, kami nggak bertanggung jawab atas kerugian karena:</p>' + ul([
         'data yang salah atau belum dicatat,',
         'keputusan yang kamu ambil berdasarkan hitungan di aplikasi,',
-        'gangguan dari pihak lain di luar kendali kami, misalnya penyedia internet atau layanan Google.',
+        'gangguan dari pihak lain di luar kendali kami, misalnya penyedia internet atau layanan pihak ketiga.',
       ]) + `<p>Total tanggung jawab kami paling banyak ${phd('BATAS TANGGUNG JAWAB')}.</p>`],
       ['ubah', 'Perubahan syarat', `<p>Syarat ini bisa kami ubah kalau layanan atau aturannya berubah. Perubahan penting dikabarin lewat email atau di aplikasi paling lambat ${phd('JANGKA WAKTU')} sebelum berlaku. Kalau kamu nggak setuju, kamu bisa berhenti dan hapus akun. Kalau tetap pakai setelah tanggal berlaku, artinya kamu setuju sama syarat yang baru.</p>`],
       ['kontak', 'Kontak', '<p>Ada yang mau ditanyain soal syarat ini? Hubungi kami:</p>'],
@@ -393,7 +401,7 @@ function obBuild() {
     situasi: OB.pusing === 'ortu' ? 'ortu' : OB.tang === 'pasangan' ? 'nikah' : OB.pusing === 'paylater' ? 'paylater' : 'sendiri',
     profile: { inc: OB.inc || 'tetap', tang: OB.tang, anak: OB.anak, pasKerja: OB.tang === 'pasangan' && !!OB.pasKerja, pusing: OB.pusing || 'nabung', jam: true, jamBulan: 173 },
     user: { name: OB.name || 'Kamu', email: OB.email || '', payday: v ? 1 : OB.payday, income: v ? Math.round((lo + hi) / 2 / 1000) * 1000 : OB.income, low: v ? lo : 0, high: v ? hi : 0,
-      plan: 'trial', variable: v, since: iso(T), trialEnd: iso(addD(T, 7)), extra: side ? OB.extra : 0, extraName: side ? OB.extraName : '', src: v ? OB.src.slice() : [], promo: !!OB.promo },
+      plan: 'trial', trialUsed: true, variable: v, since: iso(T), trialEnd: iso(addD(T, 7)), extra: side ? OB.extra : 0, extraName: side ? OB.extraName : '', src: v ? OB.src.slice() : [], promo: !!OB.promo },
     wallets: ws, tx: [],
     bills: OB.bills.map((b) => ({ id: 'k' + uid(), brand: b.brand || 'custom', icon: b.icon, name: b.name, note: CAT[b.kind][0], kind: b.kind, amt: b.amt, next: iso(obNextDay(b.day)), w: bank ? bank.id : 'cash' })),
     targets: [], assets: [], budget, lastWallet: {}, read: [], hist: [],
@@ -409,19 +417,20 @@ const obNote = (t, i = 'info') => `<p class="ob-note">${ic(i, 17, 2.1)}<span>${t
 function obJatah() { const T0 = obBuild(), keep = S; S = T0; const J = jatah(); S = keep; return { T0, J }; }
 
 PAGES.mulai = (n) => {
+  const ak = !OB.signed && akunNow(); if (ak) Object.assign(OB, { name: OB.name || ak.name, email: ak.email, signed: true, promo: !!ak.promo });
   n = +n; if (!(n >= 1 && n <= OB_STEPS)) n = 1;
   const wrap = (inner) => `<div class="ob-card">${obTop(n)}${inner}</div>`;
   if (n === 1) {
     const demo = val('o.demo')
       ? `<div class="card ob-demo"><div class="between"><b>Pilih contoh yang paling mirip kamu</b><button type="button" class="x" data-act="setr" data-k="o.demo" data-v="" aria-label="Tutup pilihan contoh">${ic('x', 16, 2.2)}</button></div>`
         + ['raka', 'dinda', 'sekar', 'fajar'].map((k) => `<button type="button" class="ob-who" data-act="obDemo" data-who="${k}"><span class="lp-av" style="--c:${WHO[k][0]}">${PERSONA[k].name[0]}</span><span style="flex:1;text-align:left"><b>${PERSONA[k].name}</b><small>${{ raka: 'Lajang, ada paylater', dinda: 'Bantu ortu tiap bulan', sekar: 'Freelance, pemasukan nggak tentu', fajar: 'Udah nikah, 1 anak' }[k]}</small></span>${ic('chevron-right', 18, 2.2, ' style="color:var(--ink-3)"')}</button>`).join('')
-        + '<p class="cap">Data contoh kesimpen di browser ini aja. Kapan pun bisa mulai dari nol lewat Akun.</p></div>'
+        + '<p class="cap">Data contoh nggak nyampur sama akunmu. Balik ke akunmu kapan aja lewat Akun.</p></div>'
       : btn('Liat pakai data contoh dulu', 's', { act: 'setr', data: { k: 'o.demo', v: '1' } });
     return wrap(`<div class="onb-hero"><span aria-hidden="true" class="onb-orn">${orn.dots('right:0;top:0', 260, 260) + orn.rings('right:-70px;top:-60px', 240) + orn.coin('right:26px;top:18px', 56, -14) + orn.coin('right:96px;top:30px', 30, 12, true) + orn.spark('left:52%;top:30px', 14, '#eac6b8') + orn.spark('right:150px;top:200px', 12, '#faf6ed', .8)}</span>`
       + `<div style="position:relative;display:grid;gap:10px">${OB.name ? `<span class="ob-hai">Hai, ${esc(OB.name)}</span>` : G(52, '#fff', 'var(--brand)')}<h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;max-width:330px">Tiap hari tau aman jajan berapa.</h1><p style="font-size:16px;line-height:22px;color:var(--on-hero-2);max-width:340px">Catat cukup ngetik "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p></div></div>`
       + `<div class="onb-body">${[['pencil-line', '#257de0', 'Nyatet sekalimat', 'Banyak sekaligus juga bisa, pisahin pakai koma'], ['lock', '#0B8A80', 'Kewajiban dikunci', 'Paylater, kos, kiriman ortu nggak ganggu jatah harian'], ['target', '#D9447E', 'Target kebaca', 'Tau sebulan perlu nyisihin berapa']].map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 40)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}`
       + `<div style="display:grid;gap:8px;margin-top:8px">${btn('Mulai, cuma 1 menit', 'p', { act: 'obGo', data: { n: 2 } })}${demo}</div>`
-      + `<p class="cap" style="text-align:center">${OB.signed ? 'Jawabanmu bisa diubah kapan aja di Akun.' : 'Udah punya akun? <a class="brand" href="#masuk" data-act="auth" data-tab="masuk" style="font-weight:600">Masuk</a>'}</p></div>`);
+      + `<p class="cap" style="text-align:center">${OB.signed || loggedIn() ? 'Jawabanmu bisa diubah kapan aja di Akun.' : 'Udah punya akun? <a class="brand" href="#masuk" data-act="auth" data-tab="masuk" style="font-weight:600">Masuk</a>'}</p></div>`);
   }
   if (n === 2) {
     obSeed('o.name', OB.name);

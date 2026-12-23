@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: Beranda yang nyesuaiin profil, batas paket Gratis di halaman harian,
+/* Gaboncosplis: Beranda yang nyesuaiin profil, batas paket Gratis di halaman harian,
    simulasi pelunasan, mode budget naik-turun, tren 12 bulan, bayar kewajiban lewat Catat */
 'use strict';
 
@@ -407,7 +407,10 @@ function trenCard() {
 function pdfBtn() { return `<button type="button" class="btn s sm" data-act="lapPdf">${ic('download', 16, 2)}Unduh PDF${isPro() ? '' : ' ' + proBadge()}</button>`; }
 ACT.lapPdf = () => {
   if (!isPro()) { document.getElementById('tren')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  toast('Di aplikasi aslinya laporannya kesimpen jadi PDF. Di prototype ini belum bisa diunduh', null, 'info');
+  // PDF lewat dialog cetak browser (pilih "Simpan sebagai PDF"); menu sama tombol disembunyiin sama CSS cetak
+  const t = document.title; document.title = `Laporan Gaboncosplis ${period().name} ${today().getFullYear()}`;
+  addEventListener('afterprint', () => { document.title = t; }, { once: true });
+  window.print();
 };
 
 // ---------- Catat: "bayar spaylater", "lunasin kos" ----------

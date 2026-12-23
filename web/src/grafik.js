@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: grafik, ikut "Sistem grafik" di Gaboncosplis Design System
+/* Gaboncosplis: grafik, ikut "Sistem grafik" di Gaboncosplis Design System
    - satu grafik, satu pesan. Warna seri chart-1 sampai chart-4 (ikut palet), pembanding/Lainnya chart-muted
    - lewat jatah pakai merah (critical), mepet tetep warning
    - batang 4px sudut atas membulat nempel ke dasar, garis 2px ujung bulat, titik terakhir ditandai
@@ -16,7 +16,7 @@ function bpath(x, y, w, h, r = 4) {
 }
 // teks di dalam grafik: biasa ink-2, penting (b) ink tebal
 const gt = (x, y, t, o = {}) => `<text x="${f1(x)}" y="${f1(y)}"${o.a ? ` text-anchor="${o.a}"` : ''} font-size="${o.fs || 11}"${o.b ? ' font-weight="600"' : ''} fill="var(--ink${o.b ? '' : '-2'})">${t}</text>`;
-const gsvg = (W_, H, aria, s) => `<svg class="gb-chart" width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="${esc(aria)}">${s}</svg>`;
+const gsvg = (W_, H, aria, s, m = '') => `<svg class="gb-chart"${m ? ` data-m="${m}"` : ''} width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="${esc(aria)}">${s}</svg>`;
 // garis titik-titik acuan: titik bulat dengan jarak sama persis dari ujung kiri sampai ujung kanan (simetris)
 function gdots(x0, x1, y, gap, op = .55) {
   const n = Math.max(1, Math.round((x1 - x0) / gap)), dx = (x1 - x0) / n;
@@ -89,7 +89,7 @@ function daybars(series, J, W_ = 640, H = 200, fs = 11) {
     s += gt(x, H - 5, i === last ? (last !== top ? `Hari ini ${rb(series[last].v)}` : 'Hari ini') : dm(series[i].d), { a, fs, b: i === last });
   });
   const over = series.filter((x) => x.v > J).length;
-  return gsvg(W_, H, `Pengeluaran harian ${n} hari terakhir dibanding jatah ${rp(J)}, satu titik ${rp(unit)}. ${n - over} hari aman, ${over} hari lewat. Paling gede ${rp(series[top].v)}.`, s);
+  return gsvg(W_, H, `Pengeluaran harian ${n} hari terakhir dibanding jatah ${rp(J)}, satu titik ${rp(unit)}. ${n - over} hari aman, ${over} hari lewat. Paling gede ${rp(series[top].v)}.`, s, 'bars');
 }
 
 // ---------- 7 hari: minggu ini vs minggu lalu (pembanding = kapsul abu) ----------
@@ -106,7 +106,7 @@ function weekBars(cur, prev, labels, J, W_ = 330, H = 150, fs = 11) {
       + gt(m, H - 5, i === n - 1 ? 'Hari ini' : labels[i], { a: 'middle', fs, b: i === n - 1 });
     if (i === top) s += bubble(m + 1 + bw / 2, Y(v), rb(v), W_, fs);
   });
-  return gsvg(W_, H, `7 hari terakhir dibanding minggu lalu. Paling gede ${labels[top]} ${rp(cur[top])}.`, s);
+  return gsvg(W_, H, `7 hari terakhir dibanding minggu lalu. Paling gede ${labels[top]} ${rp(cur[top])}.`, s, 'bars');
 }
 
 // ---------- garis numpuk: periode ini vs periode lalu (putus-putus) + garis budget ----------
@@ -153,7 +153,7 @@ function cumLine(cur, prev, len, cap, W_ = 640, H = 220, fs = 11, nm = ['Ini', '
   for (let i = 1; i < ends.length; i++) ends[i][0] = Math.max(ends[i][0], ends[i - 1][0] + fs + 13);
   ends.forEach(([y, t, b]) => { s += gpill(X(len - 1) + 10, y, t, { fs, dark: b }); });
   [[0, 'start'], [Math.floor((len - 1) / 2), 'middle'], [len - 1, 'end']].forEach(([i, a]) => { s += gt(X(i), H - 5, `Hari ${i + 1}`, { a, fs }); });
-  return gsvg(W_, H, `Pengeluaran numpuk ${nm[0]} ${rp(cur[cur.length - 1] || 0)}${pv.length ? `, ${nm[1]} ${rp(pv[Math.min(cur.length, pv.length) - 1] || 0)} di hari yang sama` : ''}${cap ? `, budget ${rp(cap)}` : ''}.`, s);
+  return gsvg(W_, H, `Pengeluaran numpuk ${nm[0]} ${rp(cur[cur.length - 1] || 0)}${pv.length ? `, ${nm[1]} ${rp(pv[Math.min(cur.length, pv.length) - 1] || 0)} di hari yang sama` : ''}${cap ? `, budget ${rp(cap)}` : ''}.`, s, 'line');
 }
 
 // ---------- meteran budget setengah lingkaran bersegmen (pengganti garis numpuk) ----------
@@ -182,7 +182,7 @@ function budGauge(spent, prev, base, W_ = 320, o = {}) {
   const big = o.big || 40;
   s += `<text x="${f1(cx)}" y="${f1(cy - big * .55)}" text-anchor="middle" style="font-size:${big}px;fill:var(--ink);font-weight:800;letter-spacing:-.03em">${Math.round(pct * 100)}%</text>`
     + `<text x="${f1(cx)}" y="${f1(cy - 2)}" text-anchor="middle" style="font-size:${o.fs || 13}px;fill:var(--ink-2)">${o.sub || 'budget kepake'}</text>`;
-  return gsvg(W_, H, `${o.cn || 'Periode ini'} ${rp(spent)}, ${Math.round(pct * 100)} persen dari ${o.bn || 'budget'} ${rp(base)}.${prev ? ` ${o.pn || 'Lalu'} di hari yang sama ${rp(prev)}.` : ''}`, s);
+  return gsvg(W_, H, `${o.cn || 'Periode ini'} ${rp(spent)}, ${Math.round(pct * 100)} persen dari ${o.bn || 'budget'} ${rp(base)}.${prev ? ` ${o.pn || 'Lalu'} di hari yang sama ${rp(prev)}.` : ''}`, s, 'gauge');
 }
 // legenda isi angka, penuh kiri-kanan: v = baris [swatch css, label, nilai]
 function statKeys(rows, cols, pad = '10px 12px') {
@@ -205,17 +205,17 @@ function dowBars(vals, J, W_ = 330, H = 170, fs = 11) {
   });
   s += gdots(L, W_ - R, Y(J), step / 6);
   s += bubble(L + top * step + step / 2, Y(vals[top]), rb(vals[top]), W_, fs);
-  return gsvg(W_, H, `Rata-rata pengeluaran per hari. Paling boros ${DN[top]} ${rp(vals[top])}, jatah ${rp(J)}.`, s);
+  return gsvg(W_, H, `Rata-rata pengeluaran per hari. Paling boros ${DN[top]} ${rp(vals[top])}, jatah ${rp(J)}.`, s, 'bars');
 }
 
 // ---------- bar progres (DS BudgetBar): isi brand-mark, lewat / mepet warning ----------
 const fillOf = (c, p) => (c === 'var(--warning)' || p > 1 ? 'var(--warning)' : 'var(--brand-bar,var(--brand-mark))');
 function pbar(p, c, plan) {
   const mk = plan != null ? `<i style="position:absolute;left:${(Math.min(1, plan) * 100).toFixed(1)}%;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink);opacity:.55"></i>` : '';
-  return `<div style="position:relative;height:8px;border-radius:999px;background:var(--fill)"><i style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(c, p)}"></i>${mk}</div>`;
+  return `<div style="position:relative;height:8px;border-radius:999px;background:var(--fill)"><i class="m-fill" style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(c, p)}"></i>${mk}</div>`;
 }
 function hbar(lead, name, v, max, col, right) {
-  return `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0;display:grid;gap:6px"><div class="between" style="gap:8px"><b style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</b><span class="cap num" style="white-space:nowrap">${right}</span></div><div style="height:8px;border-radius:999px;background:var(--fill)"><i style="display:block;height:100%;width:${Math.max(2, Math.min(100, v / (max || 1) * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(col, 0)}"></i></div></div></div>`;
+  return `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0;display:grid;gap:6px"><div class="between" style="gap:8px"><b style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</b><span class="cap num" style="white-space:nowrap">${right}</span></div><div style="height:8px;border-radius:999px;background:var(--fill)"><i class="m-fill" style="display:block;height:100%;width:${Math.max(2, Math.min(100, v / (max || 1) * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(col, 0)}"></i></div></div></div>`;
 }
 
 // ---------- donut: maksimal 5 potong, celah 2px, total di tengah ----------
@@ -225,7 +225,7 @@ function donut(items, center, sub, size = 168, sw = 22, extra = '') {
   let acc = 0, arcs = '';
   items.forEach(([l, v, col]) => {
     const len = v / tot * c, d = Math.max(.01, len - gap);
-    arcs += `<circle cx="${m}" cy="${m}" r="${f1(r)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${f1(d)} ${f1(c)}" stroke-dashoffset="${f1(-(acc + gap / 2))}"><title>${esc(l)}: ${rp(v)}</title></circle>`;
+    arcs += `<circle class="m-arc" cx="${m}" cy="${m}" r="${f1(r)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${f1(d)} ${f1(c)}" stroke-dashoffset="${f1(-(acc + gap / 2))}"><title>${esc(l)}: ${rp(v)}</title></circle>`;
     acc += len;
   });
   const track = `<circle cx="${m}" cy="${m}" r="${f1(r)}" fill="none" stroke="var(--fill)" stroke-width="${f1(sw * .55)}"/><circle cx="${m}" cy="${m}" r="${f1(r - sw / 2 - size * .045)}" fill="none" stroke="var(--separator)" stroke-width="1" stroke-dasharray="1.5 4"/>`;
@@ -261,5 +261,5 @@ function areaLine(vals, xl, o = {}) {
     + `<circle cx="${f1(X(n - 1))}" cy="${f1(Y(vals[n - 1]))}" r="4" fill="var(--chart-1)" stroke="var(--surface)" stroke-width="2"/>`
     + gt(X(n - 1) + 8, Y(vals[n - 1]) + 4, rb(vals[n - 1]), { b: 1, fs: fs + 1 });
   xl.forEach((t, i) => { if (t) s += gt(X(i), H - 5, t, { a: i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle', fs, b: i === n - 1 }); });
-  return gsvg(W_, H, o.aria || '', s);
+  return gsvg(W_, H, o.aria || '', s, 'line');
 }

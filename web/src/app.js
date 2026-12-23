@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: kerangka, router, event, Catat */
+/* Gaboncosplis: kerangka, router, event, Catat */
 'use strict';
 
 const PAGES = {};      // nama -> fungsi(param) => html
@@ -11,7 +11,10 @@ const CT = { open: false, text: '', mode: null, ov: {} };
 
 // ---------- bantuan form ----------
 function live(name, fn, tag = 'div', attrs = '') { LIVE[name] = fn; return `<${tag} data-live="${name}"${attrs}>${fn()}</${tag}>`; }
-function refreshLive() { document.querySelectorAll('[data-live]').forEach((el) => { const f = LIVE[el.dataset.live]; if (f) el.innerHTML = f(); }); if (typeof rebalance === 'function') rebalance(); }
+function refreshLive() {
+  document.querySelectorAll('[data-live]').forEach((el) => { const f = LIVE[el.dataset.live]; if (!f) return; const h = f(); if (window.morphdom) { const add = morphTo(el, h); moAfter(el, { added: add }); } else el.innerHTML = h; });
+  if (typeof rebalance === 'function') rebalance();
+}
 const val = (k, d = '') => (UI[k] ?? d);
 function numIn(s) {
   s = String(s ?? '').toLowerCase().trim(); if (!s) return 0;
@@ -32,9 +35,15 @@ const fld = (lbl, inner) => `<div style="display:grid;gap:8px"><span class="lbl"
 const walletOpts = () => S.wallets.map((w) => [w.id, `${w.name} · ${rp(w.bal)}`]);
 const catOpts = (k) => (k === 'in' ? IN_CATS : OUT_CATS).map((c) => [c, CAT[c][0]]);
 
+// muat script tambahan pas dibutuhin aja (misal pembuat gambar rapor)
+const NEED = {};
+function needScript(src) {
+  return NEED[src] || (NEED[src] = new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { delete NEED[src]; no(new Error(src)); }; document.head.appendChild(e); }));
+}
+
 // ---------- toast ----------
 function toast(msg, undo, icon = 'circle-check', link) { // link opsional: { label, href } jadi tombol aksi
-  TOAST = { msg, undo, icon, link, id: uid() };
+  TOAST = { msg, undo, icon, link, id: uid() }; MO.toastN++;
   const id = TOAST.id;
   paintToast();
   setTimeout(() => { if (TOAST && TOAST.id === id) { TOAST = null; paintToast(); } }, link ? 9000 : undo ? 6500 : 3200);
@@ -42,9 +51,17 @@ function toast(msg, undo, icon = 'circle-check', link) { // link opsional: { lab
 function paintToast() {
   const el = document.getElementById('toast');
   if (!el) return;
-  el.innerHTML = TOAST ? `<div class="ptoast" role="status">${ic(TOAST.icon, 18, 2.2, ' style="color:var(--positive)"')}<span>${TOAST.msg}</span>${TOAST.link ? `<a class="ptoast-a" href="${esc(TOAST.link.href)}" data-act="toastGo">${esc(TOAST.link.label)}</a>` : ''}${TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : ''}</div>` : '';
+  const cur = el.firstElementChild;
+  if (TOAST && cur && cur.dataset.id === String(TOAST.id)) return;
+  if (!TOAST) {
+    if (!cur || cur.classList.contains('m-gone')) return;
+    if (moOff()) { el.innerHTML = ''; return; }
+    cur.classList.add('m-gone'); setTimeout(() => { if (cur.isConnected && cur.classList.contains('m-gone')) cur.remove(); }, 180); return;
+  }
+  el.innerHTML = TOAST ? `<div class="ptoast m-tin" data-id="${TOAST.id}" role="status">${ic(TOAST.icon, 18, 2.2, ' style="color:var(--positive)"')}<span>${TOAST.msg}</span>${TOAST.link ? `<a class="ptoast-a" href="${esc(TOAST.link.href)}" data-act="toastGo">${esc(TOAST.link.label)}</a>` : ''}${TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : ''}</div>` : '';
+  const t = el.firstElementChild; if (t) t.addEventListener('animationend', () => t.classList.remove('m-tin'), { once: true });
 }
-ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null; paintToast(); render(); } };
+ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null; paintToast(); rerender(); } };
 ACT.toastGo = (el) => { TOAST = null; paintToast(); location.hash = el.getAttribute('href'); };
 
 // ---------- kerangka ----------
@@ -109,19 +126,28 @@ const ROUTES = [
   [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^mulai-(\d)$/, 'mulai'],
   [/^landing$/, 'landing'], [/^masuk$/, 'masuk'], [/^privasi$/, 'privasi'], [/^syarat$/, 'syarat'],
 ];
-function parseHash() {
-  const h = location.hash.replace(/^#\/?/, '').replace(/\/$/, '').replace(/\//g, '-'); // nama polos kayak #kewajiban-spl
+function parseHash() { return parseRoute(location.hash); }
+function parseRoute(raw) {
+  const h = String(raw || '').replace(/^#\/?/, '').replace(/\/$/, '').replace(/\//g, '-'); // nama polos kayak #kewajiban-spl
   for (const [re, name] of ROUTES) { const m = h.match(re); if (m) return { name, p: m.slice(1), path: h }; }
   return h ? { name: 'notfound', p: [], path: h } : { name: 'beranda', p: [], path: 'beranda' };
 }
 function go(path) { location.hash = '#' + path; }
 
+// halaman yang bisa dibuka tanpa masuk
+const PUBLIC = new Set(['landing', 'masuk', 'privasi', 'syarat']);
 function render(keepScroll) {
   const app = document.getElementById('app');
   const prev = ROUTE.path;
   ROUTE = parseHash();
-  if (!S.onboarded && !BARE.has(ROUTE.name)) { location.replace('#mulai-1'); return; }
-  if (prev !== ROUTE.path) { UI = {}; keepScroll = false; }
+  if (!SESI && !PUBLIC.has(ROUTE.name) && !(ROUTE.name === 'hapusAkun' && UI['hp.done'])) {
+    if (ROUTE.name === 'notfound' || ROUTE.name === 'beranda' && !location.hash) { location.replace('#landing'); return; }
+    AUTH_NEXT = ROUTE.name === 'mulai' ? '' : ROUTE.path; AUTH_TAB = ROUTE.name === 'mulai' ? 'daftar' : 'masuk'; location.replace('#masuk'); return;
+  }
+  if (SESI && !SESI.demo && ROUTE.name === 'masuk') { location.replace(S.onboarded ? '#beranda' : '#mulai-1'); return; }
+  if (SESI && !S.onboarded && !BARE.has(ROUTE.name)) { location.replace('#mulai-1'); return; }
+  const same = prev === ROUTE.path && app.dataset.r === ROUTE.path;
+  if (!same) { UI = {}; keepScroll = false; }
   LIVE = {};
   document.documentElement.dataset.theme = S.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : S.theme;
   if (S.pal === 'kuning') S.pal = 'citrus';
@@ -129,17 +155,29 @@ function render(keepScroll) {
   const fn = PAGES[ROUTE.name] || PAGES.notfound || PAGES.beranda;
   const y = window.scrollY;
   const body = fn(...ROUTE.p);
-  if (ROUTE.name === 'mulai') app.innerHTML = `<div class="onb">${body}</div><div id="toast"></div>`;
-  else if (BARE.has(ROUTE.name)) app.innerHTML = `<div class="bare">${body}</div><div id="toast"></div>`;
+  const kind = ROUTE.name === 'mulai' ? 'onb' : BARE.has(ROUTE.name) ? 'bare' : 'dk';
+  let html;
+  if (kind === 'onb') html = `<div class="onb">${body}</div><div id="toast"></div>`;
+  else if (kind === 'bare') html = `<div class="bare">${body}</div><div id="toast"></div>`;
+  else html = `<div class="dk"><aside class="dk-side" aria-label="Menu utama">${sidebar()}</aside><div class="dk-main">${mhead()}${topbar()}<main class="dk-body" id="main" tabindex="-1">${mcmd()}${body}${wfoot()}</main></div></div>`
+    + `<div id="catat">${CT.open ? catatPop() : ''}</div><div id="toast"></div>`;
+  // halaman sama: cuma bagian yang berubah yang diganti (transisi jalan, fokus + kaca nggak kedip).
+  // ganti halaman di dalam kerangka yang sama: sidebar/header dipertahanin, isi #main diganti baru
+  const shell = app.dataset.k === kind && kind === 'dk';
+  let added = null, enter = !same;
+  if (window.morphdom && (same || shell)) { unbalance(); added = morphTo(app, html, { swapMain: !same }); }
   else {
-    app.innerHTML = `<div class="dk"><aside class="dk-side" aria-label="Menu utama">${sidebar()}</aside><div class="dk-main">${mhead()}${topbar()}<main class="dk-body" id="main" tabindex="-1">${mcmd()}${body}${wfoot()}</main></div></div>`
-      + `<div id="catat">${CT.open ? catatPop() : ''}</div><div id="toast"></div>`;
+    const keepT = document.querySelector('#toast > .ptoast');
+    app.innerHTML = html;
+    if (keepT && TOAST && keepT.dataset.id === String(TOAST.id)) document.getElementById('toast').appendChild(keepT);
   }
+  app.dataset.r = ROUTE.path; app.dataset.k = kind;
   paintToast();
   document.title = (document.querySelector('h1')?.textContent || 'Gaboncosplis') + ' · Gaboncosplis';
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
   if (CT.open) { const i = document.getElementById('ct-in'); if (i && document.activeElement !== i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   balance();
+  moAfter(app, { enter, added });
 }
 const rerender = () => render(true);
 
@@ -152,14 +190,17 @@ function keep(e) { if (!BAL.st.has(e)) BAL.st.set(e, e.getAttribute('style')); }
 function rebalance() {
   if (innerWidth < 901 || !document.querySelector('#main .g12.bal')) return balance();
   const act = document.activeElement, sel = act && 'selectionStart' in act ? [act.selectionStart, act.selectionEnd] : null;
+  unbalance();
+  [...document.querySelectorAll('#main .g12')].forEach((g) => { try { bal1(g); } catch (e) { g.classList.remove('bal-m'); } });
+  if (act && act.isConnected && document.activeElement !== act) { act.focus({ preventScroll: true }); if (sel) try { act.setSelectionRange(...sel); } catch (e) {} }
+}
+function unbalance() {
   while (BAL.moved.length) { const [c, from] = BAL.moved.pop(); if (from.isConnected) from.appendChild(c); }
   document.querySelectorAll('#main .bal-wrap').forEach((w) => { while (w.firstChild) w.before(w.firstChild); w.remove(); });
   document.querySelectorAll('#main .bal, #main .bal-col, #main .bal-fill, #main .bal-full, #main .bal-row, #main .bal-moved, #main [style]').forEach((e) => {
     e.classList.remove('bal', 'bal-col', 'bal-fill', 'bal-full', 'bal-row', 'bal-moved');
     if (BAL.st.has(e)) { const v = BAL.st.get(e); if (v == null) e.removeAttribute('style'); else e.setAttribute('style', v); BAL.st.delete(e); }
   });
-  [...document.querySelectorAll('#main .g12')].forEach((g) => { try { bal1(g); } catch (e) { g.classList.remove('bal-m'); } });
-  if (act && act.isConnected && document.activeElement !== act) { act.focus({ preventScroll: true }); if (sel) try { act.setSelectionRange(...sel); } catch (e) {} }
 }
 function balance() {
   BAL.moved = [];
@@ -391,7 +432,12 @@ function ctFocus(sel) {
   const i = (sel && document.querySelector(`.ct-pop ${sel}`)) || document.getElementById('ct-in') || document.querySelector('.ct-pop [data-in="cf.a"]');
   if (!i) return; i.focus(); if (i.setSelectionRange && i.type !== 'date') try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) { /* select */ }
 }
-function paintCatat(sel) { document.getElementById('catat').innerHTML = catatPop(); ctFocus(sel); }
+function paintCatat(sel) {
+  const c = document.getElementById('catat'); if (!c) return;
+  if (c.dataset.out) { delete c.dataset.out; c.innerHTML = ''; }
+  if (window.morphdom && c.firstElementChild) { const add = morphTo(c, catatPop()); moAfter(c, { added: add }); } else c.innerHTML = catatPop();
+  ctFocus(sel);
+}
 function openCatat(text = '') { CT.open = true; CT.text = text; CT.mode = null; CT.ov = {}; if (text) CT.form = false; Object.keys(UI).forEach((k) => { if (k.startsWith('cf.')) delete UI[k]; }); paintCatat(); document.body.classList.add('ct-on'); }
 ACT.ctForm = () => {
   const toForm = !CT.form;
@@ -400,7 +446,13 @@ ACT.ctForm = () => {
 };
 ACT.cfKind = (el) => { UI['cf.k'] = el.dataset.m; delete UI['cf.cat']; delete UI['cf.w']; paintCatat(); };
 ACT.cfSet = (el) => { UI[el.dataset.k] = el.value; paintCatat(`[data-k="${el.dataset.k}"]`); };
-function closeCatat() { CT.open = false; const c = document.getElementById('catat'); if (c) c.innerHTML = ''; document.body.classList.remove('ct-on'); }
+function closeCatat() {
+  CT.open = false; document.body.classList.remove('ct-on');
+  const c = document.getElementById('catat'); if (!c || !c.firstElementChild) return;
+  if (moOff()) { c.innerHTML = ''; return; }
+  c.dataset.out = '1'; [...c.children].forEach((e) => e.classList.add('m-gone'));
+  setTimeout(() => { delete c.dataset.out; if (!CT.open) c.innerHTML = ''; }, 170);
+}
 ACT.catat = () => openCatat();
 ACT.catatClose = () => closeCatat();
 ACT.ctMode = (el) => { CT.mode = CT.mode === el.dataset.m ? null : el.dataset.m; CT.ov = {}; refreshLive(); };
@@ -433,14 +485,14 @@ document.addEventListener('click', (e) => {
   if (!el || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && el.type !== 'button')) return;
   const f = ACT[el.dataset.act]; if (!f) return;
   e.preventDefault();
-  const r = f(el, e);
-  if (r === 'render') rerender();
+  const r = moAct(() => f(el, e));
+  if (r === 'render') rerender(); else if (r && typeof r.then === 'function') r.then((x) => { if (x === 'render') rerender(); });
 });
 document.addEventListener('change', (e) => {
   const el = e.target.closest('[data-act]');
   if (!el || !(el.tagName === 'SELECT' || el.tagName === 'INPUT')) return;
   const f = ACT[el.dataset.act]; if (!f) return;
-  const r = f(el, e); if (r === 'render') rerender();
+  const r = moAct(() => f(el, e)); if (r === 'render') rerender();
 });
 document.addEventListener('input', (e) => {
   const el = e.target; const k = el.dataset && el.dataset.in; if (!k) return;
@@ -471,6 +523,6 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { 
 
 function boot() {
   load();
-  if (!location.hash) location.replace(S.onboarded ? '#beranda' : '#mulai-1');
+  if (!location.hash) location.replace(!SESI ? '#landing' : S.onboarded ? '#beranda' : '#mulai-1');
   render();
 }

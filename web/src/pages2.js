@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: Target, Budget, Laporan, Aset, Cek dulu, Mulai, Menu, Akun, Pro */
+/* Gaboncosplis: Target, Budget, Laporan, Aset, Cek dulu, Mulai, Menu, Akun, Pro */
 'use strict';
 
 // ---------- Target ----------
@@ -304,7 +304,18 @@ function raporIllu(r) {
 }
 ACT.lihatOut = () => { UI['t.k'] = 'out'; location.hash = '#transaksi'; };
 ACT.raporHide = (el) => { UI['l.hide'] = el.checked; return 'render'; };
-ACT.raporSave = () => toast('Di aplikasi aslinya, rapornya kesimpen jadi gambar. Di prototype ini belum', null, 'info');
+// gambar rapor: kartunya dirender jadi PNG 2x (pustakanya baru dimuat pas tombolnya dipencet)
+ACT.raporSave = async (el) => {
+  const card = document.getElementById('rapor'); if (!card || el.getAttribute('aria-busy')) return;
+  el.setAttribute('aria-busy', 'true');
+  try {
+    await needScript('vendor/html-to-image.js');
+    const url = await htmlToImage.toPng(card, { pixelRatio: 2, cacheBust: false });
+    const a = document.createElement('a'); a.href = url; a.download = `rapor-gaboncosplis-${period().name.toLowerCase()}.png`; document.body.appendChild(a); a.click(); a.remove();
+    toast('Gambar rapor diunduh. Tinggal dibagiin', null, 'download');
+  } catch (e) { toast('Gambarnya gagal dibikin. Coba lagi ya', null, 'circle-alert'); }
+  finally { el.removeAttribute('aria-busy'); }
+};
 ACT.raporShare = async () => { const t = `Rapor ${period().name}: aman jajan ${document.querySelector('#rapor p[style*="64px"]')?.textContent || ''}. Dicatat pakai Gaboncosplis`; try { await navigator.clipboard.writeText(t); toast('Teks rapor kesalin, tinggal tempel di chat', null, 'clipboard-check'); } catch (e) { toast('Browser nggak ngizinin nyalin otomatis', null, 'circle-alert'); } };
 
 // ---------- Aset ----------

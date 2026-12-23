@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: format, tanggal, data tersimpan, hitungan jatah, parser Catat */
+/* Gaboncosplis: format, tanggal, data tersimpan, hitungan jatah, parser Catat */
 'use strict';
 
 // ---------- format ----------
@@ -51,12 +51,21 @@ function period(ref = today(), P = S.user.payday) { // [awal, gajian berikutnya)
 }
 
 // ---------- data tersimpan ----------
-const KEY = 'gaboncosplis-proto-v1';
 let S = null;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* mode privat */ } }
+// Data disimpen per akun (lihat akun.js). Sebelum masuk, atau selama onboarding belum kelar, yang disimpen cuma pilihan tampilan.
+function save() {
+  if (!S) return;
+  if (typeof MO !== 'undefined') MO.saveN++;
+  prefSet({ theme: S.theme, pal: S.pal });
+  if (SESI && S.onboarded) STORE.set(AKEY.data(SESI.id), S);
+}
 function load() {
-  try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) { S = migrate(j); return; } } catch (e) { /* rusak, bikin baru */ }
-  S = sample(); save();
+  SESI = STORE.get(AKEY.sesi);
+  if (SESI && !SESI.demo && !Object.values(akunList()).some((a) => a.id === SESI.id)) { STORE.del(AKEY.sesi); SESI = null; }
+  const j = SESI && STORE.get(AKEY.data(SESI.id));
+  if (j && j.v === 1) { S = migrate(j); return; }
+  // belum ada data: kerangka buat halaman publik sama onboarding, nggak ikut disimpen
+  const p = prefGet(); S = sample('raka'); S.onboarded = false; S.theme = p.theme || 'light'; S.pal = p.pal || 'biru';
 }
 function resetAll(onboard = true, who) { S = sample(who || S?.persona || 'raka'); S.onboarded = !onboard; save(); }
 

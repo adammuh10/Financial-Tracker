@@ -1,15 +1,23 @@
-/* Gaboncosplis prototype: Akun (Situasi kamu, Privasi & data, Hapus akun), Pro, Impor & ekspor, Langganan bocor, Kalender musiman, Mode berdua, Menu HP */
+/* Gaboncosplis: Akun (Situasi kamu, Privasi & data, Hapus akun), Pro, Impor & ekspor, Langganan bocor, Kalender musiman, Mode berdua, Menu HP */
 'use strict';
 
 // ---------- bantuan bersama ----------
-// sisa hari masa coba Pro (prototype: kalau belum ada tanggalnya, anggap lagi di tengah masa coba)
+// sisa hari masa coba Pro (kalau belum ada tanggalnya, anggap lagi di tengah masa coba)
 function trialLeft() { const e = S.user.trialEnd; return e ? Math.max(0, diffD(e, today())) : 5; }
 // isian bawaan buat pengaturan yang dipakai halaman-halaman ini
+// nama perangkat dari browser: "Chrome di Android", "Safari di iPhone", dst
+function devName() {
+  const u = navigator.userAgent;
+  const b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+  const o = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Mac OS X/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : '';
+  return o ? `${b} di ${o}` : b;
+}
 function p5init() {
   if (!S.notif) S.notif = { tagihan: true, nyatet: true, jam: '20.00', musim: true, email: true };
   if (!S.consent) S.consent = { promo: false, analitik: true };
   if (!S.security) S.security = { passkey: false };
-  if (!S.devices) S.devices = [{ id: 'd1', n: 'Browser ini', i: 'monitor-smartphone', sub: 'Lagi dipakai sekarang', me: true }, { id: 'd2', n: 'Safari di iPhone', i: 'smartphone', sub: 'Terakhir aktif kemarin, Jakarta' }, { id: 'd3', n: 'Chrome di laptop kantor', i: 'laptop', sub: 'Terakhir aktif 12 hari lalu, Jakarta' }];
+  if (!S.devices && isDemo()) S.devices = [{ id: 'd1', n: 'Browser ini', i: 'monitor-smartphone', sub: 'Lagi dipakai sekarang', me: true }, { id: 'd2', n: 'Safari di iPhone', i: 'smartphone', sub: 'Terakhir aktif kemarin' }, { id: 'd3', n: 'Chrome di laptop kantor', i: 'laptop', sub: 'Terakhir aktif 12 hari lalu' }]; // data contoh: perangkat contoh
+  if (!S.devices) S.devices = [{ id: 'd1', n: devName(), i: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'smartphone' : 'monitor-smartphone', sub: 'Lagi dipakai sekarang', me: true }];
   if (!S.musim) S.musim = {};
   if (!S.imports) S.imports = [];
   if (!S.subsOff) S.subsOff = [];
@@ -67,7 +75,18 @@ function p5json() {
   const { tx, wallets, bills, targets, assets, budget, profile, user } = S;
   return JSON.stringify({ dibuat: new Date().toISOString(), akun: { nama: user.name, email: user.email, gajian: user.payday, paket: user.plan }, situasi: profile, dompet: wallets, transaksi: tx, kewajiban: bills, target: targets, aset: assets, budget }, null, 2);
 }
-ACT.p5dl = (el) => { p5init(); if (el.dataset.f === 'csv') p5copy(p5csvOut(S.tx), `${S.tx.length} transaksi kesalin sebagai CSV. Di aplikasi aslinya ini langsung jadi file unduhan`); else p5copy(p5json(), 'Semua data kesalin sebagai JSON. Di aplikasi aslinya ini langsung jadi file unduhan'); };
+// file unduhan beneran (Blob), nama file ada tanggalnya
+function unduh(name, text, type) {
+  const url = URL.createObjectURL(new Blob([type.includes('csv') ? '\ufeff' + text : text], { type }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const fileTgl = () => iso(today()).slice(0, 10);
+ACT.p5dl = (el) => {
+  p5init();
+  if (el.dataset.f === 'csv') { unduh(`gaboncosplis-transaksi-${fileTgl()}.csv`, p5csvOut(S.tx), 'text/csv;charset=utf-8'); toast(`${nf.format(S.tx.length)} transaksi diunduh sebagai CSV`, null, 'download'); }
+  else { unduh(`gaboncosplis-data-${fileTgl()}.json`, p5json(), 'application/json'); toast('Semua data diunduh sebagai JSON', null, 'download'); }
+};
 
 // ---------- profil (jawaban onboarding) ----------
 const P5_INC = { tetap: ['Gaji tetap', 'Masuk tiap bulan, nominalnya kurang lebih sama', 'banknote', '#2B8A3E'], nggak: ['Nggak tentu', 'Freelance, proyekan, komisi', 'briefcase', '#0F8BA0'], campur: ['Campur', 'Gaji tetap plus sampingan', 'layers', '#6741D9'] };
@@ -103,14 +122,15 @@ PAGES.akun = () => {
   const pk = plan === 'trial' ? `Sisa ${trialLeft()} hari. Kalau nggak lanjut, balik ke Gratis` : plan === 'pro' ? `Aktif sampai ${dmy5(u.proUntil || addM(today(), 12))}` : plan === 'habis' ? 'Yang lewat batas Gratis jadi baca-saja' : 'Sampai 5 dompet, 5 kewajiban, 1 target';
   const paket = grp5('Paket', row5(isPro() ? 'sparkles' : 'leaf', isPro() ? 'var(--brand-text)' : '#2B8A3E', planName(), pk, chev5(), '#pro'));
 
-  // khusus prototype
+  // sesi: keluar dari akun; kalau lagi liat data contoh, bisa ganti contoh atau balik ke akun sendiri
   const who = S.persona || 'raka';
   const PS = [['raka', 'Raka', 'Lajang, paylater'], ['dinda', 'Dinda', 'Nanggung ortu'], ['sekar', 'Sekar', 'Freelance'], ['fajar', 'Fajar', 'Nikah, 1 anak']];
-  const proto = `<section class="card p5-proto"><div class="between" style="flex-wrap:wrap;gap:6px"><b class="row" style="gap:8px;font-size:16px">${ic('flask-conical', 18, 2)}Khusus prototype</b><span class="badge n">Nggak ada di aplikasi asli</span></div>`
-    + `<p class="lbl" style="margin:0">Pakai data contoh</p><div class="p5-pers">${PS.map(([k, n, s]) => `<button type="button" class="p5-per${who === k ? ' on' : ''}" data-act="p5persona" data-who="${k}" aria-pressed="${who === k}"><span class="p5-av" style="width:32px;height:32px;font-size:14px;box-shadow:none">${n[0]}</span><span style="display:grid;text-align:left;min-width:0"><b>${n}</b><span class="cap">${s}</span></span></button>`).join('')}</div>`
-    + `<p class="lbl" style="margin:0">Simulasi paket</p><div class="p5-seg4">${[['gratis', 'Gratis'], ['trial', 'Coba Pro'], ['pro', 'Pro'], ['habis', 'Masa coba habis']].map(([v, t]) => `<button type="button" aria-pressed="${plan === v}" data-act="p5plan" data-v="${v}">${t}</button>`).join('')}</div>`
-    + `<div class="between" style="gap:10px;border-top:1px solid var(--separator);padding-top:12px"><div style="min-width:0"><b>Mulai dari nol</b><p class="cap">Masuk ke onboarding. Data lama masih bisa dibalikin.</p></div>${btn('Mulai', 's sm', { act: 'resetOnb' })}</div>`
-    + '<p class="cap">Data prototype cuma disimpen di browser ini (localStorage), nggak dikirim ke mana-mana.</p></section>';
+  const sesi = isDemo()
+    ? `<section class="card p5-proto"><div class="between" style="flex-wrap:wrap;gap:6px"><b class="row" style="gap:8px;font-size:16px">${ic('flask-conical', 18, 2)}Lagi liat data contoh</b><span class="badge n">Nggak kesimpen ke akun</span></div>`
+      + `<p class="lbl" style="margin:0">Ganti contoh</p><div class="p5-pers">${PS.map(([k, n, s]) => `<button type="button" class="p5-per${who === k ? ' on' : ''}" data-act="p5persona" data-who="${k}" aria-pressed="${who === k}"><span class="p5-av" style="width:32px;height:32px;font-size:14px;box-shadow:none">${n[0]}</span><span style="display:grid;text-align:left;min-width:0"><b>${n}</b><span class="cap">${s}</span></span></button>`).join('')}</div>`
+      + `<p class="lbl" style="margin:0">Coba paket</p><div class="p5-seg4">${[['gratis', 'Gratis'], ['trial', 'Coba Pro'], ['pro', 'Pro'], ['habis', 'Masa coba habis']].map(([v, t]) => `<button type="button" aria-pressed="${plan === v}" data-act="p5plan" data-v="${v}">${t}</button>`).join('')}</div>`
+      + `<div class="between" style="gap:10px;border-top:1px solid var(--separator);padding-top:12px"><div style="min-width:0"><b>${SESI.back ? 'Balik ke akunku' : 'Bikin akun sendiri'}</b><p class="cap">${SESI.back ? 'Data contoh dibuang, catatanmu sendiri nggak kesentuh.' : 'Mulai dari nol, cuma semenit.'}</p></div>${btn(SESI.back ? 'Balik' : 'Daftar', 's sm', { act: 'demoUdah' })}</div></section>`
+    : grp5('Sesi', lst(row5('log-out', '#6B7280', 'Keluar', 'Datamu tetap aman. Masuk lagi pakai email sama kata sandi', btn('Keluar', 's sm', { act: 'keluar' }))));
 
   // kanan: pengaturan
   const profil = grp5('Profil', `<div class="p5-form">${fld('Nama panggilan', in5('ak.name', u.name, 'p5prof', { f: 'name', label: 'Nama panggilan', ph: 'misal: Raka', max: 20 }))}${fld('Email', in5('ak.email', u.email || '', 'p5prof', { f: 'email', label: 'Email', ph: 'nama@email.com', type: 'email' }))}</div><p class="cap">Perubahan langsung kesimpen. Email dipakai buat masuk sama nerima bukti penting.</p>`, '', true);
@@ -156,10 +176,11 @@ PAGES.akun = () => {
 
   const o5 = (n, h) => `<div class="p5-o" style="--o:${n}">${h}</div>`; // urutan di HP
   return head('Akun', 'Pengaturan sama data kamu')
-    + `<div class="g12 p5-akun"><div class="c5 p5-col">${o5(1, hero)}${o5(2, sit)}${o5(8, duo)}${o5(9, paket)}${o5(10, kunci)}${o5(11, priv)}${o5(12, proto)}</div>`
-    + `<div class="c7 p5-col">${o5(3, profil)}${o5(4, gajian)}${o5(5, peng)}${o5(6, tampil)}${o5(7, cats)}</div></div>`;
+    // "Gajian" di kolom kiri (nyambung sama Situasi kamu) biar dua kolom laptop seimbang; urutan HP tetap dari --o
+    + `<div class="g12 p5-akun"><div class="c5 p5-col">${o5(1, hero)}${o5(2, sit)}${o5(4, gajian)}${o5(8, duo)}${o5(9, paket)}${o5(10, kunci)}${o5(11, priv)}${o5(12, sesi)}</div>`
+    + `<div class="c7 p5-col">${o5(3, profil)}${o5(5, peng)}${o5(6, tampil)}${o5(7, cats)}</div></div>`;
 };
-ACT.theme = (el) => { S.theme = el.dataset.v; save(); return 'render'; };
+ACT.theme = (el) => { if (S.theme === el.dataset.v) return; palAnim(); S.theme = el.dataset.v; save(); return 'render'; };
 // ganti palet: warna crossfade 240ms (DS gerak: Ganti palet), tanpa reload
 const palAnim = () => { const h = document.documentElement; h.classList.add('gb-pal-anim'); clearTimeout(palAnim.t); palAnim.t = setTimeout(() => h.classList.remove('gb-pal-anim'), 320); };
 ACT.palet = (el) => { const lama = S.pal || 'biru'; if (el.dataset.v === lama) return; palAnim(); S.pal = el.dataset.v; save(); toast(`Warna utama diganti ke ${PALS[S.pal][0]}.`, () => { palAnim(); S.pal = lama; }, 'palette'); return 'render'; };
@@ -168,7 +189,13 @@ ACT.p5nop = () => {};
 ACT.p5prof = (el) => {
   const f = el.dataset.f, v = el.value.trim();
   if (f === 'name') { if (!v) { toast('Namanya jangan kosong ya', null, 'circle-alert'); return; } if (v === S.user.name) return; S.user.name = v; }
-  if (f === 'email') { if (v === (S.user.email || '')) return; if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast('Format emailnya kayak belum pas', null, 'circle-alert'); return; } S.user.email = v; }
+  if (f === 'email') {
+    if (v === (S.user.email || '')) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast(v ? 'Format emailnya kayak belum pas' : 'Emailnya dipakai buat masuk, jangan dikosongin ya', null, 'circle-alert'); return; }
+    if (!akunGanti('email', v)) { toast('Email itu udah dipakai akun lain di browser ini', null, 'circle-alert'); return; }
+    S.user.email = normEmail(v);
+  }
+  if (f === 'name') akunGanti('name', v);
   save(); toast(f === 'name' ? 'Nama kesimpen' : 'Email kesimpen'); p5later();
 };
 ACT.p5money = (el) => {
@@ -188,10 +215,19 @@ ACT.p5cat = (el) => {
 };
 ACT.p5notif = (el) => { S.notif[el.dataset.k] = el.checked; save(); toast(el.checked ? 'Pengingat dinyalain' : 'Pengingat dimatiin', null, 'bell'); };
 ACT.p5jam = (el) => { S.notif.jam = el.value; save(); toast(`Diingetin jam ${el.value} kalau belum nyatet`, null, 'bell'); return 'render'; };
-ACT.p5push = () => toast('Di prototype ini notifikasinya belum dikirim beneran. Di aplikasi aslinya, browser bakal nanya izin dulu', null, 'info');
+ACT.p5push = async () => {
+  if (!('Notification' in window)) { toast('Browser ini belum bisa nampilin notifikasi', null, 'circle-alert'); return; }
+  const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if (r !== 'granted') { toast('Izin notifikasinya ditolak. Bisa dinyalain lagi dari pengaturan browser', null, 'bell-off'); return; }
+  try { new Notification('Gaboncosplis', { body: 'Notifikasi nyala. Pengingat muncul di sini selama Gaboncosplis kebuka.', icon: 'logo.svg' }); } catch (e) { /* HP: cuma lewat service worker */ }
+  toast('Notifikasi nyala di browser ini', null, 'bell');
+};
 ACT.p5jamOn = (el) => { S.profile.jam = el.checked; save(); toast(el.checked ? 'Setara jam kerja dinyalain' : 'Setara jam kerja dimatiin', null, 'clock'); return 'render'; };
 ACT.p5jamBulan = (el) => { const n = Math.min(320, Math.max(20, parseInt(el.value, 10) || 173)); S.profile.jamBulan = n; UI['ak.jb'] = String(n); save(); toast(`Dihitung ${n} jam kerja sebulan`, null, 'clock'); p5later(); };
-ACT.p5passkey = (el) => { S.security.passkey = el.checked; save(); toast(el.checked ? 'Passkey kepasang di perangkat ini (simulasi)' : 'Passkey dilepas dari perangkat ini', null, 'fingerprint'); return 'render'; };
+ACT.p5passkey = (el) => {
+  if (isDemo()) { S.security.passkey = el.checked; save(); return 'render'; }
+  el.checked = false; toast('Passkey bisa dipasang begitu akun online. Sekarang masuknya pakai email sama kata sandi', null, 'fingerprint'); return 'render';
+};
 ACT.p5persona = (el) => {
   const old = JSON.stringify(S), th = S.theme, pl = S.pal, plan = S.user.plan, te = S.user.trialEnd, who = el.dataset.who;
   resetAll(false, who); S.theme = th; S.pal = pl; S.user.plan = plan; if (te) S.user.trialEnd = te; save();
@@ -203,6 +239,8 @@ ACT.p5plan = (el) => {
   if (v === 'pro' && !S.user.proUntil) { S.user.proUntil = iso(addM(today(), 12)); S.user.cycle = 'y'; }
   save(); toast(`Simulasi paket: ${planName()}`, null, 'sparkles'); return 'render';
 };
+ACT.keluar = () => { const th = S.theme, pl = S.pal; closeCatat(); akunKeluar(); load(); S.theme = th; S.pal = pl; save(); TOAST = null; go('landing'); toast('Kamu udah keluar. Sampai ketemu lagi', null, 'log-out'); };
+ACT.demoUdah = () => { const back = demoBalik(); if (back) { go(S.onboarded ? 'beranda' : 'mulai-1'); toast('Balik ke akunmu'); } else { AUTH_TAB = 'daftar'; go('masuk'); } };
 ACT.resetSample = () => { const old = JSON.stringify(S); const th = S.theme, pl = S.pal; resetAll(false); S.theme = th; S.pal = pl; save(); toast('Data contoh dipasang lagi', () => { S = JSON.parse(old); }); return 'render'; };
 ACT.resetOnb = () => {
   const old = JSON.stringify(S); S.onboarded = false; save();
@@ -276,7 +314,7 @@ PAGES.privasiData = () => {
     + `<div class="p5-g4">${gst(nf.format(S.tx.length), 'catatan')}${gst(S.wallets.length, 'dompet')}${gst(S.bills.filter((b) => !b.done).length, 'kewajiban')}${gst(S.targets.length, 'target')}</div>`, { cls: 'c12' });
   const unduh = card(ct('Unduh semua data', badge('Gratis', 'ok')) + '<p class="cap">Semua catatan, dompet, kewajiban, target, aset, budget, sama profil situasimu.</p>'
     + `<div class="p5-dl"><button type="button" class="p5-dlb" data-act="p5dl" data-f="json">${itile('file-json', '#6741D9', 40)}<span><b>JSON</b><span class="cap">Lengkap, buat dipindah ke aplikasi lain</span></span></button><button type="button" class="p5-dlb" data-act="p5dl" data-f="csv">${itile('file-spreadsheet', '#2B8A3E', 40)}<span><b>CSV transaksi</b><span class="cap">Buat dibuka di Excel atau Google Sheets</span></span></button></div>`
-    + `<p class="cap">Di aplikasi aslinya ini jadi file unduhan. Di prototype, isinya kesalin ke clipboard.</p>`, 'c7');
+    + '<p class="cap">Langsung jadi file di folder Unduhan.</p>', 'c7');
   const setuju = card(ct('Persetujuan') + lst(
     row5('scroll-text', '#6B7280', 'Syarat & kebijakan privasi', 'Wajib buat punya akun. Buat narik ini, hapus akun', badge('Disetujui', 'ok'))
     + row5('mail', '#C2255C', 'Email promo & info fitur baru', 'Dari awal mati, nyala kalau kamu mau', sw(C.promo, 'p5consent', 'Email promo', { k: 'promo' }))
@@ -295,13 +333,12 @@ ACT.p5devAll = () => { const old = S.devices.slice(); S.devices = S.devices.filt
 PAGES.hapusAkun = () => {
   p5init();
   if (UI['hp.done']) {
-    return `<div class="p5-done">${p5blue(`<span class="p5-ico big" style="${GLASS}">${ic('circle-check', 34, 2)}</span><h1 class="p5-h" style="font-size:28px;line-height:34px">Akunmu udah dihapus</h1><p class="p5-mute">Kami kirim email bukti penghapusan ke <b style="color:var(--on-brand)">${esc(UI['hp.email'] || 'email kamu')}</b>. Makasih udah pernah nyobain Gaboncosplis.</p>`
-      + p5glass(`<p style="font-size:14px;line-height:19px">Di prototype ini, datamu dibalikin ke awal biar bisa dicoba lagi dari onboarding.</p>`)
-      + btn('Balik ke awal', 'p', { act: 'p5hapusDone', style: 'background:#fff;color:var(--brand-ink)' }), { cls: 'p5-done-c' })}</div>`;
+    return `<div class="p5-done">${p5blue(`<span class="p5-ico big" style="${GLASS}">${ic('circle-check', 34, 2)}</span><h1 class="p5-h" style="font-size:28px;line-height:34px">Akunmu udah dihapus</h1><p class="p5-mute">Akun <b style="color:var(--on-brand)">${esc(UI['hp.email'] || 'kamu')}</b> sama semua catatannya udah dihapus dari sini. Makasih udah pernah nyobain Gaboncosplis.</p>`
+      + btn('Balik ke halaman utama', 'p', { act: 'p5hapusDone', style: 'background:#fff;color:var(--brand-ink)' }), { cls: 'p5-done-c' })}</div>`;
   }
   const step = (n, t, inner) => card(`<div class="row" style="gap:10px;align-items:flex-start"><span class="p5-num">${n}</span><h2 class="h3" style="padding-top:2px">${t}</h2></div>${inner}`);
   const what = [['receipt-text', '#257de0', `${nf.format(S.tx.length)} catatan transaksi`], ['wallet', '#0B8A80', `${S.wallets.length} dompet sama saldonya`], ['calendar-clock', '#6741D9', `${S.bills.length} kewajiban sama pengingatnya`], ['target', '#D9447E', `${S.targets.length} target sama setorannya`], ['gem', '#00a37a', 'Aset, budget, profil situasi, sama pengaturan']];
-  const s1 = step(1, 'Simpen datamu dulu?', `<p class="cap">Kalau akunnya udah dihapus, datanya nggak bisa diambil lagi.</p><div class="row" style="gap:8px;flex-wrap:wrap">${btn('Salin semua data (JSON)', 's sm', { act: 'p5dl', data: { f: 'json' }, icon: 'file-json', is: 16 })}${btn('Salin transaksi (CSV)', 's sm', { act: 'p5dl', data: { f: 'csv' }, icon: 'file-spreadsheet', is: 16 })}</div>`);
+  const s1 = step(1, 'Simpen datamu dulu?', `<p class="cap">Kalau akunnya udah dihapus, datanya nggak bisa diambil lagi.</p><div class="row" style="gap:8px;flex-wrap:wrap">${btn('Unduh semua data (JSON)', 's sm', { act: 'p5dl', data: { f: 'json' }, icon: 'file-json', is: 16 })}${btn('Unduh transaksi (CSV)', 's sm', { act: 'p5dl', data: { f: 'csv' }, icon: 'file-spreadsheet', is: 16 })}</div>`);
   const s2 = step(2, 'Yang dihapus, dan kapan', `<div class="p5-what">${what.map(([i, c, t]) => `<div class="row" style="gap:10px">${itile(i, c, 32)}<span>${t}</span></div>`).join('')}</div>`
     + `<div class="p5-note">${itile('clock', '#6B7280', 32)}<div style="flex:1;min-width:0"><p class="cap" style="color:var(--ink)">Akunmu langsung ditutup dan semua perangkat ikut keluar. Datanya dihapus permanen dari server kami paling lambat <b>[JUMLAH HARI]</b> hari, termasuk cadangannya. Abis itu kami kirim email bukti penghapusan ke <b>${esc(S.user.email || 'email kamu')}</b>.</p>${isPro() ? '<p class="cap" style="margin-top:6px">Paket Pro kamu ikut berhenti. [KEBIJAKAN SISA MASA PRO]</p>' : ''}</div></div>`);
   LIVE.hpb = () => { const v = String(val('hp.k', '')).trim(), ok = v === 'HAPUS'; return `${btn('Hapus akun permanen', 'p p5-danger', { act: 'p5hapus', disabled: !ok, icon: 'trash-2', is: 18 })}${v && !ok ? '<p class="cap">Ketik persis HAPUS, huruf besar semua.</p>' : ''}`; };
@@ -310,12 +347,13 @@ PAGES.hapusAkun = () => {
   return head('Hapus akun', 'Pelan-pelan dulu, ini nggak bisa dibalikin', '', ['Privasi & data', '#privasi-data'])
     + `<div class="g12"><div class="c7 p5-col">${s1}${s2}${s3}</div>${side}</div>`;
 };
-ACT.p5hapus = () => { if (String(val('hp.k', '')).trim() !== 'HAPUS') return; UI['hp.email'] = S.user.email || ''; UI['hp.done'] = true; return 'render'; };
-ACT.p5hapusDone = () => {
-  const th = S.theme, pl = S.pal; S = sample('raka'); S.onboarded = false; S.theme = th; S.pal = pl; save();
-  if (typeof ONB === 'object' && ONB) { ONB.name = ''; ONB.bills = []; ONB.bal = {}; }
-  go('mulai-1');
+ACT.p5hapus = () => {
+  if (String(val('hp.k', '')).trim() !== 'HAPUS') return;
+  UI['hp.email'] = S.user.email || ''; UI['hp.done'] = true;
+  akunHapus(); TOAST = null; // tampilan "udah dihapus" tetap kebuka sampai tombolnya dipencet
+  return 'render';
 };
+ACT.p5hapusDone = () => { load(); go('landing'); };
 
 // ---------- Pro ----------
 const P5_TBL = [
@@ -350,7 +388,7 @@ PAGES.pro = () => {
       + picker + wbtn(`Lanjut Pro, ${rp(price)}`, 'p5buy') + note('Bayarnya lewat QRIS, e-wallet, atau virtual account.');
   } else if (st === 'pro') {
     panel = p5glass(`<div class="row" style="gap:10px">${ic('badge-check', 24, 2)}<b style="font-size:18px">Kamu udah Pro</b></div><p style="font-size:14px;line-height:19px;color:var(--on-hero-2)">Paket ${S.user.cycle === 'm' ? 'bulanan' : 'tahunan'}, aktif sampai <b style="color:var(--on-brand)">${dmy5(S.user.proUntil || addM(today(), 12))}</b>. Kami ingetin H-3 sebelum habis, jadi kamu yang mutusin mau lanjut atau nggak.</p>`)
-      + wbtn('Perpanjang sekarang', 'p5renew') + btn('Balik ke paket gratis (simulasi)', 's sm', { act: 'proOff', style: 'background:rgba(255,255,255,.16);color:var(--on-brand);justify-self:center' });
+      + wbtn('Perpanjang sekarang', 'p5renew') + btn('Balik ke paket gratis', 's sm', { act: 'proOff', style: 'background:rgba(255,255,255,.16);color:var(--on-brand);justify-self:center' });
   } else if (st === 'habis') {
     const lk = [['dompet', 'dompet'], ['kewajiban', 'kewajiban'], ['target', 'target']].map(([k, t]) => [lockedIds(k).size, t]).filter(([n]) => n);
     panel = p5glass(`<b style="font-size:16px">Masa coba udah habis</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2)">Datamu aman, yang lewat batas jadi baca-saja.</p>${lk.length || S.assets.length ? `<div class="p5-lk">${lk.map(([n, t]) => `<span style="${GLASS}">${ic('lock', 12, 2.4)}${n} ${t}</span>`).join('')}${S.assets.length ? `<span style="${GLASS}">${ic('lock', 12, 2.4)}Aset</span>` : ''}</div>` : ''}`)
@@ -377,14 +415,24 @@ PAGES.pro = () => {
       : `<div class="p5-btns"><label class="inp" style="min-width:0;font-weight:600;letter-spacing:.04em"><input class="fi" data-in="pro.code" data-enter="p5code" value="${esc(val('pro.code', ''))}" placeholder="misal: GMGR-XXXX" autocomplete="off" autocapitalize="characters" aria-label="Kode bonus" maxlength="20"></label>${btn('Pakai', 's', { act: 'p5code', style: 'min-height:52px' })}</div>`));
   return top + `<div class="g12"><section class="card c8" style="display:grid;gap:14px">${ct('Gratis vs Pro', '<span class="cap">Gratis tetap utuh buat harian</span>')}${p5cmp()}</section><div class="c4 p5-col p5-sticky">${bayar}${kode}</div></div>`;
 };
-ACT.proOn = () => { S.user.plan = 'trial'; S.user.trialEnd = iso(addD(today(), 7)); save(); toast('Pro kebuka 7 hari, tanpa kartu. Ini prototype, jadi nggak ada pembayaran', null, 'sparkles'); return 'render'; };
-ACT.proOff = () => { S.user.plan = 'gratis'; save(); toast('Balik ke paket gratis'); return 'render'; };
-ACT.p5buy = () => {
-  const pl = val('pro.p', S.user.cycle || 'y'); S.user.plan = 'pro'; S.user.cycle = pl; S.user.proUntil = iso(addM(today(), pl === 'y' ? 12 : 1)); save();
-  toast('Di aplikasi aslinya kamu lanjut bayar lewat QRIS, e-wallet, atau VA. Di prototype, Pro langsung aktif', null, 'sparkles'); return 'render';
+ACT.proOn = () => {
+  if (S.user.trialUsed && !isDemo()) { toast('Masa coba Pro cuma sekali per akun. Lanjut pakai kode bonus atau tunggu pembayaran dibuka ya', null, 'info'); return; }
+  S.user.plan = 'trial'; S.user.trialEnd = iso(addD(today(), 7)); S.user.trialUsed = true; save(); toast('Pro kebuka 7 hari, tanpa kartu', null, 'sparkles'); return 'render';
 };
-ACT.p5renew = () => toast('Di aplikasi aslinya kamu lanjut bayar periode berikutnya. Di prototype belum ada pembayarannya', null, 'info');
-ACT.p5code = () => { const c = String(val('pro.code', '')).trim().toUpperCase(); if (!c) { toast('Isi kodenya dulu ya', null, 'circle-alert'); return; } S.user.code = c; save(); toast(`Kode ${esc(c)} diterima. Di prototype semua kode lolos`, null, 'ticket'); return 'render'; };
+ACT.proOff = () => { S.user.plan = 'gratis'; save(); toast('Balik ke paket gratis'); return 'render'; };
+// pembayaran (QRIS, e-wallet, VA) nyusul bareng server; sementara Pro kebuka lewat masa coba atau kode bonus
+ACT.p5buy = () => toast('Pembayaran lewat QRIS, e-wallet, sama VA lagi disiapin. Sementara pakai masa coba atau kode bonus dulu ya', null, 'info');
+ACT.p5renew = () => toast('Perpanjang lewat pembayaran lagi disiapin. Pro kamu tetap jalan sampai masa aktifnya habis', null, 'info');
+// kode bonus pembeli template: format GMGR-XXXX, sekali per akun. Lama bonusnya masih placeholder di DS: [BONUS PEMBELI TEMPLATE]
+const PROMO = { re: /^GMGR-[A-Z0-9]{4,12}$/, bulan: 1 };
+ACT.p5code = () => {
+  const c = String(val('pro.code', '')).trim().toUpperCase().replace(/\s+/g, '');
+  if (!c) { toast('Isi kodenya dulu ya', null, 'circle-alert'); return; }
+  if (!PROMO.re.test(c)) { toast('Kodenya belum pas. Formatnya GMGR- terus 4 huruf atau angka, cek lagi di email pembelian', null, 'circle-alert'); return; }
+  const from = S.user.plan === 'pro' && S.user.proUntil && new Date(S.user.proUntil) > today() ? new Date(S.user.proUntil) : today();
+  S.user.code = c; S.user.plan = 'pro'; S.user.cycle = S.user.cycle || 'm'; S.user.proUntil = iso(addM(from, PROMO.bulan)); delete UI['pro.code']; save();
+  toast(`Kode ${esc(c)} kepakai. Pro aktif sampai ${dmy5(S.user.proUntil)}`, null, 'ticket'); return 'render';
+};
 
 // ---------- Impor & ekspor ----------
 let IMP5 = null; // { src, file, head, body, map, typeCol } atau { done }
@@ -516,7 +564,7 @@ PAGES.data = () => {
   const ex = card(ct('Ekspor CSV', badge('Gratis', 'ok')) + `<div class="p5-pills">${[['ini', `Periode ini`], ['lalu', 'Periode lalu'], ['semua', 'Semua']].map(([v, t]) => pill(t, R === v, 'setr', { k: 'ex.r', v })).join('')}</div>`
     + `<div class="between"><span class="cap">${list.length} transaksi · ${R === 'semua' ? `sejak ${dm(first)}` : R === 'ini' ? `${dm(p.start)} sampai ${dm(addD(p.next, -1))}` : `${dm(pl.start)} sampai ${dm(addD(pl.next, -1))}`}</span></div>`
     + `<pre class="p5-code" tabindex="0" aria-label="Contoh isi file CSV">${esc(lines.slice(0, 4).join('\n'))}${lines.length > 4 ? '\n...' : ''}</pre>`
-    + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Salin CSV', 'p sm', { act: 'p5ex', icon: 'clipboard-copy', is: 16, disabled: !list.length })}<span class="cap">Di aplikasi aslinya ini langsung jadi file .csv</span></div>`, 'c5');
+    + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Unduh CSV', 'p sm', { act: 'p5ex', icon: 'download', is: 16, disabled: !list.length })}<span class="cap">Langsung jadi file .csv</span></div>`, 'c5');
   // impor
   let imp;
   if (IMP5 && IMP5.done) {
@@ -528,7 +576,7 @@ PAGES.data = () => {
     const so = (k, i, c, t, s) => `<button type="button" class="p5-opt${src === k ? ' on' : ''}" data-act="setr" data-k="imp.src" data-v="${k}" aria-pressed="${src === k}">${stile(i, c, 40)}<div style="flex:1;min-width:0;text-align:left"><b>${t}</b><p class="cap">${s}</p></div><span class="radio${src === k ? ' on' : ''}"></span></button>`;
     imp = `<div class="p5-opts g2x">${so('gmg', 'file-spreadsheet', '#2B8A3E', 'Template gamagerplis', 'Buat yang udah pakai spreadsheet-nya. Tab Catat disimpen jadi CSV')}${so('lain', 'file-up', '#257de0', 'CSV dari aplikasi lain', 'Ekspor dari app pencatat lain atau mutasi bank')}</div>`
       + `<label class="p5-drop"><input type="file" accept=".csv,.tsv,.txt,text/csv" data-act="p5file" aria-label="Pilih file CSV">${stile('upload', 'var(--brand)', 48)}<b>Pilih file CSV</b><span class="cap">Kolomnya dibaca otomatis, nanti bisa dibenerin</span></label>`
-      + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">${btn('Coba pakai file contoh', 's sm', { act: 'p5demo', icon: 'flask-conical', is: 16 })}<span class="cap">Khusus prototype</span></div>`;
+      + (isDemo() ? `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">${btn('Coba pakai file contoh', 's sm', { act: 'p5demo', icon: 'flask-conical', is: 16 })}</div>` : '');
   }
   const impC = card(ct('Impor', `<span class="cap">${IMP5 && !IMP5.done ? 'Cek dulu sebelum masuk' : 'Tanggal, nominal, kategori, dompet, catatan'}</span>`) + imp, 'c7');
   const hist = card(ct('Riwayat impor', S.imports.length ? `<span class="cap">${S.imports.length} kali</span>` : '')
@@ -536,7 +584,7 @@ PAGES.data = () => {
       : `<div class="empty">${ic('history', 18, 2)}Belum pernah impor. Riwayatnya muncul di sini, dan tiap impor bisa dihapus lagi kalau salah.</div>`), 'c12');
   return head('Impor & ekspor', 'Bawa masuk riwayat lama, atau bawa keluar kapan aja') + `<div class="g12">${hero}${impC}${ex}${hist}</div>`;
 };
-ACT.p5ex = () => { const R = val('ex.r', 'ini'), p = period(), pl = period(addD(p.start, -1)); const list = R === 'ini' ? txIn(p.start, p.next) : R === 'lalu' ? txIn(pl.start, pl.next) : S.tx; p5copy(p5csvOut(list), `${list.length} transaksi kesalin sebagai CSV. Tinggal tempel di Excel atau Google Sheets`); };
+ACT.p5ex = () => { const R = val('ex.r', 'ini'), p = period(), pl = period(addD(p.start, -1)); const list = R === 'ini' ? txIn(p.start, p.next) : R === 'lalu' ? txIn(pl.start, pl.next) : S.tx; unduh(`gaboncosplis-${R === 'semua' ? 'semua' : 'periode-' + R}-${fileTgl()}.csv`, p5csvOut(list), 'text/csv;charset=utf-8'); toast(`${list.length} transaksi diunduh. Tinggal buka di Excel atau Google Sheets`, null, 'download'); };
 ACT.p5file = (el) => {
   const f = el.files && el.files[0]; if (!f) return;
   if (!/\.(csv|tsv|txt)$/i.test(f.name)) { toast('Simpen dulu jadi CSV ya (File, Download, CSV di Google Sheets)', null, 'circle-alert'); el.value = ''; return; }
@@ -758,7 +806,7 @@ PAGES.berdua = () => {
   p5init();
   const D = S.duo, me = S.user.name, pro = isPro(), pn = D.name || 'pasanganmu';
   const av = (t, b, s = 56) => `<span class="p5-av${b ? ' b' : ''}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .4)}px">${t}</span>`;
-  const sim = `<div class="p5-sim c12">${ic('flask-conical', 18, 2, ' style="flex:none"')}<p><b>Ini simulasi.</b> Mode berdua butuh akun beneran buat dua orang, jadi di prototype ini undangannya nggak kekirim ke mana-mana.</p></div>`;
+  const sim = `<div class="p5-sim c12">${ic('flask-conical', 18, 2, ' style="flex:none"')}<p><b>Segera nyala.</b> Mode berdua butuh akun online buat dua orang. Undanganmu disimpen dulu, kekirim begitu akun online dibuka.</p></div>`;
   const title = D.status === 'on' && pro ? `${esc(me)} & ${esc(D.name)}, ngatur bareng` : D.status === 'pending' && pro ? `Nunggu ${esc(D.name || 'pasanganmu')} gabung` : 'Atur uang bareng, tetap punya ruang sendiri';
   const hero = p5blue(`<div class="p5-dh"><div style="display:grid;gap:8px;align-content:start;min-width:0"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Mode berdua</p><span class="badge pro">Pro</span></div><p class="p5-big">${title}</p><p class="p5-mute">Dompet bareng, budget keluarga, sama target bareng kelihatan berdua. Dompet pribadi tetap privat.</p></div>`
     + `<div class="p5-duoill"><span class="p5-pair big">${av(esc(me[0] || '?'), false, 72)}${av(D.status === 'on' && pro ? esc(D.name[0] || '?') : ic('plus', 26, 2.4), true, 72)}</span><span class="p5-shared" style="${GLASS}">${ic('wallet', 18, 2)}Dompet bareng</span></div></div>`,
@@ -774,7 +822,7 @@ PAGES.berdua = () => {
   } else if (D.status === 'pending') {
     main = card(ct('Undangan kekirim', badge('Nunggu', 'w')) + `<div class="row" style="gap:12px">${av(ic('mail', 22, 2), true, 48)}<div style="min-width:0;flex:1"><b>${esc(D.email || 'Lewat link undangan')}</b><p class="cap">Dikirim ${relDay(D.sent || iso(today())).toLowerCase()}. Begitu nerima, langsung kelihatan di sini.</p></div></div>`
       + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Kirim ulang', 's sm', { act: 'p5resend', icon: 'send', is: 16 })}${btn('Salin link', 's sm', { act: 'p5link', icon: 'link', is: 16 })}${btn('Batalin undangan', 'g', { act: 'p5leave' })}</div>`
-      + `<div class="p5-note">${ic('flask-conical', 18, 2, ' style="flex:none"')}<div style="flex:1;min-width:0"><p class="cap" style="color:var(--ink)">Di prototype, nggak ada yang bakal nerima beneran.</p>${btn(`Simulasiin: ${esc(pn)} nerima`, 'p sm', { act: 'p5acc', style: 'margin-top:8px' })}</div></div>`, '');
+      + (isDemo() ? `<div class="p5-note">${ic('flask-conical', 18, 2, ' style="flex:none"')}<div style="flex:1;min-width:0"><p class="cap" style="color:var(--ink)">Ini data contoh, jadi undangannya nggak kekirim ke siapa-siapa.</p>${btn(`Coba: ${esc(pn)} nerima`, 'p sm', { act: 'p5acc', style: 'margin-top:8px' })}</div></div>` : ''), '');
   } else {
     const mem = (a, b, n, r, s) => `<div class="li">${av(a, b, 44)}<div class="m"><b>${n}</b><span>${s}</span></div>${badge(r, b ? 'n' : 'ok')}</div>`;
     main = card(ct('Anggota', `<span class="cap">Sejak ${dm(D.since || today())}</span>`) + lst(mem(esc(me[0] || '?'), false, esc(me) + ' (kamu)', 'Pemilik', 'Bisa ngatur yang dibagi') + mem(esc(D.name[0] || '?'), true, esc(D.name), 'Anggota', `${esc(D.email || '')}${D.email ? ' · ' : ''}Bisa nyatet ke yang dibagi`))
@@ -801,14 +849,14 @@ ACT.p5inv = () => {
   const e = String(val('du.email', '')).trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { toast('Isi email pasanganmu dulu ya', null, 'circle-alert'); return; }
   const nm = e.split('@')[0].replace(/[._\d-]+/g, ' ').trim().split(' ')[0] || 'Pasangan';
   Object.assign(S.duo, { status: 'pending', email: e, name: cap1(nm.toLowerCase()), sent: iso(new Date()) }); save();
-  toast(`Undangan dikirim ke ${esc(e)} (simulasi)`, null, 'send'); return 'render';
+  toast(isDemo() ? `Undangan dikirim ke ${esc(e)}` : `Undangan buat ${esc(e)} disimpen. Kekirim begitu akun online dibuka`, null, 'send'); return 'render';
 };
 ACT.p5link = () => {
   const code = Math.random().toString(36).slice(2, 8).toUpperCase();
   if (S.duo.status === 'none') { Object.assign(S.duo, { status: 'pending', email: '', name: 'Nisa', sent: iso(new Date()) }); save(); rerender(); }
-  p5copy(`[DOMAIN GABONCOSPLIS]/undangan/${code}`, 'Link undangan kesalin. Ini simulasi, link-nya belum bisa dibuka');
+  p5copy(`[DOMAIN GABONCOSPLIS]/undangan/${code}`, 'Link undangan kesalin. Link-nya bisa dibuka begitu akun online nyala');
 };
-ACT.p5resend = () => toast('Undangan dikirim ulang (simulasi)', null, 'send');
+ACT.p5resend = () => toast(isDemo() ? 'Undangan dikirim ulang' : 'Undangannya masih nunggu akun online dibuka', null, 'send');
 ACT.p5acc = () => {
   const D = S.duo; D.status = 'on'; D.name = D.name || 'Nisa'; D.since = iso(today());
   if (!D.wallets.length) D.wallets = [S.wallets[0].id]; if (!D.targets.length && S.targets[0]) D.targets = [S.targets[0].id];
@@ -828,7 +876,7 @@ PAGES.menu = () => {
   const L = langgananList(), lgY = L.reduce((a, x) => a + x.amt, 0) * 12, M = musimList(), m0 = M.find((m) => m.big && m.days >= 21) || M[0];
   const meta = {
     beranda: J.left < 0 ? 'Hari ini kelewat' : `Aman ${rb(J.left)} hari ini`, transaksi: nT ? `${nT} hari ini` : '', kewajiban: nb ? `${nb} minggu ini` : 'Aman', dompet: rb(totalBal()),
-    target: `${S.targets.length} jalan`, budget: ov ? `${CAT[ov[0]][0].split(' ')[0]} lewat` : 'Aman', musim: m0 ? `${m0.n} ${p5when(m0.days)}` : '', aset: isPro() ? rb(NW.net) : '',
+    target: `${S.targets.length} jalan`, budget: ov ? `${CAT[ov[0]][0].split(' ')[0]} lewat` : 'Aman', musim: m0 ? `${m0.n}, ${m0.days <= 0 ? 'hari ini' : m0.days < 45 ? m0.days + ' hari' : Math.round(m0.days / 30.4) + ' bln'}` : '', // pendek biar nggak kepotong aset: isPro() ? rb(NW.net) : '',
     langganan: L.length ? `${rb(lgY)} setahun` : '', berdua: isPro() && S.duo.status === 'on' ? `Sama ${esc(S.duo.name)}` : '', pengingat: nU ? `${nU} baru` : '',
   };
   const badgeOf = (r) => r === 'kewajiban' && nb ? `<span class="badge w">${nb}</span>` : (r === 'aset' || r === 'berdua') && !isPro() ? '<span class="badge pro">Pro</span>' : '';
@@ -838,5 +886,7 @@ PAGES.menu = () => {
   const me = `<a class="wm-box" href="#akun"><span class="p5-av" style="width:40px;height:40px;font-size:16px">${esc(S.user.name[0] || '?')}</span><span class="wm-t"><b>${esc(S.user.name)}</b><span class="cap">${planName()}${S.user.plan === 'trial' ? `, sisa ${trialLeft()} hari` : ''} · nyatet ${days} hari</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
   const akun = [['settings', 'Akun & pengaturan', 'akun'], ['user-round-check', 'Situasi kamu', 'situasi'], ['users', 'Mode berdua', 'berdua'], ['bell', 'Pengingat', 'pengingat'], ['shield-check', 'Privasi & data', 'privasi-data']];
   const pro = S.user.plan === 'pro' ? '' : `<a class="wm-box" href="#pro"><span class="badge pro">Pro</span><span class="wm-t"><b>${S.user.plan === 'trial' ? `Masa coba sisa ${trialLeft()} hari` : S.user.plan === 'habis' ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</b><span class="cap">Cek keputusan besar, target tanpa batas, aset, mode berdua.</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
-  return `<h1 class="sr">Menu</h1><div class="wm">${note}${me}${NAV.map(([sec, items]) => grp(sec, items)).join('')}${grp('Akun', akun)}${pro}</div>`;
+  const out = isDemo() && SESI.back ? ['undo-2', 'Balik ke akunku', 'demoUdah'] : ['log-out', isDemo() ? 'Keluar dari data contoh' : 'Keluar', 'keluar'];
+  const keluar = `<a class="wm-a" href="#landing" data-act="${out[2]}">${ic(out[0], 19, 2)}<b>${out[1]}</b><span class="wm-m"></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
+  return `<h1 class="sr">Menu</h1><div class="wm">${note}${me}${NAV.map(([sec, items]) => grp(sec, items)).join('')}${grp('Akun', akun).replace(/<\/section>$/, keluar + '</section>')}${pro}</div>`;
 };

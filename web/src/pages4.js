@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: Cek dulu (beli barang, resign, pindah kos, nikah/anak) + Bagi-bagi uang nyasar */
+/* Gaboncosplis: Cek dulu (beli barang, resign, pindah kos, nikah/anak) + Bagi-bagi uang nyasar */
 'use strict';
 
 // =====================================================================

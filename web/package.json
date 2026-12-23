@@ -1,0 +1,17 @@
+{
+  "name": "gaboncosplis-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Website Gaboncosplis: HP dan laptop dari satu kode, ikut Gaboncosplis Design System",
+  "scripts": {
+    "dev": "node serve.mjs",
+    "build": "node build.mjs",
+    "build:path": "node build.mjs --router=path"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "esbuild": "^0.24.0",
+    "html-to-image": "^2.3.3",
+    "morphdom": "^2.7.4"
+  }
+}

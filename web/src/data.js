@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: kategori, brand, motif kartu, data contoh */
+/* Gaboncosplis: kategori, brand, motif kartu, data contoh */
 'use strict';
 
 // kategori: id -> [nama, ikon, warna, grup]

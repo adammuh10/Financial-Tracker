@@ -1,4 +1,4 @@
-/* Gaboncosplis prototype: Beranda, Transaksi, Dompet, Pindah, Kewajiban, Pengingat */
+/* Gaboncosplis: Beranda, Transaksi, Dompet, Pindah, Kewajiban, Pengingat */
 'use strict';
 
 // ---------- hitungan bantu ----------
@@ -55,7 +55,7 @@ function heroCard(J, over, bigAmt) {
     + `<path d="${lite}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" vector-effect="non-scaling-stroke"/><path d="${lite}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="M220 -10 C 280 40 330 30 410 6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>`;
   return `<section class="hero c5 jt">${wave}`
     + `<div class="jt-h"><span class="jt-lb"><span class="jt-ci">${ic(isFam() ? 'shopping-basket' : 'wallet', 15, 2.2)}</span>${lbl}</span><span class="jt-hr"><span class="jt-st ${st[1]}"><i></i>${st[0]}</span><a href="#ngitung" class="jt-ib only-l" aria-label="Gimana ngitungnya?" title="Gimana ngitungnya?">${ic('info', 16, 2.2)}</a></span></div>`
-    + `<div><p class="jt-big num" style="--n:${bigAmt.length}">${bigAmt}</p><p class="jt-sb">${over ? `Hari ini lewat ${rb(-J.left)}. Nggak apa-apa, sisanya dibagi rata lagi sampai ${gjWord()}.` : heroSub(J, true)}</p></div>`
+    + `<div><p class="jt-big num" data-roll="jatah" style="--n:${bigAmt.length}">${bigAmt}</p><p class="jt-sb">${over ? `Hari ini lewat ${rb(-J.left)}. Nggak apa-apa, sisanya dibagi rata lagi sampai ${gjWord()}.` : heroSub(J, true)}</p></div>`
     + `<div class="jt-m">${meter}</div>${trip}`
     + `<div class="jt-chips">${chip('hand-coins', 'Bisa dipakai', rb(J.free))}${chip('lock', 'Dikunci', rb(J.locked))}</div>`
     + `<a href="#ngitung" class="jt-how only-s">${ic('info', 15, 2.2)}Gimana ngitungnya?</a></section>`;
