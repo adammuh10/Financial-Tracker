@@ -91,7 +91,7 @@ PAGES.landing = () => {
   // hero
   const fl = (cls, inner) => `<div class="ln-fl ${cls}" aria-hidden="true">${inner}</div>`;
   const hero = `<section class="ln-hero" id="lp-top">${orbs('o1')}<div class="wrap-w ln-hero-in">`
-    + `<div class="ln-copy"><span class="ln-pill">${G(22)}Buat yang gajian bulanan di Jakarta</span>`
+    + `<div class="ln-copy"><span class="ln-pill">${G(22)}Buat yang gajian bulanan</span>`
     + `<h1>Tiap hari tau <em>aman jajan</em> berapa.</h1>`
     + `<p class="ln-lead">Catat sekalimat kayak "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p>`
     + `<div class="ln-cta">${go_('Mulai gratis', 'ln-btn-w')}<a class="btn ln-btn-g" href="#landing" data-act="lpTo" data-to="cara">Liat cara kerjanya</a></div>`

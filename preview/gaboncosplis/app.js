@@ -11,7 +11,7 @@ const CT = { open: false, text: '', mode: null, ov: {} };
 
 // ---------- bantuan form ----------
 function live(name, fn, tag = 'div', attrs = '') { LIVE[name] = fn; return `<${tag} data-live="${name}"${attrs}>${fn()}</${tag}>`; }
-function refreshLive() { document.querySelectorAll('[data-live]').forEach((el) => { const f = LIVE[el.dataset.live]; if (f) el.innerHTML = f(); }); }
+function refreshLive() { document.querySelectorAll('[data-live]').forEach((el) => { const f = LIVE[el.dataset.live]; if (f) el.innerHTML = f(); }); if (typeof rebalance === 'function') rebalance(); }
 const val = (k, d = '') => (UI[k] ?? d);
 function numIn(s) {
   s = String(s ?? '').toLowerCase().trim(); if (!s) return 0;
@@ -69,7 +69,7 @@ function sidebar() {
       h += `<a class="dk-nav${on === r ? ' on' : ''}" href="#${r}"${on === r ? ' aria-current="page"' : ''}>${ic(i, 19, 2)}${t}${n ? `<span class="n">${n}</span>` : ''}</a>`;
     }
   }
-  if (!isPro()) h += `<a class="dk-pro" href="#pro"><span class="row" style="gap:6px">${ic('sparkles', 16, 2)}<b style="font-size:14px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:17px">${trialOver() ? 'Masa coba udah habis. Datamu aman, yang lewat batas jadi baca-saja.' : 'Cek keputusan besar, target tanpa batas, aset, mode berdua.'}</p><span class="btn sm" style="background:var(--brand);color:var(--on-brand);justify-self:start;min-height:32px">${trialOver() ? 'Lanjut Pro' : 'Coba 7 hari'}</span></a>`;
+  if (!isPro()) h += `<a class="dk-pro" href="#pro" style="background:${BLUE_CARD};color:var(--on-hero)">${orn.dots('right:0;top:0', 170, 130)}<span class="row" style="gap:10px"><span style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;${GLASS}">${ic('sparkles', 18, 2)}</span><b style="font-size:16px;line-height:21px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">${trialOver() ? 'Masa coba udah habis. Datamu aman, yang lewat batas jadi baca-saja.' : 'Cek keputusan besar, target tanpa batas, aset, mode berdua.'}</p><span class="btn sm" style="background:#fff;color:var(--brand-ink);min-height:38px;width:100%">${trialOver() ? 'Lanjut Pro' : 'Coba 7 hari gratis'}</span></a>`;
   h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><span class="dk-av">${esc(S.user.name[0] || '?')}</span><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${planName()}</p></div><a class="x" href="#akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
   return h;
 }
@@ -139,8 +139,134 @@ function render(keepScroll) {
   document.title = (document.querySelector('h1')?.textContent || 'Gaboncosplis') + ' · Gaboncosplis';
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
   if (CT.open) { const i = document.getElementById('ct-in'); if (i && document.activeElement !== i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  balance();
 }
 const rerender = () => render(true);
+
+// ---------- Kartu sebelahan selalu sama tinggi (laptop) ----------
+// Kolom yang lebih tinggi ngoper kartu terakhirnya ke kolom sebelah selama itu bikin tingginya makin seimbang.
+// Sisa selisih kecil diserap kartu terakhir (isinya dibagi rata). Kalau selisihnya tetap jauh, dua-duanya jadi lebar penuh.
+const BAL = { st: new WeakMap(), moved: [] };
+function keep(e) { if (!BAL.st.has(e)) BAL.st.set(e, e.getAttribute('style')); }
+// balikin susunan asli sebelum disusun ulang (dipakai pas isi kartu berubah tanpa render ulang)
+function rebalance() {
+  if (innerWidth < 901 || !document.querySelector('#main .g12.bal')) return balance();
+  const act = document.activeElement, sel = act && 'selectionStart' in act ? [act.selectionStart, act.selectionEnd] : null;
+  while (BAL.moved.length) { const [c, from] = BAL.moved.pop(); if (from.isConnected) from.appendChild(c); }
+  document.querySelectorAll('#main .bal-wrap').forEach((w) => { while (w.firstChild) w.before(w.firstChild); w.remove(); });
+  document.querySelectorAll('#main .bal, #main .bal-col, #main .bal-fill, #main .bal-full, #main .bal-row, #main .bal-moved, #main [style]').forEach((e) => {
+    e.classList.remove('bal', 'bal-col', 'bal-fill', 'bal-full', 'bal-row', 'bal-moved');
+    if (BAL.st.has(e)) { const v = BAL.st.get(e); if (v == null) e.removeAttribute('style'); else e.setAttribute('style', v); BAL.st.delete(e); }
+  });
+  [...document.querySelectorAll('#main .g12')].forEach((g) => { try { bal1(g); } catch (e) { g.classList.remove('bal-m'); } });
+  if (act && act.isConnected && document.activeElement !== act) { act.focus({ preventScroll: true }); if (sel) try { act.setSelectionRange(...sel); } catch (e) {} }
+}
+function balance() {
+  BAL.moved = [];
+  if (innerWidth < 901) return;
+  document.querySelectorAll('#main .g12').forEach((g) => { try { bal1(g); } catch (e) { g.classList.remove('bal-m'); } });
+  // gambar/font yang belum kebuka bikin ukuran meleset: begitu semuanya siap, susun ulang sekali lagi
+  const late = [...document.querySelectorAll('#main img')].filter((i) => !i.complete);
+  const fontWait = document.fonts && document.fonts.status !== 'loaded';
+  if (late.length || fontWait) {
+    clearTimeout(balance.t);
+    const again = () => { clearTimeout(balance.t); balance.t = setTimeout(() => { if ([...document.querySelectorAll('#main img')].every((i) => i.complete)) rebalance(); }, 60); };
+    late.forEach((i) => { i.addEventListener('load', again, { once: true }); i.addEventListener('error', again, { once: true }); });
+    if (fontWait) document.fonts.ready.then(again);
+  }
+}
+function bal1(g) {
+  if (g.closest('.p6-blur')) return;
+  const H = (e) => e.getBoundingClientRect().height;
+  const vis = (e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).position !== 'absolute';
+  const isCard = (e) => e.classList.contains('card');
+  const stacked = (e) => { const k = [...e.children].filter(vis); return k.length > 0 && k.every((x, i) => !i || x.getBoundingClientRect().top >= k[i - 1].getBoundingClientRect().bottom - 2); };
+  const isCol = (e) => !isCard(e) && stacked(e);
+  const gap = parseFloat(getComputedStyle(g).rowGap) || 20;
+  g.classList.add('bal-m');
+  const rows = () => { const m = []; [...g.children].filter(vis).forEach((k) => { const t = k.getBoundingClientRect().top; const r = m.find((x) => Math.abs(x.t - t) < 6); if (r) r.k.push(k); else m.push({ t, k: [k] }); }); return m.map((r) => r.k); };
+  const asCol = (e) => {
+    if (!isCard(e)) { if (!e.classList.contains('bal-col')) { const cs = getComputedStyle(e); keep(e); e.style.gap = (parseFloat(cs.rowGap) || gap) + 'px'; e.classList.add('bal-col'); } return e; }
+    const w = document.createElement('div');
+    w.className = [...e.classList].filter((c) => /^c\d+$/.test(c) || c === 'hide-s').join(' ') + ' bal-col bal-wrap';
+    w.style.gap = gap + 'px'; e.before(w); w.appendChild(e); return w;
+  };
+  const unwrap = (w) => { if (w.classList.contains('bal-wrap') && w.children.length === 1) { w.before(w.firstElementChild); w.remove(); } };
+  for (const row of rows()) {
+    if (row.length !== 2) continue;
+    let [a, b] = row;
+    for (let i = 0; i < 4; i++) {
+      const d = H(a) - H(b);
+      if (Math.abs(d) <= 40) break;
+      const T = d > 0 ? a : b; let U = d > 0 ? b : a;
+      if (!isCol(T)) break;
+      const kids = [...T.children].filter(vis);
+      const c = kids[kids.length - 1];
+      if (kids.length < 2 || !isCard(c) || c.classList.contains('no-bal')) break;
+      const wasCard = isCard(U);
+      U = asCol(U); if (T === a) b = U; else a = U;
+      U.insertBefore(c, U.querySelector(':scope > .bal-moved'));
+      c.classList.add('bal-moved'); BAL.moved.push([c, T]);
+      if (Math.abs(H(a) - H(b)) >= Math.abs(d) - 8) {
+        T.appendChild(c); c.classList.remove('bal-moved'); BAL.moved.pop();
+        if (wasCard) { unwrap(U); if (T === a) b = row[1]; else a = row[0]; }
+        break;
+      }
+    }
+    // masih timpang: kolom yang lebih tinggi dikasih lebih lebar (tulisannya jadi lebih pendek), cari selisih paling kecil
+    const span = (e) => { const m = [...e.classList].map((c) => /^c(\d+)$/.exec(c)).find(Boolean); return m ? +m[1] : 0; };
+    if (Math.abs(H(a) - H(b)) > 40 && span(a) && span(b) && span(a) + span(b) === 12) {
+      const sa = span(a); let best = [Math.abs(H(a) - H(b)), sa];
+      const dir = H(a) > H(b) ? 1 : -1;
+      for (let k = 1; k <= 2; k++) {
+        const na = sa + dir * k; if (na < 4 || na > 8) break;
+        keep(a); keep(b); a.style.gridColumn = `span ${na}`; b.style.gridColumn = `span ${12 - na}`;
+        const dd = Math.abs(H(a) - H(b)); if (dd < best[0] - 12) best = [dd, na];
+      }
+      if (best[1] === sa) { a.style.gridColumn = ''; b.style.gridColumn = ''; } else { a.style.gridColumn = `span ${best[1]}`; b.style.gridColumn = `span ${12 - best[1]}`; }
+    }
+    const d = Math.abs(H(a) - H(b)), big = Math.max(H(a), H(b));
+    if (d > 170 && d > big * 0.22) {
+      // tetap timpang jauh: dua-duanya lebar penuh, kolom yang isinya beberapa kartu dijejerin ke samping
+      [a, b].forEach((e) => {
+        e.classList.add('bal-full');
+        const k = [...e.children].filter(vis);
+        if (isCol(e) && k.length > 1 && k.length <= 3 && k.every(isCard)) { e.classList.add('bal-row'); keep(e); e.style.setProperty('--n', k.length); k.forEach(fill); }
+      });
+      continue;
+    }
+    [a, b].forEach((e) => {
+      if (isCard(e)) return fill(e);
+      if (!isCol(e)) return;
+      asCol(e);
+      [...e.children].filter(vis).filter(isCard).forEach(fill);
+    });
+  }
+  rows().filter((r) => r.length > 2).forEach((r) => r.filter(isCard).forEach(fill));
+  g.classList.remove('bal-m');
+  g.classList.add('bal');
+  // kalau sisa ruangnya kebanyakan buat dibagi rata, isinya dirapetin di atas dan baris terakhir nempel di bawah
+  g.querySelectorAll(':scope > .bal-fill, :scope > .bal-col > .bal-fill').forEach((c) => {
+    const k = [...c.children].filter(vis); if (k.length < 3) return;
+    const cs = getComputedStyle(c), gp = parseFloat(cs.rowGap) || 0;
+    if (cs.display.includes('flex') && !cs.flexDirection.startsWith('column')) return;
+    const used = k.reduce((t, x) => t + H(x), 0) + gp * (k.length - 1);
+    const left = H(c) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used;
+    if (left / (k.length - 1) <= 28) return;
+    if (cs.display.includes('grid') && cs.gridTemplateColumns.trim().split(/\s+/).length > 1) return;
+    keep(c); keep(k[k.length - 1]); c.style.display = 'flex'; c.style.flexDirection = 'column'; c.style.justifyContent = 'flex-start'; c.style.alignContent = ''; c.style.gap = gp + 'px';
+    k[k.length - 1].style.marginTop = 'auto';
+  });
+}
+function fill(c) {
+  c.classList.add('bal-fill'); keep(c);
+  const cs = getComputedStyle(c);
+  if (cs.display === 'block') { c.style.display = 'flex'; c.style.flexDirection = 'column'; c.style.justifyContent = 'space-between'; }
+  else if (cs.display.includes('flex')) { if (cs.flexDirection.startsWith('column')) c.style.justifyContent = 'space-between'; else c.style.alignItems = 'center'; }
+  else if (cs.display.includes('grid')) c.style.alignContent = 'space-between';
+}
+let balW = innerWidth;
+addEventListener('resize', () => { clearTimeout(fill.t); fill.t = setTimeout(() => { if (innerWidth !== balW) { balW = innerWidth; rerender(); } }, 180); });
 
 // ---------- Catat ----------
 function ctRows() {

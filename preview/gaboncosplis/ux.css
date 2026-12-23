@@ -552,3 +552,43 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
   .g12>.c-fill>.nt-l{grid-template-rows:auto 1fr}
   .g12>.c-fill>.nt-l>.lst{display:flex;flex-direction:column;justify-content:space-between}
 }
+
+/* ===== warning kuning terang, danger merah terang: langsung keliatan di semua palet & mode ===== */
+:root,[data-theme="light"],[data-theme="dark"]{--warning-tint:#ffd60a;--on-warning:#2b2000;--critical-tint:#e5281d;--on-critical-tint:#ffffff}
+:root,[data-theme="light"]{--warning:#8a5f00;--warning-text:#8a5f00}
+[data-theme="dark"]{--warning:#ffd60a;--warning-text:#ffd60a;--critical:#ff5a4f;--expense:#ff5a4f}
+/* kotak & label kuning: tulisan + ikon gelap biar kebaca */
+.badge.w,.badge.lw,.gb-badge--warning,.phd,.lgl-draft,.p5-res.w,.p5-sim,.gb-donut__d.up,.kp-c.up,.gb-offline,.gb-callout--warning,.gb-vonis--tight,[style*="background:var(--warning-tint)"]{color:var(--on-warning)!important;box-shadow:0 6px 18px -8px rgba(255,190,0,.55)}
+:is(.badge.w,.badge.lw,.gb-badge--warning,.phd,.lgl-draft,.p5-res.w,.p5-sim,.gb-donut__d.up,.kp-c.up,.gb-offline,.gb-callout--warning,.gb-vonis--tight,[style*="background:var(--warning-tint)"]) :is(svg,p,b,span,em,strong,.cap,.warn,.out,.in,.num,[style*="color:var(--"]):not(.btn):not(.btn *):not(input){color:var(--on-warning)!important}
+/* kotak & label merah: tulisan putih */
+.badge.bad,.au-err,.gb-callout--critical,.gb-vonis--hold,[style*="background:var(--critical-tint)"]{color:var(--on-critical-tint)!important;box-shadow:0 6px 18px -8px rgba(229,40,29,.55)}
+:is(.badge.bad,.au-err,.gb-callout--critical,.gb-vonis--hold,[style*="background:var(--critical-tint)"]) :is(svg,p,b,span,em,strong,.cap,.warn,.out,.in,.num,[style*="color:var(--"]):not(.btn):not(.btn *):not(input){color:var(--on-critical-tint)!important}
+.gb-alert--danger .gb-alert__icon,.gb-actions__item.is-danger .gb-row__icon{color:var(--on-critical-tint)}
+/* kartu vonis Cek: gradasi tetap kebaca, tapi warnanya lebih nyala */
+.ck-w{--t:color-mix(in srgb,#ffd60a 46%,var(--surface))}.ck-bad{--t:color-mix(in srgb,#e5281d 40%,var(--surface))}
+/* tombol keyboard (Enter, Esc): kebaca di semua palet & mode */
+.kk{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--separator),0 1px 0 var(--separator)}
+[data-theme="dark"] .kk{background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 1px 0 rgba(0,0,0,.6)}
+.ln-scr .kk,.ln-fl .kk{background:#fff;color:#111113}
+/* kartu Pro di sidebar laptop: kartu hero, bukan kotak polos */
+.dk-pro{position:relative;overflow:hidden;gap:10px;padding:16px;border-radius:18px;box-shadow:0 14px 30px -10px rgba(var(--hero-rgb),.55),inset 0 0 0 1px rgba(255,255,255,.14)}
+.dk-pro>*{position:relative}
+.dk-pro>[aria-hidden="true"]{position:absolute}
+/* ===== kartu sebelahan SELALU sama tinggi (diatur balance() di app.js) ===== */
+@media (min-width:901px){
+  .g12.bal-m{align-items:start!important}
+  .g12.bal-m>*{align-self:start!important}
+  .g12.bal{align-items:stretch!important}
+  .g12.bal>*{align-self:stretch!important}
+  .g12.bal>.p5-sticky{position:relative;top:auto}
+  .bal-col{display:flex!important;flex-direction:column}
+  .bal-col>*{flex:none;margin:0}
+  .bal-col>.bal-fill{flex:1 1 auto}
+  .bal-full{grid-column:1/-1!important}
+  .bal-row{display:grid!important;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:stretch}
+  .bal-fill>.lst:last-child{display:flex;flex-direction:column;justify-content:space-between;flex:1}
+}
+/* semua tombol punya jarak kiri-kanan, jadi tulisan nggak mepet pinggir */
+.btn{padding-left:20px;padding-right:20px;box-sizing:border-box}
+.btn.sm{padding-left:16px;padding-right:16px}
+.nf-acts .btn{width:auto;flex:1 1 150px;padding-left:22px;padding-right:22px}
