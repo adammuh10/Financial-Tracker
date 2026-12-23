@@ -247,7 +247,7 @@ PAGES.laporan = () => {
     + `<div class="row" style="gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surface) 60%,transparent)">${itile('flame', '#E8590C', 36)}<p style="flex:1;font-size:14px;line-height:18px"><b>${bestS} hari aman berturut-turut</b><br>Rekor terpanjang periode ini</p></div>`
     + (dd ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surface) 60%,transparent)">${itile(dd.icon, dd.color, 36)}<p style="flex:1;font-size:14px;line-height:18px"><b>${esc(dd.name)} ${Math.round(dd.saved / dd.price * 100)}%</b><br>${hide ? (targetPlan(dd).ahead >= 0 ? 'Lebih cepet dari rencana' : 'Masih dikejar') : `${rb(dd.saved)} dari ${rb(dd.price)}`}</p></div>` : '') + '</div></div>';
   const rapor = card(ct('Rapor bulan ini', '<span class="cap">Siap dibagiin</span>') + rcard
-    + `<div class="row" style="gap:12px">${sw(hide, 'raporHide', 'Sembunyiin nominal')}<span style="flex:1"><b style="font-size:15px">Sembunyiin nominal</b><br><span class="cap">Yang keliatan cuma hari sama persen</span></span></div>`
+    + `<div class="row" style="gap:12px">${sw(hide, 'raporHide', 'Sembunyiin nominal')}<b style="flex:1;font-size:15px">Sembunyiin nominal</b></div>`
     + `<div class="grid2" style="gap:8px">${btn('Simpan gambar', 's', { icon: 'download', act: 'raporSave' })}${btn('Salin teksnya', 'p', { icon: 'clipboard-copy', act: 'raporShare' })}</div>`, 'c5');
   const prevDays = Array.from({ length: PP.len }, (_, k) => ({ d: addD(PP.start, k), v: spentBy(addD(PP.start, k), addD(PP.start, k + 1)) }));
   let acc = 0; const cum = days.map((x) => (acc += x.v)); acc = 0; const cumP = prevDays.map((x) => (acc += x.v));
