@@ -80,9 +80,13 @@ function topbar() {
   return `<div class="dk-top"><button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Ketik aja, misal "kopi 25rb gopay"</span><i class="kk" title="Pintasan">/</i></button>`
     + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a></div></div>`;
 }
-// footer kayak website biasa, cuma di HP (laptop udah punya sidebar)
+// footer kayak website biasa, cuma di HP (laptop udah punya sidebar): kartu warna palet, link jadi ubin berikon
+ACT.top = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
 function wfoot() {
-  return `<footer class="wf only-s"><a href="#beranda" class="wf-logo">${G(22)}<b>Gaboncosplis</b></a><nav class="wf-l" aria-label="Tautan lain"><a href="#pro">Harga</a><a href="#data">Impor &amp; ekspor</a><a href="#privasi">Kebijakan privasi</a><a href="#syarat">Syarat &amp; ketentuan</a></nav><p class="cap">© ${new Date().getFullYear()} Gaboncosplis</p></footer>`;
+  const t = (h, i, l, full) => `<a href="#${h}"${full ? ` title="${full}" aria-label="${full}"` : ''}><span class="wf-i">${ic(i, 16, 2.1)}</span><span>${l}</span></a>`;
+  return `<footer class="wf only-s"><div class="wf-top"><a href="#beranda" class="wf-logo">${G(30, '#fff', 'var(--brand-ink)')}<b>Gaboncosplis</b></a><button type="button" class="wf-up" data-act="top" aria-label="Balik ke atas">${ic('arrow-up', 18, 2.2)}</button></div>`
+    + `<nav class="wf-g" aria-label="Tautan lain">${t('pro', 'badge-percent', 'Harga')}${t('data', 'arrow-left-right', 'Impor &amp; ekspor')}${t('privasi', 'shield-check', 'Privasi', 'Kebijakan privasi')}${t('syarat', 'scroll-text', 'Ketentuan', 'Syarat &amp; ketentuan')}</nav>`
+    + `<p class="wf-c">© ${new Date().getFullYear()} Gaboncosplis</p></footer>`;
 }
 function mhead() {
   // Navbar HP kayak website: menu di kiri, logo, udah. Catat ada di kolom ketik di atas isi halaman.

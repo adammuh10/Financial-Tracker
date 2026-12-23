@@ -13,13 +13,13 @@ function webNav() {
     + `<a class="btn p sm wn-cta" href="#masuk" data-act="auth" data-tab="daftar">Mulai gratis</a></div></header>`;
 }
 function webFoot() {
-  const col = (t, links) => `<div class="wf-col"><h4>${t}</h4>${links}</div>`;
-  return `<footer class="wf"><div class="wrap-w"><div class="wf-in">`
-    + `<div class="wf-brand"><a class="wn-logo" href="#landing" data-act="lpTo" data-to="top">${G(36)}<b>Gaboncosplis</b></a><p>Tiap hari tau aman jajan berapa. Website keuangan buat yang kerja di Jakarta.</p></div>`
-    + col('Produk', `<a href="#landing" data-act="lpTo" data-to="cara">Cara kerjanya</a><a href="#landing" data-act="lpTo" data-to="fitur">Fitur</a><a href="#landing" data-act="lpTo" data-to="harga">Harga</a><a href="#landing" data-act="lpTo" data-to="faq">Tanya jawab</a>`)
-    + col('Akun', `<a href="#masuk" data-act="auth" data-tab="daftar">Daftar gratis</a><a href="#masuk" data-act="auth" data-tab="masuk">Masuk</a>`)
-    + col('Legal', `<a href="#privasi">Kebijakan privasi</a><a href="#syarat">Syarat &amp; ketentuan</a><span class="wf-mail">${ic('mail', 15, 2)}${phd('EMAIL KONTAK')}</span>`)
-    + `</div><div class="wf-bot"><span>© 2026 Gaboncosplis</span><span class="row" style="gap:16px"><a href="#privasi">Privasi</a><a href="#syarat">Syarat</a></span></div></div></footer>`;
+  // footer landing: kartu warna palet, semua link jadi ubin berikon (4 kolom di laptop, 2 di HP)
+  const t = (attrs, i, l, full) => `<a ${attrs}${full ? ` title="${full}" aria-label="${full}"` : ''}><span class="wf-i">${ic(i, 16, 2.1)}</span><span>${l}</span></a>`, lp = (to) => `href="#landing" data-act="lpTo" data-to="${to}"`;
+  return `<footer class="wf wl"><div class="wrap-w wl-in">`
+    + `<div class="wf-top"><div class="wl-brand"><a class="wn-logo" ${lp('top')}>${G(36, '#fff', 'var(--brand-ink)')}<b>Gaboncosplis</b></a><p>Tiap hari tau aman jajan berapa.</p></div><button type="button" class="wf-up" data-act="top" aria-label="Balik ke atas">${ic('arrow-up', 18, 2.2)}</button></div>`
+    + `<nav class="wf-g" aria-label="Tautan situs">${t(lp('cara'), 'lightbulb', 'Cara kerjanya')}${t(lp('fitur'), 'sparkles', 'Fitur')}${t(lp('harga'), 'badge-percent', 'Harga')}${t(lp('faq'), 'info', 'Tanya jawab')}`
+    + `${t('href="#masuk" data-act="auth" data-tab="daftar"', 'user-round', 'Daftar gratis')}${t('href="#masuk" data-act="auth" data-tab="masuk"', 'key-round', 'Masuk')}${t('href="#privasi"', 'shield-check', 'Privasi', 'Kebijakan privasi')}${t('href="#syarat"', 'scroll-text', 'Ketentuan', 'Syarat &amp; ketentuan')}</nav>`
+    + `<div class="wl-bot"><span>© 2026 Gaboncosplis</span><span class="wf-mail">${ic('mail', 15, 2)}${phd('EMAIL KONTAK')}</span></div></div></footer>`;
 }
 // link di dalam halaman (hash dipakai router, jadi scroll-nya manual)
 ACT.lpTo = (el) => {
