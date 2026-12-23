@@ -1,6 +1,6 @@
 /* Gaboncosplis prototype: grafik, ikut "Sistem grafik" di Gaboncosplis Design System
    - satu grafik, satu pesan. Warna seri chart-1 sampai chart-4 (ikut palet), pembanding/Lainnya chart-muted
-   - lewat jatah pakai warning, nggak pernah merah
+   - lewat jatah pakai merah (critical), mepet tetep warning
    - batang 4px sudut atas membulat nempel ke dasar, garis 2px ujung bulat, titik terakhir ditandai
    - teks selalu ink / ink-2, garis acuan putus-putus ink-2 60%, nggak pakai grid penuh
    - label langsung cuma di titik penting (tertinggi, terakhir) */
@@ -35,7 +35,7 @@ function top4(list, other = 'Lainnya') { // list [[label, v, extra]] udah urut g
 // lewat jatah = gradasi warning + garis miring (bukan cuma warna), angka penting di gelembung
 function capDefs(id) {
   return `<defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--dn-2)"/><stop offset="1" style="stop-color:var(--dn-1)"/></linearGradient>`
-    + `<linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--db-w2)"/><stop offset="1" style="stop-color:var(--warning)"/></linearGradient>`
+    + `<linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--lw-2)"/><stop offset="1" style="stop-color:var(--critical)"/></linearGradient>`
     + `<pattern id="${id}h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="6" fill="#fff" fill-opacity=".38"/></pattern></defs>`;
 }
 const cap = (x, y, w, h, fill, extra = '') => (h > .5 ? `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(w / 2, h / 2))}" fill="${fill}"${extra}/>` : '');
@@ -65,7 +65,7 @@ function daybars(series, J, W_ = 640, H = 200, fs = 11) {
     let c = '';
     for (let k = 0; k < rows; k++) {
       const t = Math.round(k / Math.max(1, rows - 1) * 100);
-      const col = k >= cnt ? 'color-mix(in srgb,var(--ink) 8%,transparent)' : k >= jk ? `color-mix(in srgb,var(--db-w2) ${t}%,var(--warning))` : `color-mix(in srgb,var(--dn-2) ${t}%,var(--dn-1))`;
+      const col = k >= cnt ? 'color-mix(in srgb,var(--ink) 8%,transparent)' : k >= jk ? `color-mix(in srgb,var(--lw-2) ${t}%,var(--critical))` : `color-mix(in srgb,var(--dn-2) ${t}%,var(--dn-1))`;
       c += `<circle cx="${f1(cx(i))}" cy="${f1(cy(k))}" r="${f1(d / 2)}" style="fill:${col}"/>`;
     }
     tops.push(cnt);

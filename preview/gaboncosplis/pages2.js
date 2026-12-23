@@ -200,15 +200,15 @@ PAGES.laporan = () => {
   const J = jatah(), T = today(), end = back ? P.next : addD(T, 1);
   const days = []; for (let d = new Date(P.start); d < end; d = addD(d, 1)) days.push({ d: new Date(d), v: spentBy(d, addD(d, 1)) });
   const lewat = days.filter((x) => x.v > J.daily), aman = days.length - lewat.length;
-  // heatmap DS: makin banyak makin pekat (seq-1..4, ikut palet), lewat jatah = warning, yang paling boros dikasih cincin
+  // heatmap DS: makin banyak makin pekat (seq-1..4, ikut palet), lewat jatah = merah (critical), yang paling boros dikasih cincin
   const off = (P.start.getDay() + 6) % 7, topD = days.reduce((m, x, i) => (x.v > days[m].v ? i : m), 0);
-  const lvl = (v) => (v > J.daily ? 'var(--warning)' : v <= 0 ? 'var(--fill)' : `var(--seq-${Math.min(4, Math.max(1, Math.ceil(v / J.daily * 4)))})`);
+  const lvl = (v) => (v > J.daily ? 'var(--critical)' : v <= 0 ? 'var(--fill)' : `var(--seq-${Math.min(4, Math.max(1, Math.ceil(v / J.daily * 4)))})`);
   // cuma hari yang udah lewat (sampai hari ini) yang digambar, biar jumlah kotak = jumlah hari di judul
   const cells = days.map((x, k) => { const d = x.d;
       const over = x.v > J.daily;
       return `<i title="${dm(d)}: ${rp(x.v)}${over ? ', lewat jatah' : ''}" class="${k === topD ? 'gb-heat__max' : ''}" style="background:${lvl(x.v)}">${over ? ic('arrow-up', 12, 3) : ''}</i>`; }).join('');
   const heat = `<div class="gb-heat"><div class="gb-heat__head">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((d) => `<span>${d}</span>`).join('')}</div><div class="gb-heat__grid" role="img" aria-label="Pengeluaran per hari periode ${P.name}. ${aman} hari aman, ${lewat.length} hari lewat jatah. Paling boros ${dm(days[topD].d)} ${rp(days[topD].v)}.">${'<i class="gb-heat__pad"></i>'.repeat(off)}${cells}</div>`
-    + `<div class="gb-heat__foot" style="flex-wrap:nowrap;justify-content:space-between;white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:4px">Sedikit<i style="background:var(--seq-1)"></i><i style="background:var(--seq-2)"></i><i style="background:var(--seq-3)"></i><i style="background:var(--seq-4)"></i>Banyak</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="background:var(--warning)"></i>Lewat jatah</span></div></div>`;
+    + `<div class="gb-heat__foot" style="flex-wrap:nowrap;justify-content:space-between;white-space:nowrap"><span style="display:inline-flex;align-items:center;gap:4px">Sedikit<i style="background:var(--seq-1)"></i><i style="background:var(--seq-2)"></i><i style="background:var(--seq-3)"></i><i style="background:var(--seq-4)"></i>Banyak</span><span style="display:inline-flex;align-items:center;gap:6px"><i style="background:var(--critical)"></i>Lewat jatah</span></div></div>`;
   const od = overDays(days, J.daily);
   // paling boros pindah ke kanan judul (ngisi ruang kosong), legenda bawah jadi 1 baris
   const cal = card(`<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0"><p class="sub">Jatah harianmu aman</p><p style="font-weight:700;font-size:30px;line-height:36px;letter-spacing:-.02em;white-space:nowrap">${aman} dari ${days.length} hari</p></div>`
@@ -235,7 +235,7 @@ PAGES.laporan = () => {
   const alur = card(ct('Ke mana gajimu pergi', `<span class="cap">Masuk ${rb(inc)}</span>`) + segBar(flows, inc, 20)
     + `<div class="gb-leg gb-leg--2">${legRows(flows.filter((x) => x[1] > 0), inc).replace(/^<div class="gb-leg">|<\/div>$/g, '')}<div class="gb-leg__r"><i style="box-shadow:inset 0 0 0 1.5px var(--ink-3)"></i><span class="gb-leg__n">${back ? 'Sisa' : 'Sisa, belum kepake'}</span><span class="gb-leg__v num">${rb(sisa)}<small>${Math.round(sisa / (inc || 1) * 100)}%</small></span></div></div>`
     + (sisa && tg && !back ? `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2);flex-wrap:wrap">${itile(tg.icon, tg.color, 40)}<p style="flex:1;font-size:14px;line-height:19px">Sisa ${rb(sisa)}. Mau sebagian dipindah ke ${esc(tg.name)}?</p><a class="btn s sm" style="background:var(--surface)" href="#target-${tg.id}">Pindahin</a></div>` : ''), 'c7');
-  const dots = days.map((x) => `<i style="width:100%;aspect-ratio:1;border-radius:50%;background:${x.v > J.daily ? 'var(--warning)' : 'var(--brand-bar,var(--brand-mark))'}"></i>`).join('') + Array.from({ length: P.len - days.length }, () => '<i style="width:100%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 25%,transparent)"></i>').join('');
+  const dots = days.map((x) => `<i style="width:100%;aspect-ratio:1;border-radius:50%;background:${x.v > J.daily ? 'var(--critical)' : 'var(--brand-bar,var(--brand-mark))'}"></i>`).join('') + Array.from({ length: P.len - days.length }, () => '<i style="width:100%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 25%,transparent)"></i>').join('');
   const hemat = Object.entries(cs).filter(([c]) => csp[c]).map(([c, v]) => [c, (csp[c] - v) / csp[c]]).sort((a, b) => b[1] - a[1])[0];
   let streak = 0, bestS = 0; days.forEach((x) => { streak = x.v > J.daily ? 0 : streak + 1; bestS = Math.max(bestS, streak); });
   const dd = S.targets[0], hide = val('l.hide', true) !== false;
