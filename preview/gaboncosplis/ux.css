@@ -536,3 +536,19 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .p5-mli b{font-size:15px;line-height:20px}
 .p5-mli .cap,.p5-mli b{white-space:nowrap}
 @media (max-width:900px){.p5-ml{grid-template-columns:1fr}}
+
+/* kartu Pro dengan isi tengah + Paling boros 3 baris */
+.pro-card.pc-m{grid-template-rows:auto 1fr auto}
+.pc-bars{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-height:64px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--on-hero) 12%,transparent)}
+.pc-bars>div{display:grid;grid-template-rows:auto 1fr auto;gap:4px;justify-items:center;min-height:0}
+.pc-bars b{font-size:14px;line-height:18px;white-space:nowrap}
+.pc-bar{display:flex;align-items:flex-end;justify-content:center;width:100%;min-height:48px}
+.pc-bar>i{display:block;width:min(44px,100%);border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--on-hero) 78%,transparent)}
+.pc-lb{font-size:12px;line-height:16px;color:var(--on-hero-2);white-space:nowrap}
+.bo-l{display:grid;gap:14px;align-content:space-between}
+@media (min-width:901px){
+  .g12>.c-fill{align-self:stretch}
+  .g12>.bo-c{grid-template-rows:auto 1fr}
+  .g12>.c-fill>.nt-l{grid-template-rows:auto 1fr}
+  .g12>.c-fill>.nt-l>.lst{display:flex;flex-direction:column;justify-content:space-between}
+}

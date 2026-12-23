@@ -323,13 +323,19 @@ function ntApply(bg) {
   bg.spare = all.filter(([, u, k]) => k - u > 0).sort((a, b) => (b[2] - b[1]) - (a[2] - a[1]));
   return bg;
 }
+function ntBars() {
+  const u = S.user, M = [['Bulan sepi', u.low], ['Biasanya', u.income], ['Bulan rame', u.high]].filter((x) => x[1] > 0);
+  if (M.length < 2) return '';
+  const mx = Math.max(...M.map((x) => x[1]));
+  return `<div class="pc-bars" role="img" aria-label="Pemasukan kamu: ${M.map(([t, v]) => `${t.toLowerCase()} ${rb(v)}`).join(', ')}. Budgetnya ikut naik-turun.">${M.map(([t, v]) => `<div><b class="num">${rb(v)}</b><span class="pc-bar"><i style="height:${Math.max(12, Math.round(v / mx * 100))}%"></i></span><span class="pc-lb">${t}</span></div>`).join('')}</div>`;
+}
 function ntCard() {
   if (!isVar()) return '';
   const low = S.user.low || 0, got = ntGot();
   if (!isPro()) {
-    return `<div class="g12"><div class="c7">${card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('chart-no-axes-combined', '#0F8BA0', 40)}<div style="flex:1"><div class="row" style="gap:8px"><h2 class="h3">Mode budget naik-turun</h2>${proBadge()}</div><p class="cap" style="margin-top:2px">Buat pemasukan yang nggak tentu tiap bulan.</p></div></div>`
-      + lst(li(itile('banknote', '#2B8A3E', 32), 'Budget dari uang yang udah masuk', `Bukan dari tebakan. Bulan ini udah masuk ${rb(got)}.`) + li(itile('shield', '#0F8BA0', 32), 'Bulan sepi jadi patokan aman', low ? `Kebutuhan pokok diamanin dulu pakai patokan ${rb(low)}.` : 'Kebutuhan pokok diamanin duluan.') + li(itile('trending-up', '#257de0', 32), 'Ada bayaran masuk, budget ikut naik', 'Pokok dulu, terus keluarga, gaya hidup, baru cadangan.')), 'wrap')}</div>`
-      + `<div class="c5 c-fill">${proCard('Budget naik-turun', 'Budget tiap kategori ngikutin uang yang beneran udah masuk, jadi bulan sepi nggak bikin kaget.', { icon: 'chart-no-axes-combined' })}</div></div>`;
+    return `<div class="g12"><div class="c7 c-fill">${card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('chart-no-axes-combined', '#0F8BA0', 40)}<div style="flex:1"><div class="row" style="gap:8px"><h2 class="h3">Mode budget naik-turun</h2>${proBadge()}</div><p class="cap" style="margin-top:2px">Buat pemasukan yang nggak tentu tiap bulan.</p></div></div>`
+      + lst(li(itile('banknote', '#2B8A3E', 32), 'Budget dari uang yang udah masuk', `Bukan dari tebakan. Bulan ini udah masuk ${rb(got)}.`) + li(itile('shield', '#0F8BA0', 32), 'Bulan sepi jadi patokan aman', low ? `Kebutuhan pokok diamanin dulu pakai patokan ${rb(low)}.` : 'Kebutuhan pokok diamanin duluan.') + li(itile('trending-up', '#257de0', 32), 'Ada bayaran masuk, budget ikut naik', 'Pokok dulu, terus keluarga, gaya hidup, baru cadangan.')), 'wrap nt-l')}</div>`
+      + `<div class="c5 c-fill">${proCard('Budget naik-turun', 'Budget ngikutin uang yang beneran masuk.', { icon: 'chart-no-axes-combined', mid: ntBars() })}</div></div>`;
   }
   const N = naikTurun(got), B0 = naikTurun(low), on = ntOn();
   const seg = (N_) => { const tot = Math.max(N_.inc, 1), parts = [['Kewajiban', N_.bills + N_.keep, '#257de0'], ['Pokok', N_.fill.pokok.give, GROUP.pokok[1]], ['Keluarga', N_.fill.keluarga.give, GROUP.keluarga[1]], ['Gaya hidup', N_.fill.gaya.give, GROUP.gaya[1]], ['Cadangan', N_.extra, '#ee7fac']];

@@ -154,9 +154,9 @@ const planName = () => ({ trial: 'Pro, masa coba', pro: 'Pro', habis: 'Gratis, m
 const proBadge = () => '<span class="badge pro">Pro</span>';
 // kartu ajakan Pro yang nempel di tempat fiturnya. o: { icon, cta, href, compact }
 function proCard(title, desc, o = {}) {
-  return `<div class="card pro-card" style="display:grid;gap:10px;position:relative;overflow:hidden;background:${BLUE_CARD};color:var(--on-brand);box-shadow:0 12px 26px rgba(var(--hero-rgb),.22)">`
+  return `<div class="card pro-card${o.mid ? ' pc-m' : ''}" style="display:grid;gap:10px;position:relative;overflow:hidden;background:${BLUE_CARD};color:var(--on-brand);box-shadow:0 12px 26px rgba(var(--hero-rgb),.22)">`
     + `${orn.dots('right:0;top:0', 180, 110)}<div class="row" style="gap:10px;position:relative;align-items:flex-start">${o.icon ? `<span style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;${GLASS}">${ic(o.icon, 19, 2)}</span>` : ''}`
-    + `<div style="flex:1;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:17px;line-height:22px;margin-top:6px">${title}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${desc}</p></div></div>`
+    + `<div style="flex:1;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:17px;line-height:22px;margin-top:6px">${title}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${desc}</p></div></div>${o.mid || ''}`
     + `<div class="row" style="gap:10px;position:relative;flex-wrap:wrap"><a class="btn sm" href="${o.href || '#pro'}" style="background:#fff;color:var(--brand-ink);min-height:38px">${o.cta || (trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari')}</a><span style="font-size:13px;color:var(--on-hero-2)">${rb(PRICE.bulan)} sebulan, atau ${rb(PRICE.tahun)} setahun</span></div></div>`;
 }
 // baris kecil buat item yang lewat batas Gratis

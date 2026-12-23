@@ -148,7 +148,7 @@ PAGES.budget = () => {
   const tot = Object.values(bg.g).reduce((a, x) => a + x.cap, 0), used = Object.values(bg.g).reduce((a, x) => a + x.used, 0);
   const ov = bg.over[0], sp = bg.spare.find(([c]) => (!ov || c !== ov[0]) && c !== 'anak') || bg.spare.find(([c]) => !ov || c !== ov[0]);
   const warn = ov ? `<div class="row" style="gap:12px;padding:14px 18px;border-radius:18px;background:var(--warning-tint);flex-wrap:wrap">${ic('triangle-alert', 20, 2, ' style="color:var(--warning)"')}<p style="font-size:15px;line-height:21px;flex:1"><b>${esc(CAT[ov[0]][0])} udah lewat ${rb(ov[1] - ov[2])}.</b>${sp ? ` Mau ambil dari ${esc(CAT[sp[0]][0].toLowerCase())} yang masih sisa ${rb(sp[2] - sp[1])}?` : ''}</p>${sp ? `<button type="button" class="btn s sm" style="background:var(--surface)" data-act="geserFill" data-from="${sp[0]}" data-to="${ov[0]}" data-a="${Math.ceil((ov[1] - ov[2]) / 5000) * 5000}">Geser</button>` : ''}</div>` : '';
-  const worst = Object.values(bg.g).flatMap((x) => x.cats).filter((c) => c[2]).sort((a, b) => b[1] / b[2] - a[1] / a[2])[0];
+  const boros = Object.values(bg.g).flatMap((x) => x.cats).filter((c) => c[2]).sort((a, b) => b[1] / b[2] - a[1] / a[2]).slice(0, 3), worst = boros[0];
   const stc = (r) => r >= .9 ? 'var(--warning)' : ''; // lewat budget paling keras warning, bukan merah (DS)
   const gcard = (g) => { const x = bg.g[g]; if (!x) return ''; const [name] = GROUP[g];
     return `<div class="card" style="display:grid;gap:12px"><div class="row" style="gap:8px"><b style="flex:1;min-width:0;font-size:17px;overflow-wrap:anywhere">${name}</b><span class="num" style="font-weight:600;white-space:nowrap">${!x.cap ? '<span class="cap">nunggu uang masuk</span>' : x.cap - x.used >= 0 ? `${rb(x.cap - x.used)} <span class="cap">lagi</span>` : `<span class="warn">lewat ${rb(x.used - x.cap)}</span>`}</span></div>${x.cap ? pbar(x.used / x.cap, stc(x.used / x.cap)) : pbar(0, 'var(--ink-3)')}`
@@ -166,7 +166,7 @@ PAGES.budget = () => {
     + warn + ntCard() + '<div class="g12">'
     + card(`<div class="st3">${stat('Total budget', rp(tot))}${stat('Udah kepake', rp(used))}${stat(`Sisa ${p.left} hari`, rp(Math.max(0, tot - used)), '', tot - used < 0 ? 'warn' : '')}</div>${pbar(used / tot, used / tot > day / p.len + .05 ? 'var(--warning)' : '', day / p.len)}${keys([['var(--brand-bar,var(--brand-mark))', 'Masih aman'], ['var(--warning)', 'Mepet atau lewat']])}`
       + `<p class="cap">Udah kepake ${Math.round(used / tot * 100)}%, periodenya baru jalan ${Math.round(day / p.len * 100)}% (garis kecil). ${used / tot > day / p.len + .05 ? 'Agak ngebut, tapi masih bisa dikejar.' : 'Masih santai, mantap.'}</p>`, 'c8', 'align-self:stretch')
-    + (worst ? card(`<p class="sub">Paling boros</p><div class="row" style="gap:12px">${tile(worst[0], 44)}<div style="flex:1"><b style="font-size:17px">${esc(CAT[worst[0]][0])}</b><p class="cap">${rb(worst[1])} dari ${rb(worst[2])}</p></div></div><p class="cap">${Math.round(worst[1] / worst[2] * 100)}% budgetnya udah kepake.</p>`, 'c4', 'align-self:stretch') : '')
+    + (worst ? card(`<div class="between"><p class="sub">Paling boros</p><span class="cap">kepake dari budget</span></div><div class="bo-l">${boros.map(([c, u, k]) => hbar(tile(c, 32), esc(CAT[c][0]), u, k, u > k ? 'var(--warning)' : '', `${Math.round(u / k * 100)}%`)).join('')}</div>`, 'c4 bo-c', 'align-self:stretch') : '')
     + body + card(geserForm(), 'c4', '', 'section') + '</div>';
 };
 function geserForm() {

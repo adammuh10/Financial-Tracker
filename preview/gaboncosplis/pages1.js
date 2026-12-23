@@ -123,9 +123,10 @@ PAGES.beranda = () => {
     + `<p class="cap">Periode ${p.name}, di luar kewajiban.</p>`, `${c} p6-fillc`, 'grid-template-rows:auto 1fr auto');
   const allP = txIn(p.start, p.next), incP = allP.filter((x) => x.k === 'in').reduce((a, x) => a + x.a, 0), outP = allP.filter((x) => x.k === 'out').reduce((a, x) => a + x.a, 0);
   const mx = Math.max(incP, outP, J.reserved, 1), avgD = Math.round(totCs / Math.max(1, p.day)), projD = avgD * p.len;
+  const kewP = allP.filter((x) => x.k === 'out' && x.bill).reduce((a, x) => a + x.a, 0), sisaP = incP - outP - J.reserved;
   const flow = (c) => card(ct('Periode ini', `<span class="cap">Hari ke-${p.day} dari ${p.len}</span>`)
-    + `<div style="display:grid;gap:14px">${hbar(itile('trending-up', 'var(--brand-mark)', 32), 'Masuk', incP, mx, '', rb(incP))}${hbar(itile('trending-down', 'var(--brand-mark)', 32), 'Keluar', outP, mx, '', rb(outP))}${hbar(itile('piggy-bank', 'var(--brand-mark)', 32), 'Disisihin', J.reserved, mx, '', rb(J.reserved))}</div>`
-    + `<div class="fl-st">${[['Jajan per hari', `<b class="num${avgD > J.daily ? ' warn' : ''}">${rb(avgD)}</b>`], ['Perkiraan total', `<b class="num">${rb(projD)}</b>`], ['Sisa uang masuk', `<b class="num${incP - outP - J.reserved < 0 ? ' warn' : ''}">${rb(incP - outP - J.reserved)}</b>`], ['Dicatat', `<b class="num">${allP.length} kali</b>`]].map(([t, v]) => `<div><span class="cap">${t}</span>${v}</div>`).join('')}</div>`, `${c} fl-c`);
+    + `<div style="display:grid;gap:12px;align-content:space-between">${[['trending-up', 'Masuk', incP], ['lock', 'Kewajiban', kewP], ['shopping-bag', 'Jajan & kebutuhan', totCs], ['piggy-bank', 'Disisihin', J.reserved], ['wallet', sisaP < 0 ? 'Minus' : 'Sisa', Math.abs(sisaP)]].map(([i, t, v]) => hbar(itile(i, 'var(--brand-mark)', 32), t, v, Math.max(incP, 1), '', rb(v))).join('')}</div>`
+    + `<div class="fl-st">${[['Jajan per hari', `<b class="num${avgD > J.daily ? ' warn' : ''}">${rb(avgD)}</b>`], ['Perkiraan total', `<b class="num">${rb(projD)}</b>`], ['Udah kepake', `<b class="num${outP > incP ? ' warn' : ''}">${incP ? Math.round(outP / incP * 100) : 0}%</b>`], ['Dicatat', `<b class="num">${allP.length} kali</b>`]].map(([t, v]) => `<div><span class="cap">${t}</span>${v}</div>`).join('')}</div>`, `${c} fl-c`);
   return head(`Hai, ${esc(S.user.name)}`, `${HARI[T.getDay()]}, ${dm(T)} · ${gjLeft(p)}`, btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' }))
     + berandaLayout({ hero, chart, kw, kwb, hari, dom, week, cats, flow, budget, target });
 };
