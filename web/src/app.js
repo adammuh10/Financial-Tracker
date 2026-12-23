@@ -207,7 +207,7 @@ const BAL = { st: new WeakMap(), moved: [] };
 function keep(e) { if (!BAL.st.has(e)) BAL.st.set(e, e.getAttribute('style')); }
 // balikin susunan asli sebelum disusun ulang (dipakai pas isi kartu berubah tanpa render ulang)
 function rebalance() {
-  if (innerWidth < 901 || !document.querySelector('#main .g12.bal')) return balance();
+  if (innerWidth < 1280 || !document.querySelector('#main .g12.bal')) return balance();
   const act = document.activeElement, sel = act && 'selectionStart' in act ? [act.selectionStart, act.selectionEnd] : null;
   unbalance();
   [...document.querySelectorAll('#main .g12')].forEach((g) => { try { bal1(g); } catch (e) { g.classList.remove('bal-m'); } });
@@ -223,7 +223,7 @@ function unbalance() {
 }
 function balance() {
   BAL.moved = [];
-  if (innerWidth < 901) return;
+  if (innerWidth < 1280) return;
   document.querySelectorAll('#main .g12').forEach((g) => { try { bal1(g); } catch (e) { g.classList.remove('bal-m'); } });
   // gambar/font yang belum kebuka bikin ukuran meleset: begitu semuanya siap, susun ulang sekali lagi
   const late = [...document.querySelectorAll('#main img')].filter((i) => !i.complete);

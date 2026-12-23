@@ -157,7 +157,7 @@
   .ln-f1{left:0}.ln-f2{right:0}
   .ln-who{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (max-width:900px){
+@media (max-width:1279px){
   .wn:has(+main>.ln-hero){margin-bottom:-68px}
   .ln-hero{padding-top:68px}
   .ln-hero-in{padding-top:40px}

@@ -93,7 +93,7 @@ PAGES.beranda = () => {
     + more('Semua transaksi', '#transaksi'), c);
   const wlk = lockedIds('dompet');
   // judul + total di kiri, tombol pindahin saldo di pojok kanan atas
-  const dom = (c) => card(`<div class="ct" style="align-items:center"><div style="display:grid;gap:2px;min-width:0"><h2>Dompet</h2><b class="num" style="font-size:20px;line-height:26px;font-weight:700">${rp(totalBal())}</b></div>`
+  const dom = (c) => card(`<div class="ct" style="align-items:center;flex-wrap:wrap;gap:8px"><div style="display:grid;gap:2px;min-width:0"><h2>Dompet</h2><b class="num" style="font-size:20px;line-height:26px;font-weight:700">${rp(totalBal())}</b></div>`
     + `<a class="btn s sm" href="#pindah" style="flex:none;white-space:nowrap">${ic('arrow-left-right', 16, 2)}Pindahin saldo</a></div>`
     + lst(S.wallets.map((w) => lia(`#dompet-${w.id}`, wlogo(w.id, 36), esc(w.name), wlk.has(w.id) ? lockNote('Baca-saja') : esc(w.sub || WTYPE[w.type] || ''), `<span class="v num wv">${rp(w.bal)}</span>`)).join('')), c);
   const bg = budgetGroups();

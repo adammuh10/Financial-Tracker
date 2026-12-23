@@ -215,7 +215,7 @@ function pbar(p, c, plan) {
   return `<div style="position:relative;height:8px;border-radius:999px;background:var(--fill)"><i class="m-fill" style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(c, p)}"></i>${mk}</div>`;
 }
 function hbar(lead, name, v, max, col, right) {
-  return `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0;display:grid;gap:6px"><div class="between" style="gap:8px"><b style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</b><span class="cap num" style="white-space:nowrap">${right}</span></div><div style="height:8px;border-radius:999px;background:var(--fill)"><i class="m-fill" style="display:block;height:100%;width:${Math.max(2, Math.min(100, v / (max || 1) * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(col, 0)}"></i></div></div></div>`;
+  return `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0;display:grid;gap:6px"><div class="between" style="gap:2px 8px;flex-wrap:wrap"><b style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</b><span class="cap num" style="white-space:nowrap;margin-left:auto">${right}</span></div><div style="height:8px;border-radius:999px;background:var(--fill)"><i class="m-fill" style="display:block;height:100%;width:${Math.max(2, Math.min(100, v / (max || 1) * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(col, 0)}"></i></div></div></div>`;
 }
 
 // ---------- donut: maksimal 5 potong, celah 2px, total di tengah ----------

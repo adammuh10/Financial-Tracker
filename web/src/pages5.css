@@ -238,7 +238,7 @@
 .p5-probn{display:flex!important;align-items:center;gap:12px;padding:16px;color:var(--on-hero)!important}
 .p5-arr{position:relative;width:38px;height:38px;flex:none;border-radius:50%;background:#fff;color:var(--brand-ink);display:grid;place-items:center}
 @media (max-width:1100px){.p5-sub{grid-template-columns:44px minmax(0,1fr) 220px auto;grid-template-areas:"lead nm am tg" "lead off off off"}.p5-sub .bar{display:none}}
-@media (max-width:900px){
+@media (max-width:1279px){
   .p5-sticky{position:static}
   .p5-dh,.p5-mh{grid-template-columns:1fr}
   .p5-big{font-size:26px;line-height:32px}
@@ -273,5 +273,5 @@
 .p5-rowb{align-items:flex-start}
 .p5-rowb>span:first-child{margin-top:2px}
 .p5-btns{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-@media (max-width:900px){.p5-akun>.p5-col{display:contents}.p5-akun .p5-o{grid-column:1/-1;order:var(--o)}}
+@media (max-width:1279px){.p5-akun>.p5-col{display:contents}.p5-akun .p5-o{grid-column:1/-1;order:var(--o)}}
 .p5-btns .btn{padding:0 18px}

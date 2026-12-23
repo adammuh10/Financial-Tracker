@@ -282,7 +282,7 @@ PAGES.situasi = () => {
     + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('lock', 14, 2.2, ' style="flex:none;margin-top:2px"')}<span>Soal anak, yang disimpen cuma jumlahnya. Nggak perlu nama atau tanggal lahir.</span></p>`);
   const q3 = q(3, 'Yang paling bikin pusing sekarang?', 'Pilih satu. Kartunya bakal naik ke atas Beranda.', `<div class="p5-opts g2x">${Object.entries(P5_PUSING).map(([k, [t, i, c]]) => opt('pusing', k, i, c, t, '')).join('')}</div>`);
   const fx = p5effects(d, pf), nCh = fx.filter((x) => x[2]).length;
-  const prev = `<section class="card p5-prev"><div class="between"><h2 class="h3">${nCh ? 'Yang berubah kalau disimpen' : 'Yang kamu liat sekarang'}</h2>${nCh ? badge(`${nCh} berubah`, 'w') : badge('Belum ada yang berubah', 'n')}</div>`
+  const prev = `<section class="card p5-prev"><div class="between"><h2 class="h3">${nCh ? 'Yang berubah kalau disimpen' : 'Yang kamu liat sekarang'}</h2>${nCh ? badge(`${nCh} berubah`, 'w') : badge('Belum berubah', 'n')}</div>`
     + `<div class="p5-fx">${fx.map(([i, t, c]) => `<div class="p5-fx-i${c ? ' on' : ''}">${itile(i, c ? 'var(--brand-text)' : '#6B7280', 34)}<p>${t}</p>${c ? '<span class="badge pro">Baru</span>' : ''}</div>`).join('')}</div>`
     + `<div class="p5-rule">${ic('shield-check', 18, 2)}<p>Profil cuma dari jawabanmu di sini. Aplikasi nggak nebak diam-diam dari transaksi. Paling nawarin, keputusannya tetap di kamu.</p></div>`
     + `<div class="p5-btns">${btn('Simpan situasi', 'p', { act: 'p5siSave', disabled: !nCh })}${btn('Batal', 's', { href: '#akun' })}</div></section>`;

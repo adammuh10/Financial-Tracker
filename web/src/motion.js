@@ -140,7 +140,7 @@ function tersimpan() {
   const el = document.createElement('div');
   el.className = 'm-saved'; el.setAttribute('role', 'status');
   el.style.top = Math.max(8, r.bottom + 8) + 'px';
-  if (main && innerWidth >= 901) { const m = main.getBoundingClientRect(); el.style.left = (m.left + m.width / 2) + 'px'; }
+  if (main && innerWidth >= 1280) { const m = main.getBoundingClientRect(); el.style.left = (m.left + m.width / 2) + 'px'; }
   el.innerHTML = `${ic('circle-check', 16, 2.4)}Tersimpan`;
   document.body.appendChild(el);
   clearTimeout(tersimpan.t); tersimpan.t = setTimeout(tersimpanOut, 3000);

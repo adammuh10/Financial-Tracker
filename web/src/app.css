@@ -485,7 +485,7 @@ a.tab,a.fab{text-decoration:none}a.tab{color:var(--ink)}a.tab.on{color:var(--bra
 .tbl .cell{display:flex;align-items:center;gap:10px}
 .dk-scrim{position:absolute;inset:0;z-index:25;background:rgba(17,17,19,.32)}
 .dk-pop{position:absolute;top:10px;left:32px;z-index:30;width:min(680px,calc(100% - 64px));background:var(--surface);border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,.24),0 0 0 1px var(--separator);padding:10px;display:grid;gap:12px}
-@media (max-width:900px){
+@media (max-width:1279px){
 .dk{display:block}
 .dk-side,.dk-top{display:none}
 .dk-mh{display:flex;position:sticky;top:0}
@@ -500,7 +500,7 @@ a.tab,a.fab{text-decoration:none}a.tab{color:var(--ink)}a.tab.on{color:var(--bra
 }
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .only-s{display:none}
-@media (max-width:900px){.g2{grid-template-columns:1fr;gap:14px}.only-l{display:none}.only-s{display:block}}
+@media (max-width:1279px){.g2{grid-template-columns:1fr;gap:14px}.only-l{display:none}.only-s{display:block}}
 .st3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .cek-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px;min-height:190px;display:grid;align-content:end;gap:4px;color:var(--on-hero);background:linear-gradient(150deg,var(--hero-2) 0%,var(--hero) 62%);box-shadow:0 14px 28px -12px rgba(var(--hero-rgb),.5)}
 .cek-float{position:absolute;right:22px;top:20px;width:92px;height:92px;border-radius:28px;display:grid;place-items:center;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 12px 24px rgba(0,0,0,.14);animation:cekFloat 4s ease-in-out infinite}
@@ -538,8 +538,8 @@ a.tab,a.fab{text-decoration:none}a.tab{color:var(--ink)}a.tab.on{color:var(--bra
 #catat *,#toast *,.onb *{box-sizing:border-box;min-width:0}
 #catat p,.onb p,.onb h1,.onb h2{margin:0}
 #catat svg,.onb svg{flex:none}
-@media (max-width:900px){.only-l,.hide-s{display:none!important}}
-@media (min-width:901px){.only-s{display:none!important}}
+@media (max-width:1279px){.only-l,.hide-s{display:none!important}}
+@media (min-width:1280px){.only-s{display:none!important}}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body.ct-on{overflow:hidden}
 #catat button,#toast button{font:inherit;border:0;cursor:pointer;margin:0}
@@ -677,9 +677,9 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 .onb .btn{min-height:52px;font-size:17px}
 .onb .x{border:0;cursor:pointer}
 .onb button{font:inherit}
-@media (min-width:901px){.back-s{display:none!important}}
+@media (min-width:1280px){.back-s{display:none!important}}
 /* angka gede di HP */
-@media (max-width:900px){
+@media (max-width:1279px){
   .dk-h .acts [data-act=catat]{display:none}
   .hero-big{font-size:min(44px,calc((100cqi - 8px) / (var(--n,9) * .66)))}
   .hero-top{grid-template-areas:"lb ring" "big big" "sb sb";row-gap:4px}

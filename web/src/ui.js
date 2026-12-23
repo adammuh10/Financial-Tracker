@@ -96,7 +96,7 @@ function spark(vals, goodUp = true, delta = '') {
   const pts = vals.map((v, i) => [2 + i * (W_ - 4) / (vals.length - 1), H - 3 - (v - mn) / rg * (H - 6)]);
   const up = vals[vals.length - 1] >= vals[0], good = up === goodUp, c = good ? 'var(--positive)' : 'var(--warning)';
   const p = pts.map((q) => q.map((n) => n.toFixed(1)).join(',')).join(' '), [lx, ly] = pts[pts.length - 1];
-  return `<span style="display:grid;justify-items:center;gap:1px;flex:none"><svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" aria-hidden="true"><polygon points="2,${H} ${p} ${lx.toFixed(1)},${H}" fill="${c}" opacity=".12"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.4" fill="${c}"/></svg>${delta ? `<span style="font-size:10.5px;font-weight:600;color:${c}">${up ? '▲' : '▼'} ${delta}</span>` : ''}</span>`;
+  return `<span class="spk" style="display:grid;justify-items:center;gap:1px;flex:none"><svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" aria-hidden="true"><polygon points="2,${H} ${p} ${lx.toFixed(1)},${H}" fill="${c}" opacity=".12"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.4" fill="${c}"/></svg>${delta ? `<span style="font-size:10.5px;font-weight:600;color:${c}">${up ? '▲' : '▼'} ${delta}</span>` : ''}</span>`;
 }
 
 // ---------- kartu dompet ----------
