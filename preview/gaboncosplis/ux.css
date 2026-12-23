@@ -407,3 +407,5 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 :root[data-theme="dark"][data-pal="citrus"]{--dn-1:#B9BC1A;--dn-2:#E2E47E;--dn-o:#4E4F45;--chart-1:#D5D85D;--seq-1:#44460F;--seq-2:#7E8114;--seq-3:#B5B82A;--seq-4:#DFE26C}
 /* isi bar & titik data di Citrus terang ikut kuning citrus (ikon tetap pakai brand-mark biar kebaca) */
 [data-pal="citrus"]:not([data-theme="dark"]){--brand-bar:#C3C61E}
+/* Oranye terang: batang harian + meteran jangan gelap kayak angka besar, pakai putih-krem biar kontras di oranye */
+[data-pal="oranye"]:not([data-theme="dark"]) .hero.jt{--jt-g:linear-gradient(90deg,#FFFFFF,#FFF3C9 60%,#FFE08A);--jt-gd:linear-gradient(180deg,#FFFFFF,#FFE7A6);--jt-l:#C81E5A}
