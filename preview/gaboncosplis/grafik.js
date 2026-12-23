@@ -152,7 +152,7 @@ function cumLine(cur, prev, len, cap, W_ = 640, H = 220, fs = 11, nm = ['Ini', '
 // ---------- meteran budget setengah lingkaran bersegmen (pengganti garis numpuk) ----------
 // segmen keisi = udah kepake (gradasi --dn-2 ke --dn-1, lewat budget = warning), cincin = posisi periode lalu di hari yang sama
 function budGauge(spent, prev, base, W_ = 320, o = {}) {
-  const N = o.n || 34, ro = W_ / 2 - 6, band = o.band || Math.max(26, W_ * .1), ri = ro - band, cx = W_ / 2, cy = ro + 6, H = cy + 6;
+  const N = o.n || 34, ro = W_ / 2 - 16, band = o.band || Math.max(26, W_ * .1), ri = ro - band, cx = W_ / 2, cy = ro + 16, H = cy + 6;
   const pct = base ? spent / base : 0, fillN = Math.min(N, Math.round(pct * N)), over = spent > base, tw = Math.PI * ro / N * .46;
   const at = (f, r) => { const a = Math.PI + Math.min(1, Math.max(0, f)) * Math.PI; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
   let s = '';
@@ -161,7 +161,14 @@ function budGauge(spent, prev, base, W_ = 320, o = {}) {
     const col = on ? (over ? `color-mix(in srgb,var(--warning) ${t}%,var(--db-w2))` : `color-mix(in srgb,var(--dn-1) ${t}%,var(--dn-2))`) : 'color-mix(in srgb,var(--ink) 9%,transparent)';
     s += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke-width="${f1(tw)}" stroke-linecap="round" style="stroke:${col}"/>`;
   }
-  if (prev && base) { const [mx, my] = at(prev / base, ri + band / 2); s += `<circle cx="${f1(mx)}" cy="${f1(my)}" r="${f1(band * .3)}" style="fill:var(--surface);stroke:var(--ink)" stroke-width="3"><title>${o.pn || 'Lalu'} di hari yang sama: ${rp(prev)}</title></circle>`; }
+  // penanda periode lalu: jarum tipis nembus pita + bulatan kecil di luar, dikasih celah warna kartu biar nggak nabrak segmen
+  if (prev && base) {
+    const f = prev / base, [ax, ay] = at(f, ri - 5), [bx, by] = at(f, ro + 3), [dx, dy] = at(f, ro + 9);
+    s += `<g><title>${o.pn || 'Lalu'} di hari yang sama: ${rp(prev)}</title>`
+      + `<line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}" stroke-width="8" stroke-linecap="round" style="stroke:var(--surface)"/>`
+      + `<line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}" stroke-width="3" stroke-linecap="round" style="stroke:var(--ink)"/>`
+      + `<circle cx="${f1(dx)}" cy="${f1(dy)}" r="5" stroke-width="2.5" style="fill:var(--ink);stroke:var(--surface)"/></g>`;
+  }
   const big = o.big || 40;
   s += `<text x="${f1(cx)}" y="${f1(cy - big * .55)}" text-anchor="middle" style="font-size:${big}px;fill:var(--ink);font-weight:800;letter-spacing:-.03em">${Math.round(pct * 100)}%</text>`
     + `<text x="${f1(cx)}" y="${f1(cy - 2)}" text-anchor="middle" style="font-size:${o.fs || 13}px;fill:var(--ink-2)">${o.sub || 'budget kepake'}</text>`;
