@@ -113,7 +113,7 @@ function ckVerdict(j, R, lite, st) {
   const body = lite ? `<p class="ck-vonis">${R.vonis}</p><p class="cap">Ini vonisnya aja. Angka sama rinciannya ada di Pro.</p>`
     : (R.big ? `<div>${R.pre ? `<p class="ck-pre">${R.pre}</p>` : ''}<p class="ck-big num${R.bigCls ? ' ' + R.bigCls : ''}">${R.big}</p>${R.bigCap ? `<p class="cap">${R.bigCap}</p>` : ''}</div>` : '')
       + (R.chips || '') + (R.head ? `<p class="h3">${R.head}</p>` : '') + (R.expl ? `<p class="ck-ex">${R.expl}</p>` : '');
-  return `<section class="card ck-v ck-${R.lv} cek-in${st}"><div class="row ck-vrow">${!lite && R.side ? R.side : ''}<div class="ck-vm"><div class="between" style="gap:8px;flex-wrap:wrap">${badge(R.chip, R.lv)}${sv}</div>${body}</div></div></section>`;
+  return `<section class="card ck-v ck-${R.lv} cek-in${st}" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 220, 150)}${orn.spark('right:34px;top:18px', 11, BLUSH)}<div class="row ck-vrow">${!lite && R.side ? R.side : ''}<div class="ck-vm"><div class="between" style="gap:8px;flex-wrap:wrap">${badge(R.chip, R.lv)}${sv}</div>${body}</div></div></section>`;
 }
 const CKC = () => ({ barang: ckbCalc, resign: ckrCalc, kos: ckkCalc, keluarga: cklCalc });
 ACT.ckShow = () => { S.cekUsed = { month: ckMonth(), n: ckUsed() + 1 }; save(); UI['ck.shown'] = true; return 'render'; };

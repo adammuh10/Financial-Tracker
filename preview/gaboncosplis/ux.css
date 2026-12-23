@@ -518,3 +518,21 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .fl-st b{font-size:16px;line-height:21px}
 .fl-st b.warn{color:var(--warning-text,var(--warning))}
 .nys-none{display:grid;gap:6px;justify-items:center;align-content:center;text-align:center;padding:12px 6px}
+/* Vonis Cek dulu = kartu utama halaman: warna hero brand, teks ngikut token hero */
+.ck-v{position:relative;overflow:hidden;color:var(--on-hero);box-shadow:0 14px 30px rgba(var(--hero-rgb),.26);--ink:var(--on-hero);--ink-2:var(--on-hero-2);--ink-3:var(--on-hero-2);--fill:color-mix(in srgb,var(--on-hero) 18%,transparent);--separator:color-mix(in srgb,var(--on-hero) 26%,transparent)}
+.ck-v>.ck-vrow{position:relative}
+.ck-v .ck-big,.ck-v .ck-big.in,.ck-v .ck-big.out,.ck-v .ck-ex b,.ck-v .ck-ex b.in,.ck-v .ck-ex b.out{color:var(--on-hero)}
+.ck-v .ck-pill,.ck-v .ck-pill.ok{background:color-mix(in srgb,var(--on-hero) 16%,transparent);color:var(--on-hero)}
+.ck-v .badge{background:var(--surface);height:26px;padding:0 10px;font-size:13px}
+.ck-v .btn.s{background:color-mix(in srgb,var(--on-hero) 16%,transparent);color:var(--on-hero);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-hero) 30%,transparent)}
+.ck-v .btn.s:disabled{opacity:.8}
+/* Langganan: pilihan Masih / Nggak */
+.p5-seg{grid-template-columns:repeat(2,minmax(0,1fr));min-width:148px;border-radius:10px}
+.p5-seg>button{min-height:32px;font-size:14px;border-radius:8px;border:0;font-family:inherit;cursor:pointer;background:transparent;padding:0 12px}
+.p5-sub.off .p5-seg>button.on{color:var(--warning)}
+/* Kalender musiman: sisa musim dalam satu kartu */
+.p5-ml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+.p5-mli{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--fill)}
+.p5-mli b{font-size:15px;line-height:20px}
+.p5-mli .cap,.p5-mli b{white-space:nowrap}
+@media (max-width:900px){.p5-ml{grid-template-columns:1fr}}

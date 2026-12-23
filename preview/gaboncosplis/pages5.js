@@ -626,10 +626,15 @@ PAGES.langganan = () => {
     return `<div class="p5-sub${on ? '' : ' off'}"><div class="lead">${p5subLogo(x.name, 44, x.brand)}</div><div class="nm"><b>${esc(x.name)}</b><span class="cap">${sub}</span><span>${src}</span></div>`
       + `<div class="am"><div><b class="num">${rp(x.amt)}</b><span class="cap">sebulan</span></div><div><b class="num">${rb(x.amt * 12)}</b><span class="cap">setahun</span></div></div>`
       + `<div class="bar"><i style="width:${Math.max(4, x.amt / max * 100).toFixed(1)}%"></i></div>`
-      + `<label class="tg"><span class="cap">Masih kepake?</span>${sw(on, 'p5sub', 'Masih kepake: ' + x.name, { k: x.key })}</label>${stop}</div>`;
+      + `<div class="tg"><span class="cap">Masih kepake?</span><div class="seg2 p5-seg" role="group" aria-label="Masih kepake: ${esc(x.name)}">${[['1', 'Masih'], ['0', 'Nggak']].map(([v, t]) => `<button type="button" class="${(v === '1') === on ? 'on' : ''}" data-act="p5subSet" data-k="${x.key}" data-v="${v}" aria-pressed="${(v === '1') === on}">${t}</button>`).join('')}</div></div>${stop}</div>`;
   }).join('');
   const list = card(ct('Masih kepake semua?', `<span class="cap">${L.length - off.length} kepake, ${off.length} nggak</span>`) + `<div class="p5-subs">${rows}</div>`, 'c12');
   return hd + `<div class="g12">${hero}${how}${list}</div>`;
+};
+ACT.p5subSet = (el) => {
+  const k = el.dataset.k, on = el.dataset.v === '1';
+  if (on === !S.subsOff.includes(k)) return;
+  return ACT.p5sub({ dataset: { k }, checked: on });
 };
 ACT.p5sub = (el) => {
   const k = el.dataset.k;
@@ -652,6 +657,13 @@ function musimList() {
     { id: 'syawal', n: 'Musim kondangan Syawal', sh: 'Syawal', i: 'gift', c: '#B45309', d: new Date(2027, 2, 20), when: () => 'Sekitar Maret sampai April 2027', s: 'Abis Lebaran banyak yang nikahan. Amplop sama ongkos jalan numpuk', hm: [3] },
     { id: 'besar', n: 'Musim kondangan bulan Besar', sh: 'Besar', i: 'heart-handshake', c: '#C2255C', d: new Date(2027, 4, 8), when: () => 'Sekitar Mei sampai Juni 2027 (Dzulhijjah)', s: 'Musim nikahan kedua dalam setahun', hm: [4, 5] },
     { id: 'sekolah', n: 'Tahun ajaran baru', sh: 'Sekolah', i: 'backpack', c: '#257de0', d: new Date(2027, 6, 12), when: () => 'Sekitar 12 Juli 2027, beda tiap daerah', s: 'Seragam, buku, uang pangkal', big: true, hm: [6], only: anak },
+    { id: 'iduladha', n: 'Iduladha', sh: 'Iduladha', i: 'hand-heart', c: '#5C940D', d: new Date(2027, 4, 17), when: () => 'Senin, 17 Mei 2027', s: 'Patungan kurban, mudik singkat, kumpul keluarga', hm: [4] },
+    { id: 'libur', n: 'Libur sekolah', sh: 'Libur', i: 'plane', c: '#1098AD', d: new Date(2027, 5, 26), when: () => 'Sekitar 26 Juni sampai 10 Juli 2027', s: 'Tiket sama penginapan lagi mahal-mahalnya, liburan tengah tahun kerasa di sini', big: true, hm: [5, 6] },
+    { id: 'p77', n: 'Promo 7.7', sh: '7.7', i: 'badge-percent', c: '#F76707', d: next(6, 7), when: (d) => `7 Juli ${d.getFullYear()}`, s: 'Promo tanggal kembar tengah tahun, keranjang gampang penuh', hm: [] },
+    { id: 'agustus', n: '17 Agustusan', sh: '17-an', i: 'flag', c: '#E03131', d: next(7, 17), when: (d) => `17 Agustus ${d.getFullYear()}`, s: 'Iuran RT, lomba kantor, sama baju merah putih', hm: [7] },
+    { id: 'p99', n: 'Promo 9.9', sh: '9.9', i: 'badge-percent', c: '#F76707', d: next(8, 9), when: (d) => `9 September ${d.getFullYear()}`, s: 'Promo gede pertama di paruh akhir tahun', hm: [] },
+    { id: 'p1010', n: 'Promo 10.10', sh: '10.10', i: 'badge-percent', c: '#F76707', d: next(9, 10), when: (d) => `10 Oktober ${d.getFullYear()}`, s: 'Diskon tanggal kembar, ongkir gratis di mana-mana', hm: [] },
+    { id: 'p1111', n: 'Promo 11.11', sh: '11.11', i: 'shopping-bag', c: '#F76707', d: next(10, 11), when: (d) => `11 November ${d.getFullYear()}`, s: 'Salah satu promo paling rame setahun, checkout gampang kebablasan', hm: [] },
     { id: 'harbolnas', n: 'Harbolnas 12.12', sh: '12.12', i: 'shopping-cart', c: '#E8590C', d: next(11, 12), when: (d) => `12 Desember ${d.getFullYear()}`, s: 'Diskon gede, checkout juga gampang kebablasan', hm: [] },
   ];
   return L.filter((x) => x.only !== false && diffD(x.d, T) >= -2).sort((a, b) => a.d - b.d).map((x) => ({ ...x, days: diffD(x.d, T), est: p5est(x) }));
@@ -707,7 +719,7 @@ PAGES.musim = () => {
   const hero = p5blue(`<div class="p5-mh"><div style="display:grid;gap:6px;align-content:start;min-width:0"><p class="p5-mute" style="font-weight:600">Musim besar berikutnya</p><p class="p5-big">${x0.n} ${p5when(x0.days)}</p><p class="p5-mute">${heroSub}</p></div>`
     + `<div class="p5-tl"><div class="only-l fit">${p5timeline(L, 560)}</div><div class="only-s fit">${p5timeline(L, 330, 124, 3, false)}</div></div></div>`,
   { cls: 'c12', orn: orn.dots('right:0;top:0', 280, 200) + orn.spark('right:30px;top:20px', 12, BLUSH) + orn.spark('left:40%;top:16px', 9, CREAM, .7) });
-  const cards = L.map((x) => {
+  const cards = L.slice(0, 6).map((x) => {
     const m = S.musim[x.id] || {}, est = x.est.v, P = p5per(x, est), on = m.remind !== false && N.musim !== false;
     const remindAt = addD(x.d, -61), tgt = m.target && S.targets.find((t) => t.id === m.target);
     const estSrc = x.est.src === 'data' ? `Dari catatanmu: ${x.est.m} tahun lalu keluar sekitar ${rb(est)} lebih banyak dari bulan biasa. Boleh diubah.` : x.est.src === 'kamu' ? 'Isian kamu sendiri.' : 'Belum ada catatan tahun lalu. Isi kira-kira aja dulu.';
@@ -721,8 +733,11 @@ PAGES.musim = () => {
       + `<div style="display:grid;gap:6px"><span class="lbl" style="margin:0">Perkiraan biaya</span>${mon5('mu.' + x.id, est, 'p5mest', { id: x.id, label: 'Perkiraan biaya ' + x.n, ph: 'Isi kira-kira', force: 1 })}<p class="cap">${estSrc}</p></div>${res}${thr}`
       + `<div class="between p5-mrow"><div style="min-width:0"><b style="font-size:14px">Ingetin 2 bulan sebelumnya</b><p class="cap">${diffD(remindAt, today()) > 0 ? `Tanggal ${dm(remindAt)}` : 'Udah lewat, ini udah deket'}${N.musim === false ? ' · semua pengingat musiman lagi mati' : ''}</p></div>${sw(on, 'p5mrem', 'Ingetin ' + x.n, { id: x.id })}</div>${act}${proBox}</section>`;
   }).join('');
-  const foot = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Tanggal Ramadan sama Lebaran 1448 H masih perkiraan: kalender Kemenag 10 Maret, Muhammadiyah 9 Maret 2027. Pastinya nunggu sidang isbat. Tahun ajaran baru juga bisa beda tiap daerah.</p></div>`;
-  return hd + `<div class="g12">${hero}${cards}${foot}</div>`;
+  const foot = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Tanggal Ramadan sama Lebaran 1448 H masih perkiraan: kalender Kemenag 10 Maret, Muhammadiyah 9 Maret 2027. Pastinya nunggu sidang isbat. Iduladha 17 Mei 2027 ngikut SKB libur nasional. Libur sekolah sama tahun ajaran baru bisa beda tiap daerah.</p></div>`;
+  const rest = L.slice(6);
+  const later = rest.length ? card(ct('Nanti lagi', `<span class="cap">${rest.length} musim lagi sampai ${BULAN[rest[rest.length - 1].d.getMonth()]} ${rest[rest.length - 1].d.getFullYear()}</span>`)
+    + `<div class="p5-ml">${rest.map((x) => `<div class="p5-mli">${p5dt(x, 44)}<div style="min-width:0"><b>${x.n}</b><p class="cap">${x.when(x.d)}</p></div><span class="badge n">${p5when(x.days)}</span></div>`).join('')}</div>`, 'c12') : '';
+  return hd + `<div class="g12">${hero}${cards}${later}${foot}</div>`;
 };
 ACT.p5mest = (el) => { const id = el.dataset.id, n = numIn(el.value); S.musim[id] = { ...(S.musim[id] || {}), est: n }; save(); if (n) toast('Perkiraan biayanya kesimpen', null, 'piggy-bank'); p5later(); };
 ACT.p5mrem = (el) => { const id = el.dataset.id; S.musim[id] = { ...(S.musim[id] || {}), remind: el.checked }; if (el.checked && S.notif.musim === false) S.notif.musim = true; save(); toast(el.checked ? 'Diingetin 2 bulan sebelumnya' : 'Pengingatnya dimatiin', null, 'bell'); return 'render'; };

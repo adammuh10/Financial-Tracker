@@ -50,7 +50,7 @@ ACT.toastGo = (el) => { TOAST = null; paintToast(); location.hash = el.getAttrib
 // ---------- kerangka ----------
 const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['receipt-text', 'Transaksi', 'transaksi'], ['calendar-clock', 'Kewajiban', 'kewajiban'], ['wallet', 'Dompet', 'dompet']]],
   ['Rencana', [['target', 'Target', 'target'], ['chart-pie', 'Budget', 'budget'], ['calendar-heart', 'Kalender musiman', 'musim'], ['scale', 'Cek dulu', 'cek'], ['landmark', 'Aset', 'aset']]],
-  ['Laporan & data', [['chart-column', 'Laporan', 'laporan'], ['radar', 'Langganan', 'langganan'], ['file-spreadsheet', 'Impor & ekspor', 'data']]]];
+  ['Laporan', [['chart-column', 'Laporan', 'laporan'], ['radar', 'Langganan', 'langganan']]]];
 // halaman di luar app (tanpa sidebar): landing, daftar/masuk, legal, onboarding
 const BARE = new Set(['landing', 'masuk', 'privasi', 'syarat', 'mulai']);
 // Logo: kucing gamagerplis, dua matanya "Rp" (garis dari ikon asli, huruf Inter ExtraBold jadi path)
@@ -84,7 +84,7 @@ function topbar() {
 ACT.top = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
 function wfoot() {
   return `<footer class="wf only-s"><a href="#beranda" class="wf-logo">${G(28, '#fff', 'var(--brand-ink)')}<b>Gaboncosplis</b></a>`
-    + `<nav class="wf-g" aria-label="Tautan lain"><a href="#pro">Harga</a><a href="#data">Impor &amp; ekspor</a><a href="#privasi">Kebijakan privasi</a><a href="#syarat">Syarat &amp; ketentuan</a></nav>`
+    + `<nav class="wf-g" aria-label="Tautan lain"><a href="#pro">Harga</a><a href="#privasi">Kebijakan privasi</a><a href="#syarat">Syarat &amp; ketentuan</a></nav>`
     + `<p class="wf-c">© ${new Date().getFullYear()} Gaboncosplis</p></footer>`;
 }
 function mhead() {
