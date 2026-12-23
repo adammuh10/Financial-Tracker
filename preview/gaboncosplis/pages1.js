@@ -51,7 +51,7 @@ function heroCard(J, over, bigAmt) {
   const chip = (i, l, v) => `<div class="jt-chip"><span class="jt-ci">${ic(i, 15, 2.2)}</span><span><small>${l}</small><b class="num">${v}</b></span></div>`;
   // gelombang + garis cahaya ditaruh di bagian bawah, jadi lewat di belakang panel kaca (kebiasin) dan nggak nabrak angka
   const lite = 'M-10 228 C 70 178 150 262 240 214 S 360 150 410 178';
-  const wave = `<svg class="jt-wave" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true"><path d="M0 196 C 90 160 170 246 262 200 S 372 140 400 152 L400 320 L0 320Z" fill="rgba(255,255,255,.10)"/><path d="M0 262 C 120 228 210 300 310 262 S 390 236 400 244 L400 320 L0 320Z" fill="rgba(0,0,0,.07)"/>`
+  const wave = `<svg class="jt-wave" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 196 C 90 160 170 246 262 200 S 372 140 400 152 L400 320 L0 320Z"/><path class="w2" d="M0 262 C 120 228 210 300 310 262 S 390 236 400 244 L400 320 L0 320Z"/>`
     + `<path d="${lite}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" vector-effect="non-scaling-stroke"/><path d="${lite}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="M220 -10 C 280 40 330 30 410 6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>`;
   return `<section class="hero c5 jt">${wave}`
     + `<div class="jt-h"><span class="jt-lb"><span class="jt-ci">${ic(isFam() ? 'shopping-basket' : 'wallet', 15, 2.2)}</span>${lbl}</span><span class="jt-hr"><span class="jt-st ${st[1]}"><i></i>${st[0]}</span><a href="#ngitung" class="jt-ib only-l" aria-label="Gimana ngitungnya?" title="Gimana ngitungnya?">${ic('info', 16, 2.2)}</a></span></div>`
@@ -70,7 +70,7 @@ PAGES.beranda = () => {
   const bigAmt = over ? (rp(nextD).length > 11 ? rb(nextD) : rp(nextD)) : heroAmt;
   const hero = heroCard(J, over, bigAmt);
   const ser = dailySeries(20), od = overDays(ser, J.daily);
-  const leg = keys([['var(--chart-1)', 'Di bawah jatah'], ['var(--warning)', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]]);
+  const leg = keys([['linear-gradient(var(--dn-2),var(--dn-1))', 'Di bawah jatah'], ['repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 2px,transparent 2px 4px),linear-gradient(var(--db-w2),var(--warning))', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]]);
   // tiap kartu dibikin lewat fungsi (c = lebar kolom), urutannya diatur berandaLayout() di pages6.js
   const chart = (c) => card(ct('20 hari terakhir', more('Laporan lengkap', '#laporan')) + `<div class="only-l fit">${daybars(ser, J.daily, 600, 210, 11)}</div><div class="only-s fit">${daybars(ser, J.daily, 326, 170, 11)}</div>` + leg
     + `<p class="cap">${od.safe} hari aman, ${od.n} hari lewat.${od.top.length ? ` Lewatnya paling sering hari ${od.top.join(' sama ')}.` : ''}</p>`, c);
@@ -112,7 +112,7 @@ PAGES.beranda = () => {
   const week = (c) => card(ct('7 hari terakhir', sP ? badge(`${dW > 0 ? 'Naik' : 'Turun'} ${rb(Math.abs(dW))}`, dW > 0 ? 'w' : 'ok', dW > 0 ? 'trending-up' : 'trending-down') : '')
     + `<div><p class="num" style="font-weight:700;font-size:26px;line-height:32px;letter-spacing:-.02em">${rp(sC)}</p><p class="cap">Minggu lalu di hari yang sama ${rp(sP)}</p></div>`
     + (c === 'c5' ? `<div class="fit only-l">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily, 420, 170)}</div><div class="fit only-s">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>` : `<div class="fit">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>`)
-    + keys([['var(--chart-1)', 'Minggu ini'], ['var(--chart-muted)', 'Minggu lalu']]), c);
+    + keys([['linear-gradient(var(--dn-2),var(--dn-1))', 'Minggu ini'], ['color-mix(in srgb,var(--chart-muted) 55%,transparent)', 'Minggu lalu']]), c);
   const csB = {}; txIn(p.start, p.next).filter(isSpend).forEach((x) => { csB[x.cat] = (csB[x.cat] || 0) + x.a; });
   const topB = Object.entries(csB).sort((a, b) => b[1] - a[1]).slice(0, 5), totCs = Object.values(csB).reduce((a, v) => a + v, 0);
   const cats = (c) => card(ct('Paling banyak kepake', more('Laporan', '#laporan'))

@@ -31,18 +31,35 @@ function top4(list, other = 'Lainnya') { // list [[label, v, extra]] udah urut g
 }
 
 // ---------- batang harian + garis jatah (Beranda "20 hari terakhir") ----------
+// kapsul modern: jalur tipis di belakang tiap hari, batang kapsul bergradasi warna palet (--dn-1/--dn-2),
+// lewat jatah = gradasi warning + garis miring (bukan cuma warna), angka penting di gelembung
+function capDefs(id) {
+  return `<defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--dn-2)"/><stop offset="1" style="stop-color:var(--dn-1)"/></linearGradient>`
+    + `<linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--db-w2)"/><stop offset="1" style="stop-color:var(--warning)"/></linearGradient>`
+    + `<pattern id="${id}h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="6" fill="#fff" fill-opacity=".38"/></pattern></defs>`;
+}
+const cap = (x, y, w, h, fill, extra = '') => (h > .5 ? `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(w / 2, h / 2))}" fill="${fill}"${extra}/>` : '');
+// gelembung angka: kotak ink membulat + segitiga kecil nunjuk ke batang
+function bubble(x, y, t, W_, fs = 11) {
+  const w = t.length * fs * .58 + 14, h = fs + 9, bx = Math.min(W_ - w - 1, Math.max(1, x - w / 2)), by = y - h - 6;
+  return `<g class="gb-bub"><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h / 2)}" fill="var(--ink)"/><path d="M${f1(x - 4)},${f1(by + h)}L${f1(x)},${f1(by + h + 5)}L${f1(x + 4)},${f1(by + h)}Z" fill="var(--ink)"/>`
+    + `<text x="${f1(bx + w / 2)}" y="${f1(by + h / 2 + fs * .36)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--surface)">${t}</text></g>`;
+}
 function daybars(series, J, W_ = 640, H = 200, fs = 11) {
-  const L = 2, R = 2, T = 20, B = 20, pw = W_ - L - R, ph = H - T - B, n = series.length, step = pw / n, bw = Math.min(24, step * .64);
-  const max = Math.max(J * 1.12, ...series.map((x) => x.v), 1000) * 1.06, Y = (v) => T + ph - v / max * ph;
+  const L = 2, R = 2, T = 30, B = 20, pw = W_ - L - R, ph = H - T - B, n = series.length, step = pw / n, bw = Math.min(20, step * .62), id = 'gdb' + W_;
+  const max = Math.max(J * 1.12, ...series.map((x) => x.v), 1000) * 1.02, Y = (v) => T + ph - v / max * ph;
   const top = series.reduce((m, x, i) => (x.v > series[m].v ? i : m), 0), last = n - 1;
-  let s = `<line x1="${L}" x2="${W_ - R}" y1="${f1(Y(0))}" y2="${f1(Y(0))}" ${G_BASE}/>`;
+  let s = capDefs(id);
   series.forEach((x, i) => {
-    const xx = L + i * step + (step - bw) / 2, over = x.v > J;
-    s += `<path d="${bpath(xx, Y(x.v), bw, Y(0) - Y(x.v))}" fill="var(--${over ? 'warning' : 'chart-1'})"><title>${i === last ? 'Hari ini' : dm(x.d)}: ${rp(x.v)}${over ? ', lewat jatah' : ''}</title></path>`;
+    const xx = L + i * step + (step - bw) / 2, over = x.v > J, h = Y(0) - Y(x.v), tip = `<title>${i === last ? 'Hari ini' : dm(x.d)}: ${rp(x.v)}${over ? ', lewat jatah' : ''}</title>`;
+    s += cap(xx, T, bw, ph, 'var(--fill)', ' fill-opacity=".7"');
+    if (i === last) s += cap(xx - 3, Y(x.v) - 3, bw + 6, h + 6, `url(#${id}a)`, ' fill-opacity=".22"');
+    s += `<g>${tip}${cap(xx, Y(x.v), bw, h, `url(#${id}${over ? 'w' : 'a'})`)}${over ? cap(xx, Y(x.v), bw, h, `url(#${id}h)`) : ''}</g>`;
   });
-  s += `<line x1="${L}" x2="${W_ - R}" y1="${f1(Y(J))}" y2="${f1(Y(J))}" ${G_REF}/>`;
+  s += `<line x1="${L}" x2="${W_ - R}" y1="${f1(Y(J))}" y2="${f1(Y(J))}" stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
   const cx = (i) => L + i * step + step / 2;
-  s += gt(Math.min(W_ - 24, Math.max(24, cx(top))), Y(series[top].v) - 6, rb(series[top].v), { a: 'middle', b: 1, fs });
+  s += bubble(cx(top), Y(series[top].v), rb(series[top].v), W_, fs);
+  if (last !== top) s += `<circle cx="${f1(cx(last))}" cy="${f1(Y(series[last].v) - 8)}" r="3" fill="var(--dn-1)"/>`;
   [[0, 'start'], [Math.floor(n / 2), 'middle'], [last, 'end']].forEach(([i, a]) => {
     const x = a === 'start' ? L + (step - bw) / 2 : a === 'end' ? W_ - R - (step - bw) / 2 : cx(i);
     s += gt(x, H - 5, i === last ? (last !== top ? `Hari ini ${rb(series[last].v)}` : 'Hari ini') : dm(series[i].d), { a, fs, b: i === last });
@@ -51,18 +68,19 @@ function daybars(series, J, W_ = 640, H = 200, fs = 11) {
   return gsvg(W_, H, `Pengeluaran harian ${n} hari terakhir dibanding jatah ${rp(J)}. ${n - over} hari aman, ${over} hari lewat. Paling gede ${rp(series[top].v)}.`, s);
 }
 
-// ---------- 7 hari: minggu ini vs minggu lalu (pembanding = chart-muted) ----------
+// ---------- 7 hari: minggu ini vs minggu lalu (pembanding = kapsul abu) ----------
 function weekBars(cur, prev, labels, J, W_ = 330, H = 150, fs = 11) {
-  const L = 2, R = 2, T = 20, B = 20, pw = W_ - L - R, ph = H - T - B, n = cur.length, step = pw / n, bw = Math.min(14, step * .3);
-  const max = Math.max(...cur, ...prev, 1000) * 1.08, Y = (v) => T + ph - v / max * ph;
+  const L = 2, R = 2, T = 30, B = 20, pw = W_ - L - R, ph = H - T - B, n = cur.length, step = pw / n, bw = Math.min(14, step * .3), id = 'gwb' + W_;
+  const max = Math.max(...cur, ...prev, 1000) * 1.04, Y = (v) => T + ph - v / max * ph;
   const top = cur.indexOf(Math.max(...cur));
-  let s = `<line x1="${L}" x2="${W_ - R}" y1="${f1(Y(0))}" y2="${f1(Y(0))}" ${G_BASE}/>`;
+  let s = capDefs(id);
   cur.forEach((v, i) => {
     const m = L + i * step + step / 2;
-    s += `<path d="${bpath(m - bw - 1, Y(prev[i]), bw, Y(0) - Y(prev[i]))}" fill="var(--chart-muted)"><title>${labels[i]} minggu lalu: ${rp(prev[i])}</title></path>`
-      + `<path d="${bpath(m + 1, Y(v), bw, Y(0) - Y(v))}" fill="var(--chart-1)"><title>${labels[i]}: ${rp(v)}</title></path>`
+    s += cap(m - bw - 2, T, bw * 2 + 4, ph, 'var(--fill)', ' fill-opacity=".55"')
+      + `<g><title>${labels[i]} minggu lalu: ${rp(prev[i])}</title>${cap(m - bw - 1, Y(prev[i]), bw, Y(0) - Y(prev[i]), 'var(--chart-muted)', ' fill-opacity=".55"')}</g>`
+      + `<g><title>${labels[i]}: ${rp(v)}</title>${cap(m + 1, Y(v), bw, Y(0) - Y(v), `url(#${id}a)`)}</g>`
       + gt(m, H - 5, i === n - 1 ? 'Hari ini' : labels[i], { a: 'middle', fs, b: i === n - 1 });
-    if (i === top) s += gt(Math.min(W_ - 24, Math.max(24, m + 1 + bw / 2)), Y(v) - 6, rb(v), { a: 'middle', b: 1, fs });
+    if (i === top) s += bubble(m + 1 + bw / 2, Y(v), rb(v), W_, fs);
   });
   return gsvg(W_, H, `7 hari terakhir dibanding minggu lalu. Paling gede ${labels[top]} ${rp(cur[top])}.`, s);
 }

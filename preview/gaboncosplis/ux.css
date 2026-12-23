@@ -232,13 +232,42 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 /* ===== Kartu utama Beranda (aman jajan) =====
    Latar gradasi palet + gelombang fluid & garis cahaya kayak wallpaper, angka gede, meteran jatah hari ini,
    perjalanan hari ke gajian (1 batang = 1 hari), chip kaca. Semua warna dari token palet, jadi ikut 5 palet terang & gelap. */
-[data-pal="biru"],:root{--jt-a:rgba(255,255,255,.95);--jt-l:#FFC062}
-[data-pal="burgundy"]{--jt-a:rgba(255,255,255,.95);--jt-l:#FFC062}
-[data-pal="pink"]{--jt-a:rgba(78,25,37,.88);--jt-l:#C45F00}
-[data-pal="oranye"]{--jt-a:rgba(42,18,3,.88);--jt-l:#FFF0B8}
-[data-pal="citrus"]{--jt-a:rgba(26,27,4,.88);--jt-l:#B35A00}
+[data-pal="biru"],:root{--jt-a:rgba(255,255,255,.95);--jt-l:#FFC062;
+  --jt-b0:#2F74F2;--jt-b1:#0549AC;--jt-b2:#06307D;
+  --jt-m1:rgba(128,92,255,.92);--jt-m2:rgba(10,150,214,.78);--jt-m3:rgba(226,120,214,.55);--jt-m4:rgba(110,190,255,.45);
+  --jt-w1:rgba(120,220,255,.20);--jt-w2:rgba(116,82,240,.30);
+  --jt-g:linear-gradient(90deg,#9EE9FF,#FFFFFF 55%,#E9C9FF);--jt-gd:linear-gradient(180deg,#FFFFFF,#BFEFFF);
+  --jt-c1:rgba(130,225,255,.34);--jt-c2:rgba(190,160,255,.38);--jt-c3:rgba(235,150,225,.34)}
+[data-pal="burgundy"]{--jt-a:rgba(255,255,255,.95);--jt-l:#FFC062;
+  --jt-b0:#86283E;--jt-b1:#4D1821;--jt-b2:#2A0A12;
+  --jt-m1:rgba(214,76,112,.85);--jt-m2:rgba(110,40,126,.80);--jt-m3:rgba(236,128,62,.55);--jt-m4:rgba(170,52,80,.45);
+  --jt-w1:rgba(255,168,140,.16);--jt-w2:rgba(118,44,132,.32);
+  --jt-g:linear-gradient(90deg,#FFD2A6,#FFFFFF 55%,#FFC0D2);--jt-gd:linear-gradient(180deg,#FFFFFF,#FFD2BE);
+  --jt-c1:rgba(255,186,140,.32);--jt-c2:rgba(214,140,240,.32);--jt-c3:rgba(255,140,170,.34)}
+[data-pal="pink"]{--jt-a:rgba(78,25,37,.88);--jt-l:#C45F00;
+  --jt-b0:#FFE3E7;--jt-b1:#F4C8CE;--jt-b2:#EBAEBB;
+  --jt-m1:rgba(255,176,134,.95);--jt-m2:rgba(198,158,244,.95);--jt-m3:rgba(242,118,156,.62);--jt-m4:rgba(255,246,234,.85);
+  --jt-w1:rgba(255,255,255,.38);--jt-w2:rgba(196,146,232,.26);
+  --jt-g:linear-gradient(90deg,#9E3D54,#C25674 50%,#7B4BA8);--jt-gd:linear-gradient(180deg,#B04866,#7B4BA8);
+  --jt-c1:rgba(255,186,140,.75);--jt-c2:rgba(204,168,246,.75);--jt-c3:rgba(255,255,255,.6)}
+[data-pal="oranye"]{--jt-a:rgba(42,18,3,.88);--jt-l:#FFF0B8;
+  --jt-b0:#FFA040;--jt-b1:#F77314;--jt-b2:#E2560C;
+  --jt-m1:rgba(255,204,58,.95);--jt-m2:rgba(255,96,124,.80);--jt-m3:rgba(232,74,128,.48);--jt-m4:rgba(255,226,140,.65);
+  --jt-w1:rgba(255,232,150,.28);--jt-w2:rgba(255,92,120,.26);
+  --jt-g:linear-gradient(90deg,#2A1203,#5E1A12 55%,#7A1E44);--jt-gd:linear-gradient(180deg,#3A1406,#7A1E44);
+  --jt-c1:rgba(255,222,110,.8);--jt-c2:rgba(255,140,160,.7);--jt-c3:rgba(255,240,200,.55)}
+[data-pal="citrus"]{--jt-a:rgba(26,27,4,.88);--jt-l:#B35A00;
+  --jt-b0:#ECEE92;--jt-b1:#D5D85D;--jt-b2:#BCC33C;
+  --jt-m1:rgba(255,226,84,.92);--jt-m2:rgba(108,206,142,.92);--jt-m3:rgba(94,194,228,.7);--jt-m4:rgba(248,249,206,.7);
+  --jt-w1:rgba(255,255,255,.32);--jt-w2:rgba(110,200,150,.30);
+  --jt-g:linear-gradient(90deg,#1A1B04,#24502E 55%,#1E5A6A);--jt-gd:linear-gradient(180deg,#2A3A08,#1E5A4A);
+  --jt-c1:rgba(255,230,96,.8);--jt-c2:rgba(140,220,168,.8);--jt-c3:rgba(255,255,255,.55)}
 .hero.jt{padding:22px!important;display:grid;gap:16px;align-content:start;align-self:stretch;color:var(--on-brand);
-  background:radial-gradient(120% 75% at 100% 0%,rgba(var(--glow-rgb),.55),transparent 62%),radial-gradient(90% 60% at 0% 100%,rgba(0,0,0,.14),transparent 70%),linear-gradient(160deg,var(--hero-2),var(--hero) 52%,var(--hero-lo))}
+  background:radial-gradient(62% 52% at 96% 4%,var(--jt-m1),transparent 72%),radial-gradient(72% 58% at -4% 102%,var(--jt-m2),transparent 72%),radial-gradient(48% 40% at 104% 76%,var(--jt-m3),transparent 74%),radial-gradient(46% 38% at 2% 0%,var(--jt-m4),transparent 72%),linear-gradient(155deg,var(--jt-b0),var(--jt-b1) 52%,var(--jt-b2))}
+.jt-wave .w1{fill:var(--jt-w1)}.jt-wave .w2{fill:var(--jt-w2)}
+.jt-h .jt-ci{background:var(--jt-c3)}
+.jt-chip:nth-child(1) .jt-ci{background:var(--jt-c1)}
+.jt-chip:nth-child(2) .jt-ci{background:var(--jt-c2)}
 .hero.jt::after{display:none}
 .hero.jt>*{position:relative;z-index:1}
 .hero.jt>.jt-wave{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -253,8 +282,8 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .jt-meter{display:flex;gap:3px;height:16px;padding:3px;border-radius:8px;background:rgba(0,0,0,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
 .jt-meter i{display:block;border-radius:5px;min-width:6px;height:100%}
 .jt-meter .jm-u{background:repeating-linear-gradient(135deg,rgba(var(--on-rgb),.28) 0 4px,rgba(var(--on-rgb),.14) 4px 8px)}
-.jt-meter .jm-s{background:linear-gradient(90deg,var(--jt-a),rgba(255,255,255,.98));box-shadow:0 0 12px rgba(255,255,255,.55)}
-[data-pal="pink"] .jt-meter .jm-s,[data-pal="oranye"] .jt-meter .jm-s,[data-pal="citrus"] .jt-meter .jm-s{background:var(--jt-a);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.jt-meter .jm-s{background:var(--jt-g);box-shadow:0 0 12px rgba(255,255,255,.45)}
+[data-pal="pink"] .jt-meter .jm-s,[data-pal="oranye"] .jt-meter .jm-s,[data-pal="citrus"] .jt-meter .jm-s{box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .jt-meter .jm-w{background:var(--jt-l)}
 .jt-ml{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;line-height:17px;color:var(--on-hero-2)}
 .jt-ml b{color:var(--on-brand);font-weight:700}
@@ -264,10 +293,10 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .jt-th b{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.22)}
 .jt-days{display:grid;gap:2px;align-items:end;height:30px;margin:10px 0 8px}
 .jt-days i{display:block;width:auto;height:20px;border-radius:3px;margin:0;padding:0}
-.jt-days .jd-a{background:var(--jt-a)}
+.jt-days .jd-a{background:var(--jt-gd)}
 .jt-days .jd-l{background:var(--jt-l)}
 .jt-days .jd-f{height:12px;background:rgba(var(--on-rgb),.2)}
-.jt-days .jd-t{height:30px;background:var(--jt-a);box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 14px rgba(255,255,255,.7)}
+.jt-days .jd-t{height:30px;background:var(--jt-gd);box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 14px rgba(255,255,255,.7)}
 .jt-days .jd-t.jd-l{background:var(--jt-l)}
 .jt-tf{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:16px;color:var(--on-hero-2)}
 .jt-tf span:nth-child(2){font-weight:600;color:var(--on-brand)}
@@ -331,3 +360,9 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
   .gb-dn>.gb-donut .gb-donut__d{font-size:13px}
 }
 .gb-donut__d svg{position:static!important;inset:auto!important;width:11px!important;height:11px!important;transform:none!important}
+
+/* grafik kapsul Beranda: ujung atas gradasi lewat jatah */
+:root{--db-w2:#F4B848}
+[data-theme="dark"]{--db-w2:#FFD27A}
+.gb-bub{pointer-events:none}
+.gb-bub text{fill:var(--surface)!important;font-weight:700}
