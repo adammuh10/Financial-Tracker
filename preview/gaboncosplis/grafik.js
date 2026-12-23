@@ -17,9 +17,15 @@ function bpath(x, y, w, h, r = 4) {
 // teks di dalam grafik: biasa ink-2, penting (b) ink tebal
 const gt = (x, y, t, o = {}) => `<text x="${f1(x)}" y="${f1(y)}"${o.a ? ` text-anchor="${o.a}"` : ''} font-size="${o.fs || 11}"${o.b ? ' font-weight="600"' : ''} fill="var(--ink${o.b ? '' : '-2'})">${t}</text>`;
 const gsvg = (W_, H, aria, s) => `<svg class="gb-chart" width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" role="img" aria-label="${esc(aria)}">${s}</svg>`;
+// garis titik-titik acuan: titik bulat dengan jarak sama persis dari ujung kiri sampai ujung kanan (simetris)
+function gdots(x0, x1, y, gap, op = .55) {
+  const n = Math.max(1, Math.round((x1 - x0) / gap)), dx = (x1 - x0) / n;
+  let c = ''; for (let k = 0; k <= n; k++) c += `<circle cx="${(x0 + k * dx).toFixed(2)}" cy="${f1(y)}" r="1.15"/>`;
+  return `<g style="fill:var(--ink)" fill-opacity="${op}">${c}</g>`;
+}
 // legend DS: kotak 10px + kata. c = warna, 'ref' = garis acuan, 'cmp' = garis pembanding putus-putus
 function keys(it, style = '') {
-  return `<div class="gb-keys"${style ? ` style="${style}"` : ''}>${it.map(([c, l]) => `<span>${c === 'ref' ? '<i class="gb-keys__dash gb-keys__ref"></i>' : c === 'cmp' ? '<i class="gb-keys__dash"></i>' : `<i style="background:${c}"></i>`}${l}</span>`).join('')}</div>`;
+  return `<div class="gb-keys"${style ? ` style="${style}"` : ''}>${it.map(([c, l]) => `<span>${c === 'ref' ? '<i class="gb-keys__dash gb-keys__ref"></i>' : c === 'dot' ? '<i class="gb-keys__dot"></i>' : c === 'cmp' ? '<i class="gb-keys__dash"></i>' : `<i style="background:${c}"></i>`}${l}</span>`).join('')}</div>`;
 }
 // warna seri tetap urut, yang kelima ke atas digabung "Lainnya"
 const SERI = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)'];
@@ -71,9 +77,10 @@ function daybars(series, J, W_ = 640, H = 200, fs = 11) {
     tops.push(cnt);
     s += `<g><title>${i === last ? 'Hari ini' : dm(x.d)}: ${rp(x.v)}${over ? ', lewat jatah' : ''}</title>${c}</g>`;
   });
-  // garis jatah di antara baris
-  const jy = y0 + d / 2 + g / 2 - J / unit * (d + g);
-  s += `<line x1="${L}" x2="${W_ - R}" y1="${f1(jy)}" y2="${f1(jy)}" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  // garis jatah: titik kecil pas di celah antar baris (batas warna aman/lewat), jaraknya setengah kolom
+  // dari tepi kiri sampai tepi kanan, jadi simetris dan lurus sama kolom titiknya
+  const jy = y0 + d / 2 + g / 2 - jk * (d + g);
+  s += gdots(L, W_ - R, jy, step / 2);
   s += bubble(cx(top), cy(Math.max(0, tops[top] - 1)) - d / 2, rb(series[top].v), W_, fs);
   const leftMax = top < n / 2;
   s += `<text x="${f1(leftMax ? W_ - R : L)}" y="12"${leftMax ? ' text-anchor="end"' : ''} style="font-size:${fs}px;fill:var(--ink-2)">1 titik = ${rb(unit)}</text>`;
@@ -161,13 +168,16 @@ function budGauge(spent, prev, base, W_ = 320, o = {}) {
     const col = on ? (over ? `color-mix(in srgb,var(--warning) ${t}%,var(--db-w2))` : `color-mix(in srgb,var(--dn-1) ${t}%,var(--dn-2))`) : 'color-mix(in srgb,var(--ink) 9%,transparent)';
     s += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke-width="${f1(tw)}" stroke-linecap="round" style="stroke:${col}"/>`;
   }
-  // penanda periode lalu: jarum tipis nembus pita + bulatan kecil di luar, dikasih celah warna kartu biar nggak nabrak segmen
+  // penanda periode lalu: jarum merah lancip kayak speedometer, pangkalnya bulat di dalam pita, ujungnya nembus keluar
   if (prev && base) {
-    const f = prev / base, [ax, ay] = at(f, ri - 5), [bx, by] = at(f, ro + 3), [dx, dy] = at(f, ro + 9);
+    const f = Math.min(1, Math.max(0, prev / base)), a = Math.PI + f * Math.PI, px = -Math.sin(a), py = Math.cos(a);
+    const r0 = ri * .72, w0 = Math.max(3.4, W_ * .011), [bx, by] = at(f, r0), [tx, ty] = at(f, ro + 7);
+    const pts = `${f1(bx + px * w0)},${f1(by + py * w0)} ${f1(tx)},${f1(ty)} ${f1(bx - px * w0)},${f1(by - py * w0)}`;
     s += `<g><title>${o.pn || 'Lalu'} di hari yang sama: ${rp(prev)}</title>`
-      + `<line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}" stroke-width="8" stroke-linecap="round" style="stroke:var(--surface)"/>`
-      + `<line x1="${f1(ax)}" y1="${f1(ay)}" x2="${f1(bx)}" y2="${f1(by)}" stroke-width="3" stroke-linecap="round" style="stroke:var(--ink)"/>`
-      + `<circle cx="${f1(dx)}" cy="${f1(dy)}" r="5" stroke-width="2.5" style="fill:var(--ink);stroke:var(--surface)"/></g>`;
+      + `<polygon points="${pts}" stroke-width="5" stroke-linejoin="round" style="fill:var(--surface);stroke:var(--surface)"/>`
+      + `<circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 + 3.5)}" style="fill:var(--surface)"/>`
+      + `<polygon points="${pts}" stroke-width="1" stroke-linejoin="round" style="fill:var(--critical);stroke:var(--critical)"/>`
+      + `<circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 + 1.2)}" style="fill:var(--critical)"/><circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 * .42)}" style="fill:var(--surface)"/></g>`;
   }
   const big = o.big || 40;
   s += `<text x="${f1(cx)}" y="${f1(cy - big * .55)}" text-anchor="middle" style="font-size:${big}px;fill:var(--ink);font-weight:800;letter-spacing:-.03em">${Math.round(pct * 100)}%</text>`
@@ -193,7 +203,7 @@ function dowBars(vals, J, W_ = 330, H = 170, fs = 11) {
       + `<g><title>${DN[i]}: rata-rata ${rp(v)}</title>${cap(x, Y(v), bw, h, `url(#${id}${over ? 'w' : 'a'})`)}${over ? cap(x, Y(v), bw, h, `url(#${id}h)`) : ''}</g>`
       + gt(x + bw / 2, H - 5, DN[i], { a: 'middle', fs, b: i === top });
   });
-  s += `<line x1="${L}" x2="${W_ - R}" y1="${f1(Y(J))}" y2="${f1(Y(J))}" stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  s += gdots(L, W_ - R, Y(J), step / 6);
   s += bubble(L + top * step + step / 2, Y(vals[top]), rb(vals[top]), W_, fs);
   return gsvg(W_, H, `Rata-rata pengeluaran per hari. Paling boros ${DN[top]} ${rp(vals[top])}, jatah ${rp(J)}.`, s);
 }

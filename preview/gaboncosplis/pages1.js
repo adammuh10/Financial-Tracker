@@ -70,7 +70,7 @@ PAGES.beranda = () => {
   const bigAmt = over ? (rp(nextD).length > 11 ? rb(nextD) : rp(nextD)) : heroAmt;
   const hero = heroCard(J, over, bigAmt);
   const ser = dailySeries(20), od = overDays(ser, J.daily);
-  const leg = keys([['linear-gradient(var(--dn-2),var(--dn-1));border-radius:50%', 'Aman'], ['linear-gradient(var(--lw-2),var(--critical));border-radius:50%', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]], 'flex-wrap:nowrap;justify-content:space-between;white-space:nowrap');
+  const leg = keys([['linear-gradient(var(--dn-2),var(--dn-1));border-radius:50%', 'Aman'], ['linear-gradient(var(--lw-2),var(--critical));border-radius:50%', 'Lewat jatah'], ['dot', `Jatah harian ${rb(J.daily)}`]], 'flex-wrap:nowrap;justify-content:space-between;white-space:nowrap');
   // tiap kartu dibikin lewat fungsi (c = lebar kolom), urutannya diatur berandaLayout() di pages6.js
   const chart = (c) => card(ct('20 hari terakhir', more('Laporan lengkap', '#laporan')) + `<div class="only-l fit">${daybars(ser, J.daily, 600, 210, 11)}</div><div class="only-s fit">${daybars(ser, J.daily, 326, 214, 11)}</div>` + leg
     + `<p class="cap">${od.safe} hari aman, ${od.n} hari lewat.${od.top.length ? ` Lewatnya paling sering hari ${od.top.join(' sama ')}.` : ''}</p>`, c);
@@ -82,7 +82,9 @@ PAGES.beranda = () => {
   const kirim = prof().pusing === 'ortu' ? S.bills.filter((b) => b.kind === 'kirim' && !b.done && !due.includes(b)) : [];
   const kw = (c) => card(ct(isVar() ? 'Kewajiban bulan ini' : 'Kewajiban sebelum gajian', more('Semua', '#kewajiban')) + kwList()
     + (kirim.length ? `<p class="sec-t" style="padding:2px 0 0">Kiriman ortu</p>${lst(kirim.map((b) => krow(b)).join(''))}` : '') + bebasRow(), c);
-  const kwb = (c) => card(ct('Kewajiban dekat', more('Semua', '#kewajiban')) + `<div class="p6-kwb"><div style="display:grid;gap:12px;align-content:start;min-width:0">${kwList(4)}</div>${bebasPanel()}</div>`, c);
+  const nextB = S.bills.filter((b) => !b.done && b.next && !due.includes(b) && new Date(b.next) >= p.next).sort((a, b) => a.next.localeCompare(b.next)).slice(0, Math.max(0, 4 - due.length));
+  const kwNext = nextB.length ? `<div class="only-l" style="display:grid;gap:4px"><p class="sec-t" style="padding:4px 0 0">Abis ${gjWord()}</p>${lst(nextB.map((b) => lia(`#kewajiban-${b.id}`, billLogo(b, 32), esc(b.name), relDay(b.next), `<span class="v num">${rp(b.amt)}</span>`)).join(''))}</div>` : '';
+  const kwb = (c) => card(ct('Kewajiban dekat', more('Semua', '#kewajiban')) + `<div class="p6-kwb"><div style="display:grid;gap:12px;align-content:start;min-width:0">${kwList(4)}${kwNext}</div>${bebasPanel()}</div>`, c);
   const T0 = today(), todays = txIn(T0, addD(T0, 1)), yest = txIn(addD(T0, -1), T0);
   const sumT = todays.filter(isSpend).reduce((a, x) => a + x.a, 0);
   const hari = (c) => card(ct('Hari ini', sumT ? `<span class="cap num out" style="font-weight:600">-${rp(sumT)}</span>` : '')
@@ -113,17 +115,17 @@ PAGES.beranda = () => {
   const week = (c) => card(ct('7 hari terakhir', sP ? badge(`${dW > 0 ? 'Naik' : 'Turun'} ${rb(Math.abs(dW))}`, dW > 0 ? 'w' : 'ok', dW > 0 ? 'trending-up' : 'trending-down') : '')
     + `<div><p class="num" style="font-weight:700;font-size:26px;line-height:32px;letter-spacing:-.02em">${rp(sC)}</p><p class="cap">Minggu lalu di hari yang sama ${rp(sP)}</p></div>`
     + (c === 'c5' ? `<div class="fit only-l">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily, 420, 170)}</div><div class="fit only-s">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>` : `<div class="fit">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>`)
-    + keys([['linear-gradient(var(--dn-2),var(--dn-1))', 'Minggu ini'], ['color-mix(in srgb,var(--chart-muted) 55%,transparent)', 'Minggu lalu']]), c);
+    + keys([['linear-gradient(var(--dn-2),var(--dn-1))', 'Minggu ini'], ['color-mix(in srgb,var(--chart-muted) 55%,transparent)', 'Minggu lalu']]), `${c} wk-c`);
   const csB = {}; txIn(p.start, p.next).filter(isSpend).forEach((x) => { csB[x.cat] = (csB[x.cat] || 0) + x.a; });
-  const topB = Object.entries(csB).sort((a, b) => b[1] - a[1]).slice(0, 5), totCs = Object.values(csB).reduce((a, v) => a + v, 0);
+  const topB = Object.entries(csB).sort((a, b) => b[1] - a[1]).slice(0, 8), totCs = Object.values(csB).reduce((a, v) => a + v, 0);
   const cats = (c) => card(ct('Paling banyak kepake', more('Laporan', '#laporan'))
-    + (topB.length ? `<div style="display:grid;gap:14px">${topB.map(([c, v]) => hbar(tile(c, 32), esc(CAT[c][0]), v, topB[0][1], CAT[c][2], `${rb(v)} · ${Math.round(v / totCs * 100)}%`)).join('')}</div>` : '<p class="cap">Belum ada pengeluaran periode ini.</p>')
-    + `<p class="cap">Periode ${p.name}, di luar kewajiban.</p>`, c);
+    + (topB.length ? `<div class="p6-fl" style="display:grid;gap:14px;align-content:space-between">${topB.map(([c, v], i) => { const h = hbar(tile(c, 32), esc(CAT[c][0]), v, topB[0][1], CAT[c][2], `${rb(v)} · ${Math.round(v / totCs * 100)}%`); return i < 5 ? h : `<div class="only-l">${h}</div>`; }).join('')}</div>` : '<p class="cap">Belum ada pengeluaran periode ini.</p>')
+    + `<p class="cap">Periode ${p.name}, di luar kewajiban.</p>`, `${c} p6-fillc`, 'grid-template-rows:auto 1fr auto');
   const allP = txIn(p.start, p.next), incP = allP.filter((x) => x.k === 'in').reduce((a, x) => a + x.a, 0), outP = allP.filter((x) => x.k === 'out').reduce((a, x) => a + x.a, 0);
   const mx = Math.max(incP, outP, J.reserved, 1), avgD = Math.round(totCs / Math.max(1, p.day)), projD = avgD * p.len;
   const flow = (c) => card(ct('Periode ini', `<span class="cap">Hari ke-${p.day} dari ${p.len}</span>`)
     + `<div style="display:grid;gap:14px">${hbar(itile('trending-up', 'var(--brand-mark)', 32), 'Masuk', incP, mx, '', rb(incP))}${hbar(itile('trending-down', 'var(--brand-mark)', 32), 'Keluar', outP, mx, '', rb(outP))}${hbar(itile('piggy-bank', 'var(--brand-mark)', 32), 'Disisihin', J.reserved, mx, '', rb(J.reserved))}</div>`
-    + `<div style="display:grid;gap:6px;border-top:1px solid var(--separator);padding-top:12px"><div class="between"><span class="cap">Rata-rata jajan sehari</span><b class="num${avgD > J.daily ? ' warn' : ''}">${rp(avgD)}</b></div><div class="between"><span class="cap">Kalau terus gini, sampai ${gjWord()}</span><b class="num">${rb(projD)}</b></div></div>`, c);
+    + `<div class="fl-st">${[['Jajan per hari', `<b class="num${avgD > J.daily ? ' warn' : ''}">${rb(avgD)}</b>`], ['Perkiraan total', `<b class="num">${rb(projD)}</b>`], ['Sisa uang masuk', `<b class="num${incP - outP - J.reserved < 0 ? ' warn' : ''}">${rb(incP - outP - J.reserved)}</b>`], ['Dicatat', `<b class="num">${allP.length} kali</b>`]].map(([t, v]) => `<div><span class="cap">${t}</span>${v}</div>`).join('')}</div>`, `${c} fl-c`);
   return head(`Hai, ${esc(S.user.name)}`, `${HARI[T.getDay()]}, ${dm(T)} · ${gjLeft(p)}`, btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' }))
     + berandaLayout({ hero, chart, kw, kwb, hari, dom, week, cats, flow, budget, target });
 };
@@ -213,7 +215,7 @@ PAGES.txdetail = (id) => {
   return head(esc(x.n), `${relDay(x.t)}, ${hm(x.t)}`, '', ['Transaksi', '#transaksi'])
     + `<div class="g12">` + card(`<div class="row" style="gap:14px">${txLead(x, 56)}<div style="flex:1"><p class="h3">${esc(CAT[x.cat]?.[0] || '')}</p><p class="cap">${txSub(x, true)}</p></div></div>${big}`
       + (bill ? `<a class="li" href="#kewajiban-${bill.id}" style="padding:0">${billLogo(bill, 36)}<div class="m"><b>${esc(bill.name)}</b><span>Liat kewajibannya</span></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>` : '')
-      + `<div style="border-top:1px solid var(--separator);padding-top:14px">${btn('Hapus transaksi', 's', { icon: 'trash-2', is: 18, act: 'txDel', data: { id }, style: 'color:var(--critical)' })}</div>`, 'c5')
+      + `<div style="border-top:1px solid var(--separator);padding-top:14px">${btn('Hapus transaksi', 's', { icon: 'trash-2', is: 18, act: 'txDel', data: { id }, style: 'color:var(--critical)' })}</div>`, 'c5 c-end')
     + card(`<h2 class="h3">Ubah</h2>${edit}`, 'c7') + '</div>';
 };
 ACT.txSave = (el) => {
@@ -234,7 +236,7 @@ ACT.txDel = (el) => {
 // ---------- Dompet ----------
 const wpct = (w) => totalBal() ? Math.round(w.bal / totalBal() * 100) + '% dari total' : '';
 function wadd(h, href) {
-  return `<a href="${href}" style="height:${h}px;border-radius:22px;display:grid;place-items:center;align-content:center;gap:8px;color:var(--ink-2);background:var(--surface);box-shadow:inset 0 0 0 2px var(--separator);border:0">`
+  return `<a href="${href}" style="min-height:${h}px;padding:24px 20px;border-radius:22px;display:grid;place-items:center;align-content:center;gap:10px;color:var(--ink-2);background:var(--surface);box-shadow:inset 0 0 0 2px var(--separator);border:0">`
     + `<span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--ink)">${ic('plus', 22, 2.4)}</span><b style="font-size:15px;color:var(--ink)">Tambah dompet</b><span class="cap row" style="gap:6px">${canAdd('dompet') ? 'Bank, e-wallet, kartu, atau bikin sendiri' : `Paket gratis sampai ${LIMIT.dompet} dompet ${proBadge()}`}</span></a>`;
 }
 PAGES.dompet = () => {
@@ -244,7 +246,7 @@ PAGES.dompet = () => {
   return head('Dompet', 'Saldo dihitung dari catatanmu', btn('Tambah dompet', 'p sm', { icon: 'plus', is: 16, href: '#dompet-tambah' }))
     + `<div class="g12">` + card(`<div class="between" style="align-items:flex-end;flex-wrap:wrap"><div><p class="sub">Total di semua dompet</p><p class="num" style="font-weight:700;font-size:38px;line-height:44px;letter-spacing:-.03em">${rp(totalBal())}</p></div>`
       + `<p class="cap" style="max-width:260px">Beda sama di aplikasi bank? Klik dompetnya, terus sesuaiin saldonya.</p></div>` + grid, 'c7')
-    + card(pindahForm(), 'c5', '', 'section') + '</div>';
+    + card(pindahForm(), 'c5 c-end', '', 'section') + '</div>';
 };
 // form pindah saldo, dipakai di Dompet sama halaman Pindah
 function pside(lbl, key, cur, other) {
@@ -380,9 +382,20 @@ ACT.wbSave = () => {
 
 // ---------- Kewajiban ----------
 function kstrip(p) {
-  const T = today(), n = Math.min(p.left, 14);
-  return Array.from({ length: n }, (_, k) => { const d = addD(T, k); const b = S.bills.find((b) => !b.done && sameD(b.next, d));
-    return `<div style="display:grid;justify-items:center;gap:4px;flex:1"><span style="font-size:10px;color:var(--ink-3)">${HR[d.getDay()]}</span><span style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;${k === 0 ? 'background:var(--ink);color:var(--bg)' : ''}">${d.getDate()}</span><span style="height:22px;display:grid;place-items:center">${b ? billLogo(b, 22) : '<i style="width:4px;height:4px;border-radius:50%;background:var(--separator)"></i>'}</span></div>`; }).join('');
+  // 14 hari: beberapa hari ke belakang (kewajiban yang udah dibayar) sampai lewat gajian, jadi stripnya penuh
+  const T = today(), nF = Math.min(13, p.left + 3), nP = 13 - nF;
+  return Array.from({ length: 14 }, (_, k) => {
+    const d = addD(T, k - nP), past = d < T && !sameD(d, T), now = sameD(d, T), pay = sameD(d, p.next);
+    const b = !past && S.bills.find((x) => !x.done && sameD(x.next, d));
+    const pt = past && txIn(d, addD(d, 1)).find((x) => x.bill), pb = pt && S.bills.find((x) => x.id === pt.bill);
+    const mark = b ? billLogo(b, 22) : pb ? `<span style="position:relative;display:grid">${billLogo(pb, 22)}<i style="position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;border-radius:50%;display:grid;place-items:center;background:var(--positive);color:#fff;box-shadow:0 0 0 2px var(--surface)">${ic('check', 8, 3.4)}</i></span>`
+      : pay ? `<span style="width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--positive-tint);color:var(--positive)">${ic('banknote', 14, 2.2)}</span>`
+      : `<i style="width:5px;height:5px;border-radius:50%;background:${past ? 'color-mix(in srgb,var(--ink) 22%,transparent)' : 'transparent'};box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) ${past ? 0 : 25}%,transparent)"></i>`;
+    const dc = now ? 'background:var(--ink);color:var(--bg)' : pay ? 'background:var(--positive);color:#fff' : past ? 'color:var(--ink-3)' : '';
+    return `<div style="display:grid;justify-items:center;gap:4px;flex:1;min-width:0;padding:6px 0;border-radius:12px;${now ? 'background:color-mix(in srgb,var(--ink) 6%,transparent)' : ''}"><span style="font-size:10px;color:var(--ink-3)">${now ? 'Ini' : pay ? 'Gaji' : HR[d.getDay()]}</span>`
+      + `<span style="width:100%;max-width:26px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;${dc}">${d.getDate()}</span>`
+      + `<span style="height:22px;display:grid;place-items:center">${mark}</span></div>`;
+  }).join('');
 }
 function krow(b, sel) {
   const k = diffD(b.next, today()), warn = k <= 1;
@@ -474,7 +487,7 @@ PAGES.kewajibanTambah = () => {
       + `<div class="g2" style="gap:14px">${fld('Tiap tanggal', `<label class="inp fsel-w">${selectBox('kt.d', Array.from({ length: 31 }, (_, i) => [String(i + 1), String(i + 1)]), day, 'Tanggal jatuh tempo')}</label>`)}`
       + fld('Bayar dari', `<label class="inp fsel-w">${selectBox('kt.w', S.wallets.map((w) => [w.id, w.name]), val('kt.w', S.wallets[0].id), 'Bayar dari dompet')}</label>`) + '</div>'
       + (cic ? `<div class="g2" style="gap:14px">${fld('Total berapa bulan?', textIn('kt.tot', '12', 'Total bulan', { def: '12', max: 3 }))}${fld('Udah dibayar berapa kali?', textIn('kt.paid', '0', 'Udah dibayar', { def: '0', max: 3 }))}</div>` : '')
-      + live('ktp', preview) + btn('Simpan kewajiban', 'p', { act: 'ktSave' }), 'c6') + '</div>';
+      + live('ktp', preview) + btn('Simpan kewajiban', 'p', { act: 'ktSave' }), 'c6 c-end') + '</div>';
 };
 function nextDay(d) { const T = today(); let x = payOn(T.getFullYear(), T.getMonth(), d); if (x < T) x = payOn(T.getFullYear(), T.getMonth() + 1, d); return x; }
 ACT.ktType = (el) => { UI['kt.t'] = el.dataset.v; UI['kt.b'] = ''; delete UI['kt.v']; return 'render'; };
@@ -497,6 +510,6 @@ PAGES.pengingat = () => {
   return head('Pengingat', fresh.length ? `${fresh.length} baru` : 'Udah kebaca semua', '', ['Beranda', '#beranda'])
     + `<div class="g12"><div class="c7">${card(rs.length ? lst(rs.map((r) => `<a class="li" href="${r.href}">${r.lead}<div class="m"><b style="white-space:normal">${esc(r.t)}</b><span style="white-space:normal">${esc(r.s)}</span></div>${fresh.includes(r) ? '<span class="dot" style="--c:var(--critical)"></span>' : ''}${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`).join(''))
       : `<p class="cap">Belum ada yang perlu diingetin. Santai dulu.</p>`)}</div>`
-    + `<div class="c5">${card(`<h2 class="h3">Kapan diingetin</h2>${lst(li(stile('calendar-clock', '#C2255C', 32), 'Kewajiban', 'H-3 sama H-1 sebelum jatuh tempo', sw(true, 'noop', 'Pengingat kewajiban')) + li(stile('chart-pie', '#E8590C', 32), 'Budget kelewat', 'Pas ada kategori yang lewat', sw(true, 'noop', 'Pengingat budget')) + li(stile('pencil-line', '#257de0', 32), 'Nyatet tiap malem', 'Jam 21.00 kalau hari itu belum nyatet', sw(false, 'noop', 'Pengingat nyatet')))}<p class="cap">Di prototype ini pengingatnya cuma muncul di sini, belum dikirim ke HP.</p>`)}</div></div>`;
+    + `<div class="c5">${card(`<h2 class="h3">Kapan diingetin</h2>${lst(li(stile('calendar-clock', '#C2255C', 32), 'Kewajiban', 'H-3 sama H-1 sebelum jatuh tempo', sw(true, 'noop', 'Pengingat kewajiban')) + li(stile('chart-pie', '#E8590C', 32), 'Budget kelewat', 'Pas ada kategori yang lewat', sw(true, 'noop', 'Pengingat budget')) + li(stile('pencil-line', '#257de0', 32), 'Nyatet tiap malem', 'Jam 21.00 kalau hari itu belum nyatet', sw(false, 'noop', 'Pengingat nyatet')))}`)}</div></div>`;
 };
 ACT.noop = () => {};

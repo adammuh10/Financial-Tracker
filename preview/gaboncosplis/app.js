@@ -77,7 +77,7 @@ const unread = () => reminders().filter((r) => !S.read.includes(r.id)).length;
 function topbar() {
   const T = new Date();
   const dot = unread() ? '<span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--brand-mark);box-shadow:0 0 0 2px var(--surface)"></span>' : '';
-  return `<div class="dk-top"><button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Ketik aja, misal "kopi 25rb gopay"</span><i class="kk" title="Pintasan">/</i></button>`
+  return `<div class="dk-top"><button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Misal "kopi 25rb gopay"</span><i class="kk" title="Pintasan">/</i></button>`
     + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a></div></div>`;
 }
 // footer kayak website biasa, cuma di HP (laptop udah punya sidebar): latar warna palet, isinya link teks biasa
@@ -95,7 +95,7 @@ function mhead() {
   return `<header class="wh dk-mh"><div class="wh-l">${btn}<a href="#beranda" class="wh-logo">${G(30)}<b>Gaboncosplis</b></a></div></header>`;
 }
 // kolom catat buat HP, sama kayak kolom catat di laptop
-const mcmd = () => ROUTE.name === 'menu' ? '' : `<button type="button" class="dk-cmd m-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Ketik aja, misal "kopi 25rb gopay"</span></button>`;
+const mcmd = () => ROUTE.name === 'menu' ? '' : `<button type="button" class="dk-cmd m-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Misal "kopi 25rb gopay"</span></button>`;
 
 // ---------- router ----------
 const ROUTES = [
@@ -161,16 +161,16 @@ function ctImpact(rows) {
   const out = [];
   if (spend) {
     const left = J.left - spend;
-    out.push(left >= 0 ? [ic('wallet', 15, 2), `Jatah hari ini tinggal <b style="color:var(--ink)">${rp(left)}</b>`] : [ic('triangle-alert', 15, 2, ' style="color:var(--critical)"'), `Lewat jatah hari ini <b class="out">${rp(-left)}</b>. Besok jatahnya nyesuaiin.`]);
+    out.push(left >= 0 ? [ic('wallet', 15, 2), `Sisa jatah <b style="color:var(--ink)">${rp(left)}</b>`] : [ic('triangle-alert', 15, 2, ' style="color:var(--critical)"'), `Lewat jatah <b class="out">${rp(-left)}</b>, besok nyesuaiin`]);
     const c = rows.find((r) => r.k === 'out' && !r.bill && S.budget[r.cat]);
-    if (c) { const p = period(); const used = spentBy(p.start, p.next, (x) => isSpend(x) && x.cat === c.cat) + rows.filter((r) => r.k === 'out' && r.cat === c.cat).reduce((a, r) => a + r.a, 0); const sisa = S.budget[c.cat] - used; out.push([ic('chart-pie', 15, 2), sisa >= 0 ? `Budget ${CAT[c.cat][0].toLowerCase()} sisa ${rb(sisa)}` : `Budget ${CAT[c.cat][0].toLowerCase()} lewat ${rb(-sisa)}`]); }
+    if (c) { const p = period(); const used = spentBy(p.start, p.next, (x) => isSpend(x) && x.cat === c.cat) + rows.filter((r) => r.k === 'out' && r.cat === c.cat).reduce((a, r) => a + r.a, 0); const sisa = S.budget[c.cat] - used; out.push([ic('chart-pie', 15, 2), sisa >= 0 ? `Budget ${CAT[c.cat][0].split(/ & | /)[0].toLowerCase()} sisa ${rb(sisa)}` : `Budget ${CAT[c.cat][0].split(/ & | /)[0].toLowerCase()} lewat ${rb(-sisa)}`]); }
   }
-  if (inc) { const p = period(); out.push([ic('trending-up', 15, 2, ' style="color:var(--positive)"'), `Jatah harian naik jadi sekitar <b style="color:var(--ink)">${rb(Math.floor((J.free + inc) / p.left / 500) * 500)}</b>`]); }
-  if (rows.some((r) => r.k === 'move')) out.push([ic('info', 15, 2), 'Pindah saldo nggak ngubah jatah, uangnya cuma pindah tempat.']);
+  if (inc) { const p = period(); out.push([ic('trending-up', 15, 2, ' style="color:var(--positive)"'), `Jatah harian jadi <b style="color:var(--ink)">${rb(Math.floor((J.free + inc) / p.left / 500) * 500)}</b>`]); }
+  if (rows.some((r) => r.k === 'move')) out.push([ic('info', 15, 2), 'Cuma pindah tempat, jatah nggak berubah']);
   if (typeof ctBillImpact === 'function') out.push(...ctBillImpact(rows, J));
   const jk = jamKerja(rows.filter((r) => r.k === 'out' && r.a).reduce((a, r) => a + r.a, 0));
   if (jk) out.push([ic('clock', 15, 2), `Setara <b style="color:var(--ink)">${jk.replace('≈ ', '')}</b>`]);
-  return out.map(([i, t]) => `<span class="row cap" style="gap:6px">${i}<span>${t}</span></span>`).join('');
+  return out.map(([i, t]) => `<span class="row cap ct-imp" style="gap:6px">${i}<span>${t}</span></span>`).join('');
 }
 function ctRow(r, i, many) {
   const lead = r.k === 'move' ? itile('arrow-left-right', '#6B7280', many ? 36 : 44) : tile(r.cat, many ? 36 : 44);
@@ -199,7 +199,7 @@ function ctPreview() {
   const many = rows.length > 1, ok = rows.filter((r) => r.a);
   return `<div style="display:grid;gap:12px;padding:14px 16px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)">`
     + `<p class="lbl" style="margin:0">${many ? `Kebaca ${rows.length} catatan` : 'Kebaca kayak gini'}</p>${rows.map((r, i) => ctRow(r, i, many)).join('')}`
-    + (ok.length ? `<div style="border-top:1.5px dashed var(--separator);padding-top:10px;display:flex;gap:6px 18px;flex-wrap:wrap">${ctImpact(ok)}</div>` : '') + '</div>';
+    + (ok.length ? `<div class="ct-imps" style="border-top:1.5px dashed var(--separator);padding-top:10px;display:flex;gap:6px 18px;flex-wrap:wrap">${ctImpact(ok)}</div>` : '') + '</div>';
 }
 const ymd = (d) => { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function cfVals() {
@@ -256,7 +256,7 @@ function catatPop() {
   if (CT.form) return shell + cfForm() + `<div class="between" data-live="ctf" style="border-top:1px solid var(--separator);padding:12px 4px 2px;flex-wrap:wrap">${ctFoot()}</div></div>`;
   LIVE.ctp = ctPreview; LIVE.ctm = ctModes;
   return shell
-    + `<label class="dk-cmd ct-in" style="max-width:none;height:54px;box-shadow:inset 0 0 0 2px var(--brand-text);color:var(--ink);font-size:17px">${ic('pencil-line', 18, 2)}<input id="ct-in" class="fi" data-in="ct.text" value="${esc(CT.text)}" placeholder="Abis beli apa? misal kopi 25rb gopay" autocomplete="off" enterkeyhint="done" aria-label="Tulis transaksi"></label>`
+    + `<label class="dk-cmd ct-in" style="max-width:none;height:54px;box-shadow:inset 0 0 0 2px var(--brand-text);color:var(--ink);font-size:17px">${ic('pencil-line', 18, 2)}<input id="ct-in" class="fi" data-in="ct.text" value="${esc(CT.text)}" placeholder="Abis beli apa? Misal &quot;kopi 25rb gopay&quot;" autocomplete="off" enterkeyhint="done" aria-label="Tulis transaksi"></label>`
     + `<div class="row" style="gap:8px;padding:0 4px;flex-wrap:wrap"><span class="cap" style="font-weight:600">Jenis</span><div class="row" style="gap:6px;flex-wrap:wrap" data-live="ctm">${ctModes()}</div></div>`
     + `<div data-live="ctp" style="display:grid;gap:12px">${ctPreview()}</div>`
     + `<div class="between" data-live="ctf" style="border-top:1px solid var(--separator);padding:12px 4px 2px;flex-wrap:wrap">${ctFoot()}</div></div>`;

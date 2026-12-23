@@ -579,10 +579,10 @@ function nysForm(x) {
   const sel = (k, opts, lbl) => `<label class="inp fsel-w">${selectBox(k, opts, val(k), lbl)}</label>`;
   const b1 = bk('receipt-text', '#6741D9', 'Lunasin utang', 'Paylater atau cicilan', D.length
     ? fld('Bayar yang mana', sel('ny.b', D.map((b) => [b.id, `${b.name} · sisa ${b.total - (b.paid || 0)}x ${rb(b.amt)}`]), 'Cicilan yang mau dilunasin')) + fld('Nominal', moneyIn('ny.l', '0', false, 'Buat lunasin')) + live('nyl', nysNoteL)
-    : '<p class="cap">Nggak ada paylater atau cicilan yang jalan. Bagian ini dilewat.</p>');
+    : `<div class="nys-none">${itile('circle-check', '#2B8A3E', 44)}<b>Nggak ada utang yang jalan</b><p class="cap">Bagian ini dilewat. Uangnya dibagi ke dua bagian lain.</p></div>`, D.length ? '' : 'nys-e');
   const b2 = bk('shield', '#0F8BA0', 'Cadangan', 'Disetor ke target', T.length
     ? fld('Masuk ke target', sel('ny.t', T.map((t) => [t.id, `${t.name} · ${Math.round(t.saved / t.price * 100)}%`]), 'Target')) + fld('Nominal', moneyIn('ny.c', '0', false, 'Buat cadangan')) + live('nyc', nysNoteC)
-    : '<p class="cap">Belum ada target yang bisa diisi. <a class="brand" href="#target-baru" style="font-weight:600">Bikin target</a> dulu, atau biarin bagian ini kosong.</p>');
+    : `<div class="nys-none">${itile('target', '#0F8BA0', 44)}<b>Belum ada target</b><p class="cap"><a class="brand" href="#target-baru" style="font-weight:600">Bikin target</a> dulu, atau biarin bagian ini kosong.</p></div>`, T.length ? '' : 'nys-e');
   const b3 = bk('party-popper', '#E8590C', 'Bebas dipakai tanpa rasa bersalah', 'Nggak ngurangin jatah harian', live('nyf', () => nysNoteF(x), 'div', ' style="display:grid;gap:8px"'), 'nys-fb');
   return head('Bagi-bagi uang nyasar', 'Biar uang yang nggak rutin ini kerasa manfaatnya', '', ['Beranda', '#beranda'])
     + `<div class="g12">${hero}${pre}${b1}${b2}${b3}${live('nyft', () => nysFoot(x), 'div', ' class="c12"')}</div>`;

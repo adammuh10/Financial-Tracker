@@ -35,7 +35,7 @@ function bebasPanel() {
   const rows = c.map((x) => `<div style="display:grid;gap:6px"><div class="row" style="gap:8px">${billLogo(x.b, 26)}<b style="flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.b.name)}</b><span style="font-size:12.5px;font-weight:600;white-space:nowrap;opacity:.75">lunas ${my(x.end)}</span></div>`
     + `<div style="height:6px;border-radius:999px;background:rgba(17,17,19,.1)"><i style="display:block;height:100%;width:${(x.b.paid / x.b.total * 100).toFixed(0)}%;border-radius:999px;background:var(--brand)"></i></div><span style="font-size:12px;opacity:.7">${x.b.paid} dari ${x.b.total} kali udah dibayar</span></div>`).join('');
   return `<div class="p6-bebas">${orn.spark('right:16px;top:14px', 22, 'var(--brand)', .9)}${orn.spark('right:44px;top:40px', 11, '#f47230', .9)}`
-    + `<div><p style="font-size:13px;font-weight:600;opacity:.7">Kapan bebas cicilan</p><p style="font-weight:800;font-size:30px;line-height:36px;letter-spacing:-.03em">${myLong(last.end)}</p><p style="font-size:13.5px;line-height:18px;opacity:.78">${cap1(blnLagi(monthsTo(last.end)))}. Abis itu ${rb(per)} sebulan balik ke jatahmu.</p></div>`
+    + `<div><p style="font-size:13px;font-weight:600;opacity:.7">Kapan bebas cicilan</p><p style="font-weight:800;font-size:30px;line-height:36px;letter-spacing:-.03em">${myLong(last.end)}</p><p style="font-size:13.5px;line-height:18px;opacity:.78;white-space:nowrap">${cap1(blnLagi(monthsTo(last.end)))} · jatah +${rb(per)}/bln</p></div>`
     + `<div style="display:grid;gap:12px">${rows}</div><a href="#lunas-${last.b.id}" class="row more" style="gap:6px;font-weight:600;font-size:14px;color:var(--brand-text);justify-self:start">${ic('calculator', 15, 2.2)}Simulasi pelunasan${isPro() ? '' : ' ' + proBadge()}</a></div>`;
 }
 
@@ -51,15 +51,15 @@ function berandaLayout(C) {
   const nyR = ny ? `<div class="g12"><div class="c12">${ny}</div></div>` : '';
   const R = {
     cicilan: () => [row([C.hero, C.kwb('c7')]), nyR, row([C.chart('c7'), C.week('c5')]), row([C.hari('c4'), C.dom('c4'), C.flow('c4')]),
-      row([C.cats('c4'), col('c4', C.budget('c4'), lg), col('c4', C.target('c4'), ms)], lg || ms ? 'start' : 'stretch')],
-    ortu: () => [row([C.hero, C.chart('c7')]), nyR, row([C.kw('c5 wrap'), col('c7', targetBigCard('c7'), ms)], ms ? 'start' : 'stretch'),
-      row([C.hari('c4'), C.dom('c4'), C.week('c4')]), row([C.cats('c4'), C.flow('c4'), col('c4', C.budget('c4'), lg)], lg ? 'start' : 'stretch')],
+      row([C.cats('c4'), col('c4', C.budget('c4'), lg), col('c4', C.target('c4'), ms)])],
+    ortu: () => [row([C.hero, C.chart('c7')]), nyR, row([C.kw('c5 wrap'), col('c7', targetBigCard('c7'), ms)]),
+      row([C.hari('c4'), C.dom('c4'), C.week('c4')]), row([C.cats('c4'), C.flow('c4'), col('c4', C.budget('c4'), lg)])],
     var: () => [row([C.hero, masukCard('c7')]), nyR, row([C.chart('c7'), C.kw('c5')]), row([C.hari('c4'), C.dom('c4'), C.week('c4')]),
-      row([C.cats('c4'), col('c4', C.budget('c4'), lg), col('c4', C.target('c4'), ms)], lg || ms ? 'start' : 'stretch')],
+      row([C.cats('c4'), col('c4', C.budget('c4'), lg), col('c4', C.target('c4'), ms)])],
     fam: () => [row([C.hero, famBudgetCard('c7')]), nyR, row([C.kw('c4'), C.hari('c4'), C.dom('c4')]), row([C.chart('c7'), C.week('c5')]),
-      row([C.cats('c4'), col('c4', C.flow('c4'), lg), col('c4', C.target('c4'), ms)], lg || ms ? 'start' : 'stretch')],
+      row([C.cats('c4'), col('c4', C.flow('c4'), lg), col('c4', C.target('c4'), ms)])],
     umum: () => [row([C.hero, C.chart('c7')]), nyR, row([C.kw('c4'), C.hari('c4'), C.dom('c4')]), row([C.week('c4'), C.cats('c4'), C.flow('c4')]),
-      row([col('c6', C.budget('c6'), lg), col('c6', C.target('c6'), ms)], lg || ms ? 'start' : 'stretch')],
+      row([col('c6', C.budget('c6'), lg), col('c6', C.target('c6'), ms)])],
   };
   return habisBanner() + anakOffer() + R[kind]().join('');
 }
@@ -91,22 +91,23 @@ function masukCard(cls) {
   const got = ins.reduce((a, x) => a + x.a, 0), low = S.user.low || 0;
   const hs = (S.hist || []).slice(-5).map((h) => ({ m: new Date(h.m), v: h.in })).concat([{ m: p.start, v: got, now: 1 }]);
   const svg = (W_, H_, fs) => {
-    const T_ = 18, Bm = 22, ph = H_ - T_ - Bm, n = hs.length, step = (W_ - 74) / n, bw = Math.min(34, step * .56), max = Math.max(low, ...hs.map((x) => x.v), 1) * 1.12, Y = (v) => T_ + ph - v / max * ph;
+    const T_ = 18, Bm = 22, ph = H_ - T_ - Bm, n = hs.length, step = (W_ - 8) / n, bw = Math.min(44, step * .5), max = Math.max(low, ...hs.map((x) => x.v), 1) * 1.12, Y = (v) => T_ + ph - v / max * ph;
     let s = '';
     hs.forEach((x, i) => { const cx = 4 + i * step + step / 2;
       s += `<path d="${bpath(cx - bw / 2, Y(x.v), bw, Y(0) - Y(x.v))}" fill="var(--${x.now ? 'chart-1' : 'chart-muted'})"><title>${myLong(x.m)}: ${rp(x.v)}</title></path>`
         + (x.now ? gt(cx, Y(x.v) - 6, rb(x.v), { a: 'middle', b: 1, fs }) : '')
         + gt(cx, H_ - 5, x.now ? 'Bulan ini' : BLN[x.m.getMonth()], { a: 'middle', fs, b: x.now }); });
-    s = `<line x1="4" x2="${W_ - 70}" y1="${f1(Y(0))}" y2="${f1(Y(0))}" ${G_BASE}/>` + s;
-    if (low) s += `<line x1="4" x2="${W_ - 70}" y1="${f1(Y(low))}" y2="${f1(Y(low))}" ${G_REF}/>` + gt(W_ - 64, Y(low) - 2, 'Bulan sepi', { fs }) + gt(W_ - 64, Y(low) + fs + 2, rb(low), { fs, b: 1 });
+    s = `<line x1="4" x2="${W_ - 4}" y1="${f1(Y(0))}" y2="${f1(Y(0))}" ${G_BASE}/>` + s;
+    if (low) s += gdots(4, W_ - 4, Y(low), step / 6);
     return `<svg width="${W_}" height="${H_}" viewBox="0 0 ${W_} ${H_}" role="img" aria-label="Uang masuk 6 bulan terakhir dibanding bulan sepi ${rp(low)}">${s}</svg>`;
   };
   const st = low ? (got >= low ? badge('Udah lewat patokan bulan sepi', 'ok', 'check') : badge(`${rb(low - got)} lagi ke patokan bulan sepi`, 'n')) : '';
   return card(ct('Uang masuk bulan ini vs bulan sepi', more('Budget', '#budget'))
     + `<div class="between" style="align-items:flex-end;flex-wrap:wrap;gap:8px"><div><p class="num" style="font-weight:700;font-size:30px;line-height:36px;letter-spacing:-.02em">${rp(got)}</p><p class="cap">udah masuk dari ${ins.length} bayaran${low ? `, bulan sepi biasanya ${rb(low)}` : ''}</p></div>${st}</div>`
     + `<div class="only-l fit">${svg(560, 170, 12)}</div><div class="only-s fit">${svg(340, 160, 11)}</div>`
+    + keys([['var(--chart-1)', 'Bulan ini'], ['var(--chart-muted)', 'Bulan-bulan lalu'], ...(low ? [['dot', `Bulan sepi ${rb(low)}`]] : [])], 'flex-wrap:nowrap;justify-content:space-between;white-space:nowrap')
     + (ins.length ? lst(ins.slice(0, 3).map((x) => txRow(x, true)).join('')) : '')
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>Jatahmu cuma dihitung dari uang yang udah masuk. Bayaran yang belum cair nggak ikut diitung.</span></p>`, cls);
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>Jatahmu cuma dihitung dari bayaran yang udah cair.</span></p>`, cls);
 }
 
 // keluarga: budget kebutuhan rumah + keluarga, kategori Anak ditaruh paling depan
@@ -328,7 +329,7 @@ function ntCard() {
   if (!isPro()) {
     return `<div class="g12"><div class="c7">${card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('chart-no-axes-combined', '#0F8BA0', 40)}<div style="flex:1"><div class="row" style="gap:8px"><h2 class="h3">Mode budget naik-turun</h2>${proBadge()}</div><p class="cap" style="margin-top:2px">Buat pemasukan yang nggak tentu tiap bulan.</p></div></div>`
       + lst(li(itile('banknote', '#2B8A3E', 32), 'Budget dari uang yang udah masuk', `Bukan dari tebakan. Bulan ini udah masuk ${rb(got)}.`) + li(itile('shield', '#0F8BA0', 32), 'Bulan sepi jadi patokan aman', low ? `Kebutuhan pokok diamanin dulu pakai patokan ${rb(low)}.` : 'Kebutuhan pokok diamanin duluan.') + li(itile('trending-up', '#257de0', 32), 'Ada bayaran masuk, budget ikut naik', 'Pokok dulu, terus keluarga, gaya hidup, baru cadangan.')), 'wrap')}</div>`
-      + `<div class="c5">${proCard('Budget naik-turun', 'Budget tiap kategori ngikutin uang yang beneran udah masuk, jadi bulan sepi nggak bikin kaget.', { icon: 'chart-no-axes-combined' })}</div></div>`;
+      + `<div class="c5 c-fill">${proCard('Budget naik-turun', 'Budget tiap kategori ngikutin uang yang beneran udah masuk, jadi bulan sepi nggak bikin kaget.', { icon: 'chart-no-axes-combined' })}</div></div>`;
   }
   const N = naikTurun(got), B0 = naikTurun(low), on = ntOn();
   const seg = (N_) => { const tot = Math.max(N_.inc, 1), parts = [['Kewajiban', N_.bills + N_.keep, '#257de0'], ['Pokok', N_.fill.pokok.give, GROUP.pokok[1]], ['Keluarga', N_.fill.keluarga.give, GROUP.keluarga[1]], ['Gaya hidup', N_.fill.gaya.give, GROUP.gaya[1]], ['Cadangan', N_.extra, '#ee7fac']];
@@ -433,13 +434,13 @@ function ctBillImpact(rows, J) {
   rows.filter((r) => r.bill).forEach((r) => {
     const b = S.bills.find((x) => x.id === r.bill); if (!b) return;
     const lockedNow = new Date(b.next) < J.p.next, after = (b.total || 0) - (b.paid || 0) - 1;
-    const tenor = b.total ? ` Cicilan ke-${(b.paid || 0) + 1} dari ${b.total}${after > 0 ? `, abis ini sisa ${after}` : ', abis ini lunas'}.` : '';
-    const pre = `<b class="only-s" style="display:inline;color:var(--ink)">Bayar kewajiban: ${esc(b.name)}. </b>`; // di HP judul barisnya kepotong
-    out.push([ic('lock', 15, 2), pre + (lockedNow ? `${esc(b.name)} udah dikunci dari jatahmu, jadi jatah hari ini nggak berubah.${tenor}`
-      : J.free - r.a < 0 ? `${esc(b.name)} jatuh tempo ${dm(b.next)}, abis ${gjWord()}. Kalau dibayar sekarang, uang sampai ${gjWord()} kurang <b style="color:var(--ink)">${rb(r.a - J.free)}</b>. Bayarnya pas ${gjWord()} aja?${tenor}`
-        : `${esc(b.name)} jatuh tempo ${dm(b.next)}, abis ${gjWord()}. Jatah harian jadi sekitar <b style="color:var(--ink)">${rb(Math.floor((J.free - r.a) / Math.max(1, J.p.left) / 500) * 500)}</b>.${tenor}`)]);
-    if (r.a !== b.amt && !b.vary) out.push([ic('info', 15, 2), `Biasanya ${rp(b.amt)} sebulan.`]);
+    const tenor = b.total ? (after > 0 ? `Cicilan ${(b.paid || 0) + 1}/${b.total}, sisa ${after}` : `Cicilan terakhir, abis ini lunas`) : '';
+    if (lockedNow) out.push([ic('lock', 15, 2), 'Udah dikunci, jatah nggak berubah']);
+    else if (J.free - r.a < 0) out.push([ic('triangle-alert', 15, 2, ' style="color:var(--warning)"'), `Sampai ${gjWord()} kurang <b style="color:var(--ink)">${rb(r.a - J.free)}</b>`], [ic('calendar', 15, 2), `Jatuh tempo ${dm(b.next)}`]);
+    else out.push([ic('calendar', 15, 2), `Jatuh tempo ${dm(b.next)}`], [ic('wallet', 15, 2), `Jatah harian jadi <b style="color:var(--ink)">${rb(Math.floor((J.free - r.a) / Math.max(1, J.p.left) / 500) * 500)}</b>`]);
+    if (tenor) out.push([ic('calendar-check', 15, 2), tenor]);
+    if (r.a !== b.amt && !b.vary) out.push([ic('info', 15, 2), `Biasanya ${rb(b.amt)}/bln`]);
   });
-  rows.filter((r) => r.lockedBill).forEach((r) => out.push([ic('lock', 15, 2), `${esc(r.lockedBill)} baca-saja di paket gratis, jadi ini kecatat sebagai pengeluaran biasa.`]));
+  rows.filter((r) => r.lockedBill).forEach((r) => out.push([ic('lock', 15, 2), `${esc(r.lockedBill)} baca-saja, kecatat pengeluaran biasa`]));
   return out;
 }

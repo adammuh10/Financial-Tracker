@@ -112,7 +112,7 @@ PAGES.targetBaru = () => {
   const num = (n) => `<span style="width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none">${n}</span>`;
   const right = () => {
     const price = numIn(val('tb.p')), have = numIn(val('tb.h')), name = val('tb.n', '').trim() || TGT_ICONS[+val('tb.i', '1')][2];
-    if (!price) return `<div style="display:grid;gap:8px;justify-items:center;text-align:center;padding:30px 10px">${itile('calculator', '#6B7280', 48)}<b>Isi harganya dulu</b><p class="cap">Nanti kita kasih pilihan durasi, plus efeknya ke jatah harianmu.</p></div>`;
+    if (!price) return `<div class="tb-empty" style="display:grid;gap:8px;justify-items:center;text-align:center;padding:30px 10px">${itile('calculator', '#6B7280', 48)}<b>Isi harganya dulu</b><p class="cap">Nanti kita kasih pilihan durasi, plus efeknya ke jatah harianmu.</p></div>`;
     const { os, c: co, sel, o } = durPick(price, have);
     const [i2, c2] = TGT_ICONS[+val('tb.i', '1')];
     const cic = S.bills.filter((b) => b.total && !b.done).map((b) => ({ b, end: addM(new Date(b.next), b.total - b.paid - 1) })).sort((a, b) => a.end - b.end)[0];
@@ -130,7 +130,7 @@ PAGES.targetBaru = () => {
   return head('Target baru', 'Isi dua langkah ini, sisanya kita yang ngitung.', '', ['Target', '#target'])
     + `<div class="g12">` + card(`<div class="row" style="gap:10px">${num(1)}<h2 class="h3">Mau nabung buat apa?</h2></div>${sug}`
       + fld('Kasih nama', textIn('tb.n', 'misal: ' + nm, 'Nama target', { f: true, max: 24 })) + fld('Harganya kira-kira', moneyIn('tb.p', '0', false, 'Harga')) + fld('Udah ada tabungan buat ini?', moneyIn('tb.h', '0', false, 'Tabungan awal')), 'c5')
-    + card(`<div class="row" style="gap:10px">${num(2)}<h2 class="h3">Mau kesampaian kapan?</h2></div>` + live('tbr', right, 'div', ' style="display:grid;gap:12px"'), 'c7') + '</div>';
+    + card(`<div class="row" style="gap:10px">${num(2)}<h2 class="h3">Mau kesampaian kapan?</h2></div>` + live('tbr', right, 'div', ' style="display:grid;gap:12px"'), 'c7 tb-r') + '</div>';
 };
 ACT.tbIcon = (el) => { UI['tb.i'] = el.dataset.v; return 'render'; };
 ACT.tbSave = () => {
@@ -240,8 +240,8 @@ PAGES.laporan = () => {
   let streak = 0, bestS = 0; days.forEach((x) => { streak = x.v > J.daily ? 0 : streak + 1; bestS = Math.max(bestS, streak); });
   const dd = S.targets[0], hide = val('l.hide', true) !== false;
   const rcard = `<div id="rapor" style="border-radius:28px;padding:22px 20px;background:var(--cream);color:var(--ink);display:grid;gap:16px;box-shadow:var(--shadow-card)">`
-    + `<div class="between"><b style="font-size:13px;letter-spacing:.08em">RAPOR ${P.name.toUpperCase()}</b><span style="font-size:12px;font-weight:600;opacity:.7">gaboncosplis</span></div>`
-    + `<div><p style="font-size:16px;font-weight:600">${esc(S.user.name)} aman jajan</p><p style="font-weight:800;font-size:64px;line-height:64px;letter-spacing:-.04em">${aman}<span style="font-size:28px;opacity:.6">/${days.length} hari</span></p></div>`
+    + `<div class="between"><b style="font-size:13px;letter-spacing:.08em">RAPOR ${P.name.toUpperCase()}</b><span class="row" style="gap:7px;font-size:13px;font-weight:700">${G(24)}Gaboncosplis</span></div>`
+    + `<div class="row" style="gap:12px;justify-content:space-between;align-items:center"><div style="min-width:0"><p style="font-size:16px;font-weight:600">${esc(S.user.name)} aman jajan</p><p style="font-weight:800;font-size:64px;line-height:64px;letter-spacing:-.04em;white-space:nowrap">${aman}<span style="font-size:28px;opacity:.6">/${days.length} hari</span></p></div>${raporIllu(aman / Math.max(1, days.length))}</div>`
     + `<div class="rp-dots" style="display:grid;grid-template-columns:repeat(${Math.ceil(P.len / 2)},minmax(0,1fr));gap:6px">${dots}</div><div style="display:grid;gap:10px">`
     + (hemat && hemat[1] > 0 ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surface) 60%,transparent)">${tile(hemat[0], 36)}<p style="flex:1;font-size:14px;line-height:18px"><b>Paling hemat: ${esc(CAT[hemat[0]][0].toLowerCase())}</b><br>Turun ${Math.round(hemat[1] * 100)}% dari ${PP.name}${hide ? '' : `, sekarang ${rb(cs[hemat[0]])}`}</p></div>` : '')
     + `<div class="row" style="gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surface) 60%,transparent)">${itile('flame', '#E8590C', 36)}<p style="flex:1;font-size:14px;line-height:18px"><b>${bestS} hari aman berturut-turut</b><br>Rekor terpanjang periode ini</p></div>`
@@ -265,7 +265,7 @@ PAGES.laporan = () => {
     + `</div>`, '', 'grid-column:1/-1');
   const nm2 = [P.name.slice(0, 3), PP.name.slice(0, 3)];
   const gBase = totB || Math.max(cumP[cumP.length - 1] || 0, spendT, 1), gOpt = { pn: PP.name, cn: P.name, bn: totB ? 'budget' : `total ${PP.name}`, sub: totB ? 'budget kepake' : `dari total ${PP.name}` };
-  const gRows = [['background:linear-gradient(90deg,var(--dn-2),var(--dn-1))', P.name, rb(spendT)], ...(prevSame ? [['width:4px;height:14px;margin:0 3px;border-radius:2px;background:var(--ink)', `${PP.name}, hari yang sama`, rb(prevSame)]] : []), ['background:color-mix(in srgb,var(--ink) 12%,transparent)', totB ? 'Budget' : `Total ${PP.name}`, rb(gBase)]];
+  const gRows = [['background:linear-gradient(90deg,var(--dn-2),var(--dn-1))', P.name, rb(spendT)], ...(prevSame ? [['width:4px;height:14px;margin:0 3px;border-radius:2px 2px 4px 4px;background:var(--critical)', `${PP.name}, hari yang sama`, rb(prevSame)]] : []), ['background:color-mix(in srgb,var(--ink) 12%,transparent)', totB ? 'Budget' : `Total ${PP.name}`, rb(gBase)]];
   const cumC = card(ct('Pengeluaran numpuk', `<span class="cap">Dibanding ${PP.name}</span>`)
     + `<div class="only-l" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:center"><div class="fit">${budGauge(spendT, prevSame, gBase, 360, { ...gOpt, big: 48, fs: 14, n: 36 })}</div>${statKeys(gRows, 1, '16px 16px')}</div>`
     + `<div class="only-s" style="display:grid;gap:14px"><div class="fit">${budGauge(spendT, prevSame, gBase, 326, gOpt)}</div>${statKeys(gRows.map((r) => [r[0], r[1].split(',')[0], r[2]]), gRows.length)}</div>`
@@ -280,11 +280,29 @@ PAGES.laporan = () => {
   const wl = Object.entries(wsp).sort((a, b) => b[1] - a[1]);
   const wsC = card(ct('Kepake dari dompet mana') + (wl.length ? `<div style="display:grid;gap:14px">${wl.map(([id, v]) => hbar(wlogo(id, 32), esc(W(id)?.name || 'Dompet dihapus'), v, wl[0][1], 'var(--brand-bar,var(--brand-mark))', `${rb(v)} · ${Math.round(v / (spendT || 1) * 100)}%`)).join('')}</div>` : '<p class="cap">Belum ada.</p>'), '', 'flex:1');
   const big5 = txIn(P.start, P.next).filter(isSpend).sort((a, b) => b.a - a.a).slice(0, 5);
-  const bigC = card(ct('Pengeluaran paling gede', more('Semua transaksi', '#transaksi')) + (big5.length ? lst(big5.map((x) => txRow(x, true)).join('')) : '<p class="cap">Belum ada.</p>'), '', 'grid-column:1/-1');
+  const bigC = card(ct('Pengeluaran paling gede', `<a class="brand more" href="#transaksi" data-act="lihatOut" style="font-weight:600;font-size:14px">Lihat pengeluaran</a>`) + (big5.length ? lst(big5.map((x) => txRow(x, true)).join('')) : '<p class="cap">Belum ada.</p>'), '', 'grid-column:1/-1');
   const nav = `<div class="pnav" role="group" aria-label="Pilih periode"><button type="button" class="pnav-b" data-act="setr" data-k="l.per" data-v="1" aria-label="Periode sebelumnya"${back ? ' disabled' : ''}>${ic('chevron-left', 20, 2.2)}</button><div class="pnav-t"><b>${ic('calendar-days', 16, 2)}Periode ${P.name}</b><span class="cap">${dm(P.start)} - ${dm(addD(P.next, -1))}</span></div><button type="button" class="pnav-b" data-act="setr" data-k="l.per" data-v="0" aria-label="Periode berikutnya"${back ? '' : ' disabled'}>${ic('chevron-right', 20, 2.2)}</button></div>`;
   const lg = typeof langgananCard === 'function' ? langgananCard() || '' : ''; // tren 12 bulan, unduh PDF: pages6.js
   return head('Laporan', back ? 'Periode sebelumnya' : `Hari ke-${days.length} dari ${P.len} di periode ini`, nav + pdfBtn()) + `<div class="g12">${kpi}</div><div class="g12" style="align-items:stretch">${cal}${bub}</div><div class="g12" style="align-items:stretch">${cumC}${dowC}</div>${trenCard()}<div class="g12" style="align-items:stretch"><div class="c7" style="display:flex;flex-direction:column;gap:20px">${alur.replace('class="card c7"', 'class="card"')}${wsC}</div>${rapor}</div><div class="g12">${lg ? `<div class="c7">${bigC}</div><div class="c5">${lg}</div>` : bigC}</div>`;
 };
+// ilustrasi rapor: lembar laporan + grafik kecil, dicap medali kucing Gaboncosplis. Warnanya dari token illu-* jadi ikut palet
+function raporIllu(r) {
+  const nb = r >= .9 ? 'A+' : r >= .75 ? 'A' : r >= .6 ? 'B' : 'C';
+  return `<svg width="104" height="104" viewBox="0 0 120 120" aria-hidden="true" style="flex:none">`
+    + `<defs><radialGradient id="rpi-g"><stop offset="0" stop-opacity=".45" style="stop-color:var(--illu-2)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--illu-2)"/></radialGradient>`
+    + `<linearGradient id="rpi-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--illu-2)"/><stop offset="1" style="stop-color:var(--illu-1)"/></linearGradient></defs>`
+    + `<circle cx="60" cy="58" r="56" fill="url(#rpi-g)"/>`
+    + `<rect x="30" y="12" width="60" height="78" rx="11" transform="rotate(-9 60 51)" style="fill:var(--illu-4)"/>`
+    + `<g transform="rotate(5 58 55)"><rect x="24" y="14" width="64" height="84" rx="12" style="fill:var(--surface)" stroke="rgba(17,17,19,.08)"/>`
+    + `<rect x="33" y="25" width="26" height="6" rx="3" style="fill:var(--illu-1)"/><rect x="33" y="36" width="40" height="4" rx="2" style="fill:var(--illu-3)" opacity=".8"/>`
+    + `<rect x="35" y="62" width="8" height="14" rx="3" style="fill:var(--illu-3)"/><rect x="47" y="54" width="8" height="22" rx="3" style="fill:var(--illu-2)"/><rect x="59" y="46" width="8" height="30" rx="3" style="fill:var(--illu-1)"/>`
+    + `<rect x="33" y="82" width="34" height="4" rx="2" style="fill:var(--illu-3)" opacity=".8"/></g>`
+    + `<path d="M76 92l-5 22 9-5 6 8 3-21z" style="fill:var(--illu-1)"/><path d="M98 92l5 22-9-5-6 8-3-21z" style="fill:var(--illu-3)"/>`
+    + `<circle cx="87" cy="84" r="21" style="fill:var(--surface)"/><circle cx="87" cy="84" r="18" fill="url(#rpi-m)"/><circle cx="87" cy="84" r="13.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="2 2.6"/>`
+    + `<text x="87" y="90" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" style="letter-spacing:-.02em">${nb}</text>`
+    + `<path d="M102 20l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z" style="fill:var(--illu-2)"/><path d="M16 74l1.4 3.8 3.8 1.4-3.8 1.4-1.4 3.8-1.4-3.8-3.8-1.4 3.8-1.4z" style="fill:var(--illu-1)" opacity=".7"/></svg>`;
+}
+ACT.lihatOut = () => { UI['t.k'] = 'out'; location.hash = '#transaksi'; };
 ACT.raporHide = (el) => { UI['l.hide'] = el.checked; return 'render'; };
 ACT.raporSave = () => toast('Di aplikasi aslinya, rapornya kesimpen jadi gambar. Di prototype ini belum', null, 'info');
 ACT.raporShare = async () => { const t = `Rapor ${period().name}: aman jajan ${document.querySelector('#rapor p[style*="64px"]')?.textContent || ''}. Dicatat pakai Gaboncosplis`; try { await navigator.clipboard.writeText(t); toast('Teks rapor kesalin, tinggal tempel di chat', null, 'clipboard-check'); } catch (e) { toast('Browser nggak ngizinin nyalin otomatis', null, 'circle-alert'); } };
@@ -334,7 +352,7 @@ PAGES.asetTambah = () => {
     + card(fld('Namanya', textIn('as.n', 'misal: Reksadana pasar uang', 'Nama aset', { f: true, max: 28 })) + (inv ? fld('Modal yang udah kamu masukin', moneyIn('as.m', '0', false, 'Modal')) : '') + fld(inv ? 'Nilainya hari ini' : 'Nilainya sekarang', moneyIn('as.v', '0', true, 'Nilai aset'))
       + (inv ? `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('chart-line', 16, 2)}<span>Nilainya naik turun, jadi isi aja angka terakhir di aplikasinya. Nanti tinggal update kapan pun, untung ruginya dihitung dari modal.</span></p>` : '') + fld('Keterangan (boleh kosong)', textIn('as.s', 'misal: Di Bibit', 'Keterangan', { max: 28 }))
       + `<p class="cap row" style="gap:8px">${ic('info', 16, 2)}Utang nggak perlu ditambah di sini. Cicilan sama paylater otomatis keitung dari Kewajiban.</p>`
-      + live('asv', lv, 'div', ' style="display:grid;gap:8px"') + (ed ? btn('Hapus aset ini', 'g', { act: 'asDel', style: 'color:var(--critical)' }) : ''), 'c5') + '</div>';
+      + live('asv', lv, 'div', ' style="display:grid;gap:8px"') + (ed ? btn('Hapus aset ini', 'g', { act: 'asDel', style: 'color:var(--critical)' }) : ''), 'c5 c-end') + '</div>';
 };
 ACT.asSave = () => {
   const ed = ASET_EDIT && S.assets.find((a) => a.id === ASET_EDIT), v = numIn(val('as.v')), n = val('as.n', '').trim();

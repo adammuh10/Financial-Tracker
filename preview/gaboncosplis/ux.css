@@ -192,7 +192,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 [data-pal="pink"]{--wall-l:url(wall-app-pink.webp);--wall-d:url(wall-dark-pink.webp)}
 [data-pal="oranye"]{--wall-l:url(wall-app-oranye.webp);--wall-d:url(wall-dark-oranye.webp)}
 [data-pal="citrus"]{--wall-l:url(wall-app-citrus.webp);--wall-d:url(wall-dark-citrus.webp)}
-.dk,.onb,.au{background:var(--wall-l) center top/max(100%,1800px) auto no-repeat,var(--lq-base)!important}
+.dk,.onb,.au{background:var(--wall-l) center top/max(100%,1800px) auto repeat-y,var(--lq-base)!important}
 [data-theme="dark"] .dk,[data-theme="dark"] .onb,[data-theme="dark"] .au,[data-theme="dark"].dk{background-image:var(--wall-d)!important}
 @media (max-width:900px){.dk,.onb,.au{background-size:auto 760px!important}}
 /* header & kolom catat HP balik jadi kaca, sekarang ada latar yang dibiasin */
@@ -459,3 +459,62 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 [data-pal="oranye"]:not([data-theme="dark"]) .hero.jt{--jt-l:#C8102E}
 [data-theme="dark"][data-pal="pink"] .hero.jt,[data-theme="dark"][data-pal="oranye"] .hero.jt,[data-theme="dark"][data-pal="citrus"] .hero.jt{--jt-mp:#FFC062;--jt-l:#FF6B6B}
 .jt-st.mp i{background:var(--jt-mp)}
+
+/* Wallpaper app sekarang ubin cermin (asli + dibalik), jadi diulang ke bawah tanpa kepotong */
+/* Ke mana gajimu pergi: kolom persen lebarnya sama, jadi nominal rata kanan sejajar */
+.gb-leg--2 .gb-leg__v small{min-width:32px;justify-content:flex-end}
+/* legenda garis titik-titik (jatah harian) */
+.gb-keys i.gb-keys__dot{width:16px;height:3px;border-radius:0;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 55%,transparent) 1.15px,transparent 1.5px) 0 50%/5.33px 3px repeat-x}
+/* landing: catatan di bawah kartu harga dikasih jarak */
+.ln .ln-price+.ln-note{margin-top:40px}
+@media (max-width:900px){.ln .ln-price+.ln-note{margin-top:28px}}
+/* contoh nulis: font biasa (bukan monospace), dibikin chip */
+.ex code{font:600 14.5px/20px Inter,system-ui,sans-serif;letter-spacing:-.005em;padding:4px 10px;border-radius:8px;background:var(--brand-tint);color:var(--brand-text)}
+.lp-type code{font:600 14.5px/20px Inter,system-ui,sans-serif}
+/* rasio cicilan: langkahnya ngisi penuh kiri-kanan */
+.p6-steps>div{flex:1 1 auto}
+@media (min-width:901px){.p6-steps{flex-wrap:nowrap}}
+/* baris bawah Beranda: kolom tumpuk ditarik setinggi baris, kartu terakhirnya ngisi sisanya */
+.g12>.p6-col{align-self:stretch}
+.p6-col>:last-child{flex:1 1 auto}
+.p6-col>.card:last-child{align-content:space-between!important}
+/* pratinjau Catat: tiap keterangan satu baris, di laptop semuanya sebaris */
+.ct-imp>span{white-space:nowrap}
+@media (min-width:901px){.ct-imps{flex-wrap:nowrap!important}}
+/* Paling banyak kepake (laptop): tingginya ngikut kartu sebelah, barisnya diisi sebanyak yang muat (maks 8), sisanya disembunyiin utuh */
+@media (min-width:901px){
+  .p6-fillc{contain:size;min-height:380px}
+  .p6-fillc>.p6-fl{min-height:0;overflow:hidden;display:flex!important;flex-direction:column;flex-wrap:wrap;column-gap:60px;justify-content:space-between}
+  .p6-fl>*{width:100%}
+}
+/* Aturan: kartu yang sebaris di laptop tingginya sama. Pembungkus kolom nerusin tingginya ke kartu terakhir di dalamnya */
+@media (min-width:901px){
+  .g12{align-items:stretch}
+  .g12:has(>:not(.card):not(.c-fill):not(.p6-col)){align-items:start}
+  .g12>.c-fill{display:flex;flex-direction:column}
+  .g12>.c-fill>.card:last-child{flex:1 1 auto}
+  .g12 .pro-card{align-content:space-between}
+}
+/* Kartu sebaris disamain tingginya: sisa tingginya diisi, bukan dibiarin kosong di bawah */
+@media (min-width:901px){
+  .g12>.c-end{display:flex!important;flex-direction:column}
+  .g12>.c-end>:last-child{margin-top:auto}
+  .g12 .p5-lgc{align-content:space-between}
+  .g12>.wk-c{grid-template-rows:auto auto 1fr auto}
+  .g12>.wk-c>.fit{align-self:end}
+  .g12>.fl-c{grid-template-rows:auto 1fr auto}
+  .g12>.fl-c>:nth-child(2){align-content:center}
+  .g12>.tb-r{grid-template-rows:auto 1fr}
+  .g12>.tb-r>:last-child{align-content:start}
+  .g12>.tb-r:has(.tb-empty)>:last-child{align-content:center}
+  .g12>.nys-e{grid-template-rows:auto 1fr}
+  .g12>.p5-ms{display:flex!important;flex-direction:column}
+  .g12>.p5-ms>.p5-mrow{margin-top:auto}
+  .g12>.p5-ms>.p5-mk{align-self:flex-start}
+}
+.fl-st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fl-st>div{display:grid;gap:2px;padding:10px 12px;border-radius:10px;background:var(--fill)}
+.fl-st .cap{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl-st b{font-size:16px;line-height:21px}
+.fl-st b.warn{color:var(--warning-text,var(--warning))}
+.nys-none{display:grid;gap:6px;justify-items:center;align-content:center;text-align:center;padding:12px 6px}
