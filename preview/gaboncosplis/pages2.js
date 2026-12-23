@@ -195,15 +195,6 @@ ACT.bSave = () => {
 
 // ---------- Laporan ----------
 const SHORT = { makan: 'Makan', jajan: 'Jajan', belanja: 'Belanja', pribadi: 'Pribadi', kirim: 'Keluarga', transport: 'Transport', rawat: 'Rawat diri', hobi: 'Hobi', sehat: 'Sehat', pulsa: 'Pulsa', hadiah: 'Kondangan', anak: 'Anak', tagihan: 'Tagihan', langganan: 'Langganan' };
-// ringkasan di sebelah donut (HP): biar sisi kanan donut keisi info, bukan kosong
-function dnSide(cs, csp, tot, items, PP) {
-  const top = items[0], totP = Object.values(csp).reduce((a, v) => a + v, 0);
-  let up = null; Object.keys(cs).forEach((c) => { const d = cs[c] - (csp[c] || 0); if (d > 0 && (!up || d > up[1])) up = [c, d]; });
-  const dT = tot - totP, row = (l, v, sub) => `<div><span class="cap">${l}</span><b>${v}</b>${sub ? `<span class="cap">${sub}</span>` : ''}</div>`;
-  return `<div class="gb-dn-s only-s">${top ? row('Paling gede', esc(top[0]), `${rb(top[1])} · ${Math.round(top[1] / (tot || 1) * 100)}%`) : ''}`
-    + (up ? row('Naik paling banyak', esc(CAT[up[0]][0]), `${ic('arrow-up', 11, 2.6)}${rb(up[1])} dari ${PP.name}`) : '')
-    + row(`Dibanding ${PP.name}`, Math.abs(dT) < 1000 ? 'Sama aja' : `${dT > 0 ? 'Naik' : 'Turun'} ${rb(Math.abs(dT))}`, 'di hari yang sama') + '</div>';
-}
 PAGES.laporan = () => {
   const back = +val('l.per', 0), P = back ? period(addD(period().start, -1)) : period();
   const J = jatah(), T = today(), end = back ? P.next : addD(T, 1);
@@ -226,7 +217,7 @@ PAGES.laporan = () => {
   const tot = Object.values(cs).reduce((a, v) => a + v, 0);
   const dItems = top4(Object.entries(cs).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([c, v]) => [CAT[c][0], v, c]));
   const dDelta = (x) => { const c = x[3]; if (!c) return ''; if (csp[c] == null) return ' · baru'; const d = cs[c] - csp[c]; return Math.abs(d) < 1000 ? ' · sama' : ` · ${ic(d > 0 ? 'arrow-up' : 'arrow-down', 11, 2.6)}${rb(Math.abs(d))}`; };
-  const bub = card(ct('Ke mana uangmu', `<span class="cap">Dibanding ${PP.name}</span>`) + (tot ? `<div class="gb-dn">${donut(dItems, rb(tot), `keluar ${P.name.slice(0, 3)}`, 176, 24)}${dnSide(cs, csp, tot, dItems, PP)}${legRows(dItems, tot, dDelta)}</div>` : '<p class="cap" style="text-align:center;padding:40px 0">Belum ada pengeluaran di periode ini.</p>')
+  const bub = card(ct('Ke mana uangmu', `<span class="cap">Dibanding ${PP.name}</span>`) + (tot ? `<div class="gb-dn">${donut(dItems, rb(tot), `keluar ${P.name.slice(0, 3)}`, 176, 24)}${legRows(dItems, tot, dDelta)}</div>` : '<p class="cap" style="text-align:center;padding:40px 0">Belum ada pengeluaran di periode ini.</p>')
     + '<p class="cap">Di luar kewajiban kayak kos sama cicilan. Arahin kursor ke potongan buat liat nominalnya.</p>', 'c7');
   const all = txIn(P.start, P.next), inc = all.filter((x) => x.k === 'in' && !x.target).reduce((a, x) => a + x.a, 0) || S.user.income;
   const grp = (g) => all.filter((x) => isSpend(x) && CAT[x.cat][3] === g).reduce((a, x) => a + x.a, 0);
