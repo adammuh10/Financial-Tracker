@@ -591,4 +591,6 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 /* semua tombol punya jarak kiri-kanan, jadi tulisan nggak mepet pinggir */
 .btn{padding-left:20px;padding-right:20px;box-sizing:border-box}
 .btn.sm{padding-left:16px;padding-right:16px}
-.nf-acts .btn{width:auto;flex:1 1 150px;padding-left:22px;padding-right:22px}
+.nf-acts{width:100%}
+.dk .nf-acts .btn,.nf-acts .btn{width:auto;flex:1 1 auto;min-width:max-content;padding-left:22px!important;padding-right:22px!important;white-space:nowrap}
+.wh-r .btn.sm{padding-left:14px!important;padding-right:14px!important}

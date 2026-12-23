@@ -171,7 +171,10 @@
   .ln-stage{height:430px;margin-top:36px}
   .ln-phone{width:262px;height:540px;border-radius:48px;padding:9px}
   .ln-scr{border-radius:40px}
-  .ln-f1{width:226px;left:-4px;top:262px;transform:rotate(-3deg);padding:10px 12px;gap:8px}
+  .ln-f1{width:262px;left:-6px;top:262px;transform:rotate(-3deg);padding:10px 12px;gap:8px}
+  .ln-f1 .lp-type code{font-size:14px;white-space:nowrap;overflow:visible;text-overflow:clip}
+  .ln-f1 .cap{white-space:nowrap}
+  .ln-f1 .num{font-size:14px;white-space:nowrap}
   .ln-f1 .lp-type{height:36px}
   .ln-f2{display:none}
   .ln-sec{padding:72px 0}
