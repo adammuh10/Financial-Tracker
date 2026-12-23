@@ -310,9 +310,9 @@ ACT.raporSave = async (el) => {
   el.setAttribute('aria-busy', 'true');
   try {
     await needScript('vendor/html-to-image.js');
-    const url = await htmlToImage.toPng(card, { pixelRatio: 2, cacheBust: false });
-    const a = document.createElement('a'); a.href = url; a.download = `rapor-gaboncosplis-${period().name.toLowerCase()}.png`; document.body.appendChild(a); a.click(); a.remove();
-    toast('Gambar rapor diunduh. Tinggal dibagiin', null, 'download');
+    const png = await htmlToImage.toBlob(card, { pixelRatio: 2, cacheBust: false });
+    const r = await unduhFile(`rapor-gaboncosplis-${period().name.toLowerCase()}.png`, png);
+    if (r === 'na') unduhNa(); else if (r === 'ok') toast('Gambar rapor diunduh. Tinggal dibagiin', null, 'download');
   } catch (e) { toast('Gambarnya gagal dibikin. Coba lagi ya', null, 'circle-alert'); }
   finally { el.removeAttribute('aria-busy'); }
 };

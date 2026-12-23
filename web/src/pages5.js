@@ -76,16 +76,14 @@ function p5json() {
   return JSON.stringify({ dibuat: new Date().toISOString(), akun: { nama: user.name, email: user.email, gajian: user.payday, paket: user.plan }, situasi: profile, dompet: wallets, transaksi: tx, kewajiban: bills, target: targets, aset: assets, budget }, null, 2);
 }
 // file unduhan beneran (Blob), nama file ada tanggalnya
-function unduh(name, text, type) {
-  const url = URL.createObjectURL(new Blob([type.includes('csv') ? '\ufeff' + text : text], { type }));
-  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
+const unduh = (name, text) => unduhFile(name, name.endsWith('.csv') ? '\ufeff' + text : text); // BOM biar Excel kebaca UTF-8
 const fileTgl = () => iso(today()).slice(0, 10);
-ACT.p5dl = (el) => {
+ACT.p5dl = async (el) => {
   p5init();
-  if (el.dataset.f === 'csv') { unduh(`gaboncosplis-transaksi-${fileTgl()}.csv`, p5csvOut(S.tx), 'text/csv;charset=utf-8'); toast(`${nf.format(S.tx.length)} transaksi diunduh sebagai CSV`, null, 'download'); }
-  else { unduh(`gaboncosplis-data-${fileTgl()}.json`, p5json(), 'application/json'); toast('Semua data diunduh sebagai JSON', null, 'download'); }
+  const csv = el.dataset.f === 'csv';
+  const r = await unduh(csv ? `gaboncosplis-transaksi-${fileTgl()}.csv` : `gaboncosplis-data-${fileTgl()}.json`, csv ? p5csvOut(S.tx) : p5json());
+  if (r === 'na') unduhNa();
+  else if (r === 'ok') toast(csv ? `${nf.format(S.tx.length)} transaksi diunduh sebagai CSV` : 'Semua data diunduh sebagai JSON', null, 'download');
 };
 
 // ---------- profil (jawaban onboarding) ----------
@@ -216,6 +214,7 @@ ACT.p5cat = (el) => {
 ACT.p5notif = (el) => { S.notif[el.dataset.k] = el.checked; save(); toast(el.checked ? 'Pengingat dinyalain' : 'Pengingat dimatiin', null, 'bell'); };
 ACT.p5jam = (el) => { S.notif.jam = el.value; save(); toast(`Diingetin jam ${el.value} kalau belum nyatet`, null, 'bell'); return 'render'; };
 ACT.p5push = async () => {
+  if (diClaude()) { toast('Notifikasi browser nyala kalau websitenya dibuka langsung, bukan dari halaman Claude', null, 'circle-alert'); return; }
   if (!('Notification' in window)) { toast('Browser ini belum bisa nampilin notifikasi', null, 'circle-alert'); return; }
   const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
   if (r !== 'granted') { toast('Izin notifikasinya ditolak. Bisa dinyalain lagi dari pengaturan browser', null, 'bell-off'); return; }
@@ -584,7 +583,7 @@ PAGES.data = () => {
       : `<div class="empty">${ic('history', 18, 2)}Belum pernah impor. Riwayatnya muncul di sini, dan tiap impor bisa dihapus lagi kalau salah.</div>`), 'c12');
   return head('Impor & ekspor', 'Bawa masuk riwayat lama, atau bawa keluar kapan aja') + `<div class="g12">${hero}${impC}${ex}${hist}</div>`;
 };
-ACT.p5ex = () => { const R = val('ex.r', 'ini'), p = period(), pl = period(addD(p.start, -1)); const list = R === 'ini' ? txIn(p.start, p.next) : R === 'lalu' ? txIn(pl.start, pl.next) : S.tx; unduh(`gaboncosplis-${R === 'semua' ? 'semua' : 'periode-' + R}-${fileTgl()}.csv`, p5csvOut(list), 'text/csv;charset=utf-8'); toast(`${list.length} transaksi diunduh. Tinggal buka di Excel atau Google Sheets`, null, 'download'); };
+ACT.p5ex = async () => { const R = val('ex.r', 'ini'), p = period(), pl = period(addD(p.start, -1)); const list = R === 'ini' ? txIn(p.start, p.next) : R === 'lalu' ? txIn(pl.start, pl.next) : S.tx; const r = await unduh(`gaboncosplis-${R === 'semua' ? 'semua' : 'periode-' + R}-${fileTgl()}.csv`, p5csvOut(list)); if (r === 'na') unduhNa(); else if (r === 'ok') toast(`${list.length} transaksi diunduh. Tinggal buka di Excel atau Google Sheets`, null, 'download'); };
 ACT.p5file = (el) => {
   const f = el.files && el.files[0]; if (!f) return;
   if (!/\.(csv|tsv|txt)$/i.test(f.name)) { toast('Simpen dulu jadi CSV ya (File, Download, CSV di Google Sheets)', null, 'circle-alert'); el.value = ''; return; }

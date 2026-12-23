@@ -41,6 +41,25 @@ function needScript(src) {
   return NEED[src] || (NEED[src] = new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { delete NEED[src]; no(new Error(src)); }; document.head.appendChild(e); }));
 }
 
+// ---------- unduh file ----------
+// Di hosting sendiri: <a download> biasa. Kalau dibuka di halaman Claude (frame-nya nolak unduhan langsung),
+// lewat kapabilitas downloads. Hasil: 'ok' | 'batal' | 'na' (tampilan ini nggak bisa ngunduh)
+const diClaude = () => typeof window.claude?.use === 'function';
+let DLNS = null;
+const dlNs = () => DLNS || (DLNS = Promise.resolve().then(() => window.claude.use('downloads')).catch(() => null));
+async function unduhFile(name, data) {
+  if (diClaude()) {
+    const ns = await dlNs(); if (!ns) return 'na';
+    try { await ns.save({ filename: name, data }); return 'ok'; }
+    catch (e) { return e && e.code === 'declined' ? 'batal' : 'na'; }
+  }
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  return 'ok';
+}
+const unduhNa = () => toast('Unduhan belum bisa di tampilan ini. Buka websitenya langsung buat ngunduh', null, 'circle-alert');
+
 // ---------- toast ----------
 function toast(msg, undo, icon = 'circle-check', link) { // link opsional: { label, href } jadi tombol aksi
   TOAST = { msg, undo, icon, link, id: uid() }; MO.toastN++;
@@ -523,6 +542,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { 
 
 function boot() {
   load();
+  if (diClaude()) setTimeout(dlNs, 0); // siapin unduhan duluan biar klik pertama nggak nunggu
   if (!location.hash) location.replace(!SESI ? '#landing' : S.onboarded ? '#beranda' : '#mulai-1');
   render();
 }

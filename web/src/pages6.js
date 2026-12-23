@@ -408,6 +408,7 @@ function pdfBtn() { return `<button type="button" class="btn s sm" data-act="lap
 ACT.lapPdf = () => {
   if (!isPro()) { document.getElementById('tren')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   // PDF lewat dialog cetak browser (pilih "Simpan sebagai PDF"); menu sama tombol disembunyiin sama CSS cetak
+  if (diClaude()) { toast('Cetak PDF jalan kalau websitenya dibuka langsung, bukan dari halaman Claude', null, 'circle-alert'); return; }
   const t = document.title; document.title = `Laporan Gaboncosplis ${period().name} ${today().getFullYear()}`;
   addEventListener('afterprint', () => { document.title = t; }, { once: true });
   window.print();
