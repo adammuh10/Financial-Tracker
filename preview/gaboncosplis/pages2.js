@@ -215,9 +215,12 @@ PAGES.laporan = () => {
   const cs = {}; txIn(P.start, P.next).filter(isSpend).forEach((x) => { cs[x.cat] = (cs[x.cat] || 0) + x.a; });
   const PP = period(addD(P.start, -1)), csp = {}; txIn(PP.start, addD(PP.start, days.length)).filter(isSpend).forEach((x) => { csp[x.cat] = (csp[x.cat] || 0) + x.a; });
   const tot = Object.values(cs).reduce((a, v) => a + v, 0);
-  const dItems = top4(Object.entries(cs).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([c, v]) => [CAT[c][0], v, c]));
-  const dDelta = (x) => { const c = x[3]; if (!c) return ''; if (csp[c] == null) return ' · baru'; const d = cs[c] - csp[c]; return Math.abs(d) < 1000 ? ' · sama' : ` · ${ic(d > 0 ? 'arrow-up' : 'arrow-down', 11, 2.6)}${rb(Math.abs(d))}`; };
-  const bub = card(ct('Ke mana uangmu', `<span class="cap">Dibanding ${PP.name}</span>`) + (tot ? `<div class="gb-dn">${donut(dItems, rb(tot), `keluar ${P.name.slice(0, 3)}`, 176, 24)}${legRows(dItems, tot, dDelta)}</div>` : '<p class="cap" style="text-align:center;padding:40px 0">Belum ada pengeluaran di periode ini.</p>')
+  // warna donut pakai set khusus per palet (--dn-1..4, Lainnya --dn-o), dicek aman buat buta warna di terang & gelap
+  const dItems = top4(Object.entries(cs).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([c, v]) => [CAT[c][0], v, c])).map((x, i) => [x[0], x[1], x[3] ? `var(--dn-${i + 1})` : 'var(--dn-o)', x[3]]);
+  const dDelta = (x) => { const c = x[3]; if (!c) return ''; if (csp[c] == null) return 'baru'; const d = cs[c] - csp[c]; return Math.abs(d) < 1000 ? 'sama' : `<span class="${d > 0 ? 'up' : 'dn'}" title="${d > 0 ? 'Naik' : 'Turun'} ${rp(Math.abs(d))} dari ${PP.name}">${ic(d > 0 ? 'arrow-up' : 'arrow-down', 11, 2.6)}${rb(Math.abs(d))}</span>`; };
+  const totP = Object.values(csp).reduce((a, v) => a + v, 0), dT = tot - totP;
+  const dChip = Math.abs(dT) < 1000 ? `<em class="gb-donut__d">Sama kayak ${PP.name.slice(0, 3)}</em>` : `<em class="gb-donut__d ${dT > 0 ? 'up' : 'dn'}">${ic(dT > 0 ? 'arrow-up' : 'arrow-down', 11, 2.6)}${rb(Math.abs(dT))} dari ${PP.name.slice(0, 3)}</em>`;
+  const bub = card(ct('Ke mana uangmu', `<span class="cap">Dibanding ${PP.name}</span>`) + (tot ? `<div class="gb-dn">${donut(dItems, rb(tot), `Keluar ${P.name}`, 188, 15, dChip)}${legBars(dItems, tot, dDelta)}</div>` : '<p class="cap" style="text-align:center;padding:40px 0">Belum ada pengeluaran di periode ini.</p>')
     + '<p class="cap">Di luar kewajiban kayak kos sama cicilan. Arahin kursor ke potongan buat liat nominalnya.</p>', 'c7');
   const all = txIn(P.start, P.next), inc = all.filter((x) => x.k === 'in' && !x.target).reduce((a, x) => a + x.a, 0) || S.user.income;
   const grp = (g) => all.filter((x) => isSpend(x) && CAT[x.cat][3] === g).reduce((a, x) => a + x.a, 0);

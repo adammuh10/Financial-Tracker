@@ -119,15 +119,22 @@ function hbar(lead, name, v, max, col, right) {
 }
 
 // ---------- donut: maksimal 5 potong, celah 2px, total di tengah ----------
-function donut(items, center, sub, size = 168, sw = 22) {
-  const r = (size - sw) / 2, c = 2 * Math.PI * r, tot = items.reduce((a, x) => a + x[1], 0) || 1, gap = items.length > 1 ? 2 : 0;
+function donut(items, center, sub, size = 168, sw = 22, extra = '') {
+  // donut modern: potongan ujung bulat dengan jeda, jalur tipis di belakang, cincin dalam tipis, tengahnya total + chip
+  const r = (size - sw) / 2, c = 2 * Math.PI * r, tot = items.reduce((a, x) => a + x[1], 0) || 1, gap = items.length > 1 ? sw + 4 : 0, m = size / 2;
   let acc = 0, arcs = '';
   items.forEach(([l, v, col]) => {
-    const len = v / tot * c;
-    arcs += `<circle cx="${size / 2}" cy="${size / 2}" r="${f1(r)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${f1(Math.max(.5, len - gap))} ${f1(c)}" stroke-dashoffset="${f1(-acc)}"><title>${esc(l)}: ${rp(v)}</title></circle>`;
+    const len = v / tot * c, d = Math.max(.01, len - gap);
+    arcs += `<circle cx="${m}" cy="${m}" r="${f1(r)}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${f1(d)} ${f1(c)}" stroke-dashoffset="${f1(-(acc + gap / 2))}"><title>${esc(l)}: ${rp(v)}</title></circle>`;
     acc += len;
   });
-  return `<div class="gb-donut" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(items.map(([l, v]) => `${l} ${rb(v)}`).join(', '))}" style="transform:rotate(-90deg)">${arcs}</svg><div class="gb-donut__c"><b class="num">${center}</b><span>${sub}</span></div></div>`;
+  const track = `<circle cx="${m}" cy="${m}" r="${f1(r)}" fill="none" stroke="var(--fill)" stroke-width="${f1(sw * .55)}"/><circle cx="${m}" cy="${m}" r="${f1(r - sw / 2 - size * .045)}" fill="none" stroke="var(--separator)" stroke-width="1" stroke-dasharray="1.5 4"/>`;
+  return `<div class="gb-donut" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(items.map(([l, v]) => `${l} ${rb(v)}`).join(', '))}" style="transform:rotate(-90deg)">${track}${arcs}</svg><div class="gb-donut__c"><span>${sub}</span><b class="num">${center}</b>${extra}</div></div>`;
+}
+// legend donut: titik warna, nama, nominal + persen, terus batang tipis porsinya
+function legBars(items, tot, extra) {
+  const mx = Math.max(...items.map((x) => x[1]), 1);
+  return `<div class="gb-lb">${items.map((x, i) => `<div class="gb-lb__r"><div class="gb-lb__t"><i style="background:${x[2]}"></i><span class="gb-lb__n">${esc(x[0])}</span><b class="num">${rb(x[1])}</b><small>${tot ? Math.round(x[1] / tot * 100) + '%' : ''}</small></div><div class="gb-lb__m"><div class="gb-lb__b"><span style="width:${f1(x[1] / mx * 100)}%;background:${x[2]}"></span></div>${extra ? `<span class="gb-lb__x">${extra(x, i) || ''}</span>` : ''}</div></div>`).join('')}</div>`;
 }
 // legend donut / batang bertumpuk: kotak warna, nama, nominal (+ persen)
 function legRows(items, tot, extra) {
