@@ -253,10 +253,16 @@ PAGES.laporan = () => {
   let acc = 0; const cum = days.map((x) => (acc += x.v)); acc = 0; const cumP = prevDays.map((x) => (acc += x.v));
   const spendT = cum[cum.length - 1] || 0, prevSame = cumP[Math.min(days.length, cumP.length) - 1] || 0, dlt = spendT - prevSame;
   const avg = Math.round(spendT / Math.max(1, days.length)), proj = back ? spendT : avg * P.len, totB = Object.values(S.budget).reduce((a, v) => a + v, 0);
-  const kpi = card(`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 16px">${stat('Uang masuk', rp(inc), 'Gaji, freelance, dan lainnya', 'in')}`
-    + `${stat('Jajan & kebutuhan', rp(spendT), prevSame ? `${dlt > 0 ? 'Naik' : 'Turun'} ${rb(Math.abs(dlt))} dari ${PP.name} di hari yang sama` : 'Di luar kewajiban', 'out')}`
-    + `${stat('Rata-rata sehari', rp(avg), `Jatah sekarang ${rp(J.daily)}`, avg > J.daily ? 'out' : '')}`
-    + `${stat(back ? 'Total periode' : 'Perkiraan sampai gajian', rb(proj), totB ? `Budget ${rb(totB)}, ${proj > totB ? 'bisa lewat ' + rb(proj - totB) : 'sisa sekitar ' + rb(totB - proj)}` : '')}</div>`, '', 'grid-column:1/-1');
+  // ringkasan: angka besar + satu chip pendek per kotak, biar nggak numpuk ke bawah
+  const nIn = all.filter((x) => x.k === 'in' && !x.target).length, pn3 = PP.name.slice(0, 3);
+  const kch = (t, tone = '', i = '', tip = '') => `<span class="kp-c${tone ? ' ' + tone : ''}"${tip ? ` title="${tip}"` : ''}>${i ? ic(i, 13, 2.4) : ''}${t}</span>`;
+  const kst = (lbl, v, cls, chip) => `<div class="stat"><p class="cap" style="font-weight:500;white-space:nowrap">${lbl}</p><p class="v ${cls}">${cls === 'in' ? '+' : cls === 'out' ? '-' : ''}${v}</p>${chip}</div>`;
+  const kpi = card(`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px 16px">`
+    + kst('Uang masuk', rp(inc), 'in', kch(nIn ? `${nIn} pemasukan` : 'Dari gaji'))
+    + kst('Jajan & kebutuhan', rp(spendT), 'out', prevSame ? kch(`${rb(Math.abs(dlt))} dari ${pn3}`, dlt > 0 ? 'up' : 'down', dlt > 0 ? 'arrow-up' : 'arrow-down', `${dlt > 0 ? 'Naik' : 'Turun'} dari ${PP.name} di hari yang sama`) : kch('Di luar kewajiban'))
+    + kst('Rata-rata sehari', rp(avg), avg > J.daily ? 'out' : '', kch(`Jatah ${rb(J.daily)}`, avg > J.daily ? 'up' : ''))
+    + kst(back ? 'Total periode' : 'Perkiraan sampai gajian', rb(proj), '', totB ? kch(proj > totB ? `Lewat ${rb(proj - totB)}` : `Sisa budget ${rb(totB - proj)}`, proj > totB ? 'up' : 'down', proj > totB ? 'triangle-alert' : '', `Budget ${rb(totB)}`) : '')
+    + `</div>`, '', 'grid-column:1/-1');
   const nm2 = [P.name.slice(0, 3), PP.name.slice(0, 3)];
   const gBase = totB || Math.max(cumP[cumP.length - 1] || 0, spendT, 1), gOpt = { pn: PP.name, cn: P.name, bn: totB ? 'budget' : `total ${PP.name}`, sub: totB ? 'budget kepake' : `dari total ${PP.name}` };
   const gRows = [['background:linear-gradient(90deg,var(--dn-2),var(--dn-1))', P.name, rb(spendT)], ...(prevSame ? [['width:4px;height:14px;margin:0 3px;border-radius:2px;background:var(--ink)', `${PP.name}, hari yang sama`, rb(prevSame)]] : []), ['background:color-mix(in srgb,var(--ink) 12%,transparent)', totB ? 'Budget' : `Total ${PP.name}`, rb(gBase)]];
