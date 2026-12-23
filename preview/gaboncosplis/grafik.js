@@ -224,7 +224,9 @@ function donut(items, center, sub, size = 168, sw = 22, extra = '') {
 // legend donut: titik warna, nama, nominal + persen, terus batang tipis porsinya
 function legBars(items, tot, extra) {
   const mx = Math.max(...items.map((x) => x[1]), 1);
-  return `<div class="gb-lb">${items.map((x, i) => `<div class="gb-lb__r"><div class="gb-lb__t"><i style="background:${x[2]}"></i><span class="gb-lb__n">${esc(x[0])}</span><b class="num">${rb(x[1])}</b><small>${tot ? Math.round(x[1] / tot * 100) + '%' : ''}</small></div><div class="gb-lb__m"><div class="gb-lb__b"><span style="width:${f1(x[1] / mx * 100)}%;background:${x[2]}"></span></div>${extra ? `<span class="gb-lb__x">${extra(x, i) || ''}</span>` : ''}</div></div>`).join('')}</div>`;
+  // cuma nama + nominal (+ panah naik/turun tanpa angka), persen udah keliatan dari panjang bar
+  return `<div class="gb-lb">${items.map((x, i) => { const e = extra ? extra(x, i) || '' : '', pc = tot ? Math.round(x[1] / tot * 100) : 0;
+    return `<div class="gb-lb__r" title="${esc(x[0])}: ${rp(x[1])}${tot ? `, ${pc}%` : ''}"><div class="gb-lb__t"><i style="background:${x[2]}"></i><span class="gb-lb__n">${esc(x[0])}</span><b class="num">${rb(x[1])}</b>${extra ? `<span class="gb-lb__x" style="width:14px">${e}</span>` : ''}</div><div class="gb-lb__m"${extra ? ' style="margin-right:24px"' : ''}><div class="gb-lb__b"><span style="width:${f1(x[1] / mx * 100)}%;background:${x[2]}"></span></div></div></div>`; }).join('')}</div>`;
 }
 // legend donut / batang bertumpuk: kotak warna, nama, nominal (+ persen)
 function legRows(items, tot, extra) {
