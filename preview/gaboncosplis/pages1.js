@@ -153,7 +153,7 @@ function txStats() {
 PAGES.transaksi = () => {
   const p = period(), pp = period(addD(p.start, -1));
   const wsel = (k, opts, cur, l) => `<label class="pill fpill">${esc((opts.find(([v]) => String(v) === String(cur)) || opts[0])[1])}${ic('chevron-down', 14, 2.2)}${selectBox(k, opts, cur, l, 'setr')}</label>`;
-  const filters = `<div class="row" style="gap:8px;flex-wrap:wrap"><label class="srch" style="flex:1 1 240px;max-width:380px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--separator)">${ic('search', 17, 2)}<input class="fi" data-in="t.q" value="${esc(val('t.q'))}" placeholder="Cari catatan atau nominal" aria-label="Cari transaksi" style="font-size:15px"></label>`
+  const filters = `<div class="row tx-f" style="gap:8px;flex-wrap:wrap"><label class="srch" style="flex:1 1 240px;max-width:380px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--separator)">${ic('search', 17, 2)}<input class="fi" data-in="t.q" value="${esc(val('t.q'))}" placeholder="Cari catatan atau nominal" aria-label="Cari transaksi" style="font-size:15px"></label>`
     + wsel('t.per', [['0', `Periode ${p.name}`], ['1', `Periode ${pp.name}`]], val('t.per', '0'), 'Periode')
     + wsel('t.cat', [['', 'Semua kategori'], ...[...OUT_CATS, ...IN_CATS, 'move'].map((c) => [c, CAT[c][0]])], val('t.cat'), 'Kategori')
     + wsel('t.w', [['', 'Semua dompet'], ...S.wallets.map((w) => [w.id, w.name])], val('t.w'), 'Dompet')

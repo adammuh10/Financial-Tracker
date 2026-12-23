@@ -195,6 +195,15 @@ ACT.bSave = () => {
 
 // ---------- Laporan ----------
 const SHORT = { makan: 'Makan', jajan: 'Jajan', belanja: 'Belanja', pribadi: 'Pribadi', kirim: 'Keluarga', transport: 'Transport', rawat: 'Rawat diri', hobi: 'Hobi', sehat: 'Sehat', pulsa: 'Pulsa', hadiah: 'Kondangan', anak: 'Anak', tagihan: 'Tagihan', langganan: 'Langganan' };
+// ringkasan di sebelah donut (HP): biar sisi kanan donut keisi info, bukan kosong
+function dnSide(cs, csp, tot, items, PP) {
+  const top = items[0], totP = Object.values(csp).reduce((a, v) => a + v, 0);
+  let up = null; Object.keys(cs).forEach((c) => { const d = cs[c] - (csp[c] || 0); if (d > 0 && (!up || d > up[1])) up = [c, d]; });
+  const dT = tot - totP, row = (l, v, sub) => `<div><span class="cap">${l}</span><b>${v}</b>${sub ? `<span class="cap">${sub}</span>` : ''}</div>`;
+  return `<div class="gb-dn-s only-s">${top ? row('Paling gede', esc(top[0]), `${rb(top[1])} · ${Math.round(top[1] / (tot || 1) * 100)}%`) : ''}`
+    + (up ? row('Naik paling banyak', esc(CAT[up[0]][0]), `${ic('arrow-up', 11, 2.6)}${rb(up[1])} dari ${PP.name}`) : '')
+    + row(`Dibanding ${PP.name}`, Math.abs(dT) < 1000 ? 'Sama aja' : `${dT > 0 ? 'Naik' : 'Turun'} ${rb(Math.abs(dT))}`, 'di hari yang sama') + '</div>';
+}
 PAGES.laporan = () => {
   const back = +val('l.per', 0), P = back ? period(addD(period().start, -1)) : period();
   const J = jatah(), T = today(), end = back ? P.next : addD(T, 1);
@@ -217,7 +226,7 @@ PAGES.laporan = () => {
   const tot = Object.values(cs).reduce((a, v) => a + v, 0);
   const dItems = top4(Object.entries(cs).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([c, v]) => [CAT[c][0], v, c]));
   const dDelta = (x) => { const c = x[3]; if (!c) return ''; if (csp[c] == null) return ' · baru'; const d = cs[c] - csp[c]; return Math.abs(d) < 1000 ? ' · sama' : ` · ${ic(d > 0 ? 'arrow-up' : 'arrow-down', 11, 2.6)}${rb(Math.abs(d))}`; };
-  const bub = card(ct('Ke mana uangmu', `<span class="cap">Dibanding ${PP.name}</span>`) + (tot ? `<div class="gb-dn">${donut(dItems, rb(tot), `keluar ${P.name.slice(0, 3)}`, 176, 24)}${legRows(dItems, tot, dDelta)}</div>` : '<p class="cap" style="text-align:center;padding:40px 0">Belum ada pengeluaran di periode ini.</p>')
+  const bub = card(ct('Ke mana uangmu', `<span class="cap">Dibanding ${PP.name}</span>`) + (tot ? `<div class="gb-dn">${donut(dItems, rb(tot), `keluar ${P.name.slice(0, 3)}`, 176, 24)}${dnSide(cs, csp, tot, dItems, PP)}${legRows(dItems, tot, dDelta)}</div>` : '<p class="cap" style="text-align:center;padding:40px 0">Belum ada pengeluaran di periode ini.</p>')
     + '<p class="cap">Di luar kewajiban kayak kos sama cicilan. Arahin kursor ke potongan buat liat nominalnya.</p>', 'c7');
   const all = txIn(P.start, P.next), inc = all.filter((x) => x.k === 'in' && !x.target).reduce((a, x) => a + x.a, 0) || S.user.income;
   const grp = (g) => all.filter((x) => isSpend(x) && CAT[x.cat][3] === g).reduce((a, x) => a + x.a, 0);
@@ -230,14 +239,14 @@ PAGES.laporan = () => {
   const alur = card(ct('Ke mana gajimu pergi', `<span class="cap">Masuk ${rb(inc)}</span>`) + segBar(flows, inc, 20)
     + `<div class="gb-leg gb-leg--2">${legRows(flows.filter((x) => x[1] > 0), inc).replace(/^<div class="gb-leg">|<\/div>$/g, '')}<div class="gb-leg__r"><i style="box-shadow:inset 0 0 0 1.5px var(--ink-3)"></i><span class="gb-leg__n">${back ? 'Sisa' : 'Sisa, belum kepake'}</span><span class="gb-leg__v num">${rb(sisa)}<small>${Math.round(sisa / (inc || 1) * 100)}%</small></span></div></div>`
     + (sisa && tg && !back ? `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2);flex-wrap:wrap">${itile(tg.icon, tg.color, 40)}<p style="flex:1;font-size:14px;line-height:19px">Sisa ${rb(sisa)}. Mau sebagian dipindah ke ${esc(tg.name)}?</p><a class="btn s sm" style="background:var(--surface)" href="#target-${tg.id}">Pindahin</a></div>` : ''), 'c7');
-  const dots = days.map((x) => `<i style="width:14px;height:14px;border-radius:50%;background:${x.v > J.daily ? 'var(--warning)' : 'var(--brand-mark)'}"></i>`).join('') + Array.from({ length: P.len - days.length }, () => '<i style="width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 25%,transparent)"></i>').join('');
+  const dots = days.map((x) => `<i style="width:100%;aspect-ratio:1;border-radius:50%;background:${x.v > J.daily ? 'var(--warning)' : 'var(--brand-mark)'}"></i>`).join('') + Array.from({ length: P.len - days.length }, () => '<i style="width:100%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 25%,transparent)"></i>').join('');
   const hemat = Object.entries(cs).filter(([c]) => csp[c]).map(([c, v]) => [c, (csp[c] - v) / csp[c]]).sort((a, b) => b[1] - a[1])[0];
   let streak = 0, bestS = 0; days.forEach((x) => { streak = x.v > J.daily ? 0 : streak + 1; bestS = Math.max(bestS, streak); });
   const dd = S.targets[0], hide = val('l.hide', true) !== false;
   const rcard = `<div id="rapor" style="border-radius:28px;padding:22px 20px;background:var(--cream);color:var(--ink);display:grid;gap:16px;box-shadow:var(--shadow-card)">`
     + `<div class="between"><b style="font-size:13px;letter-spacing:.08em">RAPOR ${P.name.toUpperCase()}</b><span style="font-size:12px;font-weight:600;opacity:.7">gaboncosplis</span></div>`
     + `<div><p style="font-size:16px;font-weight:600">${esc(S.user.name)} aman jajan</p><p style="font-weight:800;font-size:64px;line-height:64px;letter-spacing:-.04em">${aman}<span style="font-size:28px;opacity:.6">/${days.length} hari</span></p></div>`
-    + `<div style="display:grid;grid-template-columns:repeat(10,14px);gap:7px">${dots}</div><div style="display:grid;gap:10px">`
+    + `<div class="rp-dots" style="display:grid;grid-template-columns:repeat(${Math.ceil(P.len / 2)},minmax(0,1fr));gap:6px">${dots}</div><div style="display:grid;gap:10px">`
     + (hemat && hemat[1] > 0 ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surface) 60%,transparent)">${tile(hemat[0], 36)}<p style="flex:1;font-size:14px;line-height:18px"><b>Paling hemat: ${esc(CAT[hemat[0]][0].toLowerCase())}</b><br>Turun ${Math.round(hemat[1] * 100)}% dari ${PP.name}${hide ? '' : `, sekarang ${rb(cs[hemat[0]])}`}</p></div>` : '')
     + `<div class="row" style="gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surface) 60%,transparent)">${itile('flame', '#E8590C', 36)}<p style="flex:1;font-size:14px;line-height:18px"><b>${bestS} hari aman berturut-turut</b><br>Rekor terpanjang periode ini</p></div>`
     + (dd ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surface) 60%,transparent)">${itile(dd.icon, dd.color, 36)}<p style="flex:1;font-size:14px;line-height:18px"><b>${esc(dd.name)} ${Math.round(dd.saved / dd.price * 100)}%</b><br>${hide ? (targetPlan(dd).ahead >= 0 ? 'Lebih cepet dari rencana' : 'Masih dikejar') : `${rb(dd.saved)} dari ${rb(dd.price)}`}</p></div>` : '') + '</div></div>';
@@ -267,7 +276,7 @@ PAGES.laporan = () => {
   const wsC = card(ct('Kepake dari dompet mana') + (wl.length ? `<div style="display:grid;gap:14px">${wl.map(([id, v]) => hbar(wlogo(id, 32), esc(W(id)?.name || 'Dompet dihapus'), v, wl[0][1], 'var(--brand-mark)', `${rb(v)} · ${Math.round(v / (spendT || 1) * 100)}%`)).join('')}</div>` : '<p class="cap">Belum ada.</p>'), '', 'flex:1');
   const big5 = txIn(P.start, P.next).filter(isSpend).sort((a, b) => b.a - a.a).slice(0, 5);
   const bigC = card(ct('Pengeluaran paling gede', more('Semua transaksi', '#transaksi')) + (big5.length ? lst(big5.map((x) => txRow(x, true)).join('')) : '<p class="cap">Belum ada.</p>'), '', 'grid-column:1/-1');
-  const nav = `<div class="row" style="gap:8px"><button type="button" class="x" data-act="setr" data-k="l.per" data-v="1" aria-label="Periode sebelumnya"${back ? ' disabled style="opacity:.4"' : ''}>${ic('chevron-left', 18, 2.2)}</button><div style="text-align:center;min-width:170px"><b style="font-size:15px">Periode ${P.name}</b><p class="cap">${dm(P.start)} - ${dm(addD(P.next, -1))}</p></div><button type="button" class="x" data-act="setr" data-k="l.per" data-v="0" aria-label="Periode berikutnya"${back ? '' : ' disabled style="opacity:.4"'}>${ic('chevron-right', 18, 2.2)}</button></div>`;
+  const nav = `<div class="pnav" role="group" aria-label="Pilih periode"><button type="button" class="pnav-b" data-act="setr" data-k="l.per" data-v="1" aria-label="Periode sebelumnya"${back ? ' disabled' : ''}>${ic('chevron-left', 20, 2.2)}</button><div class="pnav-t"><b>${ic('calendar-days', 16, 2)}Periode ${P.name}</b><span class="cap">${dm(P.start)} - ${dm(addD(P.next, -1))}</span></div><button type="button" class="pnav-b" data-act="setr" data-k="l.per" data-v="0" aria-label="Periode berikutnya"${back ? '' : ' disabled'}>${ic('chevron-right', 20, 2.2)}</button></div>`;
   const lg = typeof langgananCard === 'function' ? langgananCard() || '' : ''; // tren 12 bulan, unduh PDF: pages6.js
   return head('Laporan', back ? 'Periode sebelumnya' : `Hari ke-${days.length} dari ${P.len} di periode ini`, nav + pdfBtn()) + `<div class="g12">${kpi}</div><div class="g12">${cal}${bub}</div><div class="g12" style="align-items:stretch">${cumC}${dowC}</div>${trenCard()}<div class="g12" style="align-items:stretch"><div class="c7" style="display:flex;flex-direction:column;gap:20px">${alur.replace('class="card c7"', 'class="card"')}${wsC}</div>${rapor}</div><div class="g12">${lg ? `<div class="c7">${bigC}</div><div class="c5">${lg}</div>` : bigC}</div>`;
 };

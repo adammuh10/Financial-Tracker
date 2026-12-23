@@ -181,7 +181,54 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
   .m-cmd{display:flex;max-width:none;height:46px;font-size:15px}
 }
 @media (max-width:900px){
-  .m-cmd{background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--separator)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .m-cmd::after{display:none!important}
 }
 @media (max-width:900px){.pro-page{margin:-12px -12px 0}}
+
+/* ===== Latar wallpaper per palet =====
+   Wallpaper fluid yang dulu (gelombang warna palet di atas + garis cahaya putih), dibikin buat tiap palet, terang & gelap.
+   Kaca di header sama kolom catat ngebiasin wallpaper ini. Kartu isi tetap solid. */
+:root,[data-pal="biru"]{--wall-l:url(wall-app-biru.webp);--wall-d:url(wall-dark-biru.webp)}
+[data-pal="burgundy"]{--wall-l:url(wall-app-burgundy.webp);--wall-d:url(wall-dark-burgundy.webp)}
+[data-pal="pink"]{--wall-l:url(wall-app-pink.webp);--wall-d:url(wall-dark-pink.webp)}
+[data-pal="oranye"]{--wall-l:url(wall-app-oranye.webp);--wall-d:url(wall-dark-oranye.webp)}
+[data-pal="citrus"]{--wall-l:url(wall-app-citrus.webp);--wall-d:url(wall-dark-citrus.webp)}
+.dk,.onb,.au{background:var(--wall-l) center top/max(100%,1800px) auto no-repeat,var(--lq-base)!important}
+[data-theme="dark"] .dk,[data-theme="dark"] .onb,[data-theme="dark"] .au,[data-theme="dark"].dk{background-image:var(--wall-d)!important}
+@media (max-width:900px){.dk,.onb,.au{background-size:auto 760px!important}}
+/* header & kolom catat HP balik jadi kaca, sekarang ada latar yang dibiasin */
+@media (max-width:900px){
+  .wh.dk-mh{background:var(--lq-light)!important;-webkit-backdrop-filter:var(--lq-fx)!important;backdrop-filter:var(--lq-fx)!important;border-bottom:0!important;box-shadow:var(--lq-rim-l),0 8px 24px -18px rgba(16,16,24,.35)!important}
+  .wh.dk-mh::after{display:block!important;border-radius:0}
+}
+
+/* ===== HP: semua kontrol penuh kiri-kanan, nggak ada sisa kosong di kanan ===== */
+.pnav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:stretch;min-height:56px;min-width:320px;background:var(--surface);border:1px solid var(--separator);border-radius:var(--radius-control);overflow:hidden}
+.pnav-b{display:grid;place-items:center;border:0;background:none;color:var(--brand-text);cursor:pointer;padding:0}
+.pnav-b:first-child{border-right:1px solid var(--separator)}
+.pnav-b:last-child{border-left:1px solid var(--separator)}
+.pnav-b:hover:not(:disabled){background:var(--brand-tint)}
+.pnav-b:disabled{color:var(--ink-3);opacity:.4;cursor:default}
+.pnav-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-align:center;padding:6px 8px;min-width:0}
+.pnav-t b{display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;color:var(--ink)}
+.pnav-t b svg{color:var(--brand-text)}
+.pnav-t .cap{font-size:13px;line-height:17px}
+.gb-dn-s{display:grid;gap:8px;min-width:0;align-content:center}
+.gb-dn-s>div{display:grid;gap:1px;min-width:0;padding-bottom:8px;border-bottom:1px solid var(--separator)}
+.gb-dn-s>div:last-child{border-bottom:0;padding-bottom:0}
+.gb-dn-s b{font-size:15px;line-height:20px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb-dn-s .cap{font-size:12px;line-height:16px;display:flex;align-items:center;gap:2px;white-space:nowrap}
+@media (max-width:900px){
+  .dk-h .acts{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+  .dk-h .acts>.btn,.dk-h .acts>.pnav{flex:1 1 100%;width:100%;min-width:0}
+  .dk-h .acts>.btn{min-height:44px;justify-content:center}
+  .st3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .st3>.stat:last-child:nth-child(odd){grid-column:1/-1}
+  .gb-dn{display:grid!important;grid-template-columns:136px minmax(0,1fr);gap:16px;align-items:center}
+  .gb-dn>.gb-donut{width:136px!important;height:136px!important}
+  .gb-dn>.gb-donut svg{width:136px;height:136px}
+  .gb-dn>.gb-donut .gb-donut__c b{font-size:17px;line-height:21px}
+  .gb-dn>.gb-leg{grid-column:1/-1}
+  .tx-f{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tx-f>.srch{grid-column:1/-1;max-width:none!important}
+  .tx-f>.fpill{width:100%;justify-content:space-between;min-width:0}
+}
