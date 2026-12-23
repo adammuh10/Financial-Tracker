@@ -228,3 +228,58 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
   .tx-f>.srch{grid-column:1/-1;max-width:none!important}
   .tx-f>.fpill{width:100%;justify-content:space-between;min-width:0}
 }
+
+/* ===== Kartu utama Beranda (aman jajan) =====
+   Latar gradasi palet + gelombang fluid & garis cahaya kayak wallpaper, angka gede, meteran jatah hari ini,
+   perjalanan hari ke gajian (1 batang = 1 hari), chip kaca. Semua warna dari token palet, jadi ikut 5 palet terang & gelap. */
+[data-pal="biru"],:root{--jt-a:rgba(255,255,255,.95);--jt-l:#FFC062}
+[data-pal="burgundy"]{--jt-a:rgba(255,255,255,.95);--jt-l:#FFC062}
+[data-pal="pink"]{--jt-a:rgba(78,25,37,.88);--jt-l:#C45F00}
+[data-pal="oranye"]{--jt-a:rgba(42,18,3,.88);--jt-l:#FFF0B8}
+[data-pal="citrus"]{--jt-a:rgba(26,27,4,.88);--jt-l:#B35A00}
+.hero.jt{padding:22px!important;display:grid;gap:16px;align-content:start;align-self:stretch;color:var(--on-brand);
+  background:radial-gradient(120% 75% at 100% 0%,rgba(var(--glow-rgb),.55),transparent 62%),radial-gradient(90% 60% at 0% 100%,rgba(0,0,0,.14),transparent 70%),linear-gradient(160deg,var(--hero-2),var(--hero) 52%,var(--hero-lo))}
+.hero.jt::after{display:none}
+.hero.jt>*{position:relative;z-index:1}
+.hero.jt>.jt-wave{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.jt-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jt-lb{display:flex;align-items:center;gap:8px;font-size:14px;line-height:18px;font-weight:600;min-width:0}
+.jt-ci{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.jt-st{display:inline-flex;align-items:center;gap:6px;flex:none;height:26px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:700;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.jt-st i{width:7px;height:7px;border-radius:50%;background:var(--jt-a);box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.jt-st.lw i,.jt-st.mp i{background:var(--jt-l)}
+.jt-big{font-weight:800;letter-spacing:-.035em;line-height:1.05;white-space:nowrap;font-size:min(54px,calc((100cqi - 4px) / (var(--n,9) * .6)));text-shadow:0 2px 18px rgba(var(--hero-rgb),.35)}
+.jt-sb{margin-top:6px;font-size:14px;line-height:19px;color:var(--on-hero-2)}
+.jt-meter{display:flex;gap:3px;height:16px;padding:3px;border-radius:8px;background:rgba(0,0,0,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.jt-meter i{display:block;border-radius:5px;min-width:6px;height:100%}
+.jt-meter .jm-u{background:repeating-linear-gradient(135deg,rgba(var(--on-rgb),.28) 0 4px,rgba(var(--on-rgb),.14) 4px 8px)}
+.jt-meter .jm-s{background:linear-gradient(90deg,var(--jt-a),rgba(255,255,255,.98));box-shadow:0 0 12px rgba(255,255,255,.55)}
+[data-pal="pink"] .jt-meter .jm-s,[data-pal="oranye"] .jt-meter .jm-s,[data-pal="citrus"] .jt-meter .jm-s{background:var(--jt-a);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.jt-meter .jm-w{background:var(--jt-l)}
+.jt-ml{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;line-height:17px;color:var(--on-hero-2)}
+.jt-ml b{color:var(--on-brand);font-weight:700}
+.jt-trip{padding:12px 12px 10px;border-radius:14px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4)}
+.jt-th{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;line-height:17px}
+.jt-th span{display:flex;align-items:center;gap:6px;font-weight:600}
+.jt-th b{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.22)}
+.jt-days{display:grid;gap:2px;align-items:end;height:30px;margin:10px 0 8px}
+.jt-days i{display:block;width:auto;height:20px;border-radius:3px;margin:0;padding:0}
+.jt-days .jd-a{background:var(--jt-a)}
+.jt-days .jd-l{background:var(--jt-l)}
+.jt-days .jd-f{height:12px;background:rgba(var(--on-rgb),.2)}
+.jt-days .jd-t{height:30px;background:var(--jt-a);box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 14px rgba(255,255,255,.7)}
+.jt-days .jd-t.jd-l{background:var(--jt-l)}
+.jt-tf{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:16px;color:var(--on-hero-2)}
+.jt-tf span:nth-child(2){font-weight:600;color:var(--on-brand)}
+.jt-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jt-chip{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border-radius:12px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.jt-chip>span:last-child{display:grid;min-width:0}
+.jt-chip small{font-size:12px;line-height:15px;color:var(--on-hero-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jt-chip b{font-size:16px;line-height:20px;font-weight:700}
+.jt-how{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-size:14px;font-weight:600;color:var(--on-brand);text-decoration:none}
+.jt-how:hover{text-decoration:underline}
+.jt-hr{display:flex;align-items:center;gap:6px;flex:none}
+.jt-ib{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;color:var(--on-brand);background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.jt-ib:hover{background:rgba(255,255,255,.3)}
+@media (min-width:901px){.hero.jt{gap:13px;padding:20px!important}.jt-trip{padding:10px 12px 9px}.jt-days{margin:8px 0 6px}}
+@media (max-width:900px){.hero.jt{padding:18px!important;gap:14px!important}}

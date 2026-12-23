@@ -7,11 +7,11 @@ const gjWord = () => (isVar() ? 'ganti bulan' : 'gajian');
 const gjUntil = () => (isVar() ? 'sampai akhir bulan' : 'sebelum gajian');
 const gjLeft = (p) => (p.left === 1 ? `besok ${gjWord()}` : `${p.left} hari lagi ${gjWord()}`);
 const heroLabel = () => (isFam() ? 'Aman belanja hari ini' : 'Aman jajan hari ini');
-function heroSub(J) {
-  const base = `Kepake ${rp(J.spentToday)} dari jatah ${rp(J.daily)}.`;
-  if (isVar()) return `Dari uang yang udah masuk aja. ${base}`;
-  if (isFam()) return `Buat sekeluarga. ${base} Kewajiban udah dikunci.`;
-  return base + ({ paylater: ' Cicilan sama tagihan udah dikunci.', ortu: ' Kiriman ortu sama tagihan udah dikunci.' }[prof().pusing] || ' Kewajiban udah dikunci.');
+function heroSub(J, short) {
+  const base = short ? '' : `Kepake ${rp(J.spentToday)} dari jatah ${rp(J.daily)}.`;
+  if (isVar()) return `Dari uang yang udah masuk aja. ${base}`.trim();
+  if (isFam()) return `Buat sekeluarga. ${base}${short ? '' : ' '}Kewajiban udah dikunci.`;
+  return (base + ({ paylater: ' Cicilan sama tagihan udah dikunci.', ortu: ' Kiriman ortu sama tagihan udah dikunci.' }[prof().pusing] || ' Kewajiban udah dikunci.')).trim();
 }
 const pct1 = (v) => String(Math.round(v * 1000) / 10).replace('.', ',') + '%';
 

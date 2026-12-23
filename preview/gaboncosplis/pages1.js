@@ -30,6 +30,36 @@ function reminders() {
 }
 
 // ---------- Beranda ----------
+// kartu utama Beranda: angka aman jajan + meteran jatah hari ini + perjalanan hari ke gajian + 2 chip kaca
+function heroCard(J, over, bigAmt) {
+  const p = J.p, T = today(), lbl = over ? (p.left > 1 ? `Mulai besok, aman ${isFam() ? 'belanja' : 'jajan'} per hari` : `Sisa sampai ${gjWord()} besok`) : heroLabel();
+  const st = over ? ['Lewat jatah', 'lw'] : J.pct <= .3 ? ['Mepet', 'mp'] : ['Aman', 'ok'];
+  // meteran jatah hari ini: yang kepake di kiri (redup), sisanya terang
+  const used = J.daily ? Math.min(1, J.spentToday / J.daily) : 0;
+  const meter = over
+    ? `<div class="jt-meter" role="img" aria-label="Kepake ${rp(J.spentToday)}, lewat ${rp(-J.left)} dari jatah ${rp(J.daily)}"><i class="jm-w" style="flex:1"></i></div>`
+      + `<div class="jt-ml"><span>Kepake <b class="num">${rp(J.spentToday)}</b></span><span>jatah <b class="num">${rp(J.daily)}</b></span></div>`
+    : `<div class="jt-meter" role="img" aria-label="Kepake ${rp(J.spentToday)} dari jatah ${rp(J.daily)}, sisa ${Math.round(J.pct * 100)} persen">${used > 0 ? `<i class="jm-u" style="flex:${used}"></i>` : ''}<i class="jm-s" style="flex:${Math.max(0, 1 - used)}"></i></div>`
+      + `<div class="jt-ml"><span>Kepake <b class="num">${rp(J.spentToday)}</b></span><span><b class="num">${Math.round(J.pct * 100)}%</b> sisa dari <b class="num">${rp(J.daily)}</b></span></div>`;
+  // perjalanan ke gajian: satu batang per hari di periode ini
+  const days = []; for (let d = new Date(p.start); d < p.next; d = addD(d, 1)) { const t = +d === +T, past = d < T, v = past || t ? spentBy(d, addD(d, 1)) : 0; days.push({ d: new Date(d), t, past, lw: (past && v > J.daily) || (t && over) }); }
+  const nA = days.filter((x) => x.past && !x.lw).length, nL = days.filter((x) => x.past && x.lw).length;
+  const bars = days.map((x) => `<i class="${x.t ? 'jd-t' : x.past ? (x.lw ? 'jd-l' : 'jd-a') : 'jd-f'}${x.t && over ? ' jd-l' : ''}" title="${dm(x.d)}${x.t ? ' (hari ini)' : x.past ? (x.lw ? ': lewat jatah' : ': aman') : ''}"></i>`).join('');
+  const trip = `<div class="jt-trip"><div class="jt-th"><span>${ic(isVar() ? 'calendar-days' : 'banknote', 15, 2.2)}Menuju ${gjWord()}</span><b>${p.left === 1 ? 'besok' : p.left + ' hari lagi'}</b></div>`
+    + `<div class="jt-days" style="grid-template-columns:repeat(${days.length},minmax(0,1fr))" role="img" aria-label="Hari ke-${p.day} dari ${p.len}: ${nA} hari aman, ${nL} hari lewat jatah">${bars}</div>`
+    + `<div class="jt-tf"><span>${dm(p.start)}</span><span>${nA} aman${nL ? ` · ${nL} lewat` : ''}</span><span>${dm(p.next)}</span></div></div>`;
+  const chip = (i, l, v) => `<div class="jt-chip"><span class="jt-ci">${ic(i, 15, 2.2)}</span><span><small>${l}</small><b class="num">${v}</b></span></div>`;
+  // gelombang + garis cahaya ditaruh di bagian bawah, jadi lewat di belakang panel kaca (kebiasin) dan nggak nabrak angka
+  const lite = 'M-10 228 C 70 178 150 262 240 214 S 360 150 410 178';
+  const wave = `<svg class="jt-wave" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true"><path d="M0 196 C 90 160 170 246 262 200 S 372 140 400 152 L400 320 L0 320Z" fill="rgba(255,255,255,.10)"/><path d="M0 262 C 120 228 210 300 310 262 S 390 236 400 244 L400 320 L0 320Z" fill="rgba(0,0,0,.07)"/>`
+    + `<path d="${lite}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10" vector-effect="non-scaling-stroke"/><path d="${lite}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><path d="M220 -10 C 280 40 330 30 410 6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>`;
+  return `<section class="hero c5 jt">${wave}`
+    + `<div class="jt-h"><span class="jt-lb"><span class="jt-ci">${ic(isFam() ? 'shopping-basket' : 'wallet', 15, 2.2)}</span>${lbl}</span><span class="jt-hr"><span class="jt-st ${st[1]}"><i></i>${st[0]}</span><a href="#ngitung" class="jt-ib only-l" aria-label="Gimana ngitungnya?" title="Gimana ngitungnya?">${ic('info', 16, 2.2)}</a></span></div>`
+    + `<div><p class="jt-big num" style="--n:${bigAmt.length}">${bigAmt}</p><p class="jt-sb">${over ? `Hari ini lewat ${rb(-J.left)}. Nggak apa-apa, sisanya dibagi rata lagi sampai ${gjWord()}.` : heroSub(J, true)}</p></div>`
+    + `<div class="jt-m">${meter}</div>${trip}`
+    + `<div class="jt-chips">${chip('hand-coins', 'Bisa dipakai', rb(J.free))}${chip('lock', 'Dikunci', rb(J.locked))}</div>`
+    + `<a href="#ngitung" class="jt-how only-s">${ic('info', 15, 2.2)}Gimana ngitungnya?</a></section>`;
+}
 PAGES.beranda = () => {
   const J = jatah(), p = J.p, T = new Date(), over = J.left < 0;
   const heroAmt = rp(Math.abs(J.left)).length > 11 ? rb(Math.abs(J.left)) : rp(Math.abs(J.left));
@@ -38,11 +68,7 @@ PAGES.beranda = () => {
   // lewat jatah: nggak ada merah yang marah (prinsip IA no. 6), hero langsung kasih jatah per hari sampai gajian (alur 3)
   const nextD = over ? Math.floor(Math.max(0, J.free - J.spentToday) / Math.max(1, p.left - 1) / 500) * 500 : 0;
   const bigAmt = over ? (rp(nextD).length > 11 ? rb(nextD) : rp(nextD)) : heroAmt;
-  const hero = `<section class="hero c5" style="padding:24px;display:grid;gap:18px;align-content:space-between;align-self:stretch">`
-    + `<div class="hero-top" style="position:relative;z-index:1"><p class="lb" style="grid-area:lb">${over ? (p.left > 1 ? `Mulai besok, aman ${isFam() ? 'belanja' : 'jajan'} per hari` : 'Sisa sampai gajian besok') : heroLabel()}</p><p class="big hero-big" style="grid-area:big;position:relative;min-width:0;--n:${bigAmt.length}">${bigAmt}</p>`
-    + `<p class="sb" style="grid-area:sb">${over ? `${badge(`Hari ini lewat ${rb(-J.left)}`, 'lw')} Kepake ${rp(J.spentToday)} dari jatah ${rp(J.daily)}. Nggak apa-apa, sisanya dibagi rata lagi sampai ${gjWord()}.` : heroSub(J)}</p><div style="grid-area:ring;align-self:start">${ring(J.pct, Math.round(J.pct * 100) + '%', 'sisa')}</div></div>`
-    + `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.22);padding-top:14px">${st(cap1(gjWord()), p.left === 1 ? 'besok' : p.left + ' hari lagi')}${st('Bisa dipakai', rb(J.free))}${st('Dikunci', rb(J.locked))}</div>`
-    + `<a href="#ngitung" class="row more" style="gap:6px;font-weight:600;font-size:14px;color:var(--on-brand);position:relative;z-index:1;justify-self:start">${ic('info', 15, 2.2)}Gimana ngitungnya?</a></section>`;
+  const hero = heroCard(J, over, bigAmt);
   const ser = dailySeries(20), od = overDays(ser, J.daily);
   const leg = keys([['var(--chart-1)', 'Di bawah jatah'], ['var(--warning)', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]]);
   // tiap kartu dibikin lewat fungsi (c = lebar kolom), urutannya diatur berandaLayout() di pages6.js
