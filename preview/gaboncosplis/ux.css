@@ -366,3 +366,30 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 [data-theme="dark"]{--db-w2:#FFD27A}
 .gb-bub{pointer-events:none}
 .gb-bub text{fill:var(--surface)!important;font-weight:700}
+
+/* Kartu aman jajan: Pink terang lebih pekat + tepi biar nggak nyatu sama latar pink */
+[data-pal="pink"]:not([data-theme="dark"]) .hero.jt{
+  --jt-b0:#FFD0D9;--jt-b1:#F2AEBD;--jt-b2:#E58FA6;
+  --jt-m1:rgba(255,164,120,.92);--jt-m2:rgba(184,138,240,.9);--jt-m3:rgba(232,92,138,.55);--jt-m4:rgba(255,236,224,.75);
+  --jt-w1:rgba(255,255,255,.3);--jt-w2:rgba(170,110,220,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 1px rgba(158,61,84,.18),0 18px 40px -18px rgba(158,61,84,.5)}
+/* Tema gelap: Pink, Oranye, Citrus pakai versi pekat + tulisan putih biar nggak silau */
+[data-theme="dark"][data-pal="pink"] .hero.jt,[data-theme="dark"][data-pal="oranye"] .hero.jt,[data-theme="dark"][data-pal="citrus"] .hero.jt{
+  --on-brand:#fff;--on-hero-2:rgba(255,255,255,.78);--on-rgb:255,255,255;--jt-a:rgba(255,255,255,.95);--jt-l:#FFC062;
+  --jt-w1:rgba(255,255,255,.07);--jt-w2:rgba(0,0,0,.2);color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 1px rgba(255,255,255,.06),0 18px 40px -20px rgba(0,0,0,.6)}
+[data-theme="dark"][data-pal="pink"] .hero.jt{
+  --jt-b0:#9A3E5C;--jt-b1:#6E2843;--jt-b2:#3C1424;
+  --jt-m1:rgba(236,124,108,.55);--jt-m2:rgba(138,84,206,.62);--jt-m3:rgba(220,78,128,.5);--jt-m4:rgba(255,160,186,.22);
+  --jt-g:linear-gradient(90deg,#FFC9B8,#FFFFFF 55%,#E6C8FF);--jt-gd:linear-gradient(180deg,#FFFFFF,#FFC9D6);
+  --jt-c1:rgba(255,170,140,.3);--jt-c2:rgba(196,150,255,.32);--jt-c3:rgba(255,150,180,.3)}
+[data-theme="dark"][data-pal="oranye"] .hero.jt{
+  --jt-b0:#B84C10;--jt-b1:#8A330A;--jt-b2:#451806;
+  --jt-m1:rgba(232,162,36,.55);--jt-m2:rgba(214,64,92,.52);--jt-m3:rgba(176,46,100,.42);--jt-m4:rgba(255,190,96,.24);
+  --jt-g:linear-gradient(90deg,#FFE09A,#FFFFFF 55%,#FFC2CC);--jt-gd:linear-gradient(180deg,#FFFFFF,#FFDCA8);
+  --jt-c1:rgba(255,206,90,.3);--jt-c2:rgba(255,130,150,.3);--jt-c3:rgba(255,220,170,.26)}
+[data-theme="dark"][data-pal="citrus"] .hero.jt{
+  --jt-b0:#727814;--jt-b1:#4C510C;--jt-b2:#252A06;
+  --jt-m1:rgba(214,196,36,.5);--jt-m2:rgba(52,158,98,.58);--jt-m3:rgba(36,138,172,.48);--jt-m4:rgba(226,230,120,.22);
+  --jt-g:linear-gradient(90deg,#F6EE8A,#FFFFFF 55%,#B8F0D2);--jt-gd:linear-gradient(180deg,#FFFFFF,#E9F2A6);
+  --jt-c1:rgba(246,230,96,.3);--jt-c2:rgba(130,220,170,.3);--jt-c3:rgba(200,236,150,.26)}

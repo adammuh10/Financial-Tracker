@@ -45,27 +45,44 @@ function bubble(x, y, t, W_, fs = 11) {
   return `<g class="gb-bub"><rect x="${f1(bx)}" y="${f1(by)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(h / 2)}" fill="var(--ink)"/><path d="M${f1(x - 4)},${f1(by + h)}L${f1(x)},${f1(by + h + 5)}L${f1(x + 4)},${f1(by + h)}Z" fill="var(--ink)"/>`
     + `<text x="${f1(bx + w / 2)}" y="${f1(by + h / 2 + fs * .36)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="var(--surface)">${t}</text></g>`;
 }
+// matriks titik: tiap hari satu kolom titik (1 titik = satu satuan rupiah), titik yang lewat jatah jadi amber,
+// titik kosong jadi jalurnya, hari ini dikasih sorotan kapsul. Satuan dipilih otomatis biar pas tinggi grafik
 function daybars(series, J, W_ = 640, H = 200, fs = 11) {
-  const L = 2, R = 2, T = 30, B = 20, pw = W_ - L - R, ph = H - T - B, n = series.length, step = pw / n, bw = Math.min(20, step * .62), id = 'gdb' + W_;
-  const max = Math.max(J * 1.12, ...series.map((x) => x.v), 1000) * 1.02, Y = (v) => T + ph - v / max * ph;
+  const L = 2, R = 2, T = 30, B = 20, pw = W_ - L - R, ph = H - T - B, n = series.length, step = pw / n;
+  const d = Math.min(step * (W_ > 500 ? .5 : .6), 13), g = Math.max(3, d * .38), rowsMax = Math.floor((ph + g) / (d + g));
+  const mx = Math.max(J * 1.05, ...series.map((x) => x.v), 1000);
+  const units = [5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 200, 250, 300, 400, 500, 750, 1000].map((k) => k * 1000), unit = units.find((u) => Math.ceil(mx / u) <= rowsMax) || units[units.length - 1];
+  const rows = Math.min(rowsMax, Math.ceil(mx / unit)), jk = Math.floor(J / unit), y0 = T + ph - d / 2;
+  const cy = (k) => y0 - k * (d + g), cx = (i) => L + i * step + step / 2;
   const top = series.reduce((m, x, i) => (x.v > series[m].v ? i : m), 0), last = n - 1;
-  let s = capDefs(id);
+  let s = '';
+  // sorotan hari ini
+  s += `<rect x="${f1(cx(last) - d / 2 - 4)}" y="${f1(cy(rows - 1) - d / 2 - 4)}" width="${f1(d + 8)}" height="${f1(rows * (d + g) - g + 8)}" rx="${f1(d / 2 + 4)}" style="fill:var(--dn-1)" fill-opacity=".1"/>`;
+  const tops = [];
   series.forEach((x, i) => {
-    const xx = L + i * step + (step - bw) / 2, over = x.v > J, h = Y(0) - Y(x.v), tip = `<title>${i === last ? 'Hari ini' : dm(x.d)}: ${rp(x.v)}${over ? ', lewat jatah' : ''}</title>`;
-    s += cap(xx, T, bw, ph, 'var(--fill)', ' fill-opacity=".7"');
-    if (i === last) s += cap(xx - 3, Y(x.v) - 3, bw + 6, h + 6, `url(#${id}a)`, ' fill-opacity=".22"');
-    s += `<g>${tip}${cap(xx, Y(x.v), bw, h, `url(#${id}${over ? 'w' : 'a'})`)}${over ? cap(xx, Y(x.v), bw, h, `url(#${id}h)`) : ''}</g>`;
+    const over = x.v > J; let cnt = x.v > 0 ? Math.max(1, Math.round(x.v / unit)) : 0;
+    cnt = over ? Math.max(cnt, jk + 1) : Math.min(cnt, jk); cnt = Math.min(cnt, rows);
+    let c = '';
+    for (let k = 0; k < rows; k++) {
+      const t = Math.round(k / Math.max(1, rows - 1) * 100);
+      const col = k >= cnt ? 'color-mix(in srgb,var(--ink) 8%,transparent)' : k >= jk ? `color-mix(in srgb,var(--db-w2) ${t}%,var(--warning))` : `color-mix(in srgb,var(--dn-2) ${t}%,var(--dn-1))`;
+      c += `<circle cx="${f1(cx(i))}" cy="${f1(cy(k))}" r="${f1(d / 2)}" style="fill:${col}"/>`;
+    }
+    tops.push(cnt);
+    s += `<g><title>${i === last ? 'Hari ini' : dm(x.d)}: ${rp(x.v)}${over ? ', lewat jatah' : ''}</title>${c}</g>`;
   });
-  s += `<line x1="${L}" x2="${W_ - R}" y1="${f1(Y(J))}" y2="${f1(Y(J))}" stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
-  const cx = (i) => L + i * step + step / 2;
-  s += bubble(cx(top), Y(series[top].v), rb(series[top].v), W_, fs);
-  if (last !== top) s += `<circle cx="${f1(cx(last))}" cy="${f1(Y(series[last].v) - 8)}" r="3" fill="var(--dn-1)"/>`;
+  // garis jatah di antara baris
+  const jy = y0 + d / 2 + g / 2 - J / unit * (d + g);
+  s += `<line x1="${L}" x2="${W_ - R}" y1="${f1(jy)}" y2="${f1(jy)}" stroke="var(--ink)" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  s += bubble(cx(top), cy(Math.max(0, tops[top] - 1)) - d / 2, rb(series[top].v), W_, fs);
+  const leftMax = top < n / 2;
+  s += `<text x="${f1(leftMax ? W_ - R : L)}" y="12"${leftMax ? ' text-anchor="end"' : ''} style="font-size:${fs}px;fill:var(--ink-2)">1 titik = ${rb(unit)}</text>`;
   [[0, 'start'], [Math.floor(n / 2), 'middle'], [last, 'end']].forEach(([i, a]) => {
-    const x = a === 'start' ? L + (step - bw) / 2 : a === 'end' ? W_ - R - (step - bw) / 2 : cx(i);
+    const x = a === 'start' ? cx(0) - d / 2 : a === 'end' ? cx(last) + d / 2 : cx(i);
     s += gt(x, H - 5, i === last ? (last !== top ? `Hari ini ${rb(series[last].v)}` : 'Hari ini') : dm(series[i].d), { a, fs, b: i === last });
   });
   const over = series.filter((x) => x.v > J).length;
-  return gsvg(W_, H, `Pengeluaran harian ${n} hari terakhir dibanding jatah ${rp(J)}. ${n - over} hari aman, ${over} hari lewat. Paling gede ${rp(series[top].v)}.`, s);
+  return gsvg(W_, H, `Pengeluaran harian ${n} hari terakhir dibanding jatah ${rp(J)}, satu titik ${rp(unit)}. ${n - over} hari aman, ${over} hari lewat. Paling gede ${rp(series[top].v)}.`, s);
 }
 
 // ---------- 7 hari: minggu ini vs minggu lalu (pembanding = kapsul abu) ----------

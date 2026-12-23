@@ -70,9 +70,9 @@ PAGES.beranda = () => {
   const bigAmt = over ? (rp(nextD).length > 11 ? rb(nextD) : rp(nextD)) : heroAmt;
   const hero = heroCard(J, over, bigAmt);
   const ser = dailySeries(20), od = overDays(ser, J.daily);
-  const leg = keys([['linear-gradient(var(--dn-2),var(--dn-1))', 'Di bawah jatah'], ['repeating-linear-gradient(45deg,rgba(255,255,255,.4) 0 2px,transparent 2px 4px),linear-gradient(var(--db-w2),var(--warning))', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]]);
+  const leg = keys([['linear-gradient(var(--dn-2),var(--dn-1));border-radius:50%', 'Di bawah jatah'], ['linear-gradient(var(--db-w2),var(--warning));border-radius:50%', 'Lewat jatah'], ['ref', `Jatah harian ${rb(J.daily)}`]]);
   // tiap kartu dibikin lewat fungsi (c = lebar kolom), urutannya diatur berandaLayout() di pages6.js
-  const chart = (c) => card(ct('20 hari terakhir', more('Laporan lengkap', '#laporan')) + `<div class="only-l fit">${daybars(ser, J.daily, 600, 210, 11)}</div><div class="only-s fit">${daybars(ser, J.daily, 326, 170, 11)}</div>` + leg
+  const chart = (c) => card(ct('20 hari terakhir', more('Laporan lengkap', '#laporan')) + `<div class="only-l fit">${daybars(ser, J.daily, 600, 210, 11)}</div><div class="only-s fit">${daybars(ser, J.daily, 326, 214, 11)}</div>` + leg
     + `<p class="cap">${od.safe} hari aman, ${od.n} hari lewat.${od.top.length ? ` Lewatnya paling sering hari ${od.top.join(' sama ')}.` : ''}</p>`, c);
   const due = billsDue(p);
   const kwList = (n = 3) => (due.length ? lst(due.slice(0, n).map((b) => lia(`#kewajiban-${b.id}`, billLogo(b, 36), esc(b.name), diffD(b.next, today()) <= 1 ? `<span style="color:var(--warning);font-weight:600">${relDay(b.next)}</span>` : relDay(b.next), `<span class="v num">${rp(b.amt)}</span>`)).join(''))
