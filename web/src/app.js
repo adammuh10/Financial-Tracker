@@ -139,14 +139,16 @@ const mcmd = () => ROUTE.name === 'menu' ? '' : `<button type="button" class="dk
 const ROUTES = [
   [/^beranda$/, 'beranda'], [/^ngitung$/, 'ngitung'], [/^sampai$/, 'sampai'],
   [/^transaksi$/, 'transaksi'], [/^transaksi-rutin$/, 'rutin'], [/^rutin-baru$/, 'rutinBaru'], [/^rutin-(\w+)$/, 'rutinDetail'], [/^transaksi-(\w+)$/, 'txdetail'],
-  [/^patungan$/, 'patungan'], [/^patungan-baru$/, 'patunganBaru'], [/^patungan-(\w+)$/, 'patunganOrang'],
+  [/^patungan$/, 'patungan'], [/^patungan-baru$/, 'patunganBaru'],
+  [/^patungan-grup$/, 'grup'], [/^patungan-grup-baru$/, 'grupBaru'], [/^patungan-grup-(\w+)-catat$/, 'grupCatat'], [/^patungan-grup-(\w+)-lunas$/, 'grupLunas'], [/^patungan-grup-(\w+)-undang$/, 'grupUndang'], [/^patungan-grup-(\w+)$/, 'grupDetail'],
+  [/^patungan-(\w+)$/, 'patunganOrang'],
   [/^dompet$/, 'dompet'], [/^dompet-tambah$/, 'dompetTambah'], [/^dompet-baru$/, 'dompetBaru'], [/^dompet-kartu$/, 'kartuTambah'], [/^bayar-(\w+)$/, 'bayarKartu'], [/^dompet-(\w+)$/, 'dompetDetail'], [/^pindah$/, 'pindah'],
   [/^kewajiban$/, 'kewajiban'], [/^kewajiban-tambah$/, 'kewajibanTambah'], [/^lunas$/, 'rencanaLunas'], [/^lunas-(\w+)$/, 'lunas'], [/^kewajiban-(\w+)$/, 'kewajiban'],
   [/^target$/, 'target'], [/^target-baru$/, 'targetBaru'], [/^musim$/, 'musim'], [/^target-(\w+)$/, 'target'],
   [/^budget$/, 'budget'], [/^budget-tutup$/, 'tutup'], [/^acara-baru$/, 'acaraBaru'], [/^acara-(\w+)$/, 'acara'], [/^laporan$/, 'laporan'], [/^langganan$/, 'langganan'], [/^aset$/, 'aset'], [/^aset-tambah$/, 'asetTambah'],
   [/^cek$/, 'cek'], [/^cek-(barang|resign|kos|keluarga)$/, 'cekJenis'], [/^nyasar-(\w+)$/, 'nyasar'],
   [/^data$/, 'data'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^situasi$/, 'situasi'], [/^berdua$/, 'berdua'], [/^berdua-(\w+)$/, 'berduaSub'], [/^privasi-data$/, 'privasiData'], [/^hapus-akun$/, 'hapusAkun'],
-  [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^mulai-(\d)$/, 'mulai'],
+  [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^perlu-dicek$/, 'perluDicek'], [/^bagikan(?:\?.*)?$/, 'bagikan'], [/^mulai-(\d)$/, 'mulai'], [/^mulai-(pindahan)$/, 'mulai'], [/^tanya$/, 'tanya'],
   [/^landing$/, 'landing'], [/^masuk$/, 'masuk'], [/^privasi$/, 'privasi'], [/^syarat$/, 'syarat'],
 ];
 function parseHash() { return parseRoute(location.hash); }
@@ -377,7 +379,7 @@ function ctRow(r, i, many) {
   const wSel = r.by && !r.w ? `<span class="pill chip">${ic('hand-coins', 16, 2)}Dibayarin ${esc(r.by)}</span>` : chip(`${wlogo(r.w, 22, 7)}${r.k === 'move' ? 'Dari ' : ''}${esc(W(r.w)?.name || '?')}`, selectBox(`ct.w.${i}`, S.wallets.map((w) => [w.id, w.name]), r.w, r.k === 'move' ? 'Dari dompet' : 'Dompet', 'ctov'));
   const dSel = chip(`${ic('calendar', 15, 2)}${r.when ? relDay(r.when) : 'Hari ini'}`, selectBox(`ct.when.${i}`, [['0', 'Hari ini'], ['-1', 'Kemarin'], ['-2', '2 hari lalu'], ['-3', '3 hari lalu']], r.when ? diffD(r.when, today()) : 0, 'Tanggal', 'ctov'));
   return `<div style="display:grid;gap:10px;${many && i ? 'border-top:1px solid var(--separator);padding-top:12px' : ''}"><div class="row">${lead}<div style="flex:1;min-width:0"><b style="font-size:${many ? 16 : 17}px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n || CAT[r.cat]?.[0] || '')}</b><p class="cap">${when}</p></div>${amt}</div>`
-    + `<div style="display:flex;flex-wrap:wrap;gap:6px">${catSel}${wSel}${dSel}</div>${typeof ctRowX === 'function' ? ctRowX(r, i, many) : ''}</div>`;
+    + `<div style="display:flex;flex-wrap:wrap;gap:6px">${catSel}${wSel}${dSel}</div>${typeof ctRowX === 'function' ? ctRowX(r, i, many) : ''}${typeof ctRow10 === 'function' ? ctRow10(r, i) : ''}</div>`;
 }
 function ctPreview() {
   const rows = ctRows();
@@ -429,6 +431,7 @@ function cfSave() {
   rerender();
 }
 function ctFoot() {
+  const f10 = typeof ctFoot10 === 'function' ? ctFoot10() : null; if (f10) return f10; // panel struk/suara (pages10.js)
   const ok = CT.form ? (cfVals().a ? [{ a: cfVals().a }] : []) : ctRows().filter((r) => r.a);
   const tot = ok.reduce((a, r) => a + r.a, 0);
   const lbl = !ok.length ? 'Catat' : ok.length > 1 ? `Catat ${ok.length} sekaligus` : `Catat ${rp(tot)}`;
@@ -448,8 +451,12 @@ function catatPop() {
     + tabs;
   if (CT.form) return shell + cfForm() + `<div class="between" data-live="ctf" style="border-top:1px solid var(--separator);padding:12px 4px 2px;flex-wrap:wrap">${ctFoot()}</div></div>`;
   LIVE.ctp = ctPreview; LIVE.ctm = ctModes;
+  const px = typeof ctPane10 === 'function' ? ctPane10() : null; // scan struk, suara, notifikasi (pages10.js)
+  const foot = `<div class="between" data-live="ctf" style="border-top:1px solid var(--separator);padding:12px 4px 2px;flex-wrap:wrap">${ctFoot()}</div></div>`;
+  if (px && px.full) return shell + px.html + foot;
   return shell
-    + `<label class="dk-cmd ct-in" style="max-width:none;height:54px;box-shadow:inset 0 0 0 2px var(--brand-text);color:var(--ink);font-size:17px">${ic('pencil-line', 18, 2)}<input id="ct-in" class="fi" data-in="ct.text" value="${esc(CT.text)}" placeholder="Abis beli apa? Misal &quot;kopi 25rb gopay&quot;" autocomplete="off" enterkeyhint="done" aria-label="Tulis transaksi"></label>`
+    + `<label class="dk-cmd ct-in" style="max-width:none;height:54px;box-shadow:inset 0 0 0 2px var(--brand-text);color:var(--ink);font-size:17px">${ic('pencil-line', 18, 2)}<input id="ct-in" class="fi" data-in="ct.text" value="${esc(CT.text)}" placeholder="Abis beli apa? Misal &quot;kopi 25rb gopay&quot;" autocomplete="off" enterkeyhint="done" aria-label="Tulis transaksi">${typeof ctTools10 === 'function' ? ctTools10() : ''}</label>`
+    + (px ? px.html : '')
     + `<div class="row" style="gap:8px;padding:0 4px;flex-wrap:wrap"><span class="cap" style="font-weight:600">Jenis</span><div class="row" style="gap:6px;flex-wrap:wrap" data-live="ctm">${ctModes()}</div></div>`
     + `<div data-live="ctp" style="display:grid;gap:12px">${ctPreview()}</div>`
     + `<div class="between" data-live="ctf" style="border-top:1px solid var(--separator);padding:12px 4px 2px;flex-wrap:wrap">${ctFoot()}</div></div>`;
@@ -464,7 +471,7 @@ function paintCatat(sel) {
   if (window.morphdom && c.firstElementChild) { const add = morphTo(c, catatPop()); moAfter(c, { added: add }); } else c.innerHTML = catatPop();
   ctFocus(sel);
 }
-function openCatat(text = '') { CT.open = true; CT.text = text; CT.mode = null; CT.ov = {}; if (text) CT.form = false; Object.keys(UI).forEach((k) => { if (k.startsWith('cf.')) delete UI[k]; }); paintCatat(); document.body.classList.add('ct-on'); }
+function openCatat(text = '') { CT.open = true; CT.text = text; CT.mode = null; CT.ov = {}; CT.tool = null; CT.inb = null; if (text) CT.form = false; Object.keys(UI).forEach((k) => { if (k.startsWith('cf.')) delete UI[k]; }); paintCatat(); document.body.classList.add('ct-on'); }
 ACT.ctForm = () => {
   const toForm = !CT.form;
   if (toForm) { const r = ctRows()[0]; if (r) { UI['cf.k'] = r.k; if (r.a) UI['cf.a'] = String(r.a); if (r.cat && r.k !== 'move') UI['cf.cat'] = r.cat; if (r.w) UI['cf.w'] = r.w; if (r.to) UI['cf.to'] = r.to; if (r.n) UI['cf.n'] = r.n; if (r.when) UI['cf.d'] = ymd(r.when); } }
@@ -474,6 +481,7 @@ ACT.cfKind = (el) => { UI['cf.k'] = el.dataset.m; delete UI['cf.cat']; delete UI
 ACT.cfSet = (el) => { UI[el.dataset.k] = el.value; paintCatat(`[data-k="${el.dataset.k}"]`); };
 function closeCatat() {
   CT.open = false; document.body.classList.remove('ct-on');
+  if (typeof ctClose10 === 'function') ctClose10(); // berhentiin mic, buang foto struk (pages10.js)
   const c = document.getElementById('catat'); if (!c || !c.firstElementChild) return;
   if (moOff()) { c.innerHTML = ''; return; }
   c.dataset.out = '1'; [...c.children].forEach((e) => e.classList.add('m-gone'));

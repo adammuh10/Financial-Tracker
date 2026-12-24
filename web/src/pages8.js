@@ -86,7 +86,8 @@ function ptEmpty() {
 }
 PAGES.patungan = () => {
   const all = talByPerson();
-  const hd = head('Patungan', 'Yang kamu talangin dan yang nalangin kamu', btn('Patungan', 'p sm', { icon: 'plus', is: 16, href: '#patungan-baru' }));
+  const hd = head('Patungan', 'Yang kamu talangin dan yang nalangin kamu', btn('Patungan', 'p sm', { icon: 'plus', is: 16, href: '#patungan-baru' }))
+    + (typeof p11tabs === 'function' ? p11tabs('orang') : ''); // tab Per orang | Grup (pages11.js)
   if (!all.length) return hd + ptEmpty();
   const din = all.filter((p) => p.net > 0), dout = all.filter((p) => p.net < 0), done = all.filter((p) => p.net === 0);
   const totIn = p8sum(din, (p) => p.net), totOut = p8sum(dout, (p) => -p.net);
@@ -99,7 +100,7 @@ PAGES.patungan = () => {
   } else if (totOut > 0) { big = `${rb(totOut)}<span> kamu utang ke ${dout.length} temen</span>`; sub = 'Udah dikunci dari jatahmu sampai kamu bayar, jadi nggak bakal kepake jajan.'; }
   else { big = `Rp0<span> semua udah beres</span>`; sub = 'Nggak ada talangan yang kebuka. Mantap.'; }
   const stack = din.length ? `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${din.slice(0, 4).map((p) => pav(p.who, 38)).join('')}</span>` : null;
-  const hero = p8hero(`${ic('users', 15, 2.2)}Di temen`, big, sub, `<div class="p8-chips">${p8chip('hand-coins', 'Udah balik', rb(back))}${p8chip('arrow-up-right', 'Kamu utang', rb(totOut))}</div>`, { orn: stack ?? undefined });
+  const hero = p8hero(`${ic('users', 15, 2.2)}Di temen`, big, sub, `<div class="p8-chips">${p8chip('hand-coins', 'Udah balik', rb(back))}${p8chip('arrow-up-right', 'Kamu utang', rb(totOut))}${typeof p11chip === 'function' ? p11chip() : ''}</div>`, { orn: stack ?? undefined });
   const inCard = card(ct('Di temen', `<span class="cap num">${rb(totIn)}</span>`) + `<p class="cap" style="margin-top:-6px">Temen yang masih utang ke kamu. Dihitung bersih kalau saling talangin.</p>`
     + (din.length ? din.map(ppCard).join('') : `<div class="empty">${ic('circle-check', 20, 2, ' style="color:var(--positive)"')}<span>Nggak ada temen yang utang ke kamu.</span></div>`));
   const offNote = offP.filter((p) => p.net > 0).map((p) => { const o = talOf(p, 'out'); return `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('arrow-left-right', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(o.map((t) => t.n).join(', '))} ${rb(p.dout)} ke ${esc(p8first(p.who))} udah dipotong dari utang ${esc(p8first(p.who))} ke kamu.</span></p>`; }).join('');

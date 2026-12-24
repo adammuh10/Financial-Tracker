@@ -416,7 +416,8 @@ function berandaExtra() {
   const r1 = [sgBerandaCard(cr[0]), temenBerandaCard(c1), rt ? `<div class="${cr[1]} p6-col">${rt}</div>` : ''].filter(Boolean);
   const pw = pwaShow(), ex = eksporDue(), c2 = pw && ex ? ['c7', 'c5'] : ['c12', 'c12'];
   const r2 = [pwaBerandaCard(c2[0]), eksporBerandaCard(pw ? c2[1] : c2[0])].filter(Boolean);
-  return `<div class="g12" style="align-items:stretch">${r1.join('')}</div>` + (r2.length ? `<div class="g12" style="align-items:stretch">${r2.join('')}</div>` : '');
+  const pd = typeof perluBerandaCard === 'function' ? perluBerandaCard() : ''; // pembayaran dari notifikasi yang belum dicek (pages10.js)
+  return (pd ? `<div class="g12">${pd}</div>` : '') + `<div class="g12" style="align-items:stretch">${r1.join('')}</div>` + (r2.length ? `<div class="g12" style="align-items:stretch">${r2.join('')}</div>` : '');
 }
 
 // ---------- Akun: Pasang di HP ----------
@@ -428,6 +429,7 @@ function pwaAkun() {
   const st1 = (n, t) => `<li><span class="p7-sn">${n}</span><span>${t}</span></li>`;
   return grp5('Pasang di HP', lst(st)
     + `<div class="p7-oss">${os('smartphone', 'Android', st1(1, 'Buka Gaboncosplis di Chrome'), st1(2, 'Pencet <b>Pasang</b>, atau menu titik tiga, lalu <b>Pasang aplikasi</b>'))}${os('smartphone', 'iPhone', st1(1, `Buka di Safari, pencet <b>Bagikan</b> ${ic('share', 14, 2, ' style="vertical-align:-2px"')}`), st1(2, 'Pilih <b>Tambah ke Layar Utama</b>'))}</div>`
+    + `<p class="cap row" style="gap:8px;align-items:flex-start;padding:0 0 8px">${ic('share-2', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Udah kepasang di Android? Teks notifikasi atau SMS pembayaran bisa langsung dibagiin ke Gaboncosplis, masuknya ke <a class="brand" href="#perlu-dicek" style="font-weight:600">Perlu dicek</a>.</span></p>`
     + `<p class="cap" style="padding:0 0 14px">${diClaude() ? 'Pemasangan cuma bisa dari websitenya langsung, bukan dari halaman Claude. ' : ''}Data fase 1 kesimpen di browser HP itu. Kalau mau ganti HP, <a class="brand" href="#data" style="font-weight:600">ekspor dulu</a> biar nggak ilang.</p>`);
 }
 

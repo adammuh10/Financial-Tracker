@@ -80,6 +80,8 @@ const PERSONA = {
   fajar: { name: 'Fajar', email: 'fajar@contoh.com', P: 25, income: 11000000, daily: 150000, scale: 1.5,
     profile: { inc: 'campur', tang: 'pasangan', anak: 1, pasKerja: false, pusing: 'tagihan' } },
 };
+// file halaman lain boleh nambah data contoh: SAMPLE_HOOKS.push((s, who, ctx) => {...})
+const SAMPLE_HOOKS = [];
 function sample(who = 'raka') {
   const ps0 = PERSONA[who] || PERSONA.raka, T = today(), P = ps0.P;
   const at = (daysAgo, t) => { const [h, m] = t.split('.').map(Number); const d = addD(T, -daysAgo); d.setHours(h, m); return iso(d); };
@@ -231,6 +233,7 @@ function sample(who = 'raka') {
     s.hist.push({ m: iso(d), in: inc, out: Math.round(inc * .86 * wob / 1e4) * 1e4 });
   }
   sampleFitur(s, who, { tx, at, T, P, per, sd, nextPay, sc });
+  SAMPLE_HOOKS.forEach((f) => f(s, who, { tx, at, T, P, per, sd, nextPay, sc }));
   s.tx.sort((a, b) => b.t.localeCompare(a.t));
   // saldo BCA disetel biar jatah harian contoh pas sama persona, kapan pun dibuka
   const left = diffD(nextPay, T);
@@ -461,6 +464,8 @@ function parseOne(src, ctx = {}) {
 }
 function parseLine(text) {
   // titik dua = rincian satu transaksi (ctSplitLine, pages8.js); koma tanpa titik dua tetap misahin beberapa transaksi
+  const nt = typeof notifRows === 'function' ? notifRows(text) : null; if (nt) return nt; // teks notifikasi/SMS pembayaran yang ditempel (pages10.js)
+  if (typeof spokenText === 'function') text = spokenText(text); // angka yang diucapin ("tiga puluh lima ribu", goceng), dipisah "terus"/"sama" (pages10.js)
   return text.split(/[;\n]/).flatMap((g) => g.includes(':') && typeof ctSplitLine === 'function' ? [ctSplitLine(g.trim())]
     : g.split(/,(?!\d)|\s+dan\s+(?=\D*\d)/i).map((x) => x.trim()).filter(Boolean).map((x) => parseOne(x))).filter((x) => x && x.src);
 }

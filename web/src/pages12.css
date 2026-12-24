@@ -1,0 +1,184 @@
+/* Gaboncosplis: bagian F (pindahan dari aplikasi lain, backup Google Drive, Tanya, dua angka di Beranda) */
+
+/* ---------- umum ---------- */
+.p12-note{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--ink-2)}
+.p12-note>svg{flex:none;margin-top:1px}
+.p12-soon{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;line-height:16px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--ink-2);background:var(--fill)}
+
+/* ---------- Beranda: saldo cukup, banding bulan lalu, jalan masuk Tanya ---------- */
+.p12-row>.p12-n{display:grid;gap:10px;align-content:start}
+.p12-nh{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;line-height:19px;color:var(--ink-2);min-width:0}
+.p12-nh>span:not([style]){min-width:0;flex:0 1 auto}
+.p12-nh .badge{margin-left:auto}
+.p12-nv{font-weight:800;font-size:26px;line-height:32px;letter-spacing:-.02em;color:var(--ink)}
+.p12-nv.ok{color:var(--positive)}
+.p12-nv0{font-size:19px;line-height:25px;font-weight:700}
+.p12-nl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;justify-self:start}
+.p12-trk{display:grid;gap:6px;padding:4px 0 2px}
+.p12-trk-b{position:relative;height:10px;border-radius:999px;background:var(--fill)}
+.p12-trk-b>b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,#0F8BA0 70%,#fff),#0F8BA0);min-width:10px}
+.p12-trk-b>i{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--surface);box-shadow:0 0 0 .5px var(--separator)}
+.p12-trk-l{position:relative;height:16px;font-size:11.5px;line-height:16px;color:var(--ink-3)}
+.p12-trk-l>span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.p12-trk-l>span:first-child{transform:none}
+.p12-trk-l>span:last-child{transform:translateX(-100%)}
+.p12-cbs{display:grid;gap:8px}
+.p12-cb{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:10px}
+.p12-cb>b{font-size:13.5px;min-width:64px;text-align:right}
+.p12-cb-t{height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
+.p12-cb-t>b{display:block;height:100%;border-radius:999px}
+.p12-ask{color:inherit;text-decoration:none;transition:box-shadow .15s}
+.p12-ask:hover{box-shadow:var(--shadow-card),inset 0 0 0 1.5px color-mix(in srgb,var(--brand-text) 35%,transparent)}
+.p12-qcs{display:flex;flex-wrap:wrap;gap:6px}
+.p12-qc{font-size:13px;line-height:17px;font-weight:600;padding:7px 11px;border-radius:12px 12px 12px 4px;background:var(--brand-tint);color:var(--brand-text)}
+.p12-ask-go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--brand-text)}
+@media (max-width:1279px){
+  .p12-row>.p12-n{gap:8px}
+  .p12-nv{font-size:20px;line-height:26px}
+  .p12-nv0{font-size:16px;line-height:21px}
+  .p12-nh{gap:8px;font-size:13px}
+  .p12-ask .p12-qc:nth-child(n+2){display:none}
+  .p12-ask{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- Impor: pilih asal ---------- */
+.p12-sg{display:grid;gap:8px}
+.p12-sg .lbl{margin:0 4px}
+.p12-srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
+.p12-src{position:relative;display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:0;background:var(--surface);box-shadow:inset 0 0 0 1px var(--separator);cursor:pointer;font:inherit;color:var(--ink);text-align:left;min-width:0}
+.p12-src:hover{background:var(--surface-2)}
+.p12-src.on{box-shadow:inset 0 0 0 2px var(--brand-text);background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.p12-src-t{display:grid;min-width:0;flex:1}
+.p12-src-t b{font-size:14.5px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p12-src-t small{font-size:12px;line-height:16px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p12-src-c{color:var(--brand-text);flex:none}
+.p12-ini{color:#fff;font-weight:800;letter-spacing:-.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.12)}
+.p12-how{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--brand-tint)}
+.p12-how b{font-size:15px}
+.p12-how .cap{color:var(--ink-2);margin-top:2px}
+.p12-drop{padding:18px 16px}
+.p12-wsel{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--surface-2)}
+.p12-wsel b{display:block;font-size:15px}
+.p12-wsel .cap{display:block;font-size:12px;line-height:16px}
+.p12-dns{display:flex;flex-wrap:wrap;gap:8px}
+.p12-dn{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface-2);color:var(--ink);text-decoration:none;flex:1 1 200px}
+.p12-dn>svg{color:var(--brand-text);flex:none}
+.p12-dn>span{display:grid}
+.p12-dn b{font-size:16px}
+@media (max-width:1279px){.p12-srcs{grid-template-columns:repeat(2,minmax(0,1fr))}.p12-src-t b{white-space:normal;line-height:18px}.p12-src-c{display:none}}
+@media (max-width:380px){.p12-src{padding:9px 8px;gap:8px}}
+
+/* ---------- Mulai: pindahan ---------- */
+.p12-ob{display:grid;gap:14px}
+.p12-zero{display:grid;gap:6px;justify-items:center;text-align:center;padding-top:4px;border-top:1px solid var(--separator)}
+.p12-zero .btn{width:100%;margin-top:12px}
+.p12-obc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--separator);color:var(--ink);text-decoration:none}
+.p12-obc b{display:block;font-size:15.5px;line-height:20px}
+.p12-obc .cap{display:block;margin-top:1px}
+.p12-obc:hover{background:var(--surface-2)}
+
+/* ---------- Backup Google Drive ---------- */
+.p12-gd{display:grid;place-items:center;flex:none;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 4px 10px rgba(0,0,0,.08)}
+.p12-gd>span{display:block}
+.p12-bk .lst .li{padding-left:0;padding-right:0}
+.p12-bks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.p12-bks>div{display:grid;gap:1px;padding:10px 12px;border-radius:14px;background:var(--surface-2);min-width:0}
+.p12-bks b{font-size:14.5px;line-height:19px}
+.p12-rest{display:grid;gap:8px}
+.p12-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.p12-steps li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:19px}
+.p12-steps li>svg{color:var(--ink-3);flex:none}
+.p12-sn{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;background:var(--brand-tint);color:var(--brand-text)}
+.p12-pl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.p12-more{display:grid;place-items:center;height:34px;min-width:34px;padding:0 8px;border-radius:10px;font-size:13px;font-weight:700;color:var(--ink-2);background:var(--fill)}
+
+/* ---------- Tanya ---------- */
+.p12-2c{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:20px;align-items:start}
+.p12-col{display:grid;gap:20px;align-content:start;min-width:0}
+@media (max-width:1279px){.p12-2c{grid-template-columns:minmax(0,1fr);gap:14px}.p12-col{gap:14px}}
+.p12-hero{position:relative;overflow:hidden;border-radius:26px;padding:22px;color:var(--on-brand);box-shadow:0 14px 30px rgba(var(--hero-rgb),.26)}
+.p12-hero-in{position:relative;display:grid;gap:14px;align-content:start}
+.p12-hl{font-size:14px;font-weight:600;color:var(--on-hero-2);line-height:19px}
+.p12-hbig{font-weight:800;font-size:30px;line-height:36px;letter-spacing:-.02em;max-width:560px}
+.p12-hs{font-size:14.5px;line-height:20px;color:var(--on-hero-2);max-width:560px}
+.p12-chips{display:flex;flex-wrap:wrap;gap:8px}
+.p12-chip{border:0;font:inherit;font-size:14px;line-height:18px;font-weight:600;color:#fff;padding:9px 13px;border-radius:14px 14px 14px 5px;cursor:pointer;text-align:left}
+.p12-chip:disabled{cursor:default;opacity:1}
+.p12-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.p12-gs{display:grid;padding:10px 12px;border-radius:14px;min-width:0}
+.p12-gs b{font-size:17px;line-height:22px}
+.p12-gs span{font-size:12px;line-height:16px;color:var(--on-hero-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p12-hsw{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;cursor:pointer}
+.p12-hsw b{display:block;font-size:16px}
+.p12-hsw small{display:block;font-size:13px;line-height:17px;color:var(--on-hero-2)}
+.p12-ask-in{display:flex;gap:8px;align-items:stretch}
+.p12-inp{flex:1 1 auto;min-width:0;background:#fff;color:#111113;font-size:16px;font-weight:500;min-height:50px;box-shadow:none}
+.p12-inp input{color:#111113}
+.p12-inp input::placeholder{color:#86868f}
+.p12-ask-in .btn{flex:none;width:auto;min-height:50px;padding:0 20px}
+.p12-thread{display:grid;gap:18px}
+.p12-qa{display:grid;gap:8px}
+.p12-q{display:flex;justify-content:flex-end;align-items:flex-end;gap:8px}
+.p12-q p{max-width:min(520px,82%);font-size:15px;line-height:20px;font-weight:600;padding:10px 14px;border-radius:18px 18px 5px 18px;background:var(--brand);color:var(--on-brand)}
+.p12-a{display:grid;gap:10px;align-content:start}
+.p12-ah{display:flex;align-items:center;gap:8px}
+.p12-ab{font-weight:800;font-size:22px;line-height:28px;letter-spacing:-.015em}
+.p12-al{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.p12-al li{position:relative;padding-left:16px;font-size:15px;line-height:21px;color:var(--ink)}
+.p12-al li::before{content:'';position:absolute;left:3px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--brand-mark)}
+.p12-as{font-size:14px;line-height:19px;padding:10px 12px;border-radius:12px;background:var(--surface-2);color:var(--ink-2)}
+.p12-as b{color:var(--ink)}
+.p12-af{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.p12-srcl{display:flex;flex-wrap:wrap;gap:6px}
+.p12-srcl span{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--fill);color:var(--ink-2)}
+.p12-al2{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600}
+.p12-ex{box-shadow:var(--shadow-card),inset 0 0 0 1.5px color-mix(in srgb,var(--brand-text) 22%,transparent)}
+.p12-empty{justify-content:center}
+.p12-yn{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.p12-yn li{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:19px}
+.p12-yn li>svg{margin-top:2px}
+.p12-soonbox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--surface-2);font-size:14px;line-height:19px;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--separator)}
+.p12-soonbox>svg{flex:none;margin-top:1px}
+.p12-soonbox b{color:var(--ink)}
+@media (max-width:1279px){
+  .p12-hero{padding:18px;border-radius:22px}
+  .p12-hbig{font-size:25px;line-height:31px}
+  .p12-g3 .p12-gs b{font-size:15px;line-height:20px}
+  .p12-ab{font-size:19px;line-height:25px}
+  .p12-ask-in .btn{padding:0 14px}
+}
+@media (max-width:430px){.p12-ask-in .btn{font-size:0;gap:0;width:50px;padding:0;justify-content:center}.p12-ask-in .btn svg{margin:0}}
+
+/* Beranda HP: dua angka di satu kartu */
+.p12-duo{display:grid;gap:0;padding-top:6px!important;padding-bottom:6px!important}
+.p12-hr{display:flex;align-items:center;gap:12px;padding:10px 0}
+.p12-hr+.p12-hr{border-top:1px solid var(--separator)}
+.p12-hrt{display:grid;min-width:0;flex:1}
+.p12-hrt b{font-weight:800;font-size:21px;line-height:27px;letter-spacing:-.02em}
+.p12-hrt b.ok{color:var(--positive)}
+.p12-hrt .p12-hv0{font-size:16px;line-height:21px}
+.p12-duo>.p12-nl{padding:2px 0 10px}
+.p12-maps{grid-template-columns:repeat(auto-fill,minmax(440px,1fr))}
+@media (max-width:1279px){
+  .p12-maps{grid-template-columns:minmax(0,1fr)}
+  .p12-wsel{flex-wrap:wrap}
+  .p12-wsel>div{flex:1 1 140px}
+  .p12-wsel .p5-msel{width:100%;order:3}
+  .p12-prs .badge{display:none}
+}
+/* backup + pindahan di Privasi & data (lebar penuh) */
+.p12-bkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 28px}
+.p12-bkc{display:grid;gap:12px;align-content:start}
+.p12-bkg>.p12-bkc+.p12-bkc{padding-left:28px;border-left:1px solid var(--separator)}
+.p12-bkb{display:flex;gap:8px;flex-wrap:wrap}
+.p12-pc{display:flex;align-items:center;gap:12px 16px}
+.p12-pct{flex:1;min-width:0}
+@media (max-width:1279px){
+  .p12-bkg{grid-template-columns:minmax(0,1fr)}
+  .p12-bkg>.p12-bkc+.p12-bkc{padding-left:0;border-left:0;padding-top:12px;border-top:1px solid var(--separator)}
+  .p12-pc{flex-wrap:wrap;align-items:flex-start}
+  .p12-pct{flex:1 1 220px}
+  .p12-pc .p12-pl{order:3;flex:1 1 auto}
+  .p12-pc>.btn{order:4}
+}
+.p12-ob .p5-map,.p12-ob .p5-prs,.p12-ob .p12-src{background:var(--surface)}

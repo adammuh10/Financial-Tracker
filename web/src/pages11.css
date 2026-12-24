@@ -1,0 +1,93 @@
+/* Gaboncosplis: Grup patungan + kata kunci bareng (pages11.js) */
+
+/* tab Per orang | Grup */
+.p11-tabs{margin-top:-4px}
+
+/* daftar grup */
+.p11-gl{display:grid;gap:10px}
+.p11-gc{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator);color:inherit;text-decoration:none;min-width:0}
+.p11-gc:hover b.p8-t1{color:var(--brand-text)}
+.p11-gm{flex:1;min-width:0;display:grid;gap:2px}
+.p11-gm b{font-size:17px;line-height:22px}
+.p11-gm .p8-stack{margin-top:6px}
+.p11-gm .p8-av{box-shadow:0 0 0 2px var(--surface-2)}
+.p11-hg{display:inline-flex;border-radius:13px;box-shadow:0 0 0 2.5px rgba(255,255,255,.75)}
+.p8-stack .p11-hg+.p11-hg{margin-left:-10px}
+.p11-tpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:899px){.p11-tpl{grid-template-columns:1fr}}
+
+/* form grup baru */
+.p11-ics{display:flex;gap:8px;flex-wrap:wrap}
+.p11-ic{display:grid;justify-items:center;gap:6px;width:78px;padding:10px 4px 8px;border-radius:16px;border:0;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator);font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.p11-ic.on{background:var(--brand-tint);box-shadow:inset 0 0 0 2px var(--brand-text);color:var(--ink)}
+.p11-sws{display:flex;gap:8px;flex-wrap:wrap}
+.p11-sw{width:31px;height:31px;border-radius:50%;border:0;cursor:pointer;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));box-shadow:0 4px 10px color-mix(in srgb,var(--c) 30%,transparent)}
+.p11-sw.on{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--c)}
+.p11-mcs{display:flex;gap:8px;flex-wrap:wrap}
+.p11-mc{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 12px 0 6px;border-radius:999px;border:0;background:var(--fill);font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.p11-mc.on{background:var(--brand-tint);box-shadow:inset 0 0 0 2px var(--brand-text)}
+.p11-mc.on svg{color:var(--brand-text)}
+.p11-mc.is{cursor:default}
+span.p11-mc{cursor:default;padding-right:6px}
+span.p11-mc.is{padding-right:12px}
+.p11-x{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:0;background:transparent;color:var(--ink-2);cursor:pointer}
+.p11-x:hover{background:var(--surface);color:var(--ink)}
+.p11-pv{display:flex;align-items:flex-start;gap:14px;padding:16px;border-radius:18px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)}
+.p11-pv .p8-stack{display:flex}
+.p11-pv .p8-av{box-shadow:0 0 0 2px var(--surface-2)}
+
+/* transfer (cara lunasin) */
+.p11-trs{display:grid;gap:8px}
+.p11-tr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:16px;border:0;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator);font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.p11-tr.me{background:var(--brand-tint);box-shadow:none}
+.p11-tr:hover b.p8-t1{color:var(--brand-text)}
+.p11-tr>b.num{font-size:16px;flex:none}
+.p11-trp{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--ink-3)}
+.p11-trm{flex:1;min-width:0;display:grid;gap:1px}
+.p11-trm b{font-size:15px}
+.p11-tr.sel{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)}
+.p11-tr.sel.on{background:var(--brand-tint);box-shadow:inset 0 0 0 2px var(--brand-text)}
+.p11-rd{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--separator);color:var(--on-brand)}
+.p11-tr.on .p11-rd{background:var(--brand-text);box-shadow:none}
+
+/* saldo anggota */
+.p11-mbs{display:grid;gap:14px}
+.p11-mb{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.p11-mb b{font-size:15px}
+.p11-bar{position:relative;height:6px;border-radius:99px;background:var(--fill)}
+.p11-bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink-3);opacity:.5}
+.p11-bar i{position:absolute;top:0;bottom:0;width:calc(var(--w) / 2);border-radius:99px}
+.p11-bar i.pos{left:50%;background:var(--positive)}
+.p11-bar i.neg{right:50%;background:#E8590C}
+
+/* tanda fitur yang nyusul */
+.p11-soon{display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:18px;color:var(--ink-2);padding:8px 11px;border-radius:12px;background:var(--fill)}
+.p11-soon svg{flex:none;margin-top:2px;opacity:.8}
+
+/* kata kunci bareng */
+.p11-step{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;margin-top:2px}
+.p11-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.p11-w{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator);min-width:0}
+.p11-w small{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none;background:var(--brand-tint);color:var(--brand-text);font-size:12px;font-weight:700}
+.p11-w b{font-size:18px;line-height:22px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p11-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch}
+.p11-fl{display:grid;gap:6px;align-content:start;padding:10px 12px;border-radius:14px;background:var(--surface-2);min-width:0}
+.p11-fl p{font-size:14px;line-height:19px;font-weight:600}
+.p11-fk{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-2)}
+.p11-fl code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:17px;color:var(--ink-2);word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.p11-fl.cy{background:var(--fill)}
+.p11-fa{align-self:center;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+@media (max-width:479px){.p11-flow{grid-template-columns:1fr}.p11-fa{justify-self:center}}
+.p11-warn{display:flex;align-items:flex-start;gap:9px;padding:11px 13px;border-radius:14px;background:#ffd60a;color:#1d1d1f;font-size:13.5px;line-height:19px}
+.p11-warn svg{color:#1d1d1f;flex:none;margin-top:1px}
+.p11-warn b{font-weight:700}
+
+/* link undangan */
+.p11-link{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator);color:var(--ink-2);min-width:0}
+.p11-link small{display:block;font-size:12px;line-height:15px;font-weight:600}
+.p11-link b{display:block;font-size:17px;line-height:22px;color:var(--ink);letter-spacing:.02em}
+.p11-gm .p8-stack .p8-av+.p8-av,.p11-pv .p8-stack .p8-av+.p8-av{margin-left:-6px}
+@media (max-width:1279px){.p11-dg>.p8-col{display:contents}.p11-dg>.p8-col>*{grid-column:1/-1;min-width:0}}
+@media (max-width:479px){.p11-trp svg{display:none}.p11-trp{gap:0}.p11-trp .p8-av+.p8-av{margin-left:-8px;box-shadow:0 0 0 2px var(--surface-2)}.p11-tr.me .p11-trp .p8-av+.p8-av{box-shadow:0 0 0 2px var(--brand-tint)}}
+.p11-st .p8-av+.p8-av{margin-left:-6px;box-shadow:0 0 0 2px var(--surface)}
+@media (max-width:599px){.p11-wd{display:none}}

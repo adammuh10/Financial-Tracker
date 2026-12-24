@@ -79,7 +79,8 @@ const rutinLocks = (r) => !r.off && r.sched?.t !== 'masuk' && (r.k === 'out' || 
 function lockExtra(p = period()) {
   const T = today();
   const rutin = (S.rutin || []).filter(rutinLocks).reduce((a, r) => a + rutinDates(r, T, p.next).filter((d) => !rutinDone(r, d)).length * rutinMid(r), 0);
-  const tal = talOpen('out').reduce((a, t) => a + talSisa(t), 0); // dibayarin temen: dikunci kayak kewajiban sampai kamu bayar
+  const tal = talOpen('out').reduce((a, t) => a + talSisa(t), 0) // dibayarin temen: dikunci kayak kewajiban sampai kamu bayar
+    + (typeof grupUtang === 'function' ? grupUtang() : 0); // plus utangmu di grup patungan (pages11.js), dikunci sampai lunas
   return { rutin, tal };
 }
 const rutinCount = () => (S.rutin || []).filter((r) => !r.gaji).length;

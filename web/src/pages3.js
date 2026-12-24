@@ -418,6 +418,7 @@ function obJatah() { const T0 = obBuild(), keep = S; S = T0; const J = jatah(); 
 
 PAGES.mulai = (n) => {
   const ak = !OB.signed && akunNow(); if (ak) Object.assign(OB, { name: OB.name || ak.name, email: ak.email, signed: true, promo: !!ak.promo });
+  if (n === 'pindahan' && typeof obPindahan === 'function') return obPindahan(); // langkah opsional abis jatah pertama (pages12.js)
   n = +n; if (!(n >= 1 && n <= OB_STEPS)) n = 1;
   const wrap = (inner) => `<div class="ob-card">${obTop(n)}${inner}</div>`;
   if (n === 1) {
@@ -526,6 +527,7 @@ PAGES.mulai = (n) => {
     + `<div class="ob-prof"><div class="between"><span class="cap">Disesuaiin buat situasimu</span><a class="brand" href="#mulai-2" data-act="obGo" data-n="2">Ubah</a></div><div class="ob-prof-l">${prof.map((t) => `<span class="pill sm">${esc(t)}</span>`).join('')}</div></div>`
     + `<div class="ob-pro">${stile('sparkles', 'var(--brand)', 40)}<div><b>Pro aktif 7 hari, tanpa kartu</b><p class="cap">Sampai ${dm(addD(today(), 7))} semua fitur kebuka, termasuk Cek keputusan besar sama biaya asli paylater. Abis itu balik ke Gratis sendiri, datamu tetap aman.</p></div></div>`
     + `<div class="card" style="display:grid;gap:12px">${tips.map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 36)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}</div>`
+    + (typeof obPindahCard === 'function' ? obPindahCard() : '')
     + `${btn('Masuk ke Beranda', 'p', { act: 'obDone', icon: 'arrow-right' })}</div>`);
 };
 ACT.obGo = (el) => { obCollect(); go('mulai-' + el.dataset.n); };

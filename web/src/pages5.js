@@ -168,6 +168,7 @@ PAGES.akun = () => {
   const kunci = grp5('Keamanan', lst(row5('fingerprint', 'var(--brand)', 'Masuk pakai passkey', S.security.passkey ? 'Nyala di perangkat ini. Nggak perlu password' : 'Pakai sidik jari, wajah, atau PIN HP. Nggak perlu inget password', sw(S.security.passkey, 'p5passkey', 'Masuk pakai passkey'))
     + row5('monitor-smartphone', '#4B5563', 'Perangkat yang login', `${S.devices.length} perangkat`, chev5(), '#privasi-data')));
   const priv = grp5('Privasi & data', lst(row5('download', '#0F8BA0', 'Unduh semua data', 'JSON atau CSV, kapan aja', chev5(), '#privasi-data')
+    + (typeof p12akunRows === 'function' ? p12akunRows() : '') // pindahan + backup Drive (pages12.js)
     + row5('shield-check', '#2B8A3E', 'Persetujuan', `Email promo ${S.consent.promo ? 'nyala' : 'mati'}, analitik ${S.consent.analitik ? 'nyala' : 'mati'}`, chev5(), '#privasi-data')
     + row5('scroll-text', '#6B7280', 'Kebijakan privasi', 'Data apa aja yang disimpen, buat apa', chev5(), '#privasi')
     + row5('trash-2', '#C0352B', 'Hapus akun', 'Ditawarin simpen data dulu sebelum dihapus', chev5(), '#hapus-akun')));
@@ -177,7 +178,7 @@ PAGES.akun = () => {
     // "Gajian" di kolom kiri (nyambung sama Situasi kamu) biar dua kolom laptop seimbang; urutan HP tetap dari --o
     // Pasang di HP (pages7.js) abis Mode berdua; Keamanan pindah ke kanan biar dua kolom tetap seimbang
     + `<div class="g12 p5-akun"><div class="c5 p5-col">${o5(1, hero)}${o5(2, sit)}${o5(4, gajian)}${o5(8, duo)}${typeof pwaAkun === 'function' ? o5(9, pwaAkun()) : ''}${o5(10, paket)}${o5(12, priv)}${o5(13, sesi)}</div>`
-    + `<div class="c7 p5-col">${o5(3, profil)}${o5(5, peng)}${o5(6, tampil)}${o5(7, cats)}${o5(11, kunci)}</div></div>`;
+    + `<div class="c7 p5-col">${o5(3, profil)}${o5(5, peng)}${o5(6, tampil)}${o5(7, cats)}${o5(11, kunci)}${typeof p12akunTanya === 'function' ? o5(11, p12akunTanya()) : ''}</div></div>`;
 };
 ACT.theme = (el) => { if (S.theme === el.dataset.v) return; palAnim(); S.theme = el.dataset.v; save(); return 'render'; };
 // ganti palet: warna crossfade 240ms (DS gerak: Ganti palet), tanpa reload
@@ -323,7 +324,8 @@ PAGES.privasiData = () => {
   const dev = card(ct('Perangkat yang login', `<span class="cap">${S.devices.length} perangkat</span>`) + p5devices(true), 'c7');
   const hapus = card(`<div class="row" style="gap:12px;align-items:flex-start">${itile('trash-2', '#C0352B', 40)}<div style="min-width:0"><b style="font-size:17px">Hapus akun</b><p class="cap">Akun sama semua datanya dihapus permanen. Sebelumnya kamu ditawarin simpen data dulu.</p></div></div>${btn('Hapus akun', 's sm', { href: '#hapus-akun', style: 'justify-self:start;color:var(--critical)' })}`, 'c5');
   const legal = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Kalau ada kebocoran data, kami kabarin kamu paling lambat 3x24 jam. ${more('Baca kebijakan privasi lengkap', '#privasi')}</p></div>`;
-  return head('Privasi & data', 'Unduh, atur persetujuan, keluarin perangkat, atau hapus akun', '', ['Akun', '#akun']) + `<div class="g12">${hero}${unduh}${setuju}${dev}${hapus}${legal}</div>`;
+  const f12 = typeof backupCard === 'function' ? backupCard('c12') + pindahCard('c12') : ''; // backup Drive + pindahan (pages12.js)
+  return head('Privasi & data', 'Unduh, atur persetujuan, keluarin perangkat, atau hapus akun', '', ['Akun', '#akun']) + `<div class="g12">${hero}${unduh}${setuju}${f12}${dev}${hapus}${legal}</div>`;
 };
 ACT.p5consent = (el) => { S.consent[el.dataset.k] = el.checked; save(); toast(el.checked ? 'Persetujuan dinyalain' : 'Persetujuan ditarik. Berlaku mulai sekarang', null, 'shield-check'); return 'render'; };
 ACT.p5dev = (el) => { const i = S.devices.findIndex((d) => d.id === el.dataset.id); if (i < 0) return; const [d] = S.devices.splice(i, 1); save(); toast(`${esc(d.n)} dikeluarin`, () => S.devices.splice(i, 0, d), 'log-out'); return 'render'; };
@@ -554,7 +556,7 @@ PAGES.data = () => {
   p5init();
   const T = today(), first = S.tx.length ? S.tx[S.tx.length - 1].t : iso(T);
   const gst = (v, l) => `<div class="p5-gstat" style="${GLASS}"><b class="num">${v}</b><span>${l}</span></div>`;
-  const hero = p5blue(`<div class="p5-dh"><div style="display:grid;gap:8px;align-content:start"><p class="p5-mute" style="font-weight:600">Impor & ekspor</p><p class="p5-big">Data kamu, bisa dibawa kapan aja</p><p class="p5-mute">Keluarin jadi CSV buat Excel, atau masukin riwayat lama dari template gamagerplis sama aplikasi lain.</p></div>`
+  const hero = p5blue(`<div class="p5-dh"><div style="display:grid;gap:8px;align-content:start"><p class="p5-mute" style="font-weight:600">Impor & ekspor</p><p class="p5-big">Data kamu, bisa dibawa kapan aja</p><p class="p5-mute">Keluarin jadi CSV buat Excel, atau pindahin riwayat lama dari aplikasi lain, Excel, sama mutasi bank.</p></div>`
     + `<div class="p5-g3" style="align-self:end">${gst(nf.format(S.tx.length), 'catatan')}${gst(dm(first), 'catatan pertama')}${gst(S.imports.length, 'kali impor')}</div></div>`,
   { cls: 'c12', orn: orn.dots('right:0;top:0', 300, 220) + orn.rings('right:-70px;top:-70px', 230) + orn.spark('right:96px;top:26px', 14, BLUSH) + orn.spark('right:44px;top:18px', 9, CREAM, .8) });
   // ekspor
@@ -567,7 +569,8 @@ PAGES.data = () => {
     + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Unduh CSV', 'p sm', { act: 'p5ex', icon: 'download', is: 16, disabled: !list.length })}<span class="cap">Langsung jadi file .csv</span></div>`, 'c5');
   // impor
   let imp;
-  if (IMP5 && IMP5.done) {
+  if (typeof p12imp === 'function') imp = p12imp('data'); // pindahan dari aplikasi lain, Excel, mutasi bank (pages12.js)
+  else if (IMP5 && IMP5.done) {
     const d = IMP5.done;
     imp = `<div class="p5-ok-box">${stile('circle-check', '#2B8A3E', 44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${d.n} transaksi masuk</b><p class="cap">${d.dup ? `${d.dup} yang dobel dilewat. ` : ''}${d.bad ? `${d.bad} baris nggak kebaca. ` : ''}Saldo dompet nggak berubah.</p></div></div><div class="row" style="gap:8px;flex-wrap:wrap">${btn('Liat di Transaksi', 'p sm', { href: '#transaksi' })}${btn('Impor file lain', 's sm', { act: 'p5impX' })}</div>`;
   } else if (IMP5) imp = p5impView();
@@ -578,9 +581,9 @@ PAGES.data = () => {
       + `<label class="p5-drop"><input type="file" accept=".csv,.tsv,.txt,text/csv" data-act="p5file" aria-label="Pilih file CSV">${stile('upload', 'var(--brand)', 48)}<b>Pilih file CSV</b><span class="cap">Kolomnya dibaca otomatis, nanti bisa dibenerin</span></label>`
       + (isDemo() ? `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">${btn('Coba pakai file contoh', 's sm', { act: 'p5demo', icon: 'flask-conical', is: 16 })}</div>` : '');
   }
-  const impC = card(ct('Impor', `<span class="cap">${IMP5 && !IMP5.done ? 'Cek dulu sebelum masuk' : 'Tanggal, nominal, kategori, dompet, catatan'}</span>`) + imp, 'c7');
+  const impC = card(ct(typeof p12imp === 'function' ? 'Pindahan dari aplikasi lain' : 'Impor', `<span class="cap">${IMP5 && !IMP5.done ? 'Cek dulu sebelum masuk' : typeof p12imp === 'function' ? (IMP5 ? 'Selesai' : 'Pilih asalnya dulu') : 'Tanggal, nominal, kategori, dompet, catatan'}</span>`) + imp, 'c7');
   const hist = card(ct('Riwayat impor', S.imports.length ? `<span class="cap">${S.imports.length} kali</span>` : '')
-    + (S.imports.length ? lst(S.imports.map((h) => `<div class="li">${itile(h.src === 'gmg' ? 'file-spreadsheet' : 'file-up', h.src === 'gmg' ? '#2B8A3E' : '#257de0', 40)}<div class="m"><b>${esc(h.file)}</b><span>${relDay(h.t)}, ${hm(h.t)} · ${h.n} masuk${h.dup ? `, ${h.dup} dobel dilewat` : ''}</span></div>${btn('Hapus hasilnya', 's sm', { act: 'p5impDel', data: { id: h.id } })}</div>`).join(''))
+    + (S.imports.length ? lst(S.imports.map((h) => `<div class="li">${typeof p12lead === 'function' ? p12lead(h.src, 40) : itile(h.src === 'gmg' ? 'file-spreadsheet' : 'file-up', h.src === 'gmg' ? '#2B8A3E' : '#257de0', 40)}<div class="m"><b>${esc(h.file)}</b><span>${relDay(h.t)}, ${hm(h.t)} · ${h.n} masuk${h.dup ? `, ${h.dup} dobel dilewat` : ''}</span></div>${btn('Hapus hasilnya', 's sm', { act: 'p5impDel', data: { id: h.id } })}</div>`).join(''))
       : `<div class="empty">${ic('history', 18, 2)}Belum pernah impor. Riwayatnya muncul di sini, dan tiap impor bisa dihapus lagi kalau salah.</div>`), 'c12');
   return head('Impor & ekspor', 'Bawa masuk riwayat lama, atau bawa keluar kapan aja') + `<div class="g12">${hero}${impC}${ex}${hist}</div>`;
 };
@@ -844,7 +847,8 @@ PAGES.berdua = () => {
     feed = card(ct('Baru dicatat berdua', '<span class="cap">Dari yang dibagi aja</span>') + lst(items.map((x) => `<div class="li"><span class="p5-fl">${x.save ? itile('piggy-bank', tg.color, 40) : tile(x.c, 40)}<span class="p5-av b" style="width:20px;height:20px;font-size:10px">${esc(D.name[0] || '?')}</span></span><div class="m"><b>${esc(x.n)}</b><span>Dicatat sama ${esc(D.name)} · ${relDay(x.d)}, ${hm(x.d)} · ${esc(x.w)}</span></div><span class="v num ${x.save ? '' : 'out'}">${x.save ? '' : '-'}${rp(x.a)}</span></div>`).join('')), '');
   }
   const ex = D.status === 'on' ? duoExtra(D) : null; // fase 2: tagihan bareng, cara bagi, selisih
-  return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}<div class="c7 p5-col">${main}${ex ? ex.sel + ex.tag : ''}${feed}</div><div class="c5 p5-col">${ex ? ex.bagi : ''}${share}${ex ? ex.priv : featC}</div>${sim}</div>`;
+  const kunci = D.status !== 'on' && typeof kunciCard === 'function' ? kunciCard('duo', { cls: '' }) : ''; // langkah kata kunci bareng (pages11.js)
+  return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}<div class="c7 p5-col">${main}${kunci}${ex ? ex.sel + ex.tag : ''}${feed}</div><div class="c5 p5-col">${ex ? ex.bagi : ''}${share}${ex ? ex.priv : featC}</div>${sim}</div>`;
 };
 // ---------- Mode berdua fase 2: tagihan bareng, cara bagi, selisih antar kalian ----------
 function duoInit(D) {
