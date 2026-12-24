@@ -250,16 +250,30 @@ function segBar(items, total, h = 18) {
 }
 
 // ---------- garis + area (saldo / kekayaan naik turun) ----------
+// tiap bulan ada titik + nominalnya di bawah nama bulan. Kalau sempet minus: garis 0 putus-putus, bagian di bawah 0 merah
 function areaLine(vals, xl, o = {}) {
-  const W_ = o.W || 640, H = o.H || 200, fs = o.fs || 11, L = 2, R = o.R ?? 70, T = 22, B = 20, pw = W_ - L - R, ph = H - T - B, n = vals.length;
-  const mn = Math.min(0, ...vals), mx = Math.max(...vals, 1) * 1.1, X = (i) => L + i * pw / Math.max(1, n - 1), Y = (v) => T + ph - (v - mn) / (mx - mn || 1) * ph, gid = 'gal' + W_ + (o.id || '');
-  const pts = vals.map((v, i) => `${f1(X(i))},${f1(Y(v))}`).join(' ');
-  let s = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--chart-1);stop-opacity:.2"/><stop offset="1" style="stop-color:var(--chart-1);stop-opacity:0"/></linearGradient></defs>`
-    + `<line x1="${L}" x2="${f1(X(n - 1))}" y1="${f1(Y(mn))}" y2="${f1(Y(mn))}" ${G_BASE}/>`
-    + `<polygon points="${f1(X(0))},${f1(Y(mn))} ${pts} ${f1(X(n - 1))},${f1(Y(mn))}" fill="url(#${gid})"/><polyline points="${pts}" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`
-    + vals.map((v, i) => `<circle cx="${f1(X(i))}" cy="${f1(Y(v))}" r="9" fill="transparent"><title>${esc(xl[i] || '')}: ${rp(v)}</title></circle>`).join('')
-    + `<circle cx="${f1(X(n - 1))}" cy="${f1(Y(vals[n - 1]))}" r="4" fill="var(--chart-1)" stroke="var(--surface)" stroke-width="2"/>`
-    + gt(X(n - 1) + 8, Y(vals[n - 1]) + 4, rb(vals[n - 1]), { b: 1, fs: fs + 1 });
-  xl.forEach((t, i) => { if (t) s += gt(X(i), H - 5, t, { a: i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle', fs, b: i === n - 1 }); });
+  const W_ = o.W || 640, H = o.H || 200, fs = o.fs || 11, n = vals.length, gid = 'gal' + W_ + (o.id || '');
+  const vt = vals.map((v) => rb(v)), lw = Math.max(...vt.map((x) => x.length)) * fs * .56, pad = Math.max(14, lw / 2 + 2);
+  const T = 18, B = fs * 2 + 16, ph = H - T - B, pw = W_ - pad * 2;
+  const mn = Math.min(0, ...vals), mx = Math.max(...vals, 1) * 1.12, X = (i) => pad + i * pw / Math.max(1, n - 1), Y = (v) => T + ph - (v - mn) / (mx - mn || 1) * ph;
+  const neg = mn < 0, y0 = Y(0), pts = vals.map((v, i) => `${f1(X(i))},${f1(Y(v))}`).join(' '), area = `${f1(X(0))},${f1(y0)} ${pts} ${f1(X(n - 1))},${f1(y0)}`;
+  let s = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--chart-1);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--chart-1);stop-opacity:.02"/></linearGradient>`
+    + (neg ? `<linearGradient id="${gid}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--critical);stop-opacity:.06"/><stop offset="1" style="stop-color:var(--critical);stop-opacity:.22"/></linearGradient><clipPath id="${gid}u"><rect x="0" y="0" width="${W_}" height="${f1(y0)}"/></clipPath><clipPath id="${gid}d"><rect x="0" y="${f1(y0)}" width="${W_}" height="${f1(H - y0)}"/></clipPath>` : '') + '</defs>'
+    + `<line x1="0" x2="${W_}" y1="${f1(T + ph)}" y2="${f1(T + ph)}" ${G_BASE}/>`;
+  if (neg) s += `<line x1="0" x2="${W_}" y1="${f1(y0)}" y2="${f1(y0)}" ${G_REF}/>` + gt(0, y0 - 5, 'Rp0', { fs: fs - 1 });
+  s += `<polygon points="${area}" fill="url(#${gid})"${neg ? ` clip-path="url(#${gid}u)"` : ''}/>`
+    + (neg ? `<polygon points="${area}" fill="url(#${gid}n)" clip-path="url(#${gid}d)"/>` : '')
+    + `<polyline points="${pts}" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${neg ? ` clip-path="url(#${gid}u)"` : ''}/>`
+    + (neg ? `<polyline points="${pts}" fill="none" stroke="var(--critical)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#${gid}d)"/>` : '');
+  vals.forEach((v, i) => {
+    const last = i === n - 1, c = v < 0 ? 'var(--critical)' : 'var(--chart-1)';
+    s += `<circle cx="${f1(X(i))}" cy="${f1(Y(v))}" r="${last ? 5 : 4}" fill="${last ? c : 'var(--surface)'}" stroke="${last ? 'var(--surface)' : c}" stroke-width="2"/>`;
+  });
+  vals.forEach((v, i) => {
+    const last = i === n - 1, x = f1(X(i)), ym = T + ph + fs + 6;
+    s += `<text x="${x}" y="${f1(ym)}" text-anchor="middle" font-size="${fs}" fill="var(--ink-2)"${last ? ' font-weight="600"' : ''}>${esc(xl[i] || '')}</text>`
+      + `<text class="num" x="${x}" y="${f1(ym + fs + 5)}" text-anchor="middle" font-size="${fs}" style="fill:${v < 0 ? 'var(--critical)' : last ? 'var(--ink)' : 'var(--ink-2)'};font-weight:${last || v < 0 ? 700 : 500}">${vt[i]}</text>`
+      + `<circle cx="${x}" cy="${f1(Y(v))}" r="14" fill="transparent"><title>${esc(xl[i] || '')}: ${rp(v)}</title></circle>`;
+  });
   return gsvg(W_, H, o.aria || '', s, 'line');
 }
