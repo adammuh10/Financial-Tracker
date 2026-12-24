@@ -842,7 +842,73 @@ PAGES.berdua = () => {
     if (tg) { const dd = addD(today(), -1); dd.setHours(19, 30); items.splice(2, 0, { d: dd, c: 'save', n: `Setor ke ${tg.name}`, a: 250000, w: tg.name, save: true }); }
     feed = card(ct('Baru dicatat berdua', '<span class="cap">Dari yang dibagi aja</span>') + lst(items.map((x) => `<div class="li"><span class="p5-fl">${x.save ? itile('piggy-bank', tg.color, 40) : tile(x.c, 40)}<span class="p5-av b" style="width:20px;height:20px;font-size:10px">${esc(D.name[0] || '?')}</span></span><div class="m"><b>${esc(x.n)}</b><span>Dicatat sama ${esc(D.name)} · ${relDay(x.d)}, ${hm(x.d)} · ${esc(x.w)}</span></div><span class="v num ${x.save ? '' : 'out'}">${x.save ? '' : '-'}${rp(x.a)}</span></div>`).join('')), '');
   }
-  return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}<div class="c7 p5-col">${main}${feed}</div><div class="c5 p5-col">${share}${featC}</div>${sim}</div>`;
+  const ex = D.status === 'on' ? duoExtra(D) : null; // fase 2: tagihan bareng, cara bagi, selisih
+  return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}<div class="c7 p5-col">${main}${ex ? ex.sel + ex.tag : ''}${feed}</div><div class="c5 p5-col">${ex ? ex.bagi : ''}${share}${ex ? ex.priv : featC}</div>${sim}</div>`;
+};
+// ---------- Mode berdua fase 2: tagihan bareng, cara bagi, selisih antar kalian ----------
+function duoInit(D) {
+  if (D.tagihan) return;
+  const fam = S.persona === 'fajar';
+  D.bagi = 'gaji'; D.pct = 85; D.inc2 = 2000000; // pemasukan pasangan cuma dipakai buat rasio, nggak pernah ditampilin
+  D.tagihan = fam ? [{ id: 'tb1', n: 'Listrik', brand: 'pln', a: 450000, day: 20, paid: 'dia' }, { id: 'tb2', n: 'Internet rumah', icon: 'wifi', a: 350000, day: 22, paid: '' }, { id: 'tb3', n: 'Cicilan motor', icon: 'bike', a: 1100000, day: 26, paid: '' }]
+    : [{ id: 'tb1', n: 'Listrik', brand: 'pln', a: 300000, day: 20, paid: 'dia' }, { id: 'tb2', n: 'Internet', icon: 'wifi', a: 350000, day: 22, paid: '' }];
+}
+const duoPct = (D) => D.bagi === 'rata' ? 50 : D.bagi === 'gaji' ? Math.round((S.user.income || 0) / Math.max(1, (S.user.income || 0) + (D.inc2 || 0)) * 100) : (D.pct || 50);
+function duoSelisih(D) { // + = kamu kurang ke pasangan, - = pasangan kurang ke kamu
+  const m = duoPct(D) / 100;
+  return D.tagihan.reduce((a, t) => a + (t.paid === 'dia' ? t.a * m : t.paid === 'aku' ? -t.a * (1 - m) : 0), 0);
+}
+function duoExtra(D) {
+  duoInit(D);
+  const pn = esc(D.name || 'Pasanganmu'), me = esc(S.user.name), p = duoPct(D), sel = duoSelisih(D);
+  const lead = (t) => t.brand ? logo(t.brand, 40, 12) : itile(t.icon || 'receipt', '#257de0', 40);
+  const st = (t) => t.paid === 'dia' ? badge(`Dibayar ${pn}`, 'n') : t.paid === 'aku' ? badge('Kamu yang bayar', 'ok') : t.paid === 'lunas' ? badge('Selisih lunas', 'ok', 'check') : badge('Belum dibayar', 'w');
+  const tag = card(ct('Tagihan bareng', `<a class="brand" href="#berdua-tagihan" style="font-weight:600">+ Tambah</a>`)
+    + lst(D.tagihan.map((t) => `<div class="li">${lead(t)}<div class="m"><b>${esc(t.n)}</b><span>Tiap tanggal ${t.day} · bagianmu <b style="color:var(--ink)">${rb(t.a * p / 100)}</b></span></div><div style="display:grid;gap:4px;justify-items:end"><span class="v num">${rp(t.a)}</span>${st(t)}</div></div>`).join(''))
+    + `<p class="cap row" style="gap:6px">${ic('lock', 15, 2)}<span>Tiap periode bagianmu (${p}%) dikunci dari jatahmu, bagian ${pn} dari jatahnya sendiri.</span></p>`, '');
+  const owe = sel > 500, due = sel < -500;
+  const selC = card(`<div class="row between" style="align-items:flex-start;gap:12px"><div style="min-width:0"><p class="lbl" style="margin:0 0 4px">Selisih antar kalian</p>`
+    + `<p class="num" style="font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15">${owe ? rp(sel) : due ? rp(-sel) : 'Rp0'}</p>`
+    + `<p class="cap" style="margin-top:4px">${owe ? `Kamu kurang segini ke ${pn}` : due ? `${pn} kurang segini ke kamu` : 'Udah impas, nggak ada yang kurang'}</p></div>`
+    + `<span class="p5-pair">${`<span class="p5-av" style="width:40px;height:40px;font-size:16px">${me[0] || '?'}</span><span class="p5-av b" style="width:40px;height:40px;font-size:16px">${pn[0] || '?'}</span>`}</span></div>`
+    + (owe || due ? lst(D.tagihan.filter((t) => t.paid === 'dia' || t.paid === 'aku').map((t) => `<div class="li" style="min-height:0;padding:8px 0"><div class="m"><b style="font-size:15px">${esc(t.n)} dibayar ${t.paid === 'dia' ? pn : 'kamu'}</b><span>${rp(t.a)} · ${t.paid === 'dia' ? `bagianmu ${p}%` : `bagian ${pn} ${100 - p}%`}</span></div><span class="v num">${rp(t.a * (t.paid === 'dia' ? p : 100 - p) / 100)}</span></div>`).join(''))
+      + `<div class="row" style="gap:8px;flex-wrap:wrap">${owe ? btn('Lunasin selisih', 'p', { act: 'p5settle', icon: 'check', is: 18 }) : btn(`Ingetin ${pn}`, 's', { act: 'p5remind', icon: 'bell', is: 18 })}</div>` : ''), '');
+  const opt = [['rata', 'Rata'], ['persen', 'Persen'], ['gaji', 'Sesuai gaji']].map(([m, t]) => pill(t, D.bagi === m, 'p5bagi', { m })).join('');
+  const bagi = card(ct('Cara bagi') + `<div class="row" style="gap:6px;flex-wrap:wrap">${opt}</div>`
+    + `<div style="display:grid;grid-template-columns:${p}fr ${100 - p}fr;gap:4px;height:12px;border-radius:99px;overflow:hidden"><span style="background:var(--brand)"></span><span style="background:var(--chart-2,#eac6b8)"></span></div>`
+    + `<div class="row between"><span class="row" style="gap:8px"><span class="dot" style="--c:var(--brand)"></span><b>${me} ${p}</b></span><span class="row" style="gap:8px"><b>${pn} ${100 - p}</b><span class="dot" style="--c:var(--chart-2,#eac6b8)"></span></span></div>`
+    + (D.bagi === 'persen' ? fld('Bagianmu', selectBox('du.pct', [50, 55, 60, 65, 70, 75, 80, 85, 90].map((v) => [v, `${v} : ${100 - v}`]), D.pct || 50, 'Persen bagianmu', 'p5pct')) : '')
+    + `<p class="cap">${D.bagi === 'gaji' ? 'Dihitung dari pemasukan kalian berdua. Yang kelihatan cuma rasionya, nominal gaji masing-masing nggak.' : D.bagi === 'rata' ? 'Semua tagihan bareng dibagi dua sama rata.' : 'Kalian tentuin sendiri bagian masing-masing.'}</p>`, '');
+  const priv = card(ct('Yang nggak pernah kelihatan') + [['gauge', 'Jatah harianmu'], ['banknote', 'Gaji dan pemasukanmu'], ['landmark', 'Kekayaan bersih'], ['wallet', 'Dompet sama catatan pribadi']].map(([i, t]) => `<div class="row" style="gap:12px">${stile(i, '#2B8A3E', 32)}<b style="font-weight:600">${t}</b></div>`).join('')
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${pn} pakai paket Gratis, tetap kebuka semua karena Pro-mu dipakai berdua. Kalau Pro berhenti, item bareng jadi baca-saja, nggak ada yang kehapus.</span></p>`, '');
+  return { tag, sel: selC, bagi, priv };
+}
+ACT.p5bagi = (el) => { S.duo.bagi = el.dataset.m; save(); return 'render'; };
+ACT.p5pct = (el) => { S.duo.pct = +el.value; save(); return 'render'; };
+ACT.p5remind = () => toast(`Pengingat kekirim ke ${esc(S.duo.name)}`, null, 'bell');
+ACT.p5settle = () => {
+  const D = S.duo, amt = Math.round(duoSelisih(D)), bank = (S.wallets.find((w) => w.type === 'bank') || S.wallets[0]).id;
+  const old = JSON.stringify(D.tagihan);
+  const x = addTx({ k: 'out', a: amt, cat: 'tagihan', w: bank, n: `Bagian tagihan bareng ke ${D.name}` });
+  D.tagihan.forEach((t) => { if (t.paid === 'dia' || t.paid === 'aku') t.paid = 'lunas'; }); save();
+  toast(`Selisih ${rp(amt)} ke ${esc(D.name)} lunas`, () => { removeTx(x.id); D.tagihan = JSON.parse(old); }); return 'render';
+};
+PAGES.berduaSub = (x) => {
+  if (x !== 'tagihan' || !S.duo || S.duo.status !== 'on') return PAGES.notfound();
+  duoInit(S.duo);
+  const pn = esc(S.duo.name || 'pasanganmu'), a = numIn(val('tb.a')), p = duoPct(S.duo);
+  return head('Tagihan bareng', 'Dibagi sesuai cara bagi kalian', '', ['Mode berdua', '#berdua'])
+    + `<div class="g12"><div class="c7 card" style="display:grid;gap:16px">${fld('Nama tagihan', textIn('tb.n', 'Misal: Air PDAM', 'Nama tagihan'))}${fld('Nominal tiap bulan', moneyIn('tb.a', '0', true, 'Nominal'))}`
+    + `${fld('Jatuh tempo tiap tanggal', selectBox('tb.day', Array.from({ length: 28 }, (_, i) => [i + 1, `Tanggal ${i + 1}`]), val('tb.day', 10), 'Tanggal jatuh tempo'))}`
+    + `${fld('Biasanya yang bayar', `<div class="row" style="gap:6px;flex-wrap:wrap">${[['aku', 'Aku'], ['dia', pn], ['', 'Gantian']].map(([m, t]) => pill(t, val('tb.by', 'aku') === m, 'setr', { k: 'tb.by', v: m })).join('')}</div>`)}`
+    + live('tbBagi', () => `<p class="cap">Bagianmu ${p}%: <b style="color:var(--ink)">${rp(numIn(val('tb.a')) * p / 100)}</b> sebulan, dikunci dari jatahmu.</p>`)
+    + `<div class="row" style="gap:8px;justify-content:flex-end">${btn('Batal', 'g', { href: '#berdua' })}${btn('Simpan', 'p', { act: 'p5tbSave', icon: 'check', is: 18 })}</div></div></div>`;
+};
+ACT.p5tbSave = () => {
+  const n = String(val('tb.n', '')).trim(), a = numIn(val('tb.a'));
+  if (!n || !a) { toast('Isi nama sama nominalnya dulu ya', null, 'circle-alert'); return; }
+  S.duo.tagihan.push({ id: uid(), n, icon: 'receipt', a, day: +val('tb.day', 10), paid: '' }); save();
+  toast(`${esc(n)} masuk tagihan bareng`); go('berdua');
 };
 ACT.p5inv = () => {
   const e = String(val('du.email', '')).trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { toast('Isi email pasanganmu dulu ya', null, 'circle-alert'); return; }
@@ -852,12 +918,12 @@ ACT.p5inv = () => {
 };
 ACT.p5link = () => {
   const code = Math.random().toString(36).slice(2, 8).toUpperCase();
-  if (S.duo.status === 'none') { Object.assign(S.duo, { status: 'pending', email: '', name: 'Nisa', sent: iso(new Date()) }); save(); rerender(); }
+  if (S.duo.status === 'none') { Object.assign(S.duo, { status: 'pending', email: '', name: 'Laras', sent: iso(new Date()) }); save(); rerender(); }
   p5copy(`[DOMAIN GABONCOSPLIS]/undangan/${code}`, 'Link undangan kesalin. Link-nya bisa dibuka begitu akun online nyala');
 };
 ACT.p5resend = () => toast(isDemo() ? 'Undangan dikirim ulang' : 'Undangannya masih nunggu akun online dibuka', null, 'send');
 ACT.p5acc = () => {
-  const D = S.duo; D.status = 'on'; D.name = D.name || 'Nisa'; D.since = iso(today());
+  const D = S.duo; D.status = 'on'; D.name = D.name || 'Laras'; D.since = iso(today()); duoInit(D);
   if (!D.wallets.length) D.wallets = [S.wallets[0].id]; if (!D.targets.length && S.targets[0]) D.targets = [S.targets[0].id];
   save(); toast(`${esc(D.name)} udah gabung. Sekarang kalian bisa liat yang dibagi`, null, 'users'); return 'render';
 };
