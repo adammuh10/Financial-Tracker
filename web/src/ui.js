@@ -5,10 +5,12 @@ function ic(n, s = 20, w = 1.9, extra = '') {
   return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${ICONS[n] || ICONS.circle}</svg>`;
 }
 function si(n, s) { return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${SI[n]}"/></svg>`; }
+let LGN = 0;
 function lgsvg(v, w, h) {
   const [f, vb, rc, sc] = LOGO_V[v];
   let body = LOGO_SRC[f];
   for (const a in rc) body = body.replace(new RegExp(a, 'gi'), rc[a]);
+  if (body.includes('id="')) { const k = '-l' + (++LGN); body = body.replace(/\bid="([^"]+)"/g, `id="$1${k}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${k})`).replace(/href="#([^"]+)"/g, `href="#$1${k}"`); } // id unik biar logo yang sama dua kali nggak kosong
   const [, , vw, vh] = vb.split(' ').map(Number);
   w = w ?? 24; h = h ?? Math.round(w * vh / vw * 10) / 10;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb}" width="${w}" height="${h}" aria-hidden="true" focusable="false" style="display:block;flex:none">${body}</svg>`;

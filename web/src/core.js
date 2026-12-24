@@ -260,12 +260,12 @@ const LIMIT = { dompet: 5, kewajiban: 5, target: 1 };
 const PRICE = { bulan: 25000, tahun: 199000 };
 const isPro = () => S.user.plan === 'trial' || S.user.plan === 'pro';
 const trialOver = () => S.user.plan === 'habis';
-const countOf = (k) => k === 'dompet' ? S.wallets.length : k === 'kewajiban' ? S.bills.filter((b) => !b.done).length : S.targets.length;
+const countOf = (k) => k === 'dompet' ? S.wallets.length : k === 'kewajiban' ? S.bills.filter((b) => !b.done && !b.stmt).length : S.targets.length; // tagihan kartu yang kecetak nggak ngitung ke batas
 const canAdd = (k) => isPro() || countOf(k) < LIMIT[k];
 // lewat batas Gratis: datanya tetap ada, cuma jadi baca-saja (urutan dibuat yang paling akhir kekunci)
 function lockedIds(k) {
   if (isPro()) return new Set();
-  const list = k === 'dompet' ? S.wallets : k === 'kewajiban' ? S.bills.filter((b) => !b.done) : S.targets;
+  const list = k === 'dompet' ? S.wallets : k === 'kewajiban' ? S.bills.filter((b) => !b.done && !b.stmt) : S.targets;
   return new Set(list.slice(LIMIT[k]).map((x) => x.id));
 }
 // ---------- profil: hasil jawaban onboarding, bisa diubah di Akun > Situasi kamu ----------
@@ -301,7 +301,7 @@ function jatah() {
   const p = period(), T = today();
   const spentToday = txIn(T, addD(T, 1)).filter((x) => isSpend(x) && !x.fun && x.w).reduce((a, x) => a + x.a, 0); // jajan dari uang bebas (x.fun) nggak makan jatah; dibayarin temen (tanpa dompet) masuk utang ke temen
   const total = spendBal(); // dompet simpanan (kantong pajak dll) nggak ikut
-  const lockBills = billsDue(p).filter((b) => !b.stmt).reduce((a, b) => a + b.amt, 0); // tagihan kartu yang udah kecetak udah ada di saldo minus kartunya
+  const lockBills = billsDue(p).filter((b) => !b.stmt).reduce((a, b) => a + b.amt + (b.extra || 0), 0); // tagihan kartu yang udah kecetak udah ada di saldo minus kartunya
   const ex = lockExtra(p);
   const locked = lockBills + ex.rutin + ex.tal;
   const reserved = S.targets.reduce((a, t) => a + (t.reserved || 0), 0);

@@ -6,7 +6,7 @@ function budgetGroups() {
   const p = period(); const used = {};
   txIn(p.start, p.next).filter(isSpend).forEach((x) => { used[x.cat] = (used[x.cat] || 0) + x.a; });
   const g = {};
-  for (const c in S.budget) { const k = CAT[c][3]; (g[k] = g[k] || { cap: 0, used: 0, cats: [] }); g[k].cap += S.budget[c]; g[k].used += used[c] || 0; g[k].cats.push([c, used[c] || 0, S.budget[c]]); }
+  for (const c in S.budget) { const k = CAT[c][3], cap = S.budget[c] + ((S.bawa || {})[c] || 0); (g[k] = g[k] || { cap: 0, used: 0, cats: [] }); g[k].cap += cap; g[k].used += used[c] || 0; g[k].cats.push([c, used[c] || 0, cap]); } // cap ikut sisa yang kebawa dari Tutup periode
   const over = Object.values(g).flatMap((x) => x.cats).filter(([, u, k]) => u > k).sort((a, b) => (b[1] - b[2]) - (a[1] - a[2]));
   const spare = Object.values(g).flatMap((x) => x.cats).filter(([, u, k]) => k - u > 0).sort((a, b) => (b[2] - b[1]) - (a[2] - a[1]));
   return { g, used, over, spare, p };
