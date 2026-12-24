@@ -96,8 +96,21 @@ function sample(who = 'raka') {
       { id: 'cash', brand: 'cash', name: 'Cash', type: 'tunai', sub: 'Di dompet fisik', bal: 565000 },
     ],
     tx: [], bills: [], targets: [], assets: [], budget: { ...BUDGET0 }, lastWallet: {}, read: [], hist: [],
+    talangan: [], acara: [], rutin: [], periode: { aturan: {}, done: {} }, bawa: {}, pwa: { visits: 3, nanti: 0, shown: 0 },
   };
-  const tx = (daysAgo, t, cat, n, w, a, k = 'out', extra = {}) => s.tx.push({ id: uid(), t: at(daysAgo, t), k, a, cat, w, n, ...extra });
+  // dompet per persona: kartu kredit ikut batas 5 dompet, jadi ada yang diganti
+  const WSWAP = {
+    raka: ['shopee', { id: 'bcacc', brand: 'bca', name: 'BCA Kartu Kredit', type: 'kredit', sub: 'Limit Rp5jt', bal: 0, limit: 5000000, cetak: 5, tempo: 20 }],
+    sekar: ['shopee', { id: 'jago', brand: 'jago', name: 'Jago', type: 'bank', sub: 'Kantong pajak', bal: 850000 }],
+    fajar: ['kmt', { id: 'mdrcc', brand: 'mandiri', name: 'Mandiri Kartu Kredit', type: 'kredit', sub: 'Limit Rp10jt', bal: 0, limit: 10000000, cetak: 12, tempo: 27 }],
+  }[who];
+  if (WSWAP) { const i = s.wallets.findIndex((w) => w.id === WSWAP[0]); s.wallets.splice(i, 1); s.wallets.push(WSWAP[1]); }
+  const hasW = (id) => s.wallets.some((w) => w.id === id);
+  const tx = (daysAgo, t, cat, n, w, a, k = 'out', extra = {}) => {
+    if (w === 'kmt' && !hasW('kmt')) { w = 'cash'; if (n === 'KRL') { n = 'Bensin'; a = Math.max(a, 20000); } }
+    else if (w && !hasW(w)) w = 'gopay';
+    const x = { id: uid(), t: at(daysAgo, t), k, a, cat, w, n, ...extra }; s.tx.push(x); return x;
+  };
   const sc = (v) => Math.round(v * ps0.scale / 500) * 500;
   SAMPLE_RECENT.forEach(([d, t, c, n, w, a]) => tx(d, t, c, n, w, sc(a)));
   tx(4, '20.00', 'move', 'Top up GoPay', 'bca', 200000, 'move', { to: 'gopay' });
@@ -166,10 +179,10 @@ function sample(who = 'raka') {
     fajar: [
       { id: 'kontrak', icon: 'house', name: 'Kontrakan', note: 'Bayar ke Pak Haji', kind: 'tinggal', amt: 2800000, next: after(1), w: 'bca' },
       { id: 'day', icon: 'baby', name: 'Daycare Kia', note: 'Bulanan', kind: 'anak', amt: 1800000, next: after(3), w: 'bca' },
-      { id: 'mtr', icon: 'bike', name: 'Cicilan motor', note: 'Leasing, 36 bulan', kind: 'cicilan', amt: 1100000, next: nx(2), total: 36, paid: 14, rate: 1.4, w: 'bca' },
+      { id: 'mtr', icon: 'bike', name: 'Cicilan motor', note: 'Leasing, 36 bulan', kind: 'cicilan', amt: 1100000, next: nx(2), total: 36, paid: 22, rate: 1.4, flat: true, w: 'bca' },
       { id: 'bpjs', brand: 'bpjs', name: 'BPJS keluarga', note: '3 orang', kind: 'asuransi', amt: 300000, next: nx(5), w: 'bca' },
       { id: 'pln', brand: 'pln', name: 'Listrik', note: 'Token, kira-kira', kind: 'tagihan', amt: 450000, vary: true, next: after(5), w: 'bca' },
-      { id: 'nfx', brand: 'netflix', name: 'Netflix', note: 'Langganan', kind: 'langganan', amt: 54000, next: nx(8), w: 'bca' },
+      { id: 'mdr', brand: 'mandiri', name: 'Kartu kredit Mandiri', note: 'Sisa tagihan lama, bayar Rp600rb sebulan', kind: 'cicilan', card: 'mdrcc', revolve: true, amt: 600000, sisa: 4800000, next: nx(3), rate: 1.75, w: 'bca' },
     ],
   };
   s.bills = BILLS[who] || BILLS.raka;
@@ -217,14 +230,16 @@ function sample(who = 'raka') {
     const inc = ps0.variable ? Math.round([.7, 1.4, .9, .6, 1.5, 1.1, .8, 1.3, .65, 1.2, 1, .75][d.getMonth()] * ps0.income / 1e4) * 1e4 : ps0.income;
     s.hist.push({ m: iso(d), in: inc, out: Math.round(inc * .86 * wob / 1e4) * 1e4 });
   }
+  sampleFitur(s, who, { tx, at, T, P, per, sd, nextPay, sc });
   s.tx.sort((a, b) => b.t.localeCompare(a.t));
   // saldo BCA disetel biar jatah harian contoh pas sama persona, kapan pun dibuka
   const left = diffD(nextPay, T);
-  const locked = s.bills.filter((b) => new Date(b.next) < nextPay).reduce((a, b) => a + b.amt, 0);
+  const locked = s.bills.filter((b) => new Date(b.next) < nextPay && !b.stmt).reduce((a, b) => a + b.amt, 0);
   const reserved = s.targets.reduce((a, t) => a + (t.reserved || 0), 0);
-  const spentToday = SAMPLE_RECENT.filter((r) => r[0] === 0).reduce((a, r) => a + sc(r[5]), 0);
-  const others = s.wallets.filter((w) => w.id !== 'bca').reduce((a, w) => a + w.bal, 0);
-  s.wallets[0].bal = Math.max(250000, Math.round((ps0.daily * left + locked + reserved - spentToday - others) / 1000) * 1000);
+  const spentToday = s.tx.filter((x) => sameD(x.t, T) && x.k === 'out' && !x.bill && !x.target && !x.cicil && x.w).reduce((a, x) => a + x.a, 0);
+  const others = s.wallets.filter((w) => w.id !== 'bca' && !w.simpan).reduce((a, w) => a + w.bal, 0);
+  const ex = (() => { const keep = S; S = s; try { return lockExtra(period(T, P)); } finally { S = keep; } })();
+  s.wallets[0].bal = Math.max(250000, Math.round((ps0.daily * left + locked + ex.rutin + ex.tal + reserved - spentToday - others) / 1000) * 1000);
   s.user.since = iso(addD(T, -sd));
   return s;
 }
@@ -233,6 +248,10 @@ function migrate(s) {
   if (!s.profile) s.profile = { inc: s.user.variable ? 'nggak' : 'tetap', tang: s.situasi === 'nikah' ? 'pasangan' : 'sendiri', anak: 0, pasKerja: false, pusing: { paylater: 'paylater', ortu: 'ortu', nikah: 'tagihan' }[s.situasi] || 'nabung', jam: true, jamBulan: 173 };
   if (!s.user.plan) s.user.plan = 'gratis';
   if (!s.hist) s.hist = [];
+  ['talangan', 'acara', 'rutin'].forEach((k) => { if (!s[k]) s[k] = []; });
+  if (!s.periode) s.periode = { aturan: {}, done: {} };
+  if (!s.bawa) s.bawa = {};
+  if (!s.pwa) s.pwa = { visits: 0, nanti: 0, shown: 0 };
   return s;
 }
 
@@ -275,20 +294,22 @@ function jamKerja(a) {
 const W = (id) => S.wallets.find((w) => w.id === id);
 const totalBal = () => S.wallets.reduce((a, w) => a + w.bal, 0);
 const txIn = (from, to) => S.tx.filter((x) => { const t = new Date(x.t); return t >= from && t < to; });
-const isSpend = (x) => x.k === 'out' && !x.bill && !x.target;
+const isSpend = (x) => x.k === 'out' && !x.bill && !x.target && !x.cicil;
 function billsDue(p = period()) { return S.bills.filter((b) => !b.done && new Date(b.next) < p.next).sort((a, b) => a.next.localeCompare(b.next)); }
 function billsLater(p = period()) { return S.bills.filter((b) => !b.done && new Date(b.next) >= p.next).sort((a, b) => a.next.localeCompare(b.next)); }
 function jatah() {
   const p = period(), T = today();
-  const spentToday = txIn(T, addD(T, 1)).filter((x) => isSpend(x) && !x.fun).reduce((a, x) => a + x.a, 0); // jajan dari uang bebas (x.fun) nggak makan jatah
-  const total = totalBal();
-  const locked = billsDue(p).reduce((a, b) => a + b.amt, 0);
+  const spentToday = txIn(T, addD(T, 1)).filter((x) => isSpend(x) && !x.fun && x.w).reduce((a, x) => a + x.a, 0); // jajan dari uang bebas (x.fun) nggak makan jatah; dibayarin temen (tanpa dompet) masuk utang ke temen
+  const total = spendBal(); // dompet simpanan (kantong pajak dll) nggak ikut
+  const lockBills = billsDue(p).filter((b) => !b.stmt).reduce((a, b) => a + b.amt, 0); // tagihan kartu yang udah kecetak udah ada di saldo minus kartunya
+  const ex = lockExtra(p);
+  const locked = lockBills + ex.rutin + ex.tal;
   const reserved = S.targets.reduce((a, t) => a + (t.reserved || 0), 0);
   const fun = S.fun ? Math.max(0, S.fun.left || 0) : 0; // uang bebas dari uang nyasar, dipisah dari jatah
   const free = Math.max(0, total + spentToday - locked - reserved - fun);
   const daily = Math.floor(free / Math.max(1, p.left) / 500) * 500;
   const left = daily - spentToday;
-  return { p, total, spentToday, locked, reserved, fun, free, daily, left, pct: daily ? Math.max(0, left / daily) : 0 };
+  return { p, total, spentToday, locked, lockBills, lockRutin: ex.rutin, lockTal: ex.tal, reserved, fun, free, daily, left, pct: daily ? Math.max(0, left / daily) : 0 };
 }
 function spentBy(from, to, fn = isSpend) { return txIn(from, to).filter(fn).reduce((a, x) => a + x.a, 0); }
 function dailySeries(n = 20) {
@@ -297,7 +318,10 @@ function dailySeries(n = 20) {
 }
 function catSpend(from, to) {
   const m = {};
-  txIn(from, to).filter((x) => x.k === 'out' && !x.target).forEach((x) => { m[x.cat] = (m[x.cat] || 0) + x.a; });
+  txIn(from, to).filter((x) => x.k === 'out' && !x.target).forEach((x) => {
+    if (x.split) x.split.forEach((l) => { m[l.cat] = (m[l.cat] || 0) + l.a; }); // transaksi pecahan: dihitung per baris rinciannya
+    else m[x.cat] = (m[x.cat] || 0) + own(x);
+  });
   return m;
 }
 function nextDue(b) { return new Date(b.next); }
@@ -314,7 +338,7 @@ function addTx(x) {
   applyTx(x, 1); return x;
 }
 function applyTx(x, sign) {
-  const w = W(x.w); if (!w) return;
+  const w = W(x.w); if (!w || x.cicil) return; // belanja dicicil: limit kepake lewat cicilannya, saldo kartu nggak langsung turun
   if (x.k === 'out') w.bal -= sign * (x.a + (x.fee || 0));
   else if (x.k === 'in') w.bal += sign * x.a;
   else if (x.k === 'move') { w.bal -= sign * (x.a + (x.fee || 0)); const t = W(x.to); if (t) t.bal += sign * x.a; }
@@ -336,18 +360,28 @@ function targetPlan(t) {
   return { months, need, per, frac, expect, ahead: t.saved - expect, p: t.price ? t.saved / t.price : 0 };
 }
 function netWorth() {
-  const assets = S.assets.reduce((a, x) => a + x.val, 0) + totalBal();
-  const debt = S.bills.filter((b) => b.total && !b.done).reduce((a, b) => a + b.amt * (b.total - b.paid), 0);
-  return { assets, debt, net: assets - debt };
+  // saldo kartu yang minus = tagihan berjalan, dihitung utang; talangan yang belum balik = piutang
+  const cards = S.wallets.filter((w) => w.bal < 0).reduce((a, w) => a - w.bal, 0);
+  const piutang = talOpen('in').reduce((a, t) => a + t.a - t.paid, 0);
+  const keTemen = talOpen('out').reduce((a, t) => a + t.a - t.paid, 0);
+  const assets = S.assets.reduce((a, x) => a + x.val, 0) + totalBal() + cards + piutang;
+  const debt = S.bills.filter((b) => !b.done && (b.total || b.revolve)).reduce((a, b) => a + billSisa(b), 0) + cards + keTemen;
+  return { assets, debt, net: assets - debt, cards, piutang, keTemen };
 }
 
 // ---------- parser Catat: "kopi 25rb gopay", banyak sekaligus pisah koma ----------
 const has = (words, s) => words.split(' ').some((w) => w && new RegExp('(^|\\s)' + w.replace(/[-]/g, '\\-') + '($|\\s)').test(s));
 function walletAliases() {
   const m = [];
+  const kartu = S.wallets.filter((w) => w.type === 'kredit' || w.type === 'paylater');
   S.wallets.forEach((w) => {
-    const al = new Set(((W_ALIAS[w.brand] || '') + ' ' + w.name.toLowerCase() + ' ' + w.id).split(' ').filter(Boolean));
-    al.forEach((a) => m.push([a, w.id]));
+    let al;
+    if (w.type === 'kredit') { // "bca cc", "cc bca", "kartu kredit bca"; "cc" aja kalau kartunya cuma satu
+      const b = (W_ALIAS[w.brand] || w.brand).split(' ')[0];
+      al = new Set([b + ' cc', 'cc ' + b, b + ' kk', 'kartu kredit ' + b, 'kartu kredit', w.name.toLowerCase(), w.id, ...(kartu.length === 1 ? ['cc', 'kk'] : [])]);
+    } else if (w.type === 'paylater') al = new Set([...(CARD_ALIAS[w.brand] || '').split(' ').map((x) => x.replace(/-/g, ' ')), w.name.toLowerCase(), w.id]);
+    else al = new Set(((W_ALIAS[w.brand] || '') + ' ' + w.name.toLowerCase() + ' ' + w.id).split(' ').filter(Boolean));
+    al.forEach((a) => a && m.push([a, w.id]));
   });
   return m.sort((a, b) => b[0].length - a[0].length);
 }

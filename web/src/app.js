@@ -84,7 +84,7 @@ ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null
 ACT.toastGo = (el) => { TOAST = null; paintToast(); location.hash = el.getAttribute('href'); };
 
 // ---------- kerangka ----------
-const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['receipt-text', 'Transaksi', 'transaksi'], ['calendar-clock', 'Kewajiban', 'kewajiban'], ['wallet', 'Dompet', 'dompet']]],
+const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['calendar-range', 'Sampai gajian', 'sampai'], ['receipt-text', 'Transaksi', 'transaksi'], ['users', 'Patungan', 'patungan'], ['calendar-clock', 'Kewajiban', 'kewajiban'], ['wallet', 'Dompet', 'dompet']]],
   ['Rencana', [['target', 'Target', 'target'], ['chart-pie', 'Budget', 'budget'], ['calendar-heart', 'Kalender musiman', 'musim'], ['scale', 'Cek dulu', 'cek'], ['landmark', 'Aset', 'aset']]],
   ['Laporan', [['chart-column', 'Laporan', 'laporan'], ['radar', 'Langganan', 'langganan']]]];
 // halaman di luar app (tanpa sidebar): landing, daftar/masuk, legal, onboarding
@@ -94,8 +94,10 @@ const GM = { head: 'M 44 148.88 C 40.4 125.6 41.36 96.8 54.56 71.12 L 57.48 56.3
 /* logo kucing Gaboncosplis (opsi 01): kepala krem, muka ikut warna latar, koin Rp rose di pojok */
 const gmark = (ink = '#FAF6ED', s = 24, face = 'var(--brand)', vb = '0 0 240 240') => `<svg width="${s}" height="${s}" viewBox="${vb}" aria-hidden="true"><path d="${GM.head}" style="fill:${ink}"/><path d="${GM.ears}" fill="#E08A74" stroke="#E08A74" stroke-width="5" stroke-linejoin="round"/><circle cx="86.96" cy="107.6" r="7.2" style="fill:${face}"/><circle cx="132.56" cy="107.6" r="7.2" style="fill:${face}"/><path d="${GM.mouth}" fill="none" style="stroke:${face}" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="174" cy="168" r="36" style="fill:${face}"/><circle cx="174" cy="168" r="30" fill="#E08A74"/><circle cx="174" cy="168" r="24.5" fill="none" stroke="#FAF6ED" stroke-width="2.4" opacity=".55"/><path d="${GM.rp}" fill="#FAF6ED"/></svg>`;
 const G = (s = 32, bg = 'var(--brand)', ink = '#FAF6ED') => `<span class="lg" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .3)}px;background:${bg}">${gmark(ink, s, bg)}</span>`;
+// sub-halaman yang nyalain menu induknya
+const NAV_PARENT = { lunas: 'kewajiban', rutin: 'transaksi', acara: 'budget', bayar: 'dompet' };
 function sidebar() {
-  const on = ROUTE.path.split('-')[0];
+  const on = NAV_PARENT[ROUTE.path.split('-')[0]] || ROUTE.path.split('-')[0];
   const nBill = billsDue().filter((b) => diffD(b.next, today()) <= 7).length;
   let h = `<a class="dk-logo" href="#beranda">${G(36)}<b>Gaboncosplis</b></a>`;
   for (const [sec, items] of NAV) {
@@ -135,13 +137,15 @@ const mcmd = () => ROUTE.name === 'menu' ? '' : `<button type="button" class="dk
 
 // ---------- router ----------
 const ROUTES = [
-  [/^beranda$/, 'beranda'], [/^ngitung$/, 'ngitung'], [/^transaksi$/, 'transaksi'], [/^transaksi-(\w+)$/, 'txdetail'],
-  [/^dompet$/, 'dompet'], [/^dompet-tambah$/, 'dompetTambah'], [/^dompet-baru$/, 'dompetBaru'], [/^dompet-(\w+)$/, 'dompetDetail'], [/^pindah$/, 'pindah'],
-  [/^kewajiban$/, 'kewajiban'], [/^kewajiban-tambah$/, 'kewajibanTambah'], [/^lunas-(\w+)$/, 'lunas'], [/^kewajiban-(\w+)$/, 'kewajiban'],
+  [/^beranda$/, 'beranda'], [/^ngitung$/, 'ngitung'], [/^sampai$/, 'sampai'],
+  [/^transaksi$/, 'transaksi'], [/^transaksi-rutin$/, 'rutin'], [/^rutin-baru$/, 'rutinBaru'], [/^rutin-(\w+)$/, 'rutinDetail'], [/^transaksi-(\w+)$/, 'txdetail'],
+  [/^patungan$/, 'patungan'], [/^patungan-baru$/, 'patunganBaru'], [/^patungan-(\w+)$/, 'patunganOrang'],
+  [/^dompet$/, 'dompet'], [/^dompet-tambah$/, 'dompetTambah'], [/^dompet-baru$/, 'dompetBaru'], [/^dompet-kartu$/, 'kartuTambah'], [/^bayar-(\w+)$/, 'bayarKartu'], [/^dompet-(\w+)$/, 'dompetDetail'], [/^pindah$/, 'pindah'],
+  [/^kewajiban$/, 'kewajiban'], [/^kewajiban-tambah$/, 'kewajibanTambah'], [/^lunas$/, 'rencanaLunas'], [/^lunas-(\w+)$/, 'lunas'], [/^kewajiban-(\w+)$/, 'kewajiban'],
   [/^target$/, 'target'], [/^target-baru$/, 'targetBaru'], [/^musim$/, 'musim'], [/^target-(\w+)$/, 'target'],
-  [/^budget$/, 'budget'], [/^laporan$/, 'laporan'], [/^langganan$/, 'langganan'], [/^aset$/, 'aset'], [/^aset-tambah$/, 'asetTambah'],
+  [/^budget$/, 'budget'], [/^budget-tutup$/, 'tutup'], [/^acara-baru$/, 'acaraBaru'], [/^acara-(\w+)$/, 'acara'], [/^laporan$/, 'laporan'], [/^langganan$/, 'langganan'], [/^aset$/, 'aset'], [/^aset-tambah$/, 'asetTambah'],
   [/^cek$/, 'cek'], [/^cek-(barang|resign|kos|keluarga)$/, 'cekJenis'], [/^nyasar-(\w+)$/, 'nyasar'],
-  [/^data$/, 'data'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^situasi$/, 'situasi'], [/^berdua$/, 'berdua'], [/^privasi-data$/, 'privasiData'], [/^hapus-akun$/, 'hapusAkun'],
+  [/^data$/, 'data'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^situasi$/, 'situasi'], [/^berdua$/, 'berdua'], [/^berdua-(\w+)$/, 'berduaSub'], [/^privasi-data$/, 'privasiData'], [/^hapus-akun$/, 'hapusAkun'],
   [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^mulai-(\d)$/, 'mulai'],
   [/^landing$/, 'landing'], [/^masuk$/, 'masuk'], [/^privasi$/, 'privasi'], [/^syarat$/, 'syarat'],
 ];

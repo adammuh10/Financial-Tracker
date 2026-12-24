@@ -15,6 +15,7 @@ const CAT = {
   gaji: ['Gaji', 'banknote', '#2B8A3E', 'masuk'], proyek: ['Freelance', 'briefcase', '#2F855A', 'masuk'],
   bonus: ['Bonus & THR', 'party-popper', '#0F766E', 'masuk'], usaha: ['Usaha', 'store', '#3F7D20', 'masuk'],
   save: ['Tabungan', 'piggy-bank', '#D9447E', 'lain'], move: ['Pindah saldo', 'arrow-left-right', '#6B7280', 'lain'],
+  talangan: ['Talangan balik', 'hand-coins', '#2B8A3E', 'lain'], penyesuaian: ['Penyesuaian', 'scale', '#6B7280', 'lain'],
 };
 const OUT_CATS = ['makan', 'jajan', 'transport', 'belanja', 'pribadi', 'rawat', 'hobi', 'sehat', 'pulsa', 'langganan', 'tagihan', 'tinggal', 'cicilan', 'asuransi', 'kirim', 'anak', 'hadiah'];
 const IN_CATS = ['gaji', 'proyek', 'bonus', 'usaha'];
@@ -72,7 +73,14 @@ const WBRANDS = [
   ['gopay', 'GoPay', 'ewallet'], ['ovo', 'OVO', 'ewallet'], ['dana', 'DANA', 'ewallet'], ['linkaja', 'LinkAja', 'ewallet'],
   ['shopee', 'ShopeePay', 'ewallet'], ['kmt', 'KMT', 'kartu'], ['cash', 'Cash', 'tunai'],
 ];
-const WTYPE = { bank: 'Rekening bank', ewallet: 'E-wallet', kartu: 'Kartu', tunai: 'Tunai', lain: 'Lainnya' };
+const WTYPE = { bank: 'Rekening bank', ewallet: 'E-wallet', kartu: 'Kartu', tunai: 'Tunai', kredit: 'Kartu kredit', paylater: 'Paylater', lain: 'Lainnya' };
+// penerbit kartu kredit (bank) dan paylater, buat form + Kartu
+const CARD_BRANDS = {
+  kredit: [['bca', 'BCA'], ['mandiri', 'Mandiri'], ['bri', 'BRI'], ['bni', 'BNI'], ['cimb', 'CIMB Niaga'], ['ocbc', 'OCBC'], ['danamon', 'Danamon'], ['permata', 'Permata'], ['jago', 'Jago']],
+  paylater: [['shopee', 'SPayLater'], ['kredivo', 'Kredivo'], ['akulaku', 'Akulaku'], ['gopay', 'GoPayLater'], ['atome', 'Atome'], ['indodana', 'Indodana'], ['traveloka', 'Traveloka PayLater']],
+};
+// kata yang dibaca parser buat kartu: "bca cc", "kartu kredit", "spaylater"
+const CARD_ALIAS = { kredit: 'cc kk kartu-kredit', shopee: 'spaylater spay-later', kredivo: 'kredivo', akulaku: 'akulaku', gopay: 'gopaylater gopay-later', atome: 'atome', indodana: 'indodana', traveloka: 'traveloka-paylater' };
 // alias nama dompet buat parser
 const W_ALIAS = {
   bsi: 'bsi', cimb: 'cimb niaga octo', permata: 'permata', btn: 'btn', danamon: 'danamon', ocbc: 'ocbc', blu: 'blu', linkaja: 'linkaja link-aja',
