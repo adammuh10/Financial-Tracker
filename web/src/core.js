@@ -407,6 +407,8 @@ const ACRO = ['krl', 'mrt', 'lrt', 'tj', 'kfc', 'mcd', 'atm', 'pln', 'bpjs', 'ps
 function parseOne(src, ctx = {}) {
   let s = ' ' + src.toLowerCase().replace(/\s+/g, ' ').trim() + ' ';
   const out = { src: src.trim(), k: 'out', a: 0, cat: null, w: null, to: null, n: '', when: null };
+  const fx = typeof ctExtra === 'function' ? ctExtra(s) : null; // kata baru fase 1b (#tag, cicil 12x, patungan, talangin, dibayarin, "dimas bayar"): pages8.js
+  if (fx) s = fx.s;
   const amt = parseAmount(s);
   if (amt) { out.a = amt.v; s = s.replace(amt.text, ' '); }
   // waktu
@@ -454,10 +456,13 @@ function parseOne(src, ctx = {}) {
   out.n = cap1(note) || (out.cat ? CAT[out.cat][0] : '');
   if (!out.cat) out.cat = out.k === 'in' ? 'gaji' : (ctx.lastCat || 'jajan');
   if (!out.w) out.w = S.lastWallet[out.cat] || (out.k === 'in' ? (S.wallets.find((w) => w.type === 'bank') || S.wallets[0]).id : (W('gopay') ? 'gopay' : S.wallets[0].id));
+  if (fx) ctApply(out, fx, !!wf);
   return out;
 }
 function parseLine(text) {
-  return text.split(/[;\n]|,(?!\d)|\s+dan\s+(?=\D*\d)/i).map((x) => x.trim()).filter(Boolean).map((x) => parseOne(x)).filter((x) => x.src);
+  // titik dua = rincian satu transaksi (ctSplitLine, pages8.js); koma tanpa titik dua tetap misahin beberapa transaksi
+  return text.split(/[;\n]/).flatMap((g) => g.includes(':') && typeof ctSplitLine === 'function' ? [ctSplitLine(g.trim())]
+    : g.split(/,(?!\d)|\s+dan\s+(?=\D*\d)/i).map((x) => x.trim()).filter(Boolean).map((x) => parseOne(x))).filter((x) => x && x.src);
 }
 
 // warna utama yang bisa dipilih user: [nama, warna bulatan di pemilih]

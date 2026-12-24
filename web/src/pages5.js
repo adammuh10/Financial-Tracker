@@ -175,8 +175,9 @@ PAGES.akun = () => {
   const o5 = (n, h) => `<div class="p5-o" style="--o:${n}">${h}</div>`; // urutan di HP
   return head('Akun', 'Pengaturan sama data kamu')
     // "Gajian" di kolom kiri (nyambung sama Situasi kamu) biar dua kolom laptop seimbang; urutan HP tetap dari --o
-    + `<div class="g12 p5-akun"><div class="c5 p5-col">${o5(1, hero)}${o5(2, sit)}${o5(4, gajian)}${o5(8, duo)}${o5(9, paket)}${o5(10, kunci)}${o5(11, priv)}${o5(12, sesi)}</div>`
-    + `<div class="c7 p5-col">${o5(3, profil)}${o5(5, peng)}${o5(6, tampil)}${o5(7, cats)}</div></div>`;
+    // Pasang di HP (pages7.js) abis Mode berdua; Keamanan pindah ke kanan biar dua kolom tetap seimbang
+    + `<div class="g12 p5-akun"><div class="c5 p5-col">${o5(1, hero)}${o5(2, sit)}${o5(4, gajian)}${o5(8, duo)}${typeof pwaAkun === 'function' ? o5(9, pwaAkun()) : ''}${o5(10, paket)}${o5(12, priv)}${o5(13, sesi)}</div>`
+    + `<div class="c7 p5-col">${o5(3, profil)}${o5(5, peng)}${o5(6, tampil)}${o5(7, cats)}${o5(11, kunci)}</div></div>`;
 };
 ACT.theme = (el) => { if (S.theme === el.dataset.v) return; palAnim(); S.theme = el.dataset.v; save(); return 'render'; };
 // ganti palet: warna crossfade 240ms (DS gerak: Ganti palet), tanpa reload
@@ -778,7 +779,7 @@ PAGES.musim = () => {
     return `<section class="card p5-ms c6" style="--c:${x.c}"><div class="row" style="gap:12px;align-items:flex-start">${p5dt(x)}<div style="flex:1;min-width:0"><div class="between" style="gap:4px 8px;align-items:flex-start;flex-wrap:wrap"><b style="font-size:17px;line-height:22px">${x.n}</b><span class="badge" style="background:color-mix(in srgb,${x.c} 14%,var(--surface));color:color-mix(in srgb,${x.c} 68%,var(--ink));flex:none">${p5when(x.days)}</span></div><p class="cap">${x.when(x.d)}</p></div></div>`
       + `<p class="cap" style="color:var(--ink-2)">${x.s}</p>`
       + `<div style="display:grid;gap:6px"><span class="lbl" style="margin:0">Perkiraan biaya</span>${mon5('mu.' + x.id, est, 'p5mest', { id: x.id, label: 'Perkiraan biaya ' + x.n, ph: 'Isi kira-kira', force: 1 })}<p class="cap">${estSrc}</p></div>${res}${thr}`
-      + `<div class="between p5-mrow"><div style="min-width:0"><b style="font-size:14px">Ingetin 2 bulan sebelumnya</b><p class="cap">${diffD(remindAt, today()) > 0 ? `Tanggal ${dm(remindAt)}` : 'Udah lewat, ini udah deket'}${N.musim === false ? ' · semua pengingat musiman lagi mati' : ''}</p></div>${sw(on, 'p5mrem', 'Ingetin ' + x.n, { id: x.id })}</div>${act}${proBox}</section>`;
+      + `<div class="between p5-mrow"><div style="min-width:0"><b style="font-size:14px">Ingetin 2 bulan sebelumnya</b><p class="cap">${diffD(remindAt, today()) > 0 ? `Tanggal ${dm(remindAt)}` : 'Udah lewat, ini udah deket'}${N.musim === false ? ' · semua pengingat musiman lagi mati' : ''}</p></div>${sw(on, 'p5mrem', 'Ingetin ' + x.n, { id: x.id })}</div>${act}${typeof p9MusimAcara === 'function' ? p9MusimAcara(x) : ''}${proBox}</section>`;
   }).join('');
   const foot = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Tanggal Ramadan sama Lebaran 1448 H masih perkiraan: kalender Kemenag 10 Maret, Muhammadiyah 9 Maret 2027. Pastinya nunggu sidang isbat. Iduladha 17 Mei 2027 ngikut SKB libur nasional. Libur sekolah sama tahun ajaran baru bisa beda tiap daerah.</p></div>`;
   const rest = L.slice(6);
@@ -943,6 +944,7 @@ PAGES.menu = () => {
     beranda: J.left < 0 ? 'Hari ini kelewat' : `Aman ${rb(J.left)} hari ini`, transaksi: nT ? `${nT} hari ini` : '', kewajiban: nb ? `${nb} minggu ini` : 'Aman', dompet: rb(totalBal()),
     target: `${S.targets.length} jalan`, budget: ov ? `${CAT[ov[0]][0].split(' ')[0]} lewat` : 'Aman', musim: m0 ? `${m0.n}, ${m0.days <= 0 ? 'hari ini' : m0.days < 45 ? m0.days + ' hari' : Math.round(m0.days / 30.4) + ' bln'}` : '', // pendek biar nggak kepotong aset: isPro() ? rb(NW.net) : '',
     langganan: L.length ? `${rb(lgY)} setahun` : '', berdua: isPro() && S.duo.status === 'on' ? `Sama ${esc(S.duo.name)}` : '', pengingat: nU ? `${nU} baru` : '',
+    sampai: typeof sgMenuMeta === 'function' ? sgMenuMeta() : '', patungan: typeof temenMeta === 'function' ? temenMeta() : '', // urutan Harian ikut NAV di app.js
   };
   const badgeOf = (r) => r === 'kewajiban' && nb ? `<span class="badge w">${nb}</span>` : (r === 'aset' || r === 'berdua') && !isPro() ? '<span class="badge pro">Pro</span>' : '';
   const link = ([i, t, r]) => `<a class="wm-a" href="#${r}">${ic(i, 19, 2)}<b>${t}</b>${badgeOf(r)}<span class="wm-m">${meta[r] || ''}</span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;

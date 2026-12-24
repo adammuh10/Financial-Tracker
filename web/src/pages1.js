@@ -121,14 +121,15 @@ PAGES.beranda = () => {
   const cats = (c) => card(ct('Paling banyak kepake', more('Laporan', '#laporan'))
     + (topB.length ? `<div class="p6-fl" style="display:grid;gap:14px;align-content:space-between">${topB.map(([c, v], i) => { const h = hbar(tile(c, 32), esc(CAT[c][0]), v, topB[0][1], CAT[c][2], `${rb(v)} · ${Math.round(v / totCs * 100)}%`); return i < 5 ? h : `<div class="only-l">${h}</div>`; }).join('')}</div>` : '<p class="cap">Belum ada pengeluaran periode ini.</p>')
     + `<p class="cap">Periode ${p.name}, di luar kewajiban.</p>`, `${c} p6-fillc`, 'grid-template-rows:auto 1fr auto');
-  const allP = txIn(p.start, p.next), incP = allP.filter((x) => x.k === 'in').reduce((a, x) => a + x.a, 0), outP = allP.filter((x) => x.k === 'out').reduce((a, x) => a + x.a, 0);
+  const allP = txIn(p.start, p.next), incP = allP.filter(isIncome).reduce((a, x) => a + x.a, 0), outP = allP.filter((x) => x.k === 'out').reduce((a, x) => a + x.a, 0);
   const mx = Math.max(incP, outP, J.reserved, 1), avgD = Math.round(totCs / Math.max(1, p.day)), projD = avgD * p.len;
   const kewP = allP.filter((x) => x.k === 'out' && x.bill).reduce((a, x) => a + x.a, 0), sisaP = incP - outP - J.reserved;
   const flow = (c) => card(ct('Periode ini', `<span class="cap">Hari ke-${p.day} dari ${p.len}</span>`)
     + `<div style="display:grid;gap:12px;align-content:space-between">${[['trending-up', 'Masuk', incP], ['lock', 'Kewajiban', kewP], ['shopping-bag', 'Jajan & kebutuhan', totCs], ['piggy-bank', 'Disisihin', J.reserved], ['wallet', sisaP < 0 ? 'Minus' : 'Sisa', Math.abs(sisaP)]].map(([i, t, v]) => hbar(itile(i, 'var(--brand-mark)', 32), t, v, Math.max(incP, 1), '', rb(v))).join('')}</div>`
     + `<div class="fl-st">${[['Jajan per hari', `<b class="num${avgD > J.daily ? ' warn' : ''}">${rb(avgD)}</b>`], ['Perkiraan total', `<b class="num">${rb(projD)}</b>`], ['Udah kepake', `<b class="num${outP > incP ? ' warn' : ''}">${incP ? Math.round(outP / incP * 100) : 0}%</b>`], ['Dicatat', `<b class="num">${allP.length} kali</b>`]].map(([t, v]) => `<div><span class="cap">${t}</span>${v}</div>`).join('')}</div>`, `${c} fl-c`);
   return head(`Hai, ${esc(S.user.name)}`, `${HARI[T.getDay()]}, ${dm(T)} · ${gjLeft(p)}`, btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' }))
-    + berandaLayout({ hero, chart, kw, kwb, hari, dom, week, cats, flow, budget, target });
+    + (typeof tutupInvite === 'function' ? tutupInvite() : '') // fase 1b (pages7.js): ajakan Tutup periode + baris kartu baru abis baris pertama
+    + berandaLayout({ hero, chart, kw, kwb, hari, dom, week, cats, flow, budget, target, extra: typeof berandaExtra === 'function' ? berandaExtra() : '' });
 };
 ACT.geserGo = (el) => { go('budget'); setTimeout(() => { UI['g.from'] = el.dataset.from; UI['g.to'] = el.dataset.to; UI['g.a'] = el.dataset.a; rerender(); document.getElementById('geser')?.scrollIntoView({ block: 'start' }); }, 0); };
 
@@ -155,17 +156,18 @@ PAGES.ngitung = () => {
 // ---------- Transaksi ----------
 function txFilter() {
   const p = period(addD(today(), -31 * +val('t.per', 0)));
-  const q = val('t.q').toLowerCase().trim(), c = val('t.cat'), w = val('t.w'), k = val('t.k');
-  return { p, list: txIn(p.start, p.next).filter((x) => (!c || x.cat === c) && (!w || x.w === w || x.to === w) && (!k || x.k === k)
+  const q = val('t.q').toLowerCase().trim(), c = val('t.cat'), w = val('t.w'), k = val('t.k'), tg = val('t.tag');
+  // filter #tag: semua tanggal (acara ditentuin tag-nya), termasuk baris rincian
+  return { p, list: (tg ? S.tx : txIn(p.start, p.next)).filter((x) => (!tg || tagOf(x.tag) === tg || (Array.isArray(x.split) && x.split.some((l) => tagOf(l.tag) === tg))) && (!c || x.cat === c) && (!w || x.w === w || x.to === w) && (!k || x.k === k)
     && (!q || x.n.toLowerCase().includes(q) || String(x.a).includes(q.replace(/\D/g, '') || '¤') || (CAT[x.cat]?.[0] || '').toLowerCase().includes(q))) };
 }
 function txTable() {
   const { list } = txFilter(); const n = +val('t.n', 30);
   if (!list.length) return `<div class="card" style="text-align:center;padding:24px 32px 32px">${illu('kosong-pencarian', 200)}<p class="h3">Nggak ketemu</p><p class="cap" style="margin-top:4px">Coba kata lain, atau ganti filternya.</p></div>`;
   const trs = list.slice(0, n).map((x) => { const w = W(x.w), t = W(x.to);
-    return `<tr data-act="open" data-href="#transaksi-${x.id}" tabindex="0"><td><b style="font-weight:600">${dm(x.t)}</b><br><span class="cap">${hm(x.t)}</span></td><td><div class="cell">${txLead(x, 28)}<a href="#transaksi-${x.id}" style="font-weight:600">${esc(x.n)}</a></div></td>`
+    return `<tr data-act="open" data-href="#transaksi-${x.id}" tabindex="0"><td><b style="font-weight:600">${dm(x.t)}</b><br><span class="cap">${hm(x.t)}</span></td><td><div class="cell">${txLead(x, 28)}<span class="p8-nm"><a href="#transaksi-${x.id}" style="font-weight:600">${esc(x.n)}</a>${typeof txChips === 'function' ? txChips(x) : ''}</span></div></td>`
       + `<td class="hide-s"><span class="row" style="gap:8px"><span class="dot" style="--c:${CAT[x.cat]?.[2] || '#999'}"></span>${esc(CAT[x.cat]?.[0] || '')}</span></td>`
-      + `<td class="hide-s"><div class="cell">${wlogo(x.w, 24, 7)}${esc(w ? w.name : '?')}${x.k === 'move' ? ' ke ' + esc(t ? t.name : '?') : ''}</div></td><td class="r"><b class="num ${amtCls(x)}">${amtTxt(x)}</b></td></tr>`; }).join('');
+      + `<td class="hide-s"><div class="cell">${!x.w && x.by ? ic('hand-coins', 20, 2, ' style="color:var(--ink-2)"') : wlogo(x.w, 24, 7)}${esc(w ? w.name : x.by && !x.w ? 'Dibayarin ' + x.by : '?')}${x.k === 'move' ? ' ke ' + esc(t ? t.name : x.by || '?') : ''}</div></td><td class="r"><b class="num ${amtCls(x)}">${amtTxt(x)}</b></td></tr>`; }).join('');
   return `<div style="overflow-x:auto;border-radius:20px"><table class="tbl"><thead><tr><th scope="col" style="width:13%">Tanggal</th><th scope="col" style="width:31%">Catatan</th><th scope="col" class="hide-s" style="width:22%">Kategori</th><th scope="col" class="hide-s" style="width:18%">Dompet</th><th scope="col" class="r" style="width:16%">Jumlah</th></tr></thead><tbody>${trs}</tbody></table></div>`
     + `<div class="between"><span class="cap">Nampilin ${Math.min(n, list.length)} dari ${list.length} transaksi</span>${list.length > n ? `<button type="button" class="btn s sm" data-act="setr" data-k="t.n" data-v="${n + 30}">Muat lagi</button>` : ''}</div>`;
 }
@@ -190,7 +192,8 @@ PAGES.transaksi = () => {
     + wsel('t.k', [['', 'Keluar & masuk'], ['out', 'Uang keluar'], ['in', 'Uang masuk'], ['move', 'Pindah saldo']], val('t.k'), 'Jenis') + '</div>';
   const P = txFilter().p;
   return head('Transaksi', `Periode ${P.name} · ${dm(P.start)} sampai ${dm(addD(P.next, -1))}`, btn('Salin ke Excel', 's sm', { icon: 'clipboard-copy', is: 16, act: 'export' }) + btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' }))
-    + `<div class="g12">${txStats()}</div>` + filters + live('txt', txTable, 'div', ' style="display:grid;gap:14px"');
+    + (typeof txTabs === 'function' ? txTabs('semua') : '') // tab Semua | Rutin + filter #tag (pages8.js)
+    + `<div class="g12">${txStats()}</div>` + filters + (typeof txTagChips === 'function' ? txTagChips() : '') + live('txt', txTable, 'div', ' style="display:grid;gap:14px"');
 };
 ACT.open = (el, e) => { if (e.target.closest('a')) return; location.hash = el.dataset.href; };
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.act === 'open') location.hash = e.target.dataset.href; });
@@ -207,14 +210,15 @@ PAGES.txdetail = (id) => {
   if (!x) return head('Transaksinya udah nggak ada', '', '', ['Transaksi', '#transaksi']);
   const big = `<p class="num ${amtCls(x)}" style="font-weight:700;font-size:40px;line-height:46px;letter-spacing:-.03em">${amtTxt(x)}</p>`;
   const bill = x.bill && S.bills.find((b) => b.id === x.bill);
+  if (UI['e.a'] == null) UI['e.a'] = String(x.a); // diisi sebelum moneyIn dirender, biar nominalnya nggak kebaca 0
   const edit = x.bill ? `<p class="cap row" style="gap:8px">${ic('info', 16, 2)}Ini pembayaran kewajiban. Kalau salah, hapus aja, nanti statusnya balik jadi belum dibayar.</p>`
     : `<div class="g2" style="gap:14px">${fld('Catatan', textIn('e.n', 'Catatan', 'Catatan', { def: x.n }))}${fld('Nominal', moneyIn('e.a', '0', false, 'Nominal'))}`
       + (x.k === 'move' ? fld('Dari', `<label class="inp fsel-w">${selectBox('e.w', S.wallets.map((w) => [w.id, w.name]), val('e.w', x.w), 'Dari dompet')}</label>`) + fld('Ke', `<label class="inp fsel-w">${selectBox('e.to', S.wallets.map((w) => [w.id, w.name]), val('e.to', x.to), 'Ke dompet')}</label>`)
-        : fld('Kategori', `<label class="inp fsel-w">${selectBox('e.cat', catOpts(x.k), val('e.cat', x.cat), 'Kategori')}</label>`) + fld('Dompet', `<label class="inp fsel-w">${selectBox('e.w', S.wallets.map((w) => [w.id, w.name]), val('e.w', x.w), 'Dompet')}</label>`))
+        : fld('Kategori', `<label class="inp fsel-w">${selectBox('e.cat', catOpts(x.k), val('e.cat', x.cat), 'Kategori')}</label>`) + fld('Dompet', !x.w && x.by ? `<span class="inp" style="color:var(--ink-2)">${ic('hand-coins', 18, 2)}Dibayarin ${esc(x.by)}</span>` : `<label class="inp fsel-w">${selectBox('e.w', S.wallets.map((w) => [w.id, w.name]), val('e.w', x.w), 'Dompet')}</label>`))
       + `</div>${btn('Simpan perubahan', 'p', { act: 'txSave', data: { id } })}`;
-  if (UI['e.a'] == null) UI['e.a'] = String(x.a);
   return head(esc(x.n), `${relDay(x.t)}, ${hm(x.t)}`, '', ['Transaksi', '#transaksi'])
     + `<div class="g12">` + card(`<div class="row" style="gap:14px">${txLead(x, 56)}<div style="flex:1"><p class="h3">${esc(CAT[x.cat]?.[0] || '')}</p><p class="cap">${txSub(x, true)}</p></div></div>${big}`
+      + (typeof txExtra === 'function' ? txExtra(x) : '') // rincian pecahan, patungan, dibayarin, cicilan, rutin (pages8.js)
       + (bill ? `<a class="li" href="#kewajiban-${bill.id}" style="padding:0">${billLogo(bill, 36)}<div class="m"><b>${esc(bill.name)}</b><span>Liat kewajibannya</span></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>` : '')
       + `<div style="border-top:1px solid var(--separator);padding-top:14px">${btn('Hapus transaksi', 's', { icon: 'trash-2', is: 18, act: 'txDel', data: { id }, style: 'color:var(--critical)' })}</div>`, 'c5 c-end')
     + card(`<h2 class="h3">Ubah</h2>${edit}`, 'c7') + '</div>';
@@ -235,19 +239,19 @@ ACT.txDel = (el) => {
 };
 
 // ---------- Dompet ----------
-const wpct = (w) => totalBal() ? Math.round(w.bal / totalBal() * 100) + '% dari total' : '';
+const wpct = (w) => { const t = typeof p9DompetTotal === 'function' ? p9DompetTotal() : totalBal(); return t && !isCardW(w) ? Math.round(w.bal / t * 100) + '% dari total' : ''; }; // kartu kredit nggak ikut total
 function wadd(h, href) {
   return `<a href="${href}" style="min-height:${h}px;padding:24px 20px;border-radius:22px;display:grid;place-items:center;align-content:center;gap:10px;color:var(--ink-2);background:var(--surface);box-shadow:inset 0 0 0 2px var(--separator);border:0">`
     + `<span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--ink)">${ic('plus', 22, 2.4)}</span><b style="font-size:15px;color:var(--ink)">Tambah dompet</b><span class="cap row" style="gap:6px">${canAdd('dompet') ? 'Bank, e-wallet, kartu, atau bikin sendiri' : `Paket gratis sampai ${LIMIT.dompet} dompet ${proBadge()}`}</span></a>`;
 }
 PAGES.dompet = () => {
-  const ws = S.wallets;
+  const ws = S.wallets.filter((w) => !isCardW(w)), kb = cards().reduce((a, w) => a + Math.max(0, -w.bal), 0); // kartu kredit & paylater punya bagian sendiri (pages9.js)
   const stack = ws.map((w, i) => wcard(w, { h: 196, href: `#dompet-${w.id}`, pct: wpct(w), overlap: i ? 66 : 0, front: i === ws.length - 1 })).join('');
   const grid = `<div><div class="wstack">${stack}</div><div style="margin-top:14px;display:grid;gap:14px">${wadd(110, '#dompet-tambah')}${dompetLockedList()}</div></div>`;
-  return head('Dompet', 'Saldo dihitung dari catatanmu', btn('Tambah dompet', 'p sm', { icon: 'plus', is: 16, href: '#dompet-tambah' }))
-    + `<div class="g12">` + card(`<div class="between" style="align-items:flex-end;flex-wrap:wrap"><div><p class="sub">Total di semua dompet</p><p class="num" style="font-weight:700;font-size:38px;line-height:44px;letter-spacing:-.03em">${rp(totalBal())}</p></div>`
+  return head('Dompet', 'Saldo dihitung dari catatanmu', btn('Tambah dompet', 'p sm p9-half', { icon: 'plus', is: 16, href: '#dompet-tambah' }) + (typeof p9AddKartu === 'function' ? p9AddKartu('s sm p9-half') : ''))
+    + `<div class="g12">` + card(`<div class="between" style="align-items:flex-end;flex-wrap:wrap"><div><p class="sub">Total di dompet</p><p class="num" style="font-weight:700;font-size:38px;line-height:44px;letter-spacing:-.03em">${rp(ws.reduce((a, w) => a + w.bal, 0))}</p>${kb ? `<p class="cap">Belum dipotong tagihan kartu ${rb(kb)}. Jatahmu udah ngitung itu.</p>` : ''}</div>`
       + `<p class="cap" style="max-width:260px">Beda sama di aplikasi bank? Klik dompetnya, terus sesuaiin saldonya.</p></div>` + grid, 'c7')
-    + card(pindahForm(), 'c5 c-end', '', 'section') + '</div>';
+    + card(pindahForm(), 'c5 c-end p9-pd', '', 'section') + (typeof p9KartuDompet === 'function' ? p9KartuDompet() : '') + '</div>';
 };
 // form pindah saldo, dipakai di Dompet sama halaman Pindah
 function pside(lbl, key, cur, other) {
@@ -295,6 +299,7 @@ PAGES.pindah = () => head('Pindahin saldo', 'Top up, tarik tunai, atau antar rek
 // ---------- detail dompet ----------
 PAGES.dompetDetail = (id) => {
   const w = W(id); if (!w) return head('Dompetnya udah nggak ada', '', '', ['Dompet', '#dompet']);
+  if (isCardW(w) && typeof p9KartuDetail === 'function') return p9KartuDetail(w); // kartu kredit & paylater (pages9.js)
   const txs = S.tx.filter((x) => x.w === id || x.to === id).slice(0, 12);
   const nb = numIn(val('dw.bal', '')), diff = UI['dw.bal'] ? nb - w.bal : 0;
   const adj = live('dw', () => { const nb = numIn(val('dw.bal', '')), diff = UI['dw.bal'] ? nb - w.bal : 0;
@@ -417,10 +422,11 @@ PAGES.kewajiban = (id) => {
       + `<details class="lunas"><summary class="row" style="gap:12px;border-top:1px solid var(--separator);padding-top:12px">${itile('circle-check', '#1a7a3a', 40)}<div style="flex:1"><b>Udah lunas bulan ini</b><p class="cap">${paid.length} kewajiban · ${rp(paidSum)}</p></div>${ic('chevron-down', 18, 2, ' style="color:var(--ink-3)"')}</summary>${lst(paid.map((x) => txRow(x, true)).join(''))}</details>`, 'wrap');
   const detail = b ? kdetail(b) : card(`<p class="h3">Kewajibannya udah nggak ada</p><a class="brand" href="#kewajiban">Balik ke daftar</a>`);
   const phoneDetail = !!id, rasio = rasioCard();
-  return head('Kewajiban', 'Cicilan, tagihan, langganan. Dikunci duluan biar jatahmu aman.', btn('Tambah kewajiban', 'p sm', { icon: 'plus', is: 16, href: '#kewajiban-tambah' }), phoneDetail ? ['Kewajiban', '#kewajiban', 1] : null)
+  return head('Kewajiban', 'Cicilan, tagihan, langganan. Dikunci duluan biar jatahmu aman.', btn('Rencana lunas', 's sm p9-half', { icon: 'flag', is: 16, href: '#lunas' }) + btn('Tambah kewajiban', 'p sm p9-half', { icon: 'plus', is: 16, href: '#kewajiban-tambah' }), phoneDetail ? ['Kewajiban', '#kewajiban', 1] : null)
     + `<div class="g12"><div class="c5${phoneDetail ? ' hide-s' : ''}" style="display:grid;gap:20px">${list}${kwLimitNote()}${rasio ? `<div class="only-s">${rasio}</div>` : ''}</div><div class="c7${phoneDetail ? '' : ' hide-s'}" style="display:grid;gap:20px">${detail}${rasio ? `<div class="hide-s">${rasio}</div>` : ''}</div></div>`;
 };
 function kdetail(b) {
+  if (b.stmt && typeof p9StmtDetail === 'function') return p9StmtDetail(b);
   const lk = lockedIds('kewajiban').has(b.id); // lewat batas Gratis: baca-saja
   if (UI['k.edit'] && !lk) return kedit(b);
   const k = diffD(b.next, today());

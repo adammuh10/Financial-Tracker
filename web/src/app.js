@@ -342,23 +342,25 @@ function ctRows() {
     const o = CT.ov[i] || {};
     return { ...r, ...o };
   });
-  return typeof ctBill === 'function' ? rows.map(ctBill) : rows;
+  rows = typeof ctBill === 'function' ? rows.map(ctBill) : rows;
+  return typeof ctPat === 'function' ? rows.map(ctPat) : rows; // patungan: bagianmu + talangan per orang (pages8.js)
 }
 function ctImpact(rows) {
   const J = jatah();
-  const spend = rows.filter((r) => r.k === 'out' && r.a && !r.bill).reduce((a, r) => a + r.a, 0);
+  const spend = rows.filter((r) => r.k === 'out' && r.a && !r.bill && !r.cicil && !r.by).reduce((a, r) => a + r.a, 0); // dicicil & dibayarin temen: efeknya di ctImpactX (pages8.js)
   const inc = rows.filter((r) => r.k === 'in' && r.a).reduce((a, r) => a + r.a, 0);
   const out = [];
   if (spend) {
     const left = J.left - spend;
-    out.push(left >= 0 ? [ic('wallet', 15, 2), `Sisa jatah <b style="color:var(--ink)">${rp(left)}</b>`] : [ic('triangle-alert', 15, 2, ' style="color:var(--critical)"'), `Lewat jatah <b class="out">${rp(-left)}</b>, besok nyesuaiin`]);
-    const c = rows.find((r) => r.k === 'out' && !r.bill && S.budget[r.cat]);
-    if (c) { const p = period(); const used = spentBy(p.start, p.next, (x) => isSpend(x) && x.cat === c.cat) + rows.filter((r) => r.k === 'out' && r.cat === c.cat).reduce((a, r) => a + r.a, 0); const sisa = S.budget[c.cat] - used; out.push([ic('chart-pie', 15, 2), sisa >= 0 ? `Budget ${CAT[c.cat][0].split(/ & | /)[0].toLowerCase()} sisa ${rb(sisa)}` : `Budget ${CAT[c.cat][0].split(/ & | /)[0].toLowerCase()} lewat ${rb(-sisa)}`]); }
+    if (!rows.some((r) => r.pat && r.pat.shares)) out.push(left >= 0 ? [ic('wallet', 15, 2), `Sisa jatah <b style="color:var(--ink)">${rp(left)}</b>`] : [ic('triangle-alert', 15, 2, ' style="color:var(--critical)"'), `Lewat jatah <b class="out">${rp(-left)}</b>, besok nyesuaiin`]);
+    const c = rows.find((r) => r.k === 'out' && !r.bill && !r.cicil && !Array.isArray(r.split) && S.budget[r.cat]);
+    if (c) { const p = period(); const used = spentBy(p.start, p.next, (x) => isSpend(x) && x.cat === c.cat) + rows.filter((r) => r.k === 'out' && r.cat === c.cat).reduce((a, r) => a + (r.mine ?? r.a), 0); const sisa = S.budget[c.cat] - used; out.push([ic('chart-pie', 15, 2), sisa >= 0 ? `Budget ${CAT[c.cat][0].split(/ & | /)[0].toLowerCase()} sisa ${rb(sisa)}` : `Budget ${CAT[c.cat][0].split(/ & | /)[0].toLowerCase()} lewat ${rb(-sisa)}`]); }
   }
   if (inc) { const p = period(); out.push([ic('trending-up', 15, 2, ' style="color:var(--positive)"'), `Jatah harian jadi <b style="color:var(--ink)">${rb(Math.floor((J.free + inc) / p.left / 500) * 500)}</b>`]); }
   if (rows.some((r) => r.k === 'move')) out.push([ic('info', 15, 2), 'Cuma pindah tempat, jatah nggak berubah']);
   if (typeof ctBillImpact === 'function') out.push(...ctBillImpact(rows, J));
-  const jk = jamKerja(rows.filter((r) => r.k === 'out' && r.a).reduce((a, r) => a + r.a, 0));
+  if (typeof ctImpactX === 'function') out.push(...ctImpactX(rows, J)); // patungan, dibayarin, cicilan, kartu, rincian (pages8.js)
+  const jk =jamKerja(rows.filter((r) => r.k === 'out' && r.a).reduce((a, r) => a + r.a, 0));
   if (jk) out.push([ic('clock', 15, 2), `Setara <b style="color:var(--ink)">${jk.replace('≈ ', '')}</b>`]);
   return out.map(([i, t]) => `<span class="row cap ct-imp" style="gap:6px">${i}<span>${t}</span></span>`).join('');
 }
@@ -370,11 +372,12 @@ function ctRow(r, i, many) {
   const chip = (inner, sel) => `<label class="pill chip">${inner}${sel}${ic('chevron-down', 14, 2.2)}</label>`;
   const catSel = r.k === 'move'
     ? chip(`${wlogo(r.to || 'gopay', 22, 7)}Ke ${esc(W(r.to)?.name || 'pilih')}`, selectBox(`ct.to.${i}`, S.wallets.filter((w) => w.id !== r.w).map((w) => [w.id, w.name]), r.to, 'Pindah ke dompet', 'ctov'))
+    : r.payBy ? `<span class="pill chip">${tile('talangan', 22)}${esc(CAT.talangan[0])}</span>` // talangan balik: bukan kategori pemasukan
     : chip(`${tile(r.cat, 22)}${esc(CAT[r.cat][0])}`, selectBox(`ct.cat.${i}`, catOpts(r.k), r.cat, 'Kategori', 'ctov'));
-  const wSel = chip(`${wlogo(r.w, 22, 7)}${r.k === 'move' ? 'Dari ' : ''}${esc(W(r.w)?.name || '?')}`, selectBox(`ct.w.${i}`, S.wallets.map((w) => [w.id, w.name]), r.w, r.k === 'move' ? 'Dari dompet' : 'Dompet', 'ctov'));
+  const wSel = r.by && !r.w ? `<span class="pill chip">${ic('hand-coins', 16, 2)}Dibayarin ${esc(r.by)}</span>` : chip(`${wlogo(r.w, 22, 7)}${r.k === 'move' ? 'Dari ' : ''}${esc(W(r.w)?.name || '?')}`, selectBox(`ct.w.${i}`, S.wallets.map((w) => [w.id, w.name]), r.w, r.k === 'move' ? 'Dari dompet' : 'Dompet', 'ctov'));
   const dSel = chip(`${ic('calendar', 15, 2)}${r.when ? relDay(r.when) : 'Hari ini'}`, selectBox(`ct.when.${i}`, [['0', 'Hari ini'], ['-1', 'Kemarin'], ['-2', '2 hari lalu'], ['-3', '3 hari lalu']], r.when ? diffD(r.when, today()) : 0, 'Tanggal', 'ctov'));
   return `<div style="display:grid;gap:10px;${many && i ? 'border-top:1px solid var(--separator);padding-top:12px' : ''}"><div class="row">${lead}<div style="flex:1;min-width:0"><b style="font-size:${many ? 16 : 17}px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n || CAT[r.cat]?.[0] || '')}</b><p class="cap">${when}</p></div>${amt}</div>`
-    + `<div style="display:flex;flex-wrap:wrap;gap:6px">${catSel}${wSel}${dSel}</div></div>`;
+    + `<div style="display:flex;flex-wrap:wrap;gap:6px">${catSel}${wSel}${dSel}</div>${typeof ctRowX === 'function' ? ctRowX(r, i, many) : ''}</div>`;
 }
 function ctPreview() {
   const rows = ctRows();
@@ -493,12 +496,13 @@ ACT.catatSave = () => {
   const ids = ok.map((r) => {
     const t = r.when ? iso(r.when) : iso(new Date());
     const x = r.bill ? payBill(r.bill, r.w, r.a).x : addTx(r.k === 'move' ? { k: 'move', a: r.a, cat: 'move', w: r.w, to: r.to || (S.wallets.find((w) => w.id !== r.w) || {}).id, n: r.n, t } : { k: r.k, a: r.a, cat: r.cat, w: r.w, n: r.n || CAT[r.cat][0], t });
-    if (r.k !== 'move') S.lastWallet[r.cat] = r.w;
+    if (r.k !== 'move' && r.w) S.lastWallet[r.cat] = r.w;
+    if (!r.bill && typeof ctSaveX === 'function') ctSaveX(r, x); // tag, rincian, patungan, dibayarin, talangan balik, cicilan (pages8.js)
     return x.id;
   });
   save(); closeCatat();
-  const J = jatah();
-  toast(ok.length > 1 ? `${ok.length} catatan kesimpen. Aman hari ini ${rp(Math.max(0, J.left))}` : `${esc(ok[0].n || CAT[ok[0].cat][0])} ${rp(ok[0].a)} kecatat${ok[0].k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => ids.forEach(removeTx), undefined, typeof nyasarLink === 'function' ? nyasarLink(ids) : null);
+  const J = jatah(), t8 = typeof ctToastX === 'function' ? ctToastX(ok) : null;
+  toast(t8 ? t8.msg : ok.length > 1 ? `${ok.length} catatan kesimpen. Aman hari ini ${rp(Math.max(0, J.left))}` : `${esc(ok[0].n || CAT[ok[0].cat][0])} ${rp(ok[0].a)} kecatat${ok[0].k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => { ids.forEach(removeTx); if (typeof ctUndoX === 'function') ctUndoX(ids); }, undefined, t8 ? t8.link : typeof nyasarLink === 'function' ? nyasarLink(ids) : null);
   rerender();
 };
 

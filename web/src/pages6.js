@@ -48,7 +48,7 @@ function berandaLayout(C) {
   const lg = typeof langgananCard === 'function' ? langgananCard(true) || '' : '';
   const row = (cs, al = 'stretch') => `<div class="g12" style="align-items:${al}">${cs.filter(Boolean).join('')}</div>`;
   const col = (c, ...xs) => { xs = xs.filter(Boolean); return xs.length > 1 ? `<div class="${c} p6-col">${xs.join('')}</div>` : xs[0]; };
-  const nyR = ny ? `<div class="g12"><div class="c12">${ny}</div></div>` : '';
+  const nyR = (ny ? `<div class="g12"><div class="c12">${ny}</div></div>` : '') + (C.extra || ''); // C.extra: kartu fase 1b (pages7.js)
   const R = {
     cicilan: () => [row([C.hero, C.kwb('c7')]), nyR, row([C.chart('c7'), C.week('c5')]), row([C.hari('c4'), C.dom('c4'), C.flow('c4')]),
       row([C.cats('c4'), col('c4', C.budget('c4'), lg), col('c4', C.target('c4'), ms)])],

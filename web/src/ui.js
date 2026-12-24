@@ -78,7 +78,8 @@ function txLead(x, s = 36) {
 }
 function txSub(x, withDay) {
   const w = W(x.w); const t = W(x.to);
-  const wn = x.k === 'move' ? `${w ? w.name : '?'} ke ${t ? t.name : '?'}` : (w ? w.name : 'Dompet dihapus');
+  // x.by: dibayarin temen (tanpa dompet) atau bayar utang ke temen (pindah tanpa dompet tujuan)
+  const wn = x.k === 'move' ? `${w ? w.name : '?'} ke ${t ? t.name : x.by || '?'}` : (w ? w.name : !x.w && x.by ? 'Dibayarin ' + x.by : 'Dompet dihapus');
   return (withDay ? relDay(x.t) + ', ' : '') + hm(x.t) + ' · ' + esc(wn);
 }
 const txRow = (x, withDay) => `<a class="li" href="#transaksi-${x.id}">${txLead(x)}<div class="m"><b>${esc(x.n)}</b><span>${txSub(x, withDay)}</span></div><span class="v num ${amtCls(x)}">${amtTxt(x)}</span></a>`;
