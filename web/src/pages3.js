@@ -12,13 +12,13 @@ function webNav() {
     + `<nav class="wn-links" aria-label="Menu situs"><a class="hide-s" href="#landing" data-act="lpTo" data-to="fitur">Fitur</a><a class="hide-s" href="#landing" data-act="lpTo" data-to="harga">Harga</a><a href="#masuk" data-act="auth" data-tab="masuk">Masuk</a></nav>`
     + `<a class="btn p sm wn-cta" href="#masuk" data-act="auth" data-tab="daftar">Mulai gratis</a></div></header>`;
 }
-function webFoot() {
+function webFoot(app) {
   // footer landing: latar warna palet, link teks biasa per kolom (di HP judul kolom disembunyiin, link jadi 2 kolom)
   const lp = (to, l) => `<a href="#landing" data-act="lpTo" data-to="${to}">${l}</a>`, col = (t, links) => `<div class="wl-col"><h4>${t}</h4>${links}</div>`;
-  return `<footer class="wf wl"><div class="wrap-w wl-in"><div class="wl-main">`
+  return `<footer class="wf wl${app ? ' only-s' : ''}"><div class="wrap-w wl-in"><div class="wl-main">`
     + `<div class="wl-brand"><a class="wn-logo" href="#landing" data-act="lpTo" data-to="top">${G(36, '#fff', 'var(--brand-ink)')}<b>Gaboncosplis</b></a><p>Tiap hari tau aman jajan berapa.</p></div>`
     + `<nav class="wl-cols" aria-label="Tautan situs">${col('Produk', lp('cara', 'Cara kerjanya') + lp('fitur', 'Fitur') + lp('harga', 'Harga') + lp('faq', 'Tanya jawab'))}`
-    + `${col('Akun', '<a href="#masuk" data-act="auth" data-tab="daftar">Daftar gratis</a><a href="#masuk" data-act="auth" data-tab="masuk">Masuk</a>')}`
+    + `${col('Akun', app ? '<a href="#akun">Akun kamu</a><a href="#pro">Paket Pro</a>' : '<a href="#masuk" data-act="auth" data-tab="daftar">Daftar gratis</a><a href="#masuk" data-act="auth" data-tab="masuk">Masuk</a>')}`
     + `${col('Legal', '<a href="#privasi">Kebijakan privasi</a><a href="#syarat">Syarat &amp; ketentuan</a>')}</nav></div>`
     + `<div class="wl-bot"><span>© 2026 Gaboncosplis</span><span class="wf-mail">${ic('mail', 15, 2)}${phd('EMAIL KONTAK')}</span></div></div></footer>`;
 }

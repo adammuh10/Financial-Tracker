@@ -182,3 +182,6 @@
   .p12-pc>.btn{order:4}
 }
 .p12-ob .p5-map,.p12-ob .p5-prs,.p12-ob .p12-src{background:var(--surface)}
+
+/* kartu Tanya di Beranda: contoh pertanyaan teks biasa, aksinya cuma satu */
+.p12-qx{font-size:15px;line-height:21px;font-weight:600;color:var(--ink)}

@@ -108,7 +108,7 @@ PAGES.beranda = () => {
   const tlk = lockedIds('target');
   const tg = S.targets.map((t) => { const P = targetPlan(t); return `<a href="#target-${t.id}" style="display:grid;gap:8px"><div class="row" style="gap:4px 10px;flex-wrap:wrap">${itile(t.icon, t.color, 28)}<b style="flex:1 1 150px;min-width:0;font-size:15px">${esc(t.name)}${tlk.has(t.id) ? ' ' + ic('lock', 13, 2.4, ' style="color:var(--ink-3);vertical-align:-1px" aria-label="Baca-saja"') : ''}</b><span class="cap num" style="margin-left:auto"><b style="color:var(--ink)">${rb(t.saved)}</b> dari ${rb(t.price)} · ${my(t.due)}</span></div>${pbar(P.p, t.color, t.saved ? P.frac : null)}</a>`; }).join('');
   const target = (c) => card(ct('Target', more('Semua target', '#target')) + (tg || `<p class="cap">Belum ada target. <a class="brand" href="#target-baru" style="font-weight:600">Bikin satu</a></p>`)
-    + `<p class="cap row" style="gap:6px">${ic('info', 14, 2)}Garis kecil = posisi yang harusnya udah kamu capai.</p>`, c);
+    + `<p class="cap row" style="gap:6px">${ic('info', 14, 2)}Garis kecil = posisi seharusnya hari ini.</p>`, c);
   const wkD = Array.from({ length: 7 }, (_, i) => addD(T0, i - 6));
   const wkC = wkD.map((d) => spentBy(d, addD(d, 1))), wkP = wkD.map((d) => spentBy(addD(d, -7), addD(d, -6)));
   const sC = wkC.reduce((a, v) => a + v, 0), sP = wkP.reduce((a, v) => a + v, 0), dW = sC - sP;

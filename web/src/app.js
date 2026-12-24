@@ -123,9 +123,7 @@ function topbar() {
 // footer kayak website biasa, cuma di HP (laptop udah punya sidebar): latar warna palet, isinya link teks biasa
 ACT.top = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
 function wfoot() {
-  return `<footer class="wf only-s"><a href="#beranda" class="wf-logo">${G(28, '#fff', 'var(--brand-ink)')}<b>Gaboncosplis</b></a>`
-    + `<nav class="wf-g" aria-label="Tautan lain"><a href="#pro">Harga</a><a href="#privasi">Kebijakan privasi</a><a href="#syarat">Syarat &amp; ketentuan</a></nav>`
-    + `<p class="wf-c">© ${new Date().getFullYear()} Gaboncosplis</p></footer>`;
+  return webFoot(true); // footer yang sama kayak landing (pages3.js), kolom Akun-nya buat yang udah masuk
 }
 function mhead() {
   // Navbar HP kayak website: menu di kiri, logo, udah. Catat ada di kolom ketik di atas isi halaman.

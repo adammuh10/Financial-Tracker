@@ -513,7 +513,7 @@ function nyasarCard(cls = '') {
   if (L.length) {
     const x = L[0], tot = L.reduce((a, y) => a + y.a, 0);
     return `<section class="card nys-card ${cls}"><span class="nys-bg" aria-hidden="true">${ic('hand-coins', 120, 1.4)}</span><div class="nys-cr">${stile('hand-coins', '#0F766E', 44)}<div class="nys-cm"><b class="nys-ct">${L.length > 1 ? `Ada ${L.length} uang nyasar ${rb(tot)} belum dibagi` : `Ada uang nyasar ${rb(x.a)} belum dibagi`}</b><p class="cap">${esc(x.n)} · ${relDay(x.t)}. Mau dibagi buat utang, cadangan, sama seneng-seneng?</p></div>`
-      + `<div class="nys-ca">${btn('Bagi sekarang', 'p sm', { href: '#nyasar-' + x.id, icon: 'split', is: 15 })}<button type="button" class="btn g sm" data-act="nysSkip" data-id="${x.id}">Nggak usah</button></div></div></section>`;
+      + `<div class="nys-ca">${btn('Bagi sekarang', 'p sm', { href: '#nyasar-' + x.id, icon: 'split', is: 15 })}</div></div><button type="button" class="x nys-x" data-act="nysSkip" data-id="${x.id}" aria-label="Tutup, nggak usah dibagi">${ic('x', 16, 2.2)}</button></section>`;
   }
   if (F && F.left > 0) {
     return `<section class="card nys-card nys-fun ${cls}"><span class="nys-bg" aria-hidden="true">${ic('party-popper', 120, 1.4)}</span><div class="nys-cr">${stile('party-popper', '#E8590C', 44)}<div class="nys-cm"><b class="nys-ct">Uang bebas tinggal ${rb(F.left)}</b><p class="cap">Dari uang nyasar. Pakai tanpa ngurangin jatah harian.</p></div>`

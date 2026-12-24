@@ -210,6 +210,20 @@ function sgSpark(D, a, W_ = 320, H = 96) {
   return gsvg(W_, H, `Uang bebas sampai ${sgEnd()}: garis utama ngikutin rata-rata jajan, garis titik-titik kalau jajan sesuai jatah.`, s, 'line');
 }
 
+// Beranda: satu kotak per hari sampai gajian. Biru = masih ketutup uang bebas, merah garis-garis = uangnya udah habis
+function sgStrip(D, a) {
+  const R = sgRun(D, a), left = Math.max(1, D.p.left), cov = R.neg ? 0 : Math.min(left, R.n), short = left - cov;
+  const days = Array.from({ length: left }, (_, k) => `<i class="${k < cov ? 'ok' : 'no'}"></i>`).join('');
+  const end = `${isVar() ? 'Ganti bulan' : cap1(gjWord())} ${dm(D.p.next)}`;
+  const at = Math.min(78, Math.max(22, cov / left * 100));
+  const mid = short && cov ? `<span class="p7-rs-m" style="left:${f1(at)}%">Habis ${dm(R.out)}</span>` : '';
+  const leg = R.neg ? `<span><i class="no"></i>Udah lewat ${rb(R.over)}</span>`
+    : `<span><i></i>${cov} hari ketutup</span>${short ? `<span><i class="no"></i>${short} hari kurang</span>` : ''}`;
+  return `<div class="p7-rs" role="img" aria-label="${cov} dari ${left} hari sampai ${esc(end)} ketutup uang bebas">`
+    + `<div class="p7-rs-d" style="grid-template-columns:repeat(${left},minmax(0,1fr))">${days}</div>`
+    + `<div class="p7-rs-t"><span>Hari ini</span>${mid}<span>${end}</span></div><div class="p7-rs-l">${leg}</div></div>`;
+}
+
 // ---------- Sampai gajian: halaman ----------
 function sgHero(D, a) {
   const R = sgRun(D, a), p = D.p, left = p.left, gw = gjWord();
@@ -328,7 +342,7 @@ function sgBerandaCard(cls) {
   const D = sgData(), a = D.avg, R = sgRun(D, a), gw = gjWord();
   const tag = R.neg ? badge('Udah lewat', 'w') : !R.enough ? badge(`${R.before} hari sebelum ${gw}`, 'w') : badge('Aman', 'ok', 'check');
   return card(ct(isVar() ? 'Sampai akhir bulan' : 'Sampai gajian', more('Liat perkiraan', '#sampai'))
-    + `<div class="p7-sgb"><div style="display:grid;gap:6px;align-content:center;min-width:0">${R.neg ? '' : `<p class="cap" style="font-size:14px">${sgLead(D, a)}</p>`}<p class="p7-sgt">${sgBig(R)}</p><div>${tag}</div></div><div class="fit only-l">${sgSpark(D, a, cls === 'c4' ? 320 : 560, 100)}</div><div class="fit only-s">${sgSpark(D, a, 320, 96)}</div></div>`
+    + `<div class="p7-sgb"><div style="display:grid;gap:6px;align-content:center;min-width:0">${R.neg ? '' : `<p class="cap" style="font-size:14px">${sgLead(D, a)}</p>`}<p class="p7-sgt">${sgBig(R)}</p><div>${tag}</div></div>${sgStrip(D, a)}</div>`
     + `<p class="cap">${D.raw <= 0 ? 'Liat kewajiban yang masih bisa digeser.' : D.enough ? `Rata-rata jajanmu ${rb(D.avg)} sehari, jatahmu ${rb(D.J.daily)}.` : 'Perkiraan makin pas setelah 2 minggu nyatet.'}</p>`, `${cls} p7-sgc`);
 }
 function temenBerandaCard(cls) {
@@ -337,11 +351,11 @@ function temenBerandaCard(cls) {
   open.forEach((t) => { const k = t.who.trim(); const p = by[k] || (by[k] = { who: k, a: 0, items: [], old: t.t }); p.a += talSisa(t); p.items.push(t); if (t.t < p.old) p.old = t.t; });
   const ppl = Object.values(by).sort((x, y) => y.a - x.a), sum = ppl.reduce((s, x) => s + x.a, 0);
   const net = talByPerson().filter((x) => x.din > 0 && x.dout > 0)[0];
-  const rows = ppl.slice(0, 3).map((x) => li(`<span class="p7-av">${esc(x.who[0] || '?')}</span>`, esc(x.who), `${x.items.some((t) => t.paid) ? 'Udah bayar sebagian' : 'Belum bayar'} · ${inDays(x.old)}`, `<span class="v num">${rp(x.a)}</span>`)).join('');
+  const rows = ppl.slice(0, 3).map((x) => li(`<span class="p7-av">${esc(x.who[0] || '?')}</span>`, esc(x.who), `${x.items.some((t) => t.paid) ? 'Udah bayar sebagian' : 'Belum bayar'} · ${inDays(x.old)}`,
+    `<span class="row p7-tg"><span class="v num">${rp(x.a)}</span>${onApp(x.who) ? btn('Tagih', 's sm', { act: 'p8Tagih', data: { k: talKey(x.who) }, icon: 'bell', is: 15 }) : ''}</span>`)).join('');
   return card(ct('Di temen', more('Patungan', '#patungan'))
     + `<div><p class="num p7-amt">${rp(sum)}</p><p class="cap">Masih di ${ppl.length} temen. Jatahmu naik lagi pas mereka bayar.</p></div>` + lst(rows)
-    + (net ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(net.who)} juga nalangin kamu ${rb(net.dout)}, jadi bersihnya ${net.net >= 0 ? `${esc(net.who)} kurang ${rb(net.net)} ke kamu` : `kamu kurang ${rb(-net.net)} ke ${esc(net.who)}`}.</span></p>` : '')
-    + `<div class="row" style="gap:8px 12px;flex-wrap:wrap">${btn('Tagih lagi', 's sm', { href: '#patungan', icon: 'send', is: 16 })}<span class="cap" style="flex:1 1 140px">Pesannya kamu yang kirim, app nggak pernah ngirim sendiri.</span></div>`, cls);
+    + (net ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(net.who)} juga nalangin kamu ${rb(net.dout)}, jadi bersihnya ${net.net >= 0 ? `${esc(net.who)} kurang ${rb(net.net)} ke kamu` : `kamu kurang ${rb(-net.net)} ke ${esc(net.who)}`}.</span></p>` : ''), cls);
 }
 // ajakan Tutup periode: cuma 3 hari pertama setelah gajian, dan gajinya udah kecatat
 function tutupDone(pp) { return Object.keys(S.periode?.done || {}).some((k) => ymd(new Date(k)) === ymd(pp.start) || k === ymdK(pp.start)); }
@@ -375,6 +389,8 @@ function pwaSteps() {
   if (pwaWide()) return `<ol class="p7-steps">${st(1, `Pencet ikon pasang ${ic('monitor-down', 15, 2, ' style="vertical-align:-2px"')} di ujung kolom alamat Chrome`)}${st(2, 'Atau buka menu titik tiga, pilih <b>Pasang Gaboncosplis</b>')}</ol>`;
   return `<ol class="p7-steps">${st(1, `Buka menu titik tiga ${ic('ellipsis-vertical', 15, 2, ' style="vertical-align:-2px"')} di Chrome`)}${st(2, 'Pilih <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>')}</ol>`;
 }
+// kartu Pasang paling atas Beranda selama belum dipasang
+function pwaTop() { const c = pwaBerandaCard('c12'); return c ? `<div class="g12">${c}</div>` : ''; }
 function pwaBerandaCard(cls) {
   const P = S.pwa || (S.pwa = { visits: 0, nanti: 0, shown: 0 }), k = ymd(today());
   if (P.last !== k) { P.last = k; P.visits = (P.visits || 0) + 1; save(); } // satu kunjungan per hari
@@ -414,8 +430,7 @@ function berandaExtra() {
   const n1 = 1 + (talOpen('in').length ? 1 : 0) + (rt ? 1 : 0), c1 = n1 === 3 ? 'c4' : n1 === 2 ? 'c6' : 'c12';
   const cr = n1 === 2 && rt ? ['c7', 'c5'] : [c1, c1]; // kartu rutin lebih tinggi: dikasih kolom lebih sempit biar seimbang
   const r1 = [sgBerandaCard(cr[0]), temenBerandaCard(c1), rt ? `<div class="${cr[1]} p6-col">${rt}</div>` : ''].filter(Boolean);
-  const pw = pwaShow(), ex = eksporDue(), c2 = pw && ex ? ['c7', 'c5'] : ['c12', 'c12'];
-  const r2 = [pwaBerandaCard(c2[0]), eksporBerandaCard(pw ? c2[1] : c2[0])].filter(Boolean);
+  const r2 = [eksporBerandaCard('c12')].filter(Boolean); // kartu Pasang dipindah ke paling atas (pwaTop)
   const pd = typeof perluBerandaCard === 'function' ? perluBerandaCard() : ''; // pembayaran dari notifikasi yang belum dicek (pages10.js)
   return (pd ? `<div class="g12">${pd}</div>` : '') + `<div class="g12" style="align-items:stretch">${r1.join('')}</div>` + (r2.length ? `<div class="g12" style="align-items:stretch">${r2.join('')}</div>` : '');
 }

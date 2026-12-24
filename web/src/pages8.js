@@ -10,6 +10,13 @@ const p8bank = () => S.wallets.find((w) => w.type === 'bank' && !w.simpan) || S.
 const p8day = (k) => Math.max(0, Math.floor(k / 500) * 500);
 const talKey = (who) => String(who || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
 const waLink = (msg) => 'https://wa.me/?text=' + encodeURIComponent(msg);
+// temen yang udah pakai Gaboncosplis (gabung lewat grup atau undangan). Cuma mereka yang bisa ditagih, pengingatnya masuk ke app mereka
+const onApp = (who) => (S.onApp || ['sari', 'dimas', 'bima', 'tika', 'rani']).includes(talKey(who));
+ACT.p8Tagih = (el) => {
+  const p = talByPerson().find((x) => x.key === el.dataset.k); if (!p) return;
+  S.tagihAt = { ...(S.tagihAt || {}), [p.key]: iso(new Date()) }; save();
+  toast(`Pengingat kekirim ke ${p8first(p.who)} di Gaboncosplis`, null, 'bell'); return 'render';
+};
 const gjW = () => (isVar() ? 'akhir bulan' : 'gajian');
 const p8imp = (t) => `<span class="p8-imp">${t}</span>`; // baris efek Catat yang boleh kepotong ke bawah
 function pav(name, s = 36, st = '') { // bulatan inisial temen, warnanya tetap per nama
@@ -63,7 +70,7 @@ function ppSum(p) {
 function ppCard(p) {
   const st = ppState(p), shown = p.items.filter((t) => t.st !== 'ikhlas' && talSisa(t) > 0);
   const acts = p.net > 0
-    ? `<a class="btn s sm" href="${waLink(tagihMsg(p))}" target="_blank" rel="noopener">${ic('send', 16, 2)}Kirim tagihan</a>${btn('Udah dibayar', 's sm', { icon: 'circle-check', is: 16, act: 'p8PoGo', data: { k: p.key, m: 'bayar' } })}${btn('Ikhlasin', 'g sm', { act: 'p8PoGo', data: { k: p.key, m: 'ikhlas' } })}`
+    ? `${onApp(p.who) ? btn('Tagih', 's sm', { icon: 'bell', is: 16, act: 'p8Tagih', data: { k: p.key } }) : ''}${btn('Udah dibayar', 's sm', { icon: 'circle-check', is: 16, act: 'p8PoGo', data: { k: p.key, m: 'bayar' } })}${btn('Ikhlasin', 'g sm', { act: 'p8PoGo', data: { k: p.key, m: 'ikhlas' } })}`
     : btn('Lunasin', 's sm', { icon: 'hand-coins', is: 16, act: 'p8PoGo', data: { k: p.key, m: 'bayar' } });
   return `<div class="p8-pp"><a class="p8-pph" href="#patungan-${p.key}">${pav(p.who, 44)}<div style="flex:1;min-width:0"><b class="p8-t1" style="font-size:17px">${esc(p.who)}</b><p class="cap p8-t1">${ppSum(p)}</p></div>`
     + `<div class="p8-r"><b class="num" style="font-size:18px">${rb(Math.abs(p.net))}</b>${stBadge(st)}</div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none"')}</a>`
@@ -76,7 +83,7 @@ function ptEmpty() {
       `<div class="p8-acts" style="position:relative">${btn('Patungan', 'sm', { icon: 'plus', is: 16, href: '#patungan-baru', style: 'background:#fff;color:var(--brand-ink)' })}</div>`, { cls: 'c7', orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${['Bima', 'Tika', 'Yoga'].map((n) => pav(n, 38)).join('')}</span>` })
     + card(`<h2 class="h3">Cara kerjanya</h2>`
       + step(1, 'users', '#6741D9', 'Catat patungannya', 'Totalnya, siapa aja yang ikut, terus bagi rata atau atur sendiri.')
-      + step(2, 'send', '#0E8F6E', 'Kirim tagihan', 'Pesannya udah ditulisin. WhatsApp kebuka, kamu tinggal pilih kontaknya.')
+      + step(2, 'bell', '#0E8F6E', 'Tagih yang pakai Gaboncosplis', 'Pengingatnya masuk ke app temenmu. Yang belum pakai, cukup tandain pas udah bayar.')
       + step(3, 'circle-check', '#257de0', 'Tandain udah dibayar', 'Boleh sebagian. Uang yang balik nggak dihitung pemasukan, jatahmu naik lagi.'), 'c5')
     + card(`<div><h2 class="h3">Lebih cepet lewat Catat</h2><p class="cap" style="margin-top:2px">Tulis kayak biasa, tambahin siapa aja yang ikut. Klik buat nyoba.</p></div>`
       + [['makan 400rb bca patungan dimas sari ari', 'Bagi rata 4 orang'], ['tiket konser 1,5jt bca talangin dimas', 'Semua ditalangin'], ['makan 60rb dibayarin sari', 'Kamu yang ditalangin']]
@@ -158,11 +165,11 @@ function talIkhlas(key) {
   return { sum, undo: () => { S.talangan = snap; mines.forEach(([x, m]) => { if (m === undefined) delete x.mine; else x.mine = m; }); } };
 }
 function poTagih(p) {
-  const msg = tagihMsg(p);
-  return card(`<div><h2 class="h3">Tagih ${esc(p8first(p.who))}</h2><p class="cap" style="margin-top:2px">Pesannya udah ditulisin, tinggal kirim.</p></div>`
-    + `<div class="p8-msg">${esc(msg)}</div>`
-    + `<div class="p8-acts"><a class="btn p sm" href="${waLink(msg)}" target="_blank" rel="noopener">${ic('send', 16, 2)}Kirim lewat WhatsApp</a>${btn('Salin teks', 's sm', { icon: 'copy', is: 16, act: 'p8Copy', data: { t: msg } })}</div>`
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Kontaknya kamu pilih sendiri di WhatsApp. App nggak pernah ngirim pesan sendiri.</span></p>`);
+  if (!onApp(p.who)) return ''; // temen yang nggak pakai Gaboncosplis nggak bisa ditagih dari sini
+  const first = esc(p8first(p.who)), at = (S.tagihAt || {})[p.key];
+  return card(`<div><h2 class="h3">Tagih ${first}</h2><p class="cap" style="margin-top:2px">${first} juga pakai Gaboncosplis, pengingatnya masuk ke app dia.</p></div>`
+    + `<div class="p8-msg">${esc(tagihMsg(p))}</div>`
+    + `<div class="p8-acts">${btn(at ? 'Ingetin lagi' : 'Kirim pengingat', 'p sm', { icon: 'bell', is: 16, act: 'p8Tagih', data: { k: p.key } })}${at ? `<span class="cap">Terakhir ${relDay(at)}</span>` : ''}</div>`);
 }
 function poBayar(p, hi) {
   const first = esc(p8first(p.who)), inn = p.net > 0, max = Math.abs(p.net), off = Math.min(p.din, p.dout);

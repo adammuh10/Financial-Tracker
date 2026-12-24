@@ -84,9 +84,9 @@ function p12beranda() {
   const hr = (i, c, l, A) => `<div class="p12-hr">${stile(i, c, 34)}<div class="p12-hrt"><span class="cap">${l}</span><b class="${A.e ? 'p12-hv0' : 'num'}${A.ok ? ' ok' : ''}">${A.v}</b><span class="cap">${A.s}</span></div></div>`;
   const hp = `<section class="card c12 only-s p12-duo">${hr('hourglass', '#0F8BA0', 'Saldo cukup', A1)}${hr(I2[0], I2[1], 'Dibanding bulan lalu', { ...A2, s: B.has ? 'di tanggal yang sama' : A2.s })}${A1.e || A2.e ? imp : ''}</section>`;
   // jalan masuk ke Tanya (Pro)
-  const q = P12_Q.slice(0, 2).map((x) => `<span class="p12-qc">${esc(p12qText(x))}</span>`).join('');
+  const q = `<p class="p12-qx">Misal: “${esc(p12qText(P12_Q[0]))}”</p>`;
   const ask = `<a class="card c4 p12-n p12-ask" href="#tanya">${nh('message-circle-question', 'var(--brand)', 'Tanya soal uangmu', isPro() ? '' : proBadge())}`
-    + `<div class="p12-qcs">${q}</div><p class="cap">Dijawab pakai angka dari catatanmu, lengkap sama asumsinya.</p><span class="p12-ask-go">${S.ai && S.ai.on && isPro() ? 'Buka Tanya' : 'Liat cara kerjanya'}${ic('arrow-right', 15, 2.2)}</span></a>`;
+    + `${q}<p class="cap">Dijawab pakai angka dari catatanmu, lengkap sama asumsinya.</p><span class="p12-ask-go">${S.ai && S.ai.on && isPro() ? 'Buka Tanya' : 'Liat cara kerjanya'}${ic('arrow-right', 15, 2.2)}</span></a>`;
   return `<div class="g12 p12-row">${a}${b}${hp}${ask}</div>`;
 }
 
@@ -96,14 +96,12 @@ function p12beranda() {
 // Preset kolom per asal. Diambil dari format ekspor yang umum (judul kolom Inggris atau Indonesia). Kolom tetap bisa dibenerin manual,
 // dan kalau judulnya beda, pencocokan umum (P12_GEN) yang dipakai.
 const P12_SRC = {
-  mm: { n: 'Money Manager', t: 'app', ini: 'MM', c: '#E8590C', sig: /income\/exp|^period$/i,
+  csva: { n: 'CSV', t: 'file', icon: 'file-spreadsheet', c: '#2B8A3E', sig: /income\/exp|^period$/i,
     f: { tanggal: /^(period|date|tanggal)$/i, nominal: /^(idr|amount|jumlah)$/i, tipe: /^(income\/expense|income\/exp\.?|type|tipe)$/i, kategori: /^(category|kategori)$/i, dompet: /^(accounts?|akun)$/i, catatan: /^(note|catatan)$/i } },
-  ml: { n: 'Money Lover', t: 'app', ini: 'ML', c: '#2B8A3E', sig: /^wallet$/i,
+  csvb: { n: 'CSV', t: 'file', icon: 'file-spreadsheet', c: '#2B8A3E', sig: /^wallet$/i,
     f: { tanggal: /^date$/i, nominal: /^amount$/i, kategori: /^category$/i, dompet: /^(wallet|account)$/i, catatan: /^note$/i } },
-  cashew: { n: 'Cashew', t: 'app', ini: 'C', c: '#6741D9', sig: /^category name$/i,
+  csvc: { n: 'CSV', t: 'file', icon: 'file-spreadsheet', c: '#2B8A3E', sig: /^category name$/i,
     f: { tanggal: /^date$/i, nominal: /^amount$/i, tipe: /^income$/i, kategori: /^category name$/i, dompet: /^account$/i, catatan: /^title$/i } },
-  worthful: { n: 'Worthful', t: 'app', ini: 'Wf', c: '#0F8BA0' },
-  worthd: { n: 'Worthd', t: 'app', ini: 'Wd', c: '#4B5563' },
   csv: { n: 'CSV', t: 'file', icon: 'file-spreadsheet', c: '#2B8A3E', sub: 'Dari mana aja' },
   xlsx: { n: 'Excel (.xlsx)', t: 'file', icon: 'sheet', c: '#1D7044', sub: 'Sheet pertama' },
   gmg: { n: 'Template gamagerplis', t: 'file', icon: 'table-2', c: '#B45309', sub: 'Tab Catat' },
@@ -116,7 +114,7 @@ const P12_SRC = {
   jago: { n: 'Jago', t: 'bank', brand: 'jago', sig: /^(kantong|pocket|rincian transaksi|sumber\/tujuan)$/i,
     f: { tanggal: /^(tanggal( & waktu)?|date( & time)?)$/i, catatan: /^(rincian transaksi|transaction details|keterangan)$/i, nominal: /^(jumlah|amount)$/i } },
 };
-const P12_GROUPS = [['Aplikasi pencatat', ['mm', 'ml', 'cashew', 'worthful', 'worthd']], ['File', ['csv', 'xlsx', 'gmg']], ['Mutasi bank', ['bca', 'mandiri', 'bri', 'jago']]];
+const P12_GROUPS = [['File', ['csv', 'xlsx', 'gmg']], ['Mutasi bank', ['bca', 'mandiri', 'bri', 'jago']]];
 // pencocokan umum kalau preset nggak nemu (urutan = prioritas, satu kolom cuma dipakai satu isian)
 const P12_GEN = [
   ['tanggal', /^(tanggal|tgl|date|waktu|time|period|periode)\b/i],
@@ -351,19 +349,15 @@ function p12sample(src) {
   const z = (v) => String(v).padStart(2, '0'), dmy = (d) => `${z(d.getDate())}/${z(d.getMonth() + 1)}/${d.getFullYear()}`, tm = (d, h) => `${z(h)}:${z((d.getDate() * 7) % 60)}`;
   const line = (cells) => cells.map(p5q).join(',');
   if (src === 'gmg') return p5sample('gmg');
-  if (['mm', 'ml', 'cashew', 'worthful', 'worthd', 'csv', 'xlsx'].includes(src)) {
+  if (['csva', 'csvb', 'csvc', 'csv', 'xlsx'].includes(src)) {
     const EN = { makan: 'Food', transport: 'Transportation', jajan: 'Coffee', belanja: 'Groceries', pribadi: 'Shopping', gaji: 'Salary', tagihan: 'Bills & Utilities', hobi: 'Entertainment', sehat: 'Health', langganan: 'Subscriptions', kirim: 'Family', rawat: 'Beauty', hadiah: 'Gifts & Donations' };
     const MM = { ...EN, makan: 'Food', jajan: 'Social Life', belanja: 'Household', pribadi: 'Apparel', hobi: 'Culture', tagihan: 'Household', langganan: 'Culture', kirim: 'Gift', hadiah: 'Gift' };
     const CW = { ...EN, makan: 'Dining', transport: 'Transit', tagihan: 'Bills & Fees', hadiah: 'Gifts' };
-    if (src === 'mm') return [line(['Period', 'Accounts', 'Category', 'Subcategory', 'Note', 'IDR', 'Income/Expense', 'Description', 'Amount', 'Currency'])]
+    if (src === 'csva') return [line(['Period', 'Accounts', 'Category', 'Subcategory', 'Note', 'IDR', 'Income/Expense', 'Description', 'Amount', 'Currency'])]
       .concat(R.map((r) => line([`${dmy(r.d)} ${tm(r.d, 12)}:00`, wn(r.w), r.k === 'move' ? wn('gopay') : r.c ? MM[r.c] || CAT[r.c][0] : 'Other', '', r.n, r.a, r.k === 'in' ? 'Income' : r.k === 'move' ? 'Transfer-Out' : 'Exp.', '', r.a, 'IDR']))).join('\n');
-    if (src === 'cashew') return [line(['account', 'amount', 'currency', 'title', 'note', 'date', 'income', 'type', 'category name', 'subcategory name'])]
+    if (src === 'csvc') return [line(['account', 'amount', 'currency', 'title', 'note', 'date', 'income', 'type', 'category name', 'subcategory name'])]
       .concat(R.filter((r) => r.k !== 'move').map((r) => line([wn(r.w), (r.k === 'in' ? '' : '-') + r.a + '.0', 'IDR', r.n, '', `${r.d.getFullYear()}-${z(r.d.getMonth() + 1)}-${z(r.d.getDate())} ${tm(r.d, 12)}:00.000`, r.k === 'in' ? 'true' : 'false', 'null', r.c ? CW[r.c] || CAT[r.c][0] : 'Others', '']))).join('\n');
-    if (src === 'worthd') return [line(['Tanggal', 'Jenis', 'Kategori', 'Jumlah', 'Dompet', 'Catatan'])]
-      .concat(R.filter((r) => r.k !== 'move').map((r) => line([dmy(r.d), r.k === 'in' ? 'Pemasukan' : 'Pengeluaran', r.c ? CAT[r.c][0] : 'Lainnya', nf.format(r.a), wn(r.w), r.n]))).join('\n');
-    if (src === 'worthful') return [line(['Date', 'Type', 'Category', 'Amount', 'Account', 'Note'])]
-      .concat(R.filter((r) => r.k !== 'move').map((r) => line([`${r.d.getFullYear()}-${z(r.d.getMonth() + 1)}-${z(r.d.getDate())}`, r.k === 'in' ? 'Income' : 'Expense', r.c ? EN[r.c] || CAT[r.c][0] : 'Other', r.a, wn(r.w), r.n]))).join('\n');
-    return [line(['Id', 'Date', 'Category', 'Amount', 'Currency', 'Note', 'Wallet'])] // Money Lover, juga dipakai buat CSV/Excel biasa
+    return [line(['Id', 'Date', 'Category', 'Amount', 'Currency', 'Note', 'Wallet'])] // format CSV umum, juga dipakai buat Excel
       .concat(R.filter((r) => r.k !== 'move').map((r, i) => line([i + 1, dmy(r.d), r.c ? EN[r.c] || CAT[r.c][0] : 'Others', (r.k === 'in' ? '' : '-') + r.a, 'IDR', r.n, wn(r.w)]))).join('\n');
   }
   // mutasi bank: cuma transaksi di rekening itu, plus transfer masuk sama baris saldo
@@ -390,7 +384,7 @@ function p12sample(src) {
   return [line(['Tanggal & Waktu', 'Kantong', 'Sumber/Tujuan', 'Rincian Transaksi', 'Catatan', 'Jumlah', 'Saldo'])]
     .concat(rows.map((r) => line([`${z(r.d.getDate())} ${bl[r.d.getMonth()]} ${r.d.getFullYear()} ${tm(r.d, 13)}`, 'Kantong Utama', r.kt, r.kt === 'TARIKAN ATM' ? 'Tarik Tunai' : r.k === 'in' ? 'Transfer Masuk' : 'Pembayaran', '', (r.k === 'in' ? '+' : '-') + nf.format(r.a), nf.format(r.bal)]))).join('\n');
 }
-const p12demoFile = (src) => ({ mm: 'MoneyManager-ekspor.csv', ml: 'MoneyLover-export.csv', cashew: 'cashew-export.csv', worthful: 'worthful-export.csv', worthd: 'worthd-ekspor.csv', csv: 'riwayat-transaksi.csv', xlsx: 'riwayat-transaksi.xlsx', gmg: 'Template gamagerplis - Catat.csv',
+const p12demoFile = (src) => ({ csva: 'ekspor-transaksi.csv', csvb: 'riwayat-transaksi.csv', csvc: 'transaksi-export.csv', csv: 'riwayat-transaksi.csv', xlsx: 'riwayat-transaksi.xlsx', gmg: 'Template gamagerplis - Catat.csv',
   bca: 'mutasi-bca.csv', mandiri: 'mutasi-mandiri.csv', bri: 'mutasi-bri.csv', jago: 'mutasi-jago.csv' }[src] || 'riwayat.csv');
 // dipanggil dari tombol contoh dan dari papan mockup
 function p12demoLoad(src, ctx = 'data') { return p12load(p5csv(p12withOB(ctx, () => p12sample(src))), p12demoFile(src), src, ctx); }
@@ -411,7 +405,7 @@ function p12pick(ctx) {
   const P = P12_SRC[src], acc = src === 'xlsx' ? '.xlsx' : src === 'gmg' ? '.csv,.tsv,.txt' : '.csv,.tsv,.txt,.xlsx,.xls';
   const how = P ? `<div class="p12-how">${p12lead(src, 36)}<div style="flex:1;min-width:0"><b>Dari ${esc(P.n)}</b><p class="cap">${p12how(src)}</p></div></div>` : '';
   const drop = `<label class="p5-drop p12-drop"><input type="file" accept="${acc}" data-act="p12file" data-ctx="${ctx}" data-src="${src || 'csv'}" aria-label="Pilih file CSV atau Excel">${stile('upload', 'var(--brand)', 44)}<b>${P ? `Pilih file dari ${esc(P.n)}` : 'Pilih file CSV atau Excel'}</b><span class="cap">${P ? 'CSV atau Excel (.xlsx). Kolomnya dicocokin otomatis' : 'Asalnya dicocokin otomatis dari judul kolom'}</span></label>`;
-  const demo = isDemo() ? `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">${btn('Coba pakai file contoh', 's sm', { act: 'p12demo', icon: 'flask-conical', is: 16, data: { ctx, src: src || 'ml' } })}</div>` : '';
+  const demo = isDemo() ? `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">${btn('Coba pakai file contoh', 's sm', { act: 'p12demo', icon: 'flask-conical', is: 16, data: { ctx, src: src || 'csv' } })}</div>` : '';
   return grid + how + drop + demo + p12info('Saldo dompet nggak berubah, yang masuk cuma riwayatnya. Yang udah kecatat nggak dobel.', 'wallet');
 }
 function p12impView(ctx) {
@@ -472,7 +466,7 @@ ACT.p12file = (el) => {
   else toast('Pilih file CSV atau Excel (.xlsx) ya', null, 'circle-alert');
   el.value = '';
 };
-ACT.p12demo = (el) => { if (p12demoLoad(el.dataset.src || 'ml', el.dataset.ctx || 'data')) return 'render'; };
+ACT.p12demo = (el) => { if (p12demoLoad(el.dataset.src || 'csv', el.dataset.ctx || 'data')) return 'render'; };
 ACT.p12map = (el) => { if (!IMP5 || !IMP5.x) return; const f = el.dataset.k.slice(4); IMP5.map[f] = +el.value; if (f === 'nominal' && +el.value >= 0) { IMP5.map.debit = -1; IMP5.map.kredit = -1; } return 'render'; };
 ACT.p12w = (el) => { if (IMP5) IMP5.wallet = el.value; return 'render'; };
 ACT.p12x = () => { IMP5 = null; return 'render'; };
@@ -498,13 +492,13 @@ function obPindahan() {
   const I = IMP5 && IMP5.x && IMP5.ctx === 'mulai' ? IMP5 : null;
   const top = `<div class="onb-top"><a class="back" href="#mulai-7">${ic('chevron-left', 18, 2.4)}Kembali</a><span class="cap">Opsional</span></div>`;
   const body = p12withOB('mulai', () => (I ? p12impView('mulai') : p12pick('mulai')));
-  const zero = I ? '' : `<div class="p12-zero">${btn('Mulai dari nol aja', 's', { act: 'obDone', icon: 'arrow-right' })}<p class="cap">Riwayat lama bisa diimpor kapan aja dari Akun, Privasi &amp; data.</p></div>`;
+  const zero = I ? '' : `<div class="p12-zero">${btn('Mulai dari nol aja', 's', { act: 'obDone', icon: 'arrow-right' })}<p class="cap">Riwayat lama bisa diimpor nanti dari Akun.</p></div>`;
   return `<div class="ob-card">${top}<div class="onb-body"><div><h1 class="h1">Pindahan dari aplikasi lain?</h1><p class="sub" style="margin-top:4px">Bawa riwayat lamamu, biar rata-rata jajan sama perbandingan bulan lalu langsung kebaca. Saldo yang barusan kamu isi tetap.</p></div>`
     + `<div class="p12-ob">${body}</div>${zero}</div></div>`;
 }
 // kartu ajakan di langkah 7 (sebelum tombol Masuk ke Beranda)
 function obPindahCard() {
-  return `<a class="p12-obc" href="#mulai-pindahan">${stile('import', '#0F8BA0', 40)}<span style="flex:1;min-width:0"><b>Pindahan dari aplikasi lain?</b><span class="cap">Bawa riwayat dari Money Lover, Cashew, Excel, atau mutasi bank. Boleh dilewat.</span></span>${ic('chevron-right', 18, 2.2, ' style="color:var(--ink-3);flex:none"')}</a>`;
+  return `<a class="p12-obc" href="#mulai-pindahan">${stile('import', '#0F8BA0', 40)}<span style="flex:1;min-width:0"><b>Pindahan dari aplikasi lain?</b><span class="cap">Bawa riwayat dari file CSV, Excel, atau mutasi bank. Boleh dilewat.</span></span>${ic('chevron-right', 18, 2.2, ' style="color:var(--ink-3);flex:none"')}</a>`;
 }
 
 // =====================================================================
@@ -530,7 +524,7 @@ function backupCard(cls = 'c12') {
 function pindahCard(cls = 'c12') {
   const n = S.imports ? S.imports.length : 0;
   return card(`<div class="p12-pc">${stile('import', '#0F8BA0', 40)}<div class="p12-pct"><b style="font-size:17px">Pindahan dari aplikasi lain</b><p class="cap" style="margin-top:2px">Bawa riwayat dari aplikasi pencatat lain, Excel, atau mutasi bank. Saldo dompet nggak berubah. ${n ? `Udah ${n} kali impor.` : ''}</p></div>`
-    + `<div class="p12-pl">${['mm', 'ml', 'cashew', 'xlsx', 'bca', 'mandiri'].map((id) => p12lead(id, 32)).join('')}<span class="p12-more">+6</span></div>${btn('Mulai impor', 'p sm', { href: '#data', icon: 'arrow-right', is: 16, style: 'flex:none' })}</div>`, `${cls} p12-pcd`);
+    + `<div class="p12-pl">${['csv', 'xlsx', 'bca', 'mandiri', 'bri'].map((id) => p12lead(id, 32)).join('')}<span class="p12-more">+2</span></div>${btn('Mulai impor', 'p sm', { href: '#data', icon: 'arrow-right', is: 16, style: 'flex:none' })}</div>`, `${cls} p12-pcd`);
 }
 ACT.p12bk = (el) => {
   p12init(); S.backup.on = el.checked; save();
@@ -542,7 +536,7 @@ ACT.p12bkNow = () => toast('Sambungan ke Google Drive nyusul. Sementara, Unduh s
 // baris di Akun
 function p12akunRows() {
   p12init();
-  return row5('import', '#0F8BA0', 'Pindahan dari aplikasi lain', 'Money Lover, Cashew, Excel, mutasi bank', chev5(), '#data')
+  return row5('import', '#0F8BA0', 'Pindahan dari aplikasi lain', 'File CSV, Excel, mutasi bank', chev5(), '#data')
     + row5('cloud-upload', '#2684fc', 'Backup ke Google Drive', `${S.backup.on ? 'Nyala, tiap minggu' : 'Mati'} · nyusul`, chev5(), '#privasi-data');
 }
 function p12akunTanya() {

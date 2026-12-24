@@ -61,7 +61,7 @@ function berandaLayout(C) {
     umum: () => [row([C.hero, C.chart('c7')]), nyR, row([C.kw('c4'), C.hari('c4'), C.dom('c4')]), row([C.week('c4'), C.cats('c4'), C.flow('c4')]),
       row([col('c6', C.budget('c6'), lg), col('c6', C.target('c6'), ms)])],
   };
-  return habisBanner() + anakOffer() + R[kind]().join('');
+  return (typeof pwaTop === 'function' ? pwaTop() : '') + habisBanner() + anakOffer() + R[kind]().join('');
 }
 function habisBanner() {
   if (!trialOver()) return '';
