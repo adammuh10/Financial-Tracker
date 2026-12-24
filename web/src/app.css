@@ -602,9 +602,15 @@ button.swap:hover{background:var(--fill)}
 .ct-pop .dk-cmd{cursor:text}
 .ct-pop input{font-weight:500}
 .ct-hd{display:none}
-.ex{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;justify-content:space-between;padding:6px 0;text-align:left;width:100%;border-top:1px solid var(--separator);background:none;color:var(--ink);font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+/* baris hasil catat: nama selalu satu baris. Kalau nominalnya nggak muat di sebelahnya, nominal turun ke baris sendiri */
+.ct-top{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px}
+.ct-top>:first-child{flex:none}
+.ct-nm{flex:1 0 auto;min-width:0;max-width:calc(100% - 56px)}
+.ct-nm b{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+.ct-top>.num,.ct-top>.badge{margin-left:auto}
+.ex{display:flex;flex-wrap:nowrap;gap:2px 10px;align-items:baseline;justify-content:space-between;padding:6px 0;text-align:left;width:100%;border-top:1px solid var(--separator);background:none;color:var(--ink);font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
 #catat .ex{background:none;color:var(--ink)}
-.ex .cap{color:var(--ink-2);text-align:right;margin-left:auto}
+.ex .cap{color:var(--ink-2);text-align:right;margin-left:auto;min-width:0}
 .ex:first-of-type{border-top:0}
 .ex code{flex:none;white-space:nowrap;font:600 15px/20px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand-text)}
 .ex:hover code{text-decoration:underline}

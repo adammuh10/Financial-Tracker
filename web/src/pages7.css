@@ -93,9 +93,10 @@
 .p7-tg{gap:12px;flex:none;align-items:center}
 
 /* udah lewat: merah danger */
-.p7-st.bad{background:#e5281d;color:#fff;box-shadow:0 6px 16px -8px rgba(229,40,29,.65)}
-.p7-st.bad i{background:#fff}
-.p7-dx.bad{background:repeating-linear-gradient(135deg,#e5281d 0 4px,#c41f15 4px 7px);opacity:1}
+/* udah lewat: pil putih + teks merah tua, kotak hari arsir merah muda. Putih cocok di semua warna kartu (biru, burgundy, pink, oranye, citrus) */
+.p7-st.bad{background:#fff;color:#b3261e;box-shadow:0 4px 12px -6px rgba(16,16,24,.35)}
+.p7-st.bad i{background:#d93025}
+.p7-dx.bad{background:repeating-linear-gradient(135deg,#ef8a80 0 4px,#fbe1de 4px 7px);opacity:1}
 
 /* tombol asumsi jajan: sebelahan, lebar sama */
 .p7-pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}

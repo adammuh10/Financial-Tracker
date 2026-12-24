@@ -4,7 +4,7 @@
    Chromium nampilin pembiasannya, Safari otomatis pakai blur biasa dari aturan -webkit-, Firefox dilewati. */
 (function () {
   if (/Firefox\//.test(navigator.userAgent)) return;
-  const SEL = '.dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.ln-fl,.ln-pill,.ln .btn.ln-btn-g,.ln-p,[style*="--lq:1"]';
+  const SEL = '.dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.ln-fl,.ln-pill,.ln .btn.ln-btn-g,.ln-p,.p7-pwac,[style*="--lq:1"]';
   const NS = 'http://www.w3.org/2000/svg';
   const made = new Set();
   let defs, sheet, queued = false;

@@ -378,7 +378,7 @@ function ctRow(r, i, many) {
     : chip(`${tile(r.cat, 22)}${esc(CAT[r.cat][0])}`, selectBox(`ct.cat.${i}`, catOpts(r.k), r.cat, 'Kategori', 'ctov'));
   const wSel = r.by && !r.w ? `<span class="pill chip">${ic('hand-coins', 16, 2)}Dibayarin ${esc(r.by)}</span>` : chip(`${wlogo(r.w, 22, 7)}${r.k === 'move' ? 'Dari ' : ''}${esc(W(r.w)?.name || '?')}`, selectBox(`ct.w.${i}`, S.wallets.map((w) => [w.id, w.name]), r.w, r.k === 'move' ? 'Dari dompet' : 'Dompet', 'ctov'));
   const dSel = chip(`${ic('calendar', 15, 2)}${r.when ? relDay(r.when) : 'Hari ini'}`, selectBox(`ct.when.${i}`, [['0', 'Hari ini'], ['-1', 'Kemarin'], ['-2', '2 hari lalu'], ['-3', '3 hari lalu']], r.when ? diffD(r.when, today()) : 0, 'Tanggal', 'ctov'));
-  return `<div style="display:grid;gap:10px;${many && i ? 'border-top:1px solid var(--separator);padding-top:12px' : ''}"><div class="row">${lead}<div style="flex:1;min-width:0"><b style="font-size:${many ? 16 : 17}px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n || CAT[r.cat]?.[0] || '')}</b><p class="cap">${when}</p></div>${amt}</div>`
+  return `<div style="display:grid;gap:10px;${many && i ? 'border-top:1px solid var(--separator);padding-top:12px' : ''}"><div class="ct-top">${lead}<div class="ct-nm"><b style="font-size:${many ? 16 : 17}px">${esc(r.n || CAT[r.cat]?.[0] || '')}</b><p class="cap">${when}</p></div>${amt}</div>`
     + `<div style="display:flex;flex-wrap:wrap;gap:6px">${catSel}${wSel}${dSel}</div>${typeof ctRowX === 'function' ? ctRowX(r, i, many) : ''}${typeof ctRow10 === 'function' ? ctRow10(r, i) : ''}</div>`;
 }
 function ctPreview() {
@@ -387,7 +387,7 @@ function ctPreview() {
     const quick = QUICK.filter(([, , , w]) => W(w)).map(([c, n, a, w], i) => `<button type="button" class="pill" data-act="quick" data-i="${i}" style="padding-left:5px">${c === 'transport' && n === 'KRL' ? logo('krl', 26, 8) : tile(c, 26)}${n} <b class="num" style="font-weight:600">${rb(a)}</b></button>`).join('');
     return `<div style="display:grid;gap:8px;padding:2px 4px"><p class="lbl" style="margin:0">Sekali klik</p><div style="display:flex;gap:8px;flex-wrap:wrap">${quick}</div></div>`
       + `<div style="display:grid;gap:6px;padding:12px 14px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)"><p class="lbl" style="margin:0 0 2px">Contoh nulis</p>`
-      + [['kopi 25rb gopay', 'Jajan, dari GoPay'], ['makan siang 35rb, parkir 3rb cash', 'Dua catatan sekaligus'], ['gaji 7,5jt bca', 'Uang masuk'], ['top up gopay 100rb dari bca', 'Pindah saldo'], ['kemarin bensin 20rb', 'Tanggalnya kemarin']]
+      + [['kopi 25rb gopay', 'Jajan, dari GoPay'], ['makan 35rb, parkir 3rb', 'Jadi 2 catatan'], ['gaji 7,5jt bca', 'Uang masuk'], ['top up gopay 100rb dari bca', 'Pindah saldo'], ['kemarin bensin 20rb', 'Tanggalnya kemarin']]
         .map(([t, d]) => `<button type="button" class="row ex" data-act="example" data-t="${esc(t)}"><code>${esc(t)}</code><span class="cap">${d}</span></button>`).join('')
       + `<p class="cap row" style="gap:6px;margin-top:4px">${ic('lightbulb', 15, 2)}<span>Banyak sekaligus? Pisahin pakai koma, misal <b style="color:var(--ink)">kopi 25rb, krl 6rb</b></span></p></div>`;
   }

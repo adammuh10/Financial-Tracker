@@ -496,7 +496,7 @@ PAGES.mulai = (n) => {
     return wrap(`<div class="onb-body"><div><h1 class="h1">Yang rutin keluar tiap bulan?</h1><p class="sub" style="margin-top:4px">Ini dikunci duluan, jadi jatah harianmu nggak kepake buat bayar ini. Boleh dilewatin dulu.</p></div>`
       + (hot.length ? `<div class="ob-q"><p class="ob-ql">${ic('sparkles', 15, 2.2, ' style="color:var(--brand-text)"')}Paling sering buat situasimu</p><div class="ob-chips">${hot.map((k) => chip(k, true)).join('')}</div></div>` : '')
       + (oth.length ? `<div class="ob-q"><p class="ob-ql">Lainnya</p><div class="ob-chips">${oth.map((k) => chip(k)).join('')}</div></div>` : '')
-      + (rows ? `<div class="card" style="display:grid;gap:12px">${rows}<div class="between ob-tot" data-live="obKw">${LIVE.obKw()}</div></div>` : `<div class="empty">${ic('calendar-clock', 20, 2)}<span>Belum ada. Klik yang sesuai di atas, atau <b>lewatin dulu</b> juga boleh.</span></div>`)
+      + (rows ? `<div class="card ob-bills">${rows}<div class="between ob-tot" data-live="obKw">${LIVE.obKw()}</div></div>` : `<div class="empty">${ic('calendar-clock', 20, 2)}<span>Belum ada. Klik yang sesuai di atas, atau <b>lewatin dulu</b> juga boleh.</span></div>`)
       + (OB.bills.length > LIMIT.kewajiban ? obNote(`Paket Gratis nyimpen sampai ${LIMIT.kewajiban} kewajiban. Selama coba Pro 7 hari semuanya kebuka, abis itu yang lewat batas jadi baca-saja.`, 'sparkles') : '')
       + `<p class="cap">Sisa tenor cicilan sama catatan lain bisa dilengkapin nanti di Kewajiban.</p>${obNext(6, OB.bills.length ? 'Lanjut' : 'Lewatin dulu')}</div>`);
   }

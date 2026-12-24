@@ -130,3 +130,17 @@
 /* mode gelap: ubin di dalam kartu naik satu tingkat (abu tua), bukan hitam; latar halaman tetap gelap */
 html[data-theme="dark"],html[data-theme="dark"] body{background:var(--bg)}
 :root[data-theme="dark"] .wh-menu{background:rgba(255,255,255,.1);box-shadow:inset 1px 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.08);color:var(--ink)}
+
+/* kartu Pasang di Beranda: kaca terang, blurnya sedikit lebih tebal dari header biar tulisannya tetap kebaca */
+.card.p7-pwac{
+  --lq-fx:blur(9px) saturate(1.8) brightness(1.05);--lq-bend:.9;
+  position:relative;background:var(--lq-light);
+  -webkit-backdrop-filter:var(--lq-fx);backdrop-filter:var(--lq-fx);
+  box-shadow:var(--lq-rim-l),var(--lq-drop);
+}
+.card.p7-pwac::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:1;
+  background:linear-gradient(135deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.3) 18%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 62%,rgba(255,255,255,.35) 84%,rgba(255,255,255,.9) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+}
+:root[data-theme="dark"] .card.p7-pwac::after{opacity:.4}
