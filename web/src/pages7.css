@@ -91,3 +91,16 @@
 .p7-rs-l i.no{background:color-mix(in srgb,var(--critical) 72%,var(--surface))}
 /* Di temen: tombol Tagih di samping nominal, cuma buat temen yang pakai Gaboncosplis */
 .p7-tg{gap:12px;flex:none;align-items:center}
+
+/* udah lewat: merah danger */
+.p7-st.bad{background:#e5281d;color:#fff;box-shadow:0 6px 16px -8px rgba(229,40,29,.65)}
+.p7-st.bad i{background:#fff}
+.p7-dx.bad{background:repeating-linear-gradient(135deg,#e5281d 0 4px,#c41f15 4px 7px);opacity:1}
+
+/* tombol asumsi jajan: sebelahan, lebar sama */
+.p7-pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.p7-pick .pill{width:100%;justify-content:center;min-height:44px}
+
+/* legenda grafik uang bebas: rata penuh selebar kartu */
+.p7-lgw{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+@media (max-width:1279px){.p7-lgw>*{flex:1 1 100%;justify-content:space-between}}

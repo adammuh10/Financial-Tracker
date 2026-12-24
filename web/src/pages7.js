@@ -28,8 +28,8 @@ function sgRun(D, a) {
   return { neg: false, n, enough, out, before: out ? diffD(D.p.next, out) : 0, sisa, pas: enough && sisa < Math.max(a, 25000) };
 }
 const sgDay = (d) => { const k = diffD(d, today()); return k === 0 ? 'hari ini' : k === 1 ? 'besok' : dm(d); };
-function sgLead(D, a) { const m = sgMode(D, a); return m === 'avg' ? 'Kalau jajan kayak 2 minggu ini,' : m === 'jatah' ? 'Kalau jajan sesuai jatah,' : `Kalau jajan ${rb(a)} sehari,`; }
-function sgBig(R) { return R.neg ? `Uang bebasmu udah lewat ${rb(R.over)}` : R.enough ? `${R.pas ? 'pas' : 'cukup'} sampai ${sgEnd()}` : `uangmu habis ${sgDay(R.out)}`; }
+function sgLead(D, a) { return sgMode(D, a) === 'jatah' ? `Kalau jajan sesuai jatah ${rb(a)},` : `Kalau jajan ${rb(a)} sehari,`; }
+function sgBig(R) { return R.neg ? `Uangmu udah minus ${rb(R.over)}` : R.enough ? `${R.pas ? 'pas' : 'cukup'} sampai ${sgEnd()}` : `uangmu habis ${sgDay(R.out)}`; }
 // porsi jajan per dompet dari 14 hari terakhir (buat perkiraan saldo tiap dompet)
 function sgShare(D) {
   const m = {}; let tot = 0;
@@ -135,7 +135,7 @@ function sgSeries(D, a, pers) {
 function sgChart(D, a, o = {}) {
   const W_ = o.W || 640, H = o.H || 260, fs = o.fs || 11, pers = o.pers || [D.p], long = pers.length > 1, id = 'sgc' + W_ + (long ? 'l' : '');
   const R_ = sgSeries(D, a, pers), { pts, cmp, n, end } = R_, T = D.T, neg = D.raw <= 0;
-  const L = 4, R = W_ < 420 ? 74 : 96, Tp = 34, lane = long ? 16 : 28, B = lane + fs + 14, pw = W_ - L - R, ph = H - Tp - B;
+  const L = 4, R = 8, Tp = 34, lane = long ? 16 : 28, B = lane + fs + 14, pw = W_ - L - R, ph = H - Tp - B;
   const all = [...pts, ...(neg ? [] : cmp)].map((x) => x[1]);
   let mx = Math.max(0, ...all), mn = Math.min(0, ...all); const sp = (mx - mn) || 1; mx += sp * .14; if (mn < 0) mn -= sp * .08;
   const X = (k) => L + k * pw / n, Y = (v) => Tp + (mx - v) / (mx - mn) * ph, y0 = Y(0), yb = Tp + ph;
@@ -173,7 +173,7 @@ function sgChart(D, a, o = {}) {
   s += `<circle cx="${f1(X(n))}" cy="${f1(Y(ev))}" r="5" fill="${ev < 0 ? 'var(--critical)' : 'var(--chart-1)'}" stroke="var(--surface)" stroke-width="2"/>`;
   const ends = [[Y(ev), (ev < 0 ? '-' : '') + rb(Math.abs(ev)), 1]]; if (!neg && !long) ends.push([Y(cv), 'Jatah', 0]);
   ends.sort((x, y) => x[0] - y[0]); for (let i = 1; i < ends.length; i++) ends[i][0] = Math.max(ends[i][0], ends[i - 1][0] + fs + 13);
-  ends.forEach(([y, t, b]) => { s += gpill(X(n) + 10, Math.min(yb - 4, y), t, { fs: fs - (b ? 0 : 1), dark: b }); });
+  ends.forEach(([y, t, b]) => { s += gpill(X(n) + R - 1, Math.max(Tp - 12, Math.min(yb - 4, y) - fs - 8), t, { fs: fs - (b ? 0 : 1), dark: b, a: 'end' }); }); // di atas titik ujung, rata kanan
   // penanda kejadian di jalur bawah
   const ly = yb + 8 + lane / 2, step = pw / n, ts = Math.max(12, Math.min(20, step - 2));
   Object.entries(byDay).forEach(([k, xs]) => {
@@ -227,31 +227,31 @@ function sgStrip(D, a) {
 // ---------- Sampai gajian: halaman ----------
 function sgHero(D, a) {
   const R = sgRun(D, a), p = D.p, left = p.left, gw = gjWord();
-  const st = R.neg ? ['Udah lewat', 'w'] : !R.enough ? [`Kurang ${R.before} hari`, 'w'] : ['Aman', 'ok'];
-  const sub = R.neg ? 'Kewajiban yang belum jatuh tempo masih bisa digeser atau dicicil. Daftarnya ada di bawah.'
-    : !R.enough ? `${R.before} hari sebelum ${gw}.${a > D.J.daily ? ` Biar cukup, jajan paling banyak ${rb(D.J.daily)} sehari.` : ''}`
+  const st = R.neg ? ['Udah lewat', 'bad'] : !R.enough ? [`Kurang ${R.before} hari`, 'w'] : ['Aman', 'ok'];
+  const sub = R.neg ? 'Tagihan yang belum jatuh tempo masih bisa digeser atau dicicil. Cek daftarnya di bawah.'
+    : !R.enough ? (a > D.J.daily && D.J.daily > 0 ? `Biar cukup sampai ${gw}, jajan maksimal ${rb(D.J.daily)} sehari.` : `Itu ${R.before} hari sebelum ${gw}.`)
     : R.pas && sgMode(D, a) === 'jatah' ? `Jatah harianmu memang dihitung biar pas sampai ${sgEnd()}.` : `Sisa sekitar ${rb(R.sisa)} pas ${gw}.`;
   const cov = R.neg ? 0 : Math.min(left, R.n);
-  const days = Array.from({ length: left }, (_, k) => `<i class="${k < cov ? 'p7-dk' : 'p7-dx'}" title="${dm(addD(D.T, k))}${k < cov ? ': masih ketutup' : ': uangnya udah habis'}"></i>`).join('');
+  const days = Array.from({ length: left }, (_, k) => `<i class="${k < cov ? 'p7-dk' : R.neg ? 'p7-dx bad' : 'p7-dx'}" title="${dm(addD(D.T, k))}${k < cov ? ': masih ketutup' : ': uangnya udah habis'}"></i>`).join('');
   const chip = (i, l, v) => `<div class="p7-chip" style="${GLASS}"><span class="p7-ci">${ic(i, 15, 2.2)}</span><span><small>${l}</small><b class="num">${v}</b></span></div>`;
   return `${orn.dots('right:0;top:0', 260, 200)}${orn.rings('right:-64px;top:-60px', 210)}<span class="p7-coin" aria-hidden="true">${orn.coin('right:22px;top:58px', 46, -14, true)}</span>${orn.spark('right:98px;top:78px', 12, '#f6ddd2')}`
     + `<div class="p7-hl"><span class="p7-lb"><span class="p7-ci">${ic('calendar-range', 15, 2.2)}</span>${isVar() ? `Sampai akhir ${BULAN[addD(p.next, -1).getMonth()]}` : `Sampai gajian ${dm(p.next)}`}</span><span class="p7-st ${st[1]}"><i></i>${st[0]}</span></div>`
     + `<div class="p7-ht">${R.neg ? '' : `<p class="p7-lead">${sgLead(D, a)}</p>`}<p class="p7-big">${sgBig(R)}</p><p class="p7-sub">${sub}${D.enough ? '' : ' Perkiraan makin pas setelah 2 minggu nyatet.'}</p></div>`
-    + `<div class="p7-trip"><div class="p7-days" style="grid-template-columns:repeat(${left},minmax(0,1fr))" role="img" aria-label="${cov} dari ${left} hari masih ketutup uang bebas">${days}</div><div class="p7-tf"><span>Hari ini</span><span>${cov} dari ${left} hari ketutup</span><span>${cap1(gw)} ${dm(p.next)}</span></div></div>`
-    + `<div class="p7-chips">${chip('hand-coins', 'Uang bebas', rb(D.raw))}${chip('lock', 'Udah dikunci', rb(D.J.locked + D.J.reserved))}</div>`;
+    + `<div class="p7-trip"><div class="p7-days" style="grid-template-columns:repeat(${left},minmax(0,1fr))" role="img" aria-label="${cov} dari ${left} hari masih ketutup uang bebas">${days}</div><div class="p7-tf"><span>Hari ini</span><span>Cukup buat ${cov} dari ${left} hari</span><span>${cap1(gw)} ${dm(p.next)}</span></div></div>`
+    + `<div class="p7-chips">${chip('hand-coins', 'Bisa dipakai', rb(D.raw))}${chip('lock', 'Buat tagihan', rb(D.J.locked + D.J.reserved))}</div>`;
 }
 function sgCtl(D) {
   const J = D.J, lo = Math.max(5000, Math.floor(Math.min(D.avg, J.daily || D.avg) * .5 / 5000) * 5000), hi = Math.max(lo + 20000, Math.ceil(Math.max(D.avg, J.daily) * 1.6 / 5000) * 5000);
   const A = () => sgA(D);
-  const chips = () => [...(D.enough ? [[D.avg, 'Kayak 2 minggu ini']] : []), [J.daily, 'Sesuai jatah']].filter(([v], i, arr) => v > 0 && arr.findIndex((x) => x[0] === v) === i)
-    .map(([v, t]) => `<button type="button" class="pill${A() === v ? ' on' : ''}" data-act="sgPick" data-v="${v}" aria-pressed="${A() === v}">${t} <b class="num" style="font-weight:600">${rb(v)}</b></button>`).join('');
+  const chips = () => [...(D.enough ? [[D.avg, 'Biasanya']] : []), [J.daily, 'Sesuai jatah']].filter(([v], i, arr) => v > 0 && arr.findIndex((x) => x[0] === v) === i)
+    .map(([v, t]) => `<button type="button" class="pill${A() === v ? ' on' : ''}" data-act="sgPick" data-v="${v}" aria-pressed="${A() === v}" aria-label="${t}, ${rb(v)} sehari">${t}</button>`).join('');
   LIVE.sgc = chips;
-  const diff = () => { const d = A() - J.daily; return J.daily <= 0 ? 'Jatah harianmu udah Rp0 sampai gajian.' : Math.abs(d) < 500 ? 'Sama kayak jatah harianmu.' : d > 0 ? `${rb(d)} lebih banyak dari jatah harian ${rb(J.daily)}.` : `${rb(-d)} lebih hemat dari jatah harian ${rb(J.daily)}.`; };
+  const diff = () => { const d = A() - J.daily; return J.daily <= 0 ? `Jatahmu udah habis sampai ${sgEnd()}.` : Math.abs(d) < 500 ? 'Pas sama jatahmu sehari.' : d > 0 ? `Jatahmu cuma ${rb(J.daily)} sehari, jadi ini kelebihan ${rb(d)}.` : `Jatahmu ${rb(J.daily)} sehari, jadi ini hemat ${rb(-d)}.`; };
   return card(`<div><h2 class="h3">Ubah asumsi jajan</h2><p class="cap" style="margin-top:2px">Geser buat liat kapan uangnya habis.</p></div>`
     + live('sgv', () => `<div class="between" style="align-items:flex-end;flex-wrap:wrap;gap:4px 12px"><span class="sub">Jajan per hari</span><b class="num" style="font-size:26px;line-height:32px;letter-spacing:-.02em">${rp(A())}</b></div><p class="cap">${diff()}</p>`, 'div', ' style="display:grid;gap:2px"')
     + `<input type="range" class="p6-range" min="${lo}" max="${hi}" step="500" value="${Math.min(hi, Math.max(lo, A()))}" data-in="sg.a" aria-label="Asumsi jajan per hari">`
-    + `<div class="row" style="gap:6px;flex-wrap:wrap" data-live="sgc">${chips()}</div>`
-    + `<div class="p7-how">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${D.enough ? `Rata-rata dari jajan dan kebutuhan ${SG_N} hari terakhir.` : `Kamu baru nyatet ${D.dataDays + 1} hari, jadi asumsinya pakai jatah harian dulu.`} Kewajiban, cicilan, sama rutin udah dikunci duluan, jadi nggak ikut. Patungan dihitung bagianmu aja.</span></div>`, 'c5');
+    + `<div class="p7-pick" data-live="sgc">${chips()}</div>`
+    + `<div class="p7-how">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${D.enough ? `Rata-rata jajan ${SG_N} hari terakhir.` : `Baru ${D.dataDays + 1} hari nyatet, jadi pakai jatah dulu.`} Tagihan, cicilan, sama rutin nggak ikut.</span></div>`, 'c5');
 }
 function sgWarnHtml(D, a) {
   return sgAuto(D, a).filter((x) => x.short).map((x) => {
@@ -320,7 +320,7 @@ PAGES.sampai = () => {
   const pro3 = long && !isPro() ? proCard('Lihat 3 bulan ke depan', `Grafiknya nyambung sampai ${dm(sgPers(D, true)[2].next)}, lengkap sama ${isVar() ? 'kewajiban' : 'gajian, cicilan,'} dan tagihan kartu bulan-bulan depan.`, { icon: 'calendar-range' }) : '';
   const chart = card(`<div class="ct" style="flex-wrap:wrap;gap:8px 12px"><div style="min-width:0"><h2>Uang bebas per hari</h2><p class="cap">${dm(D.T)} sampai ${dm(end)}${long && isPro() ? ', 3 periode' : ''}</p></div>${btn3}</div>`
     + live('sgg', () => `<div class="only-l fit">${sgChart(D, A(), { W: 1060, H: 300, fs: 12, pers })}</div><div class="only-s fit">${sgChart(D, A(), { W: 334, H: 250, fs: 10, pers })}</div>`)
-    + `<div class="between" style="flex-wrap:wrap;gap:8px 16px">${lg}${mk}</div>` + sum3 + note3 + pro3, 'c12');
+    + `<div class="p7-lgw">${lg}${mk}</div>` + sum3 + note3 + pro3, 'c12');
   const list = card(ct(`Kejadian uang sampai ${gjWord()}`, `<span class="cap">${p.left} hari lagi</span>`) + live('sge', () => sgList(D, A())), 'c7');
   const auto = `<div class="c5 p6-col">${live('sgd', () => sgAutoCard(D, A()), 'div', ' style="display:grid"')}${sgCardCard()}${sgMaybe(D)}</div>`;
   const sub = isVar() ? 'Dari uang yang udah masuk aja. Bayaran yang belum pasti nggak dihitung.' : `${HARI[D.T.getDay()]}, ${dm(D.T)} sampai gajian ${dm(p.next)}`;
@@ -340,7 +340,7 @@ ACT.sgPindah = (el) => {
 // ---------- Beranda: kartu baru ----------
 function sgBerandaCard(cls) {
   const D = sgData(), a = D.avg, R = sgRun(D, a), gw = gjWord();
-  const tag = R.neg ? badge('Udah lewat', 'w') : !R.enough ? badge(`${R.before} hari sebelum ${gw}`, 'w') : badge('Aman', 'ok', 'check');
+  const tag = R.neg ? badge('Udah lewat', 'bad') : !R.enough ? badge(`${R.before} hari sebelum ${gw}`, 'w') : badge('Aman', 'ok', 'check');
   return card(ct(isVar() ? 'Sampai akhir bulan' : 'Sampai gajian', more('Liat perkiraan', '#sampai'))
     + `<div class="p7-sgb"><div style="display:grid;gap:6px;align-content:center;min-width:0">${R.neg ? '' : `<p class="cap" style="font-size:14px">${sgLead(D, a)}</p>`}<p class="p7-sgt">${sgBig(R)}</p><div>${tag}</div></div>${sgStrip(D, a)}</div>`
     + `<p class="cap">${D.raw <= 0 ? 'Liat kewajiban yang masih bisa digeser.' : D.enough ? `Rata-rata jajanmu ${rb(D.avg)} sehari, jatahmu ${rb(D.J.daily)}.` : 'Perkiraan makin pas setelah 2 minggu nyatet.'}</p>`, `${cls} p7-sgc`);
@@ -367,7 +367,7 @@ function tutupInvite() {
   const rows = sisaPeriode(pp).filter((r) => r.sisa > 0), sum = rows.reduce((a, r) => a + r.sisa, 0);
   const t = `Periode ${dm(pp.start)} sampai ${dm(addD(pp.next, -1))} udah selesai.${rows.length ? ` Ada sisa ${rb(sum)} di ${rows.length} kategori.` : ''}`;
   return `<section class="p7-tutup" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 240, 120)}${orn.spark('right:30px;top:14px', 14, '#f6ddd2')}<span class="p7-ti" style="${GLASS}">${ic('calendar-check', 22, 2)}</span>`
-    + `<div style="flex:1 1 300px;min-width:0;position:relative"><b style="font-size:17px;line-height:23px;display:block">${t}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${rows.length ? 'Pilih sisanya mau kebawa, masuk target, atau balik ke jatah.' : 'Liat ringkasannya, cuma semenit.'} Kalau nggak dipilih sampai ${dm(addD(p.start, 2))}, sisanya balik ke jatah.</p></div>`
+    + `<div style="flex:1 1 300px;min-width:0;position:relative"><b style="font-size:17px;line-height:23px;display:block">${t}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${rows.length ? `Pilih sisanya mau kebawa atau masuk target. Lewat ${dm(addD(p.start, 2))}, balik ke jatah sendiri.` : 'Liat ringkasannya, cuma semenit.'}</p></div>`
     + `<a class="btn sm" href="#budget-tutup" style="background:#fff;color:var(--brand-ink);flex:none;position:relative">Tutup periode</a></section>`;
 }
 // Pasang di HP: kartu (bukan popup) setelah kunjungan ketiga. Nanti = muncul lagi 14 hari kemudian, paling banyak 2 kali
