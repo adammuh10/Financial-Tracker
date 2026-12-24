@@ -456,7 +456,7 @@ PAGES.mulai = (n) => {
         + `<div class="g2 ob-g2">${fld('Bulan sepi', moneyIn('o.low', '0', true, 'Pemasukan bulan sepi'))}${fld('Bulan ramai', moneyIn('o.high', '0', true, 'Pemasukan bulan ramai'))}</div>`
         + `<p class="cap row ob-avg" data-live="obAvg" style="gap:6px">${LIVE.obAvg()}</p>`
         + `<div class="ob-q"><p class="ob-ql">Dari mana aja? <span class="cap" style="font-weight:500">Boleh lebih dari satu</span></p><div style="display:flex;gap:8px;flex-wrap:wrap">${OB_SRC.map(([k, t]) => { const on = OB.src.includes(k); return `<button type="button" class="pill ob-pill${on ? ' on' : ''}" data-act="obSrc" data-k="${k}" aria-pressed="${on}">${on ? ic('check', 14, 2.6) : ic('plus', 14, 2.4)}${t}</button>`; }).join('')}</div></div>`
-        + `<div class="ob-explain">${stile('calendar-range', '#0F8BA0', 40)}<div><b>Periodemu ikut bulan kalender</b><p class="cap">Tanggal 1 sampai akhir bulan, bukan dari gajian ke gajian. Jatah harian dihitung dari uang yang udah masuk aja, jadi bayaran yang belum cair nggak ikut dihitung.</p><p class="cap" style="margin-top:6px">Angka sepi sama ramai dipakai buat saran dana cadangan dan budget.</p></div></div>`
+        + `<div class="ob-explain">${stile('calendar-range', '#0F8BA0', 40)}<div><b>Periodemu ikut bulan kalender</b><p class="cap">Tanggal 1 sampai akhir bulan. Yang dihitung cuma uang yang udah cair.</p></div></div>`
         + obNext(4) + '</div>');
     }
     const extra = OB.inc === 'campur' || OB.extraOn
@@ -488,8 +488,8 @@ PAGES.mulai = (n) => {
     const chip = (k, hot) => { const [nm, br, i] = OB_BILL[k]; return `<button type="button" class="pill ob-pill${hot ? ' hot' : ''}" data-act="obBill" data-k="${k}">${br ? logo(br, 22, 7) : `<span class="ob-pi">${ic(i, 13, 2.2)}</span>`}${nm}${ic('plus', 14, 2.4)}</button>`; };
     const free = (ks) => ks.filter((k) => !OB.bills.some((b) => b.key === k));
     OB.bills.forEach((b, i) => obSeed('o.k.' + i, b.amt));
-    const rows = OB.bills.map((b, i) => `<div class="row ob-bill">${b.brand ? logo(b.brand, 36) : itile(b.icon, CAT[b.kind][2], 36)}<div style="flex:1;min-width:0;display:grid;gap:3px"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.name)}</b>`
-      + `<label class="ob-day">tiap tgl <b>${b.day}</b>${ic('chevron-down', 13, 2.4)}${selectBox('ob.d.' + i, Array.from({ length: 31 }, (_, d) => [d + 1, String(d + 1)]), b.day, 'Tanggal ' + b.name, 'obBillDay')}</label></div>`
+    const rows = OB.bills.map((b, i) => `<div class="ob-bill">${b.brand ? logo(b.brand, 36) : itile(b.icon, CAT[b.kind][2], 36)}<b class="ob-bn">${esc(b.name)}</b>`
+      + `<label class="ob-day">tiap tgl <b>${b.day}</b>${ic('chevron-down', 13, 2.4)}${selectBox('ob.d.' + i, Array.from({ length: 31 }, (_, d) => [d + 1, String(d + 1)]), b.day, 'Tanggal ' + b.name, 'obBillDay')}</label>`
       + `<div class="ob-amt">${moneyIn('o.k.' + i, '0', false, 'Nominal ' + b.name)}</div><button type="button" class="x" data-act="obBillDel" data-i="${i}" aria-label="Hapus ${esc(b.name)}">${ic('x', 16, 2.2)}</button></div>`).join('');
     LIVE.obKw = () => { const t = OB.bills.reduce((a, b, i) => a + numIn(val('o.k.' + i, b.amt)), 0); return `<span class="row cap" style="gap:6px">${ic('lock', 14, 2.4, ' style="color:var(--positive)"')}Dikunci tiap bulan</span><b class="num">${rp(t)}</b>`; };
     const hot = free(top), oth = free(rest);
@@ -516,8 +516,7 @@ PAGES.mulai = (n) => {
   const short = J.locked + J.reserved - J.total;
   const msg = !J.total ? `Saldonya belum diisi, jadi jatahnya masih Rp0. <a href="#mulai-4" data-act="obGo" data-n="4" style="color:var(--on-brand);text-decoration:underline">Isi saldo dulu</a>, atau nanti aja di Dompet.`
     : short > 0 ? `Saldo sekarang belum nutup kewajiban sampai ${end}, kurang ${rp(short)}. Nggak apa-apa, nanti kebaca begitu ada uang masuk.`
-      : !J.locked ? `Belum ada kewajiban yang jatuh tempo sebelum ${end}, jadi ${rp(J.free)} dibagi rata ${J.p.left} hari.`
-        : `Dari ${rp(J.total)} di ${T0.wallets.length} dompet, ${rp(J.locked)} dikunci buat kewajiban sampai ${end}. Sisanya ${rp(J.free)} dibagi rata ${J.p.left} hari.`;
+      : `Sisa ${rb(J.free)} dibagi rata ${J.p.left} hari.`;
   const tips = [['pencil-line', '#257de0', fam ? 'Abis belanja, ketik aja' : 'Abis jajan, ketik aja', 'Misal "kopi 25rb gopay". Jatahnya langsung kepotong.'], ['sunrise', '#E8590C', 'Tiap pagi jatahnya dihitung ulang', 'Hemat hari ini, besok naik dikit.'], ['bell', '#C2255C', 'Diingetin sebelum jatuh tempo', 'H-3 sama H-1, biar nggak telat.']];
   return wrap(`<div class="onb-body"><div><h1 class="h1">${nm ? `Siap, ${nm}. ` : 'Siap. '}Ini jatah pertamamu.</h1><p class="sub" style="margin-top:4px">Dihitung dari jawabanmu barusan.</p></div>`
     + `<section class="ob-hero" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 240, 200)}${orn.rings('right:-64px;top:-70px', 220)}${orn.coin('right:22px;top:20px', 46, -14)}${orn.spark('right:84px;top:74px', 12, '#eac6b8')}`
@@ -525,7 +524,7 @@ PAGES.mulai = (n) => {
     + `<div class="ob-gls">${glass('Saldo', rb(J.total), `di ${T0.wallets.length} dompet`)}${glass('Dikunci', rb(J.locked), `${T0.bills.filter((b) => new Date(b.next) < J.p.next).length} kewajiban`)}${glass('Dibagi', `${J.p.left} hari`, v ? `sampai ${dm(addD(J.p.next, -1))}` : 'sampai gajian')}</div>`
     + `<p class="ob-msg">${msg}</p></section>`
     + `<div class="ob-prof"><div class="between"><span class="cap">Disesuaiin buat situasimu</span><a class="brand" href="#mulai-2" data-act="obGo" data-n="2">Ubah</a></div><div class="ob-prof-l">${prof.map((t) => `<span class="pill sm">${esc(t)}</span>`).join('')}</div></div>`
-    + `<div class="ob-pro">${stile('sparkles', 'var(--brand)', 40)}<div><b>Pro aktif 7 hari, tanpa kartu</b><p class="cap">Sampai ${dm(addD(today(), 7))} semua fitur kebuka, termasuk Cek keputusan besar sama biaya asli paylater. Abis itu balik ke Gratis sendiri, datamu tetap aman.</p></div></div>`
+    + `<div class="ob-pro">${stile('sparkles', 'var(--brand)', 40)}<div><b>Pro aktif 7 hari, tanpa kartu</b><p class="cap">Sampai ${dm(addD(today(), 7))} semua fitur Pro kebuka. Abis itu balik ke Gratis sendiri, datamu tetap aman.</p></div></div>`
     + `<div class="card" style="display:grid;gap:12px">${tips.map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 36)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}</div>`
     + (typeof obPindahCard === 'function' ? obPindahCard() : '')
     + `${btn('Masuk ke Beranda', 'p', { act: 'obDone', icon: 'arrow-right' })}</div>`);

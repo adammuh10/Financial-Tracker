@@ -108,8 +108,8 @@
 .p5-pro .pro-in{gap:20px}
 .p5-feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
 .p5-panel{display:grid;gap:10px;align-content:start}
-.p5-plan{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;color:var(--on-brand);border:0;font:inherit;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
-.p5-plan.on{background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 2px #fff}
+.p5-plan{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;color:var(--on-brand);border:0;font:inherit;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
+.p5-plan.on{background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 2px #fff}
 .p5-rd{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);display:grid;place-items:center}
 .p5-rd.on{background:#fff;box-shadow:none}
 .p5-rd.on i{width:10px;height:10px;border-radius:50%;background:var(--brand)}

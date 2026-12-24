@@ -112,10 +112,12 @@ function sidebar() {
   return h;
 }
 const unread = () => reminders().filter((r) => !S.read.includes(r.id)).length;
+// teks bar catat di atas: harus kebaca buat nyatet, bukan kolom cari
+const CMD_TXT = 'Catat pengeluaran, misal "kopi 25rb gopay"';
 function topbar() {
   const T = new Date();
   const dot = unread() ? '<span style="position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--brand-mark);box-shadow:0 0 0 2px var(--surface)"></span>' : '';
-  return `<div class="dk-top"><button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Misal "kopi 25rb gopay"</span><i class="kk" title="Pintasan">/</i></button>`
+  return `<div class="dk-top">${ROUTE.name === 'notfound' ? '' : `<button type="button" class="dk-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">${CMD_TXT}</span><i class="kk" title="Pintasan">/</i></button>`}`
     + `<div class="dk-tr"><span class="cap" style="margin-right:6px">${HARI[T.getDay()]}, ${dm(T)}</span><a class="dk-ib" href="#pengingat" aria-label="Pengingat${unread() ? `, ada ${unread()} baru` : ''}">${ic('bell', 19)}${dot}</a></div></div>`;
 }
 // footer kayak website biasa, cuma di HP (laptop udah punya sidebar): latar warna palet, isinya link teks biasa
@@ -133,7 +135,7 @@ function mhead() {
   return `<header class="wh dk-mh"><div class="wh-l">${btn}<a href="#beranda" class="wh-logo">${G(30)}<b>Gaboncosplis</b></a></div></header>`;
 }
 // kolom catat buat HP, sama kayak kolom catat di laptop
-const mcmd = () => ROUTE.name === 'menu' ? '' : `<button type="button" class="dk-cmd m-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">Abis beli apa? Misal "kopi 25rb gopay"</span></button>`;
+const mcmd = () => ROUTE.name === 'menu' || ROUTE.name === 'notfound' ? '' : `<button type="button" class="dk-cmd m-cmd" data-act="catat">${ic('pencil-line', 18, 2)}<span class="cmdt">${CMD_TXT}</span></button>`;
 
 // ---------- router ----------
 const ROUTES = [

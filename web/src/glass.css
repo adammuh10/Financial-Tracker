@@ -41,6 +41,13 @@
   -webkit-backdrop-filter:var(--lq-fx);backdrop-filter:var(--lq-fx);
   box-shadow:var(--lq-rim-c),0 16px 36px -16px rgba(16,16,24,.55);
 }
+/* tombol kaca dibikin sedikit lebih pekat dari panel kaca, biar tetap kebaca di atas latar apa pun */
+.ln .btn.ln-btn-g{background:var(--lq-clear),linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14))}
+.dk-ib{background:linear-gradient(180deg,rgba(255,255,255,.78) 0%,rgba(255,255,255,.56) 100%)}
+:root[data-theme="dark"] .dk-ib{background:linear-gradient(180deg,rgba(64,66,78,.72) 0%,rgba(32,34,42,.6) 100%)}
+.btn[style*="--lq:1"],button[style*="--lq:1"]{background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.18))!important}
+/* centang di chip yang kepilih ikut warna teksnya (sebelumnya putih di atas latar muda, jadi nggak keliatan) */
+.pill.ob-pill.on>svg{color:var(--brand-text)}
 /* ubin kaca di dalam kartu biru (GLASS di ui.js) */
 [style*="--lq:1"]{--lq-fx:blur(1px) saturate(1.15) brightness(1.1);--lq-bend:1.1;-webkit-backdrop-filter:var(--lq-fx);backdrop-filter:var(--lq-fx)}
 

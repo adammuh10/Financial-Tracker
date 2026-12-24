@@ -10,7 +10,7 @@
 .gb-btn--secondary{background:var(--brand-tint,var(--brand-tint));color:var(--brand-text,var(--hero))}
 .gb-btn--plain{background:transparent;color:var(--brand-text,var(--hero))}
 .gb-btn--destructive{background:transparent;color:var(--critical,#c0352b);box-shadow:inset 0 0 0 1.5px var(--critical,#c0352b)}
-.gb-btn:disabled{opacity:.4;cursor:default}
+.gb-btn:disabled{opacity:.62;cursor:default}
 .gb-btn:focus-visible,.gb-seg button:focus-visible,.gb-row:focus-visible{outline:2px solid var(--brand-text,var(--hero));outline-offset:2px}
 .gb-hero{background:var(--hero,var(--hero));color:var(--on-brand,#fff);border-radius:var(--radius-xl,24px);padding:20px}
 .gb-hero__label{font-weight:500;font-size:13px;line-height:18px;color:var(--on-hero-2,var(--on-hero-2));margin:0}
@@ -549,7 +549,9 @@ body.ct-on{overflow:hidden}
 .btn{transition:transform .12s var(--ease-snappy,ease),filter .15s}
 .btn:active{transform:scale(.98)}
 .btn:hover:not(:disabled){filter:brightness(1.06)}
-.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn:disabled,.btn[disabled]{opacity:.62;cursor:not-allowed}
+/* tombol utama yang mati dibikin padat (warna brand dicampur latar kartu), jadi latar di belakangnya nggak tembus */
+.btn.p:disabled,.btn.p[disabled]{opacity:1;background:color-mix(in srgb,var(--brand) 60%,var(--surface));color:color-mix(in srgb,var(--on-brand) 92%,var(--surface));box-shadow:none}
 .btn.g{width:auto;justify-self:start;min-height:40px}
 .dk-cmd{width:100%;text-align:left;cursor:text}
 .dk-cmd:hover{box-shadow:inset 0 0 0 1px var(--ink-3)}
