@@ -511,7 +511,7 @@ a.tab,a.fab{text-decoration:none}a.tab{color:var(--ink)}a.tab.on{color:var(--bra
 .cek-in{animation:cekUp .55s cubic-bezier(.2,.8,.2,1) both}
 .cek-arc{animation:cekArc 1s cubic-bezier(.3,.8,.2,1) .15s both}
 .cek-dot{transform-box:fill-box;transform-origin:center;animation:cekPop .45s cubic-bezier(.3,1.6,.5,1) .9s both}
-.cek-jr{display:grid;grid-template-columns:minmax(92px,auto) 1fr minmax(64px,auto);align-items:center;gap:12px}
+.cek-jr{display:grid;grid-template-columns:7.2em 1fr minmax(64px,auto);align-items:center;gap:12px}
 .cek-track{position:relative;height:12px;border-radius:999px;background:var(--fill);overflow:hidden}
 .cek-track i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;transform-origin:left;animation:cekGrow .9s cubic-bezier(.2,.8,.2,1) both}
 .cek-scale{position:relative;width:96px;height:96px;margin:14px 0 10px;border-radius:50%;display:grid;place-items:center;color:#6741D9;background:color-mix(in srgb,#6741D9 14%,var(--surface))}

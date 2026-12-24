@@ -615,3 +615,9 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 
 /* HP: tanggal panjang di daftar musim turun baris, nggak nabrak chip */
 @media (max-width:1279px){.p5-mli .cap{white-space:normal}}
+/* Cek barang: chip vonis di kartu biru pakai warna status solid (DS: danger merah teks putih, warning kuning teks gelap) */
+.ck-v .badge.bad{background:var(--critical-tint)}
+.ck-v .badge.w{background:var(--warning-tint)}
+/* jarum speedometer muter dari 0% ke posisinya */
+.cek-ndl{transform-box:view-box;transform-origin:110px 110px;animation:cekNdl 1s cubic-bezier(.3,.8,.2,1) .15s both}
+@keyframes cekNdl{from{transform:rotate(0deg)}}

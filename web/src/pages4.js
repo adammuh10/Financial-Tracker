@@ -179,27 +179,36 @@ function ckbFx(R) {
   return gap > 0 ? `Uang bebasmu kurang ${rb(gap)}. Kalau tetap beli sekarang, kekurangannya kepaksa ambil dari ${tg[0] ? esc(tg[0].name) : 'tabungan'}.` : 'Target kamu nggak kesentuh, yang kepotong jatah harian.';
 }
 function ckbGauge(R) {
-  const gw = 220, r = 90, a = Math.min(1, R.pct), ang = Math.PI * (1 - a), gx = gw / 2 + r * Math.cos(ang), gy = 104 - r * Math.sin(ang);
+  // speedometer: pita 0 sampai 100% gaji, jarum (warna teks kartu) nunjuk posisinya (lewat 100% mentok di ujung kanan)
+  const cx = 110, cy = 110, r = 90, a = Math.min(1, Math.max(0, R.pct)), f1 = (n) => n.toFixed(1);
   const gc = `var(--${R.lv === 'ok' ? 'positive' : R.lv === 'w' ? 'warning' : 'critical'})`;
-  const tk = (t) => { const g = Math.PI * (1 - t); return `<line x1="${(110 + 70 * Math.cos(g)).toFixed(1)}" y1="${(104 - 70 * Math.sin(g)).toFixed(1)}" x2="${(110 + 77 * Math.cos(g)).toFixed(1)}" y2="${(104 - 77 * Math.sin(g)).toFixed(1)}" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round"/>`; };
-  return `<svg class="ck-gauge" width="${gw}" height="120" viewBox="0 0 ${gw} 120" role="img" aria-label="${Math.round(R.pct * 100)}% dari ${R.g} sebulan"><path d="M20 104 A90 90 0 0 1 200 104" fill="none" stroke="var(--fill)" stroke-width="16" stroke-linecap="round"/>${tk(.2)}${tk(.6)}`
-    + (a > 0 ? `<path class="cek-arc" pathLength="100" d="M20 104 A90 90 0 0 1 200 104" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${(a * 100).toFixed(1)} 100"/><circle class="cek-dot" cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="5" fill="var(--surface)" stroke="${gc}" stroke-width="3"/>` : '')
-    + `<text x="110" y="92" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${Math.round(R.pct * 100)}%</text><text x="110" y="112" text-anchor="middle" font-size="12" fill="var(--ink-2)">dari ${R.g} sebulan</text></svg>`;
+  const at = (t, rr) => { const g = Math.PI * (1 - t); return [cx + rr * Math.cos(g), cy - rr * Math.sin(g)]; };
+  const tk = (t) => { const [x1, y1] = at(t, 70), [x2, y2] = at(t, 77); return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="color-mix(in srgb,var(--ink) 55%,transparent)" stroke-width="2" stroke-linecap="round"/>`; };
+  const arc = `M20 ${cy} A${r} ${r} 0 0 1 200 ${cy}`;
+  const ndl = `${cx - 66},${cy - 4.5} ${cx - 106},${cy} ${cx - 66},${cy + 4.5}`; // digambar ngadep kiri (0%), terus diputer
+  return `<svg class="ck-gauge" width="220" height="136" viewBox="0 0 220 136" role="img" aria-label="${Math.round(R.pct * 100)}% dari ${R.g} sebulan"><path d="${arc}" fill="none" stroke="var(--fill)" stroke-width="16" stroke-linecap="round"/>${tk(.2)}${tk(.6)}`
+    + `<path class="cek-arc" pathLength="100" d="${arc}" fill="none" stroke="${gc}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${f1(a * 100)} 100"/>`
+    + `<g class="cek-ndl" style="transform:rotate(${f1(a * 180)}deg)"><polygon points="${ndl}" fill="rgba(0,0,0,.3)" stroke="rgba(0,0,0,.3)" stroke-width="5" stroke-linejoin="round"/><polygon points="${ndl}" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>`
+    + `<circle cx="${cx - 66}" cy="${cy}" r="6.5" fill="var(--ink)" stroke="rgba(0,0,0,.3)" stroke-width="2"/><circle cx="${cx - 66}" cy="${cy}" r="2.6" fill="${gc}"/></g>`
+    + `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="30" font-weight="800" fill="var(--ink)">${Math.round(R.pct * 100)}%</text><text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="12" fill="var(--ink-2)">dari ${R.g} sebulan</text>`
+    + `<text x="20" y="${cy + 24}" text-anchor="middle" font-size="11" fill="var(--ink-2)">0%</text><text x="200" y="${cy + 24}" text-anchor="middle" font-size="11" fill="var(--ink-2)">100%</text></svg>`;
 }
 function ckbDetails(R, st) {
   const X = R.X, D = R.J.daily;
   const jc = (v) => (v >= D * .8 ? 'var(--positive)' : 'var(--warning)'); // nggak menghakimi: paling keras warning
-  const jrows = [['Sekarang', D, 'var(--brand)'], ['Nabung dulu', R.sav], [`Cicilan ${R.n}x`, R.cicJ], ['Beli sekarang', R.nowJ]];
+  const jrows = [['Belum beli', D, 'var(--brand)'], ['Nabung dulu', R.sav], [`Cicilan ${R.n}x`, R.cicJ], ['Beli sekarang', R.nowJ]];
   const jmax = Math.max(1, ...jrows.map((r) => r[1]));
-  const chart = card(ct('Jatah harian tiap pilihan', '<span class="cap">per hari</span>') + jrows.map(([l, v, c], i) => `<div class="cek-jr"><span style="font-size:14px;font-weight:600">${l}</span><div class="cek-track"><i style="width:${Math.max(0, Math.min(100, v / jmax * 100)).toFixed(1)}%;background:${c || jc(v)};animation-delay:${250 + i * 110}ms"></i></div><b class="num${v < 0 ? ' warn' : ''}" style="text-align:right">${v < 0 ? 'Minus' : rb(v)}</b></div>`).join(''), 'cek-in' + st, 'animation-delay:80ms');
+  // jatah harian = uang aman buat jajan per hari sampai gajian; tiap pilihan motong jatah ini dengan cara beda
+  const chart = card(ct('Jatah jajan per hari, tiap pilihan', '<span class="cap">per hari</span>')
+    + `<p class="cap" style="margin-top:-6px">Jatah harian itu uang yang aman kamu pakai jajan tiap hari sampai ${R.g === 'gaji' ? 'gajian' : 'akhir bulan'}, setelah tagihan sama tabungan dikunci. Makin pendek batangnya, makin ketat hari-harimu.</p>` + jrows.map(([l, v, c], i) => `<div class="cek-jr"><span style="font-size:14px;font-weight:600">${l}</span><div class="cek-track"><i style="width:${Math.max(0, Math.min(100, v / jmax * 100)).toFixed(1)}%;background:${c || jc(v)};animation-delay:${250 + i * 110}ms"></i></div><b class="num${v < 0 ? ' warn' : ''}" style="text-align:right">${v < 0 ? 'Nggak cukup' : rb(v)}</b></div>`).join(''), 'cek-in' + st, 'animation-delay:80ms');
   let oi = 0;
   const opt = (id, i, c, t, b, rows) => `<button type="button" class="card opt cek-in${st}${R.sel === id ? ' on' : ''}" style="animation-delay:${160 + 80 * oi++}ms" data-act="setr" data-k="c.o" data-v="${id}" aria-pressed="${R.sel === id}"><div class="row" style="gap:12px">${itile(i, c, 40)}<b style="flex:1;font-size:16px;text-align:left">${t}</b>${b}</div><div class="st3" style="grid-template-columns:repeat(3,minmax(0,1fr))">${rows.map(([l, v, cls]) => `<div style="display:grid;gap:2px;text-align:left"><span class="cap">${l}</span><b class="num ${cls || ''}" style="font-size:15px">${v}</b></div>`).join('')}</div></button>`;
-  const opts = opt('nabung', 'piggy-bank', '#D9447E', 'Nabung dulu', badge('Paling aman', 'ok'), [['Kebeli', myLong(R.ready)], ['Jatah harian', rb(Math.max(0, R.sav))], ['Sebulan', rb(R.per)]])
-    + opt('cicil', 'calendar-range', '#257de0', `Cicilan ${R.n}x`, R.cicJ < 0 || X.monthly / 30 > D * .5 ? badge('Berat', 'bad') : badge('Ketat', 'w'), [['Sebulan', rb(X.monthly)], ['Jatah harian', R.cicJ < 0 ? 'Minus' : rb(R.cicJ), R.cicJ < 0 ? 'warn' : ''], ['Biaya tambahan', X.extra > 0 ? '+' + rb(X.extra) : 'Rp0', X.extra > 0 ? 'out' : '']])
-    + opt('now', 'zap', '#E8590C', 'Beli sekarang', R.nowJ < 0 ? badge('Nggak cukup', 'bad') : badge('Bisa', 'n'), [['Kebeli', 'Hari ini'], ['Jatah harian', R.nowJ < 0 ? 'Minus' : rb(R.nowJ), R.nowJ < 0 ? 'warn' : ''], ['Sampai', isVar() ? 'Akhir bulan' : 'Gajian']]);
+  const opts = opt('nabung', 'piggy-bank', '#D9447E', 'Nabung dulu', badge('Paling aman', 'ok'), [['Kebeli', myLong(R.ready)], ['Jatah per hari', rb(Math.max(0, R.sav))], ['Disisihin/bulan', rb(R.per)]])
+    + opt('cicil', 'calendar-range', '#257de0', `Cicilan ${R.n}x`, R.cicJ < 0 || X.monthly / 30 > D * .5 ? badge('Berat', 'bad') : badge('Ketat', 'w'), [['Cicilan/bulan', rb(X.monthly)], ['Jatah per hari', R.cicJ < 0 ? 'Nggak cukup' : rb(R.cicJ), R.cicJ < 0 ? 'warn' : ''], ['Biaya tambahan', X.extra > 0 ? '+' + rb(X.extra) : 'Rp0', X.extra > 0 ? 'out' : '']])
+    + opt('now', 'zap', '#E8590C', 'Beli sekarang', R.nowJ < 0 ? badge('Nggak cukup', 'bad') : badge('Bisa', 'n'), [['Kebeli', 'Hari ini'], ['Jatah per hari', R.nowJ < 0 ? 'Nggak cukup' : rb(R.nowJ), R.nowJ < 0 ? 'warn' : ''], ['Sampai', isVar() ? 'Akhir bulan' : 'Gajian']]);
   const note = X.src === 'est' ? `Cicilan dikira-kira pakai bunga ${X.est.nm ? esc(X.est.nm) + ' kamu' : 'contoh'}, ${String(X.est.r).replace('.', ',')}% sebulan.${R.sel === 'cicil' ? ' Isi angka dari checkout di bawah biar pas.' : ' Pilih Cicilan buat isi angka aslinya dari checkout.'}`
     : `Cicilan pakai angka dari checkout: ${rb(X.monthly)} x ${R.n}${X.once ? ` + ${rb(X.once)} di awal` : ''}.`;
-  return chart + `<div class="between" style="padding:6px 4px 0"><p class="h3">3 cara biar tetep kebeli</p><span class="cap num">jatah sekarang ${rb(D)}</span></div>${opts}<p class="cap" style="padding:0 4px">${note}</p>`;
+  return chart + `<div class="between" style="padding:6px 4px 0"><p class="h3">3 cara biar tetep kebeli</p><span class="cap num">jatah sekarang ${rb(D)}/hari</span></div><p class="cap" style="padding:0 4px;margin-top:-4px">Angka per bulan itu yang kamu sisihin atau bayar tiap bulan. Uang itu dikunci duluan, jadi jatah jajan per hari ikut turun.</p>${opts}<p class="cap" style="padding:0 4px">${note}</p>`;
 }
 function ckbHero() {
   const c = val('c.c', 'hobi'), icn = (CKB_CATS.find((x) => x[0] === c) || [, 'package'])[1], col = CAT[c][2], nm = val('c.n0', '').trim() || 'Barang impian', price = numIn(val('c.p'));
