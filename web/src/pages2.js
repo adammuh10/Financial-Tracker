@@ -54,7 +54,7 @@ PAGES.target = (id) => {
     + ts.map((x) => tcard(x, t && x.id === t.id)).join('') + `<a class="card" href="#target-baru" style="display:flex;align-items:center;gap:12px;box-shadow:inset 0 0 0 2px var(--separator);background:none">${itile('plus', '#6B7280', 44)}<b style="flex:1">Bikin target baru</b>${canAdd('target') ? '' : proBadge()}${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`
     + `<p class="cap row" style="gap:6px">${ic('info', 14, 2)}Garis kecil = posisi seharusnya hari ini.</p>` + musimLink();
   const sub = `${ts.length} target · ${rb(ts.reduce((a, x) => a + x.saved, 0))} udah kekumpul`;
-  const det = t ? tdetail(t) : card(`<div style="display:grid;gap:10px;justify-items:center;text-align:center;padding:30px">${illu('kosong-target', 220)}<p class="h3">${id ? 'Targetnya udah nggak ada' : 'Belum ada target'}</p><p class="cap">Mau nabung buat apa? Kita itungin sebulan perlu berapa.</p>${btn('Bikin target', 'p sm', { href: '#target-baru' })}</div>`);
+  const det = t ? tdetail(t) : card(`<div class="kosong" style="padding:30px">${illu('kosong-target', 220)}<p class="h3">${id ? 'Targetnya udah nggak ada' : 'Belum ada target'}</p><p class="cap">Mau nabung buat apa? Kita itungin sebulan perlu berapa.</p>${btn('Bikin target', 'p sm', { href: '#target-baru' })}</div>`);
   return head('Target', sub, btn('Bikin target', t ? 's sm' : 'p sm', { icon: 'plus', is: 16, href: '#target-baru' }), id ? ['Target', '#target', 1] : null)
     + `<div class="g12"><div class="c4${id ? ' hide-s' : ''}" style="display:grid;gap:14px">${list}</div><div class="c8${id ? '' : ' hide-s'}">${det}</div></div>`;
 };

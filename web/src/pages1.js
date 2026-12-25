@@ -163,7 +163,8 @@ function txFilter() {
 }
 function txTable() {
   const { list } = txFilter(); const n = +val('t.n', 30);
-  if (!list.length) return `<div class="card" style="text-align:center;padding:24px 32px 32px">${illu('kosong-pencarian', 200)}<p class="h3">Nggak ketemu</p><p class="cap" style="margin-top:4px">Coba kata lain, atau ganti filternya.</p></div>`;
+  if (!list.length) { const cari = ['t.q', 't.cat', 't.w', 't.k', 't.tag'].some((k) => val(k)) || +val('t.per', 0);
+    return `<div class="card kosong">${illu(cari ? 'kosong-pencarian' : 'kosong-transaksi', 200)}<p class="h3">${cari ? 'Nggak ketemu' : 'Belum ada catatan'}</p><p class="cap">${cari ? 'Coba kata lain, atau ganti filternya.' : 'Catat jajan pertamamu di periode ini.'}</p>${cari ? '' : btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' })}</div>`; }
   const trs = list.slice(0, n).map((x) => { const w = W(x.w), t = W(x.to);
     return `<tr data-act="open" data-href="#transaksi-${x.id}" tabindex="0"><td class="hide-s"><b style="font-weight:600">${dm(x.t)}</b><br><span class="cap">${hm(x.t)}</span></td><td><div class="cell">${txLead(x, 28)}<span class="p8-nm"><a href="#transaksi-${x.id}" style="font-weight:600">${esc(x.n)}</a><span class="cap only-s">${dm(x.t)} · ${hm(x.t)}</span>${typeof txChips === 'function' ? txChips(x) : ''}</span></div></td>`
       + `<td class="hide-s"><span class="row" style="gap:8px"><span class="dot" style="--c:${CAT[x.cat]?.[2] || '#999'}"></span>${esc(CAT[x.cat]?.[0] || '')}</span></td>`
