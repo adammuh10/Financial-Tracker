@@ -124,7 +124,15 @@ a.p9-kv:hover{transform:translateY(-3px)}
 .p9-tl-b{height:8px;border-radius:999px;background:rgba(255,255,255,.18)}
 .p9-tl-b i{display:block;height:100%;border-radius:999px;background:#fff}
 .p9-tl-x{display:flex;justify-content:space-between;font-size:12px;opacity:.75;border-top:1px dashed rgba(255,255,255,.35);padding-top:8px}
-@media (min-width:1280px){.p9-lnh .p9-hero-in{grid-template-columns:minmax(0,1fr) minmax(0,400px);column-gap:28px}.p9-lnh .p9-hero-in>*{grid-column:1}.p9-lnh .p9-tl{grid-column:2;grid-row:1/span 4;align-self:center}}
+@media (min-width:1280px){.p9-lnh .p9-hero-in{grid-template-columns:minmax(0,1fr) minmax(0,400px);column-gap:28px}.p9-lnh .p9-hero-in>*{grid-column:1}.p9-lnh .p9-tl{grid-column:2;grid-row:1/span 2;align-self:center}}
+/* Rencana lunas: tanggal + sisa bulan, lalu dua angka kunci di kotak kaca */
+.p9-lnt{display:grid;gap:2px}
+.p9-lnd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.p9-lnm{display:inline-flex;align-items:center;min-height:28px;padding:4px 12px;border-radius:999px;font-size:13px;line-height:17px;font-weight:700;color:#fff;white-space:nowrap}
+.p9-lnk{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px}
+.p9-lnk-i{display:grid;gap:2px;min-width:0;padding:10px 14px;border-radius:16px;color:#fff}
+.p9-lnk-i span{display:flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;opacity:.82;white-space:nowrap}
+.p9-lnk-i b{font-size:20px;line-height:26px;font-weight:700;white-space:nowrap}
 .p9-peek{position:relative;display:grid;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.08);filter:blur(3px);opacity:.8;user-select:none;-webkit-user-select:none;pointer-events:none}
 
 /* ---------- Budget acara ---------- */
