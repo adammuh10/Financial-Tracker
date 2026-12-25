@@ -95,13 +95,15 @@ ACT.toastGo = (el) => { TOAST = null; paintToast(); location.hash = el.getAttrib
 
 // ---------- konfirmasi sebelum hapus ----------
 let ASK = null; // { t: judul, d: akibatnya, yes: label tombol, go: fungsi yang jalan kalau setuju }
-function ask(o) { ASK = o; TOAST = null; paintToast(); paintAsk(); const b = document.querySelector('#ask [data-act="askNo"].btn'); if (b) b.focus(); }
+function ask(o) { ASK = o; TOAST = null; paintToast(); paintAsk(); const b = document.querySelector('#ask .ask-box'); if (b) b.focus({ preventScroll: true }); }
 function paintAsk() {
   const el = document.getElementById('ask'); if (!el) return;
   if (!ASK) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="ask-scrim" data-act="askNo"></div><div class="ask-box" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-d">`
-    + `<span class="ask-ic">${ic(ASK.icon || 'trash-2', 22, 2.2)}</span><b id="ask-t">${ASK.t}</b>${ASK.d ? `<p id="ask-d">${ASK.d}</p>` : ''}`
-    + `<div class="ask-act"><button type="button" class="btn s sm" data-act="askNo">Batal</button><button type="button" class="btn out-b sm" data-act="askYes">${ASK.yes || 'Hapus'}</button></div></div>`;
+  // kepala merah + ikon gede (jelas ini bahaya), judul di tengah, dua tombol sama lebar: Batal kiri, Hapus merah kanan
+  el.innerHTML = `<div class="ask-scrim" data-act="askNo"></div><div class="ask-box" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-d">`
+    + `<div class="ask-hd"><i class="ask-dot" style="left:18%;top:28%"></i><i class="ask-dot" style="right:16%;top:22%"></i><i class="ask-dot sm" style="right:28%;bottom:20%"></i><span class="ask-ic">${ic(ASK.icon || 'trash-2', 28, 2.2)}</span></div>`
+    + `<div class="ask-bd"><b id="ask-t">${ASK.t}</b>${ASK.d ? `<p id="ask-d">${ASK.d}</p>` : ''}</div>`
+    + `<div class="ask-act"><button type="button" class="ask-no" data-act="askNo">Batal</button><button type="button" class="ask-yes" data-act="askYes">${ic(ASK.icon || 'trash-2', 18, 2.2)}${ASK.yes || 'Hapus'}</button></div></div>`;
 }
 ACT.askNo = () => { ASK = null; paintAsk(); };
 ACT.askYes = () => { const a = ASK; ASK = null; paintAsk(); if (!a) return; const r = a.go(); if (r === 'render') rerender(); return r && typeof r.then === 'function' ? r : undefined; };
