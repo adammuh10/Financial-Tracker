@@ -216,7 +216,7 @@ ACT.p5cat = (el) => {
 ACT.p5notif = (el) => { S.notif[el.dataset.k] = el.checked; save(); toast(el.checked ? 'Pengingat dinyalain' : 'Pengingat dimatiin', null, 'bell'); };
 ACT.p5jam = (el) => { S.notif.jam = el.value; save(); toast(`Diingetin jam ${el.value} kalau belum nyatet`, null, 'bell'); return 'render'; };
 ACT.p5push = async () => {
-  if (diClaude()) { toast('Notifikasi cuma nyala kalau websitenya dibuka langsung, bukan dari Claude', null, 'circle-alert'); return; }
+  if (diClaude()) { toast('Notifikasi belum bisa di sini. Buka websitenya langsung ya', null, 'circle-alert'); return; }
   if (!('Notification' in window)) { toast('Browser ini belum bisa nampilin notifikasi', null, 'circle-alert'); return; }
   const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
   if (r !== 'granted') { toast('Izin notifikasinya ditolak. Bisa dinyalain lagi dari pengaturan browser', null, 'bell-off'); return; }

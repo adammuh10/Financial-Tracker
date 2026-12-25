@@ -80,7 +80,7 @@ ACT.anakOn = () => {
   const before = JSON.stringify({ p: S.profile, b: S.budget });
   const sum = anakNotes().reduce((a, x) => a + x.a, 0);
   S.profile.anak = 1; if (!S.budget.anak) S.budget.anak = Math.max(100000, Math.round(sum / 1.5 / 50000) * 50000);
-  save(); toast(`Kategori Anak aktif, budgetnya ${rb(S.budget.anak)} sebulan. Bisa diubah di Budget`, () => { const o = JSON.parse(before); S.profile = o.p; S.budget = o.b; });
+  save(); toast(`Kategori Anak aktif. Budgetnya ${rb(S.budget.anak)} sebulan`, () => { const o = JSON.parse(before); S.profile = o.p; S.budget = o.b; });
   return 'render';
 };
 ACT.anakNo = () => { S.hide = [...new Set([...(S.hide || []), 'anak'])]; save(); toast('Oke, nggak ditawarin lagi. Bisa diatur di Akun, Situasi kamu', null, 'info'); return 'render'; };
@@ -258,12 +258,12 @@ ACT.lnPick = (el) => { UI['ln.x'] = el.dataset.v; const r = document.querySelect
 ACT.lnRate = (el) => {
   const b = S.bills.find((x) => x.id === el.dataset.id), v = parseFloat(String(val('ln.r', '')).replace(',', '.'));
   if (!(v > 0 && v < 20)) { toast('Isi bunganya dalam persen per bulan, misal 2,6', null, 'circle-alert'); return; }
-  const old = b.rate; b.rate = v; save(); delete UI['ln.r']; UI['ln.re'] = ''; toast(`Bunga ${esc(b.name)} ${String(v).replace('.', ',')}% sebulan kesimpen`, () => { b.rate = old; }); return 'render';
+  const old = b.rate; b.rate = v; save(); delete UI['ln.r']; UI['ln.re'] = ''; toast(`Bunga ${esc(b.name)} kesimpen. ${String(v).replace('.', ',')}% sebulan`, () => { b.rate = old; }); return 'render';
 };
 ACT.lnSave = (el) => {
   const b = S.bills.find((x) => x.id === el.dataset.id), x = +el.dataset.x, old = [b.extra, b.extraEnd];
   if (x) { b.extra = x; b.extraEnd = iso(lunasCalc(b, x, b.rate).end2); } else { delete b.extra; delete b.extraEnd; }
-  save(); toast(x ? `Rencana kesimpen. Pas bayar ${esc(b.name)}, tambahin ${rb(x)} di aplikasinya ya` : 'Rencananya dihapus', () => { b.extra = old[0]; b.extraEnd = old[1]; }, 'bookmark'); return 'render';
+  save(); toast(x ? `Rencana kesimpen. Tambah ${rb(x)} pas bayar ${esc(b.name)}` : 'Rencananya dihapus', () => { b.extra = old[0]; b.extraEnd = old[1]; }, 'bookmark'); return 'render';
 };
 
 // ---------- Dompet, Target, Aset: batas paket Gratis ----------
@@ -408,7 +408,7 @@ function pdfBtn() { return `<button type="button" class="btn s sm" data-act="lap
 ACT.lapPdf = () => {
   if (!isPro()) { document.getElementById('tren')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   // PDF lewat dialog cetak browser (pilih "Simpan sebagai PDF"); menu sama tombol disembunyiin sama CSS cetak
-  if (diClaude()) { toast('Cetak PDF jalan kalau websitenya dibuka langsung, bukan dari halaman Claude', null, 'circle-alert'); return; }
+  if (diClaude()) { toast('Cetak PDF belum bisa di sini. Buka websitenya langsung ya', null, 'circle-alert'); return; }
   const t = document.title; document.title = `Laporan Gaboncosplis ${period().name} ${today().getFullYear()}`;
   addEventListener('afterprint', () => { document.title = t; }, { once: true });
   window.print();

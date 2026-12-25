@@ -789,9 +789,7 @@ PAGES.rutinDetail = (id) => {
   }
   const hist = S.tx.filter((x) => x.rutin === r.id);
   const histC = card(ct('Yang udah kecatat', `<span class="cap">${hist.length} transaksi</span>`) + (hist.length ? lst(hist.slice(0, 6).map((x) => txRow(x, true)).join('')) : `<div class="empty">${ic('receipt-text', 18, 2)}<span>Belum ada yang kecatat dari rutin ini.</span></div>`));
-  const conf = val('rd.del') === '1';
-  const del = card(conf ? `<div class="p8-conf"><b>Hapus rutin ${esc(r.n)}?</b><p class="cap">Transaksi yang udah kecatat tetap ada. Uang yang dikunci balik ke jatah.</p><div class="p8-acts">${btn('Batal', 's sm', { act: 'setr', data: { k: 'rd.del', v: '' } })}${btn('Ya, hapus', 'sm out-b', { act: 'p8RuDel', data: { id: r.id } })}</div></div>`
-    : `<div class="between" style="flex-wrap:wrap"><div><h2 class="h3">Udah nggak kejadian lagi?</h2><p class="cap">Transaksi yang udah kecatat tetap ada.</p></div>${btn('Hapus rutin', 's sm', { icon: 'trash-2', is: 16, act: 'setr', data: { k: 'rd.del', v: '1' }, style: 'color:var(--critical);margin-left:auto' })}</div>`);
+  const del = card(`<div class="between" style="flex-wrap:wrap"><div><h2 class="h3">Udah nggak kejadian lagi?</h2><p class="cap">Transaksi yang udah kecatat tetap ada.</p></div>${btn('Hapus rutin', 's sm', { icon: 'trash-2', is: 16, act: 'p8RuDel', data: { id: r.id }, style: 'color:var(--critical);margin-left:auto' })}</div>`);
   return head(esc(r.n), ruSched(r), '', back) + `<div class="g12">${hero}</div><div class="p8-g"><div class="c7 p8-col">${sched}</div><div class="c5 p8-col">${histC}${del}</div></div>`;
 };
 ACT.p8RuSkip = (el) => {

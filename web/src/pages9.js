@@ -197,7 +197,7 @@ ACT.p9StOk = (el) => {
   const w = W(el.dataset.id), s = p9Stmt(w), E = numIn(val('st.a'));
   if (!s.need || E !== s.amt) return 'render';
   const b = p9MakeStmt(w, s, E); save(); UI['st.a'] = '';
-  toast(`${rp(E)} masuk Kewajiban, jatuh tempo ${dm(s.tempo)}`, () => { S.bills = S.bills.filter((x) => x !== b); delete w.stmtAt; }, 'receipt-text');
+  toast(`${rp(E)} masuk Kewajiban. Jatuh tempo ${dm(s.tempo)}`, () => { S.bills = S.bills.filter((x) => x !== b); delete w.stmtAt; }, 'receipt-text');
   return 'render';
 };
 ACT.p9StSame = (el) => {
@@ -205,7 +205,7 @@ ACT.p9StSame = (el) => {
   if (!s.need || !E || !d) return 'render';
   const x = addTx({ k: d > 0 ? 'out' : 'in', a: Math.abs(d), cat: 'penyesuaian', w: w.id, n: 'Penyesuaian e-statement', adj: true, t: iso(new Date(s.last.getTime() - 60000)) });
   const b = p9MakeStmt(w, s, E); save(); UI['st.a'] = '';
-  toast(`Disamain jadi ${rp(E)}, jatuh tempo ${dm(s.tempo)}`, () => { removeTx(x.id); S.bills = S.bills.filter((z) => z !== b); delete w.stmtAt; }, 'scale');
+  toast(`Disamain jadi ${rp(E)}. Jatuh tempo ${dm(s.tempo)}`, () => { removeTx(x.id); S.bills = S.bills.filter((z) => z !== b); delete w.stmtAt; }, 'scale');
   return 'render';
 };
 ACT.p9StFind = () => { document.getElementById('p9-cyc')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -341,14 +341,14 @@ ACT.p9LnSave = (el) => {
   const b = S.bills.find((x) => x.id === el.dataset.id), x = +el.dataset.x, old = [b.extra, b.extraEnd];
   if (x) { b.extra = x; b.extraEnd = iso(p9Sim(b, x).end); } else { delete b.extra; delete b.extraEnd; }
   save(); UI['ln9.x'] = x ? String(x) : null;
-  toast(x ? `Rencana kesimpen, ${rb(b.amt + x)} dikunci tiap bulan` : 'Rencananya dihapus', () => { b.extra = old[0]; b.extraEnd = old[1]; }, 'bookmark');
+  toast(x ? `Rencana kesimpen. ${rb(b.amt + x)} dikunci tiap bulan` : 'Rencananya dihapus', () => { b.extra = old[0]; b.extraEnd = old[1]; }, 'bookmark');
   return 'render';
 };
 ACT.p9LnRate = (el) => {
   const b = S.bills.find((x) => x.id === el.dataset.id), v = parseFloat(String(val('ln9.r', '')).replace(',', '.'));
   if (!(v >= 0 && v < 20)) { toast('Isi bunganya dalam persen per bulan, misal 1,75', null, 'circle-alert'); return; }
   const old = b.rate; b.rate = v; delete b.rateSkip; save(); delete UI['ln9.r'];
-  toast(`Bunga ${esc(b.name)} ${p9pct(v)} sebulan kesimpen`, () => { b.rate = old; }); return 'render';
+  toast(`Bunga ${esc(b.name)} kesimpen. ${p9pct(v)} sebulan`, () => { b.rate = old; }); return 'render';
 };
 ACT.p9LnSkip = (el) => { const b = S.bills.find((x) => x.id === el.dataset.id); b.rateSkip = true; save(); toast('Oke, urutannya pakai sisa utang paling kecil dulu', () => { delete b.rateSkip; }, 'info'); return 'render'; };
 // utang yang udah lunas padahal ada tambahan bayar: tambahannya mau ke mana

@@ -60,12 +60,19 @@ async function unduhFile(name, data) {
 }
 const unduhNa = () => toast('Unduhan belum bisa di sini. Buka websitenya langsung ya', null, 'circle-alert');
 
-// ---------- toast ----------
+// ---------- popup sukses (toast) ----------
+// Judul = kalimat pertama (tebal), detail = sisanya. Ikon centang hijau = berhasil, kuning = peringatan, abu = dihapus.
+const TONE = { 'circle-alert': 'warn', 'trash-2': 'del', 'log-out': 'del', 'bell-off': 'del', info: 'info', lock: 'info', mail: 'info', fingerprint: 'info' };
 function toast(msg, undo, icon = 'circle-check', link) { // link opsional: { label, href } jadi tombol aksi
+  if (icon === 'circle-check' && /\bdihapus\b/.test(msg)) icon = 'trash-2';
   TOAST = { msg, undo, icon, link, id: uid() }; MO.toastN++;
   const id = TOAST.id;
   paintToast();
-  setTimeout(() => { if (TOAST && TOAST.id === id) { TOAST = null; paintToast(); } }, link ? 9000 : undo ? 6500 : 3200);
+  setTimeout(() => { if (TOAST && TOAST.id === id) { TOAST = null; paintToast(); } }, link ? 9000 : undo ? 6500 : 3600);
+}
+function toastParts(msg) {
+  const m = String(msg).match(/^(.+?[.!])\s+(.+)$/s);
+  return m && !/<[^>]*$/.test(m[1]) ? [m[1].replace(/[.]$/, ''), m[2]] : [String(msg).replace(/[.]$/, ''), ''];
 }
 function paintToast() {
   const el = document.getElementById('toast');
@@ -77,11 +84,52 @@ function paintToast() {
     if (moOff()) { el.innerHTML = ''; return; }
     cur.classList.add('m-gone'); setTimeout(() => { if (cur.isConnected && cur.classList.contains('m-gone')) cur.remove(); }, 180); return;
   }
-  el.innerHTML = TOAST ? `<div class="ptoast m-tin" data-id="${TOAST.id}" role="status">${ic(TOAST.icon, 18, 2.2, ' style="color:var(--positive)"')}<span>${TOAST.msg}</span>${TOAST.link ? `<a class="ptoast-a" href="${esc(TOAST.link.href)}" data-act="toastGo">${esc(TOAST.link.label)}</a>` : ''}${TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : ''}</div>` : '';
-  const t = el.firstElementChild; if (t) t.addEventListener('animationend', () => t.classList.remove('m-tin'), { once: true });
+  const tone = TONE[TOAST.icon] || 'ok', [t, d] = toastParts(TOAST.msg);
+  const acts = (TOAST.link ? `<a class="ptoast-a" href="${esc(TOAST.link.href)}" data-act="toastGo">${esc(TOAST.link.label)}</a>` : '') + (TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : '');
+  el.innerHTML = `<div class="ptoast pt-${tone} m-tin" data-id="${TOAST.id}" role="status"><span class="pt-ic">${ic(TOAST.icon === 'circle-check' ? 'check' : TOAST.icon, 18, tone === 'ok' ? 2.6 : 2.2)}</span><div class="pt-tx"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div>${acts ? `<div class="pt-act">${acts}</div>` : ''}</div>`;
+  const tt = el.firstElementChild; if (tt) tt.addEventListener('animationend', () => tt.classList.remove('m-tin'), { once: true });
 }
 ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null; paintToast(); rerender(); } };
 ACT.toastGo = (el) => { TOAST = null; paintToast(); location.hash = el.getAttribute('href'); };
+
+// ---------- konfirmasi sebelum hapus ----------
+let ASK = null; // { t: judul, d: akibatnya, yes: label tombol, go: fungsi yang jalan kalau setuju }
+function ask(o) { ASK = o; TOAST = null; paintToast(); paintAsk(); const b = document.querySelector('#ask [data-act="askNo"].btn'); if (b) b.focus(); }
+function paintAsk() {
+  const el = document.getElementById('ask'); if (!el) return;
+  if (!ASK) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="ask-scrim" data-act="askNo"></div><div class="ask-box" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-d">`
+    + `<span class="ask-ic">${ic(ASK.icon || 'trash-2', 22, 2.2)}</span><b id="ask-t">${ASK.t}</b>${ASK.d ? `<p id="ask-d">${ASK.d}</p>` : ''}`
+    + `<div class="ask-act"><button type="button" class="btn s sm" data-act="askNo">Batal</button><button type="button" class="btn out-b sm" data-act="askYes">${ASK.yes || 'Hapus'}</button></div></div>`;
+}
+ACT.askNo = () => { ASK = null; paintAsk(); };
+ACT.askYes = () => { const a = ASK; ASK = null; paintAsk(); if (!a) return; const r = a.go(); if (r === 'render') rerender(); return r && typeof r.then === 'function' ? r : undefined; };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ASK) { ASK = null; paintAsk(); } });
+// Semua aksi hapus data lewat dialog ini dulu. Teksnya dibikin dari data yang mau dihapus.
+const nmW = (id) => (S.wallets.find((w) => w.id === id) || {}).name || 'dompet';
+const KONFIRM = {
+  txDel: (el) => { const x = S.tx.find((t) => t.id === el.dataset.id); return x && { t: `Hapus ${esc(x.n)}?`, d: `Catatan ${rp(x.a)} hilang, saldo ${esc(nmW(x.w))} dibalikin.` }; },
+  wDel: (el) => { const w = S.wallets.find((x) => x.id === el.dataset.id); return w && S.wallets.length > 1 && { t: `Hapus dompet ${esc(w.name)}?`, d: 'Transaksinya tetap ada di catatan.' }; },
+  billDel: (el) => { const b = S.bills.find((x) => x.id === el.dataset.id); return b && { t: `Hapus ${esc(b.name)}?`, d: 'Nggak dikunci lagi dari jatah harianmu.' }; },
+  p11Del: (el) => { const g = S.grup.find((x) => x.id === el.dataset.g); return g && { t: `Hapus grup ${esc(g.name)}?`, d: 'Saldo grupnya ikut hilang. Transaksi di dompetmu tetap ada.' }; },
+  p12clr: () => ({ t: 'Hapus riwayat tanya?', d: 'Semua pertanyaan dan jawabannya hilang.' }),
+  tDel: (el) => { const t = !lockedIds('target').has(el.dataset.id) && S.targets.find((x) => x.id === el.dataset.id); return t && { t: `Hapus target ${esc(t.name)}?`, d: t.saved ? `Catatan setoran ${rp(t.saved)} ikut kehapus.` : 'Targetnya hilang dari daftar.' }; },
+  asDel: () => { const a = S.assets.find((x) => x.id === ASET_EDIT); return a && { t: `Hapus aset ${esc(a.name)}?`, d: 'Kekayaan bersihmu dihitung ulang.' }; },
+  ckDel: () => ({ t: 'Hapus hasil cek ini?', d: 'Hitungannya hilang dari daftar.' }),
+  p5xDel: (el) => { const x = (S.user.extra || []).find((v) => v.id === el.dataset.id); return x && { t: `Hapus ${esc(x.n)}?`, d: 'Pemasukan ini nggak dihitung lagi.' }; },
+  p5impDel: (el) => { const n = S.tx.filter((x) => x.imp === el.dataset.id).length; return { t: `Hapus ${n} transaksi hasil impor?`, d: 'Catatan yang kamu tulis sendiri tetap aman.' }; },
+  p8RuDel: (el) => { const r = (S.rutin || []).find((x) => x.id === el.dataset.id); return r && { t: `Hapus rutin ${esc(r.n)}?`, d: 'Transaksi yang udah kecatat tetap ada. Uang yang dikunci balik ke jatah.' }; },
+  p9AcDel: (el) => { const a = (S.acara || []).find((x) => x.id === el.dataset.id); return a && { t: `Hapus acara ${esc(a.name)}?`, d: 'Transaksinya tetap ada di catatan.' }; },
+  p5leave: () => S.duo.status === 'on'
+    ? { t: 'Keluar dari mode berdua?', d: `Data bareng berhenti kebagi ke ${esc(S.duo.name || 'pasanganmu')}.`, yes: 'Keluar', icon: 'log-out' }
+    : { t: 'Batalin undangan?', d: 'Link undangannya nggak bisa dipakai lagi.', yes: 'Batalin', icon: 'x' },
+};
+function pasangKonfirmasi() {
+  for (const [k, mk] of Object.entries(KONFIRM)) {
+    const asli = ACT[k]; if (!asli) continue;
+    ACT[k] = (el, ev) => { const o = mk(el); if (!o) return asli(el, ev); ask({ ...o, go: () => asli(el, ev) }); };
+  }
+}
 
 // ---------- kerangka ----------
 const NAV = [['Harian', [['house', 'Beranda', 'beranda'], ['calendar-range', 'Sampai gajian', 'sampai'], ['receipt-text', 'Transaksi', 'transaksi'], ['users', 'Patungan', 'patungan'], ['calendar-clock', 'Kewajiban', 'kewajiban'], ['wallet', 'Dompet', 'dompet']]],
@@ -184,10 +232,10 @@ function render(keepScroll) {
   const body = fn(...ROUTE.p);
   const kind = ROUTE.name === 'mulai' ? 'onb' : BARE.has(ROUTE.name) ? 'bare' : 'dk';
   let html;
-  if (kind === 'onb') html = `<div class="onb">${body}</div><div id="toast"></div>`;
-  else if (kind === 'bare') html = `<div class="bare">${body}</div><div id="toast"></div>`;
+  if (kind === 'onb') html = `<div class="onb">${body}</div><div id="toast"></div><div id="ask"></div>`;
+  else if (kind === 'bare') html = `<div class="bare">${body}</div><div id="toast"></div><div id="ask"></div>`;
   else html = `<div class="dk"><aside class="dk-side" aria-label="Menu utama">${sidebar()}</aside><div class="dk-main">${mhead()}${topbar()}<main class="dk-body" id="main" tabindex="-1">${mcmd()}${body}${wfoot()}</main></div></div>`
-    + `<div id="catat">${CT.open ? catatPop() : ''}</div><div id="toast"></div>`;
+    + `<div id="catat">${CT.open ? catatPop() : ''}</div><div id="toast"></div><div id="ask"></div>`;
   // halaman sama: cuma bagian yang berubah yang diganti (transisi jalan, fokus + kaca nggak kedip).
   // ganti halaman di dalam kerangka yang sama: sidebar/header dipertahanin, isi #main diganti baru
   const shell = app.dataset.k === kind && kind === 'dk';
@@ -199,7 +247,7 @@ function render(keepScroll) {
     if (keepT && TOAST && keepT.dataset.id === String(TOAST.id)) document.getElementById('toast').appendChild(keepT);
   }
   app.dataset.r = ROUTE.path; app.dataset.k = kind;
-  paintToast();
+  paintToast(); paintAsk();
   document.title = (document.querySelector('h1')?.textContent || 'Gaboncosplis') + ' · Gaboncosplis';
   if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
   if (CT.open) { const i = document.getElementById('ct-in'); if (i && document.activeElement !== i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
