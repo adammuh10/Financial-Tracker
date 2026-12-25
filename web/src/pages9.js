@@ -147,7 +147,7 @@ function p9StmtCheck(w, s) {
   const n = S.tx.filter((x) => x.w === w.id && x.k === 'out' && !x.cicil && new Date(x.t) >= s.prev && new Date(x.t) < s.last).length;
   const res = () => {
     const E = numIn(val('st.a', ''));
-    if (!E) return btn('Cocokin', 'p', { disabled: true });
+    if (!E) return btn('Cocokin', 's', { disabled: true });
     const d = E - s.amt;
     if (!d) return p9box('circle-check', `<b>Pas sama catatanmu.</b> Jatuh tempo ${dm(s.tempo)}, muncul di Beranda H-7.`, 'ok') + btn('Masukin ke Kewajiban', 'p', { act: 'p9StOk', data: { id: w.id } });
     return p9box('scale', `<b>E-statement lebih ${d > 0 ? 'gede' : 'kecil'} ${rp(Math.abs(d))}.</b> ${d > 0 ? 'Ada yang belum kecatat?' : 'Ada refund atau catatan dobel?'}`, 'w')
@@ -184,7 +184,7 @@ function p9KartuDetail(w) {
   const set = lk ? dompetLockedDetail(w) : card(`<h2 class="h3">Pengaturan kartu</h2><div class="g2" style="gap:14px">${fld('Nama', textIn('k9e.n', w.name, 'Nama kartu', { def: w.name, max: 22 }))}${fld('Limit', moneyIn('k9e.l', nf.format(lim), false, 'Limit'))}</div>`
     + `<div class="g2" style="gap:14px">${fld('Tanggal cetak', `<label class="inp fsel-w">${selectBox('k9e.c', days, val('k9e.c', String(w.cetak || 1)), 'Tanggal cetak')}</label>`)}${fld('Jatuh tempo', `<label class="inp fsel-w">${selectBox('k9e.d', days, val('k9e.d', String(w.tempo || 20)), 'Jatuh tempo')}</label>`)}</div>`
     + `<div class="grid2" style="gap:8px">${btn('Simpan', 's', { act: 'p9kEdit', data: { id: w.id } })}${btn('Hapus kartu', 's', { act: owed ? 'p9kDelNo' : 'wDel', data: { id: w.id }, style: 'color:var(--critical)' })}</div>`);
-  return head(esc(w.name), `${p9tname(w)}${lim ? ' · limit ' + rb(lim) : ''}`, owed ? btn('Bayar tagihan', 'p sm', { href: '#bayar-' + w.id, icon: 'credit-card', is: 16 }) : '', ['Dompet', '#dompet'])
+  return head(esc(w.name), `${p9tname(w)}${lim ? ' · limit ' + rb(lim) : ''}`, owed ? btn('Bayar tagihan', 's sm', { href: '#bayar-' + w.id, icon: 'credit-card', is: 16 }) : '', ['Dompet', '#dompet'])
     + `<div class="g12"><div class="c5" style="display:grid;gap:20px;align-content:start;min-width:0">${p9kvis(w, printed ? { h: 214, amt: printed, lbl: `Tagihan cetak ${dm(s.last)}` } : { h: 214, amt: run })}${stmt}${dates}${cic}</div>`
     + `<div class="c7" style="display:grid;gap:20px;align-content:start;min-width:0">${txc}${set}</div></div>`;
 }

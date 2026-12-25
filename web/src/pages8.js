@@ -189,7 +189,7 @@ function poBayar(p, hi) {
     + `<div class="g2" style="gap:14px">${fld(inn ? 'Masuk ke' : 'Dibayar dari', `<label class="inp fsel-w">${selectBox('po.w', wo, val('po.w', p8bank().id), inn ? 'Masuk ke dompet' : 'Dibayar dari dompet')}</label>`)}${fld('Nominal', moneyIn('po.a', '0', false, 'Nominal'))}</div>`
     + `<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="pill" data-act="pick" data-k="po.a" data-v="${max}" data-money="1">Semua ${rb(max)}</button>${max >= 20000 ? `<button type="button" class="pill" data-act="pick" data-k="po.a" data-v="${Math.round(max / 2 / 1000) * 1000}" data-money="1">Separuh ${rb(Math.round(max / 2 / 1000) * 1000)}</button>` : ''}</div>`
     + (off ? `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('arrow-left-right', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${rb(off)} yang ${inn ? `kamu utang ke ${first}` : `${first} utang ke kamu`} ikut dipotong, jadi tinggal ${rb(max)}.</span></p>` : '')
-    + live('por', res) + btn(inn ? `Catat ${first} bayar` : 'Catat udah dibayar', 'p', { act: 'p8PoPay', data: { k: p.key } }), hi ? 'p8-hi' : '');
+    + live('por', res) + btn(inn ? `Catat ${first} bayar` : 'Catat udah dibayar', val('po.m') === 'ikhlas' ? 's' : 'p', { act: 'p8PoPay', data: { k: p.key } }), hi ? 'p8-hi' : '');
 }
 function poIkhlas(p) {
   const first = esc(p8first(p.who)), ins = talOf(p, 'in');

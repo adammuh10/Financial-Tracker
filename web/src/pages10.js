@@ -484,7 +484,7 @@ function p10Card(it) {
     : dup ? `<div class="p8-warn">${ic('triangle-alert', 15, 2)}<span>Mirip <b>${esc(dup.n)} ${rb(dup.a)}</b> yang udah kecatat. Sama? Abaikan aja.</span></div>`
     : it.wMiss ? `<p class="cap p10-nh">${ic('wallet', 14, 2)}<span>Dompet ${esc(P10LBL[it.app] || '')} belum ada, dipilihin ${esc(w ? w.name : 'dompet lain')}.</span></p>` : '';
   // maks 2 tombol: Abaikan + Catat di kanan bawah. Ubah cuma ikon di pojok kanan atas
-  const acts = `${btn('Abaikan', 's sm', { act: 'p10Skip', data: { id: it.id } })}${bad ? btn('Lengkapin', 'p sm', { act: 'p10Edit', icon: 'pencil-line', is: 16, data: { id: it.id } }) : btn('Catat', 'p sm', { act: 'p10Catat', icon: 'check', is: 16, data: { id: it.id } })}`;
+  const acts = `${btn('Abaikan', 's sm', { act: 'p10Skip', data: { id: it.id } })}${bad ? btn('Lengkapin', 's sm', { act: 'p10Edit', icon: 'pencil-line', is: 16, data: { id: it.id } }) : btn('Catat', 's sm', { act: 'p10Catat', icon: 'check', is: 16, data: { id: it.id } })}`;
   return `<div class="p10-it"><button type="button" class="p10-ed" data-act="p10Edit" data-id="${esc(it.id)}" aria-label="Ubah ${esc(it.n || 'pembayaran')}" title="Ubah">${ic('pencil', 17, 2)}</button><div class="p10-ith">${p10lead(it)}<div style="flex:1;min-width:0"><b class="p10-n1">${esc(it.n || 'Belum kebaca')}</b><p class="cap">${when}</p></div>`
     + `<div class="p10-itr">${bad ? '<span class="badge w">Cek dulu</span>' : `<b class="num out">-${rp(it.a)}</b>`}</div></div>`
     + chips + note + `<div class="p10-acts">${acts}</div></div>`;
@@ -504,7 +504,7 @@ PAGES.perluDicek = () => {
     : card(`<div class="p10-empty">${p10nf()}<p class="h3">Belum ada yang perlu dicek</p><p class="cap">Notifikasi yang kamu tempel bakal nunggu di sini.</p></div>`);
   const paste = card(`<div><h2 class="h3">Tempel notifikasi</h2><p class="cap" style="margin-top:2px">Salin notifikasi atau SMS pembayaran, tempel di sini.</p></div>`
     + `<label class="p10-ta-w"><textarea class="p10-ta" data-in="pd.raw" rows="4" placeholder="Misal: Pembayaran berhasil. Kamu bayar Rp35.000 ke ..." aria-label="Teks notifikasi atau SMS">${esc(val('pd.raw'))}</textarea></label>`
-    + `<div class="p10-acts">${btn('Pakai contoh', 's sm', { act: 'p10Ex' })}${btn('Masukin ke daftar', 'p sm', { act: 'p10Add', icon: 'plus', is: 16 })}</div>`
+    + `<div class="p10-acts">${btn('Pakai contoh', 's sm', { act: 'p10Ex' })}${btn('Masukin ke daftar', 's sm', { act: 'p10Add', icon: 'plus', is: 16 })}</div>`
     + `<div class="p10-apps">${['gopay', 'ovo', 'dana', 'shopee', 'bca', 'mandiri', 'bri', 'bni', 'jago', 'seabank'].map((b) => logo(b, 26, 8)).join('')}<span class="cap">dan bank lain</span></div>`, 'no-bal');
   const st = (k, t) => `<li><span class="p7-sn">${k}</span><span>${t}</span></li>`;
   const share = card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('share-2', '#0E8F6E', 40)}<div style="flex:1;min-width:0"><h2 class="h3">Bagikan dari HP Android</h2><p class="cap" style="margin-top:2px">Nggak perlu salin-tempel.</p></div></div>`
