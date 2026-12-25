@@ -305,7 +305,7 @@ ACT.p5siSave = () => {
 // ---------- Privasi & data ----------
 function p5devices(withAll) {
   const rows = S.devices.map((d) => `<div class="li">${itile(d.i, d.me ? 'var(--brand-text)' : '#6B7280', 40)}<div class="m"><b>${esc(d.n)}</b><span>${esc(d.sub)}</span></div>${d.me ? badge('Perangkat ini', 'ok') : btn('Keluarin', 's sm', { act: 'p5dev', data: { id: d.id } })}</div>`).join('');
-  return lst(rows) + (withAll && S.devices.length > 1 ? btn('Keluarin semua perangkat lain', 's sm', { act: 'p5devAll', icon: 'log-out', is: 16, style: 'justify-self:start' }) : '');
+  return lst(rows) + (withAll && S.devices.length > 1 ? btn('Keluarin semua perangkat lain', 's sm', { act: 'p5devAll', icon: 'log-out', is: 16, style: 'justify-self:end' }) : '');
 }
 PAGES.privasiData = () => {
   p5init();
@@ -322,7 +322,7 @@ PAGES.privasiData = () => {
     + row5('chart-column', '#257de0', 'Analitik anonim', 'Cara aplikasi dipakai, tanpa isi transaksimu', sw(C.analitik, 'p5consent', 'Analitik anonim', { k: 'analitik' })))
     + '<p class="cap">Mau dinyalain lagi juga bisa kapan aja dari sini.</p>', 'c5');
   const dev = card(ct('Perangkat yang login', `<span class="cap">${S.devices.length} perangkat</span>`) + p5devices(true), 'c7');
-  const hapus = card(`<div class="row" style="gap:12px;align-items:flex-start">${itile('trash-2', '#C0352B', 40)}<div style="min-width:0"><b style="font-size:17px">Hapus akun</b><p class="cap">Akun sama semua datanya dihapus permanen. Sebelumnya kamu ditawarin simpen data dulu.</p></div></div>${btn('Hapus akun', 's sm', { href: '#hapus-akun', style: 'justify-self:start;color:var(--critical)' })}`, 'c5');
+  const hapus = card(`<div class="row" style="gap:12px;align-items:flex-start">${itile('trash-2', '#C0352B', 40)}<div style="min-width:0"><b style="font-size:17px">Hapus akun</b><p class="cap">Akun sama semua datanya dihapus permanen. Sebelumnya kamu ditawarin simpen data dulu.</p></div></div>${btn('Hapus akun', 's sm', { href: '#hapus-akun', style: 'justify-self:end;color:var(--critical)' })}`, 'c5');
   const legal = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Kalau ada kebocoran data, kami kabarin kamu paling lambat 3x24 jam. ${more('Baca kebijakan privasi lengkap', '#privasi')}</p></div>`;
   const f12 = typeof backupCard === 'function' ? backupCard('c12') + pindahCard('c12') : ''; // backup Drive + pindahan (pages12.js)
   return head('Privasi & data', 'Unduh, atur persetujuan, keluarin perangkat, atau hapus akun', '', ['Akun', '#akun']) + `<div class="g12">${hero}${unduh}${setuju}${f12}${dev}${hapus}${legal}</div>`;
@@ -345,7 +345,7 @@ PAGES.hapusAkun = () => {
     + `<div class="p5-note">${itile('clock', '#6B7280', 32)}<div style="flex:1;min-width:0"><p class="cap" style="color:var(--ink)">Akunmu langsung ditutup dan semua perangkat ikut keluar. Datanya dihapus permanen dari server kami paling lambat <b>[JUMLAH HARI]</b> hari, termasuk cadangannya. Abis itu kami kirim email bukti penghapusan ke <b>${esc(S.user.email || 'email kamu')}</b>.</p>${isPro() ? '<p class="cap" style="margin-top:6px">Paket Pro kamu ikut berhenti. [KEBIJAKAN SISA MASA PRO]</p>' : ''}</div></div>`);
   LIVE.hpb = () => { const v = String(val('hp.k', '')).trim(), ok = v === 'HAPUS'; return `${btn('Hapus akun permanen', 'p p5-danger', { act: 'p5hapus', disabled: !ok, icon: 'trash-2', is: 18 })}${v && !ok ? '<p class="cap">Ketik persis HAPUS, huruf besar semua.</p>' : ''}`; };
   const s3 = step(3, 'Ketik HAPUS buat lanjut', `<label class="inp" style="font-size:17px;font-weight:700;letter-spacing:.06em"><input class="fi" data-in="hp.k" value="${esc(val('hp.k', ''))}" placeholder="Ketik di sini" autocomplete="off" autocapitalize="characters" aria-label="Ketik HAPUS buat konfirmasi" maxlength="10"></label><div data-live="hpb" style="display:grid;gap:8px">${LIVE.hpb()}</div>${btn('Nggak jadi', 'g', { href: '#privasi-data' })}`);
-  const side = card(`<div class="p5-cat-ill">${G(56)}</div><b style="font-size:17px">Mau rehat aja?</b><p class="cap">Kalau cuma pengen berhenti sebentar, kamu bisa keluar aja. Datanya tetap aman di akunmu.</p>${isPro() ? '<p class="cap">Lagi Pro dan pengen berhenti bayar? Tinggal nggak usah diperpanjang. Akunnya balik ke Gratis, datanya tetap ada.</p>' : ''}${btn('Balik ke Akun', 's sm', { href: '#akun', style: 'justify-self:start' })}`, 'c5', 'background:linear-gradient(160deg,color-mix(in srgb,var(--blush) 45%,var(--surface)),var(--surface) 70%)');
+  const side = card(`<div class="p5-cat-ill">${G(56)}</div><b style="font-size:17px">Mau rehat aja?</b><p class="cap">Kalau cuma pengen berhenti sebentar, kamu bisa keluar aja. Datanya tetap aman di akunmu.</p>${isPro() ? '<p class="cap">Lagi Pro dan pengen berhenti bayar? Tinggal nggak usah diperpanjang. Akunnya balik ke Gratis, datanya tetap ada.</p>' : ''}${btn('Balik ke Akun', 's sm', { href: '#akun', style: 'justify-self:end' })}`, 'c5', 'background:linear-gradient(160deg,color-mix(in srgb,var(--blush) 45%,var(--surface)),var(--surface) 70%)');
   return head('Hapus akun', 'Pelan-pelan dulu, ini nggak bisa dibalikin', '', ['Privasi & data', '#privasi-data'])
     + `<div class="g12"><div class="c7 p5-col">${s1}${s2}${s3}</div>${side}</div>`;
 };

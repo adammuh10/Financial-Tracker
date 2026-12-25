@@ -122,7 +122,9 @@ function topbar() {
 }
 // footer kayak website biasa, cuma di HP (laptop udah punya sidebar): latar warna palet, isinya link teks biasa
 ACT.top = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+const FORMS = new Set(['rutinBaru', 'patunganBaru', 'grupBaru', 'grupCatat', 'grupLunas', 'grupUndang', 'dompetTambah', 'dompetBaru', 'kartuTambah', 'bayarKartu', 'pindah', 'kewajibanTambah', 'targetBaru', 'acaraBaru', 'asetTambah', 'hapusAkun']);
 function wfoot() {
+  if (FORMS.has(ROUTE.name)) return ''; // halaman form: fokus ngisi, tanpa footer
   return webFoot(true); // footer yang sama kayak landing (pages3.js), kolom Akun-nya buat yang udah masuk
 }
 function mhead() {
@@ -369,7 +371,8 @@ function ctImpact(rows) {
 function ctRow(r, i, many) {
   const lead = r.k === 'move' ? itile('arrow-left-right', '#6B7280', many ? 36 : 44) : tile(r.cat, many ? 36 : 44);
   const when = r.when ? relDay(r.when) + ', ' + hm(r.when) : 'Sekarang, ' + hm(new Date());
-  const amt = r.a ? `<b class="num ${r.k === 'in' ? 'in' : r.k === 'out' ? 'out' : ''}" style="font-size:${many ? 18 : 28}px;line-height:1.2;letter-spacing:-.02em;white-space:nowrap">${r.k === 'in' ? '+' : r.k === 'out' ? '-' : ''}${rp(r.a)}</b>`
+  const at = (r.k === 'in' ? '+' : r.k === 'out' ? '-' : '') + rp(r.a), fs = many ? (at.length > 10 ? 16 : 18) : at.length > 12 ? 20 : at.length > 10 ? 22 : 24; // nominal panjang mengecil, tetap sebaris sama judul
+  const amt = r.a ? `<b class="num ${r.k === 'in' ? 'in' : r.k === 'out' ? 'out' : ''}" style="font-size:${fs}px;line-height:1.2;letter-spacing:-.02em;white-space:nowrap">${at}</b>`
     : '<span class="badge w">Nominalnya belum ada</span>';
   const chip = (inner, sel) => `<label class="pill chip">${inner}${sel}${ic('chevron-down', 14, 2.2)}</label>`;
   const catSel = r.k === 'move'
@@ -408,12 +411,12 @@ function cfVals() {
 function cfForm() {
   const f = cfVals(), move = f.k === 'move';
   const wo = S.wallets.map((w) => [w.id, `${w.name} · ${rp(w.bal)}`]);
-  const sel = (k, opts, cur, l) => `<label class="inp fsel-w">${selectBox(k, opts, cur, l, 'cfSet')}</label>`;
+  const sel = (k, opts, cur, l, lead = '') => `<label class="inp fsel-w${lead ? ' fsel-i' : ''}">${lead ? `<span class="fsel-ic">${lead}</span>` : ''}${selectBox(k, opts, cur, l, 'cfSet')}</label>`;
   return `<div class="ct-jn"><span class="cap">Jenis</span>${ctSeg(f.k, 'cfKind')}</div>`
     + `<div style="display:grid;gap:14px;padding:14px 16px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)">`
     + fld('Nominal', moneyIn('cf.a', '0', true, 'Nominal'))
-    + `<div class="g2" style="gap:14px">` + (move ? fld('Dari', sel('cf.w', wo, f.w, 'Dari dompet')) + fld('Ke', sel('cf.to', wo.filter(([id]) => id !== f.w), f.to, 'Ke dompet'))
-      : fld('Kategori', sel('cf.cat', catOpts(f.k), f.cat, 'Kategori')) + fld(f.k === 'in' ? 'Masuk ke' : 'Dompet', sel('cf.w', wo, f.w, 'Dompet'))) + '</div>'
+    + `<div class="g2" style="gap:14px">` + (move ? fld('Dari', sel('cf.w', wo, f.w, 'Dari dompet', wlogo(f.w, 26, 8))) + fld('Ke', sel('cf.to', wo.filter(([id]) => id !== f.w), f.to, 'Ke dompet', wlogo(f.to, 26, 8)))
+      : fld('Kategori', sel('cf.cat', catOpts(f.k), f.cat, 'Kategori', tile(f.cat, 26))) + fld(f.k === 'in' ? 'Masuk ke' : 'Dompet', sel('cf.w', wo, f.w, 'Dompet', wlogo(f.w, 26, 8)))) + '</div>'
     + `<div class="g2" style="gap:14px">${fld('Tanggal', `<label class="inp"><input class="fi" type="date" data-in="cf.d" value="${esc(f.d)}" max="${ymd(today())}" aria-label="Tanggal"></label>`)}${fld('Catatan (boleh kosong)', textIn('cf.n', move ? 'misal: Top up' : f.k === 'in' ? 'misal: Gaji Desember' : 'misal: Makan siang', 'Catatan', { max: 40 }))}</div></div>`;
 }
 function cfSave() {

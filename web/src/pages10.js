@@ -219,15 +219,15 @@ function p10Top() {
   const t = CT.tool;
   if (t && t.st === 'pro') {
     const s = t.k === 'scan'
-      ? proCard('Scan struk belanja', 'Foto struknya, item sama totalnya kebaca. Centang yang mau dicatat, kategorinya bisa beda per item.', { icon: 'scan-line' })
-      : proCard('Catat pakai suara', 'Ngomong sekali, beberapa catatan langsung kebaca. Misal: makan siang tiga puluh lima ribu, terus kopi dua puluh ribu.', { icon: 'mic' });
-    return `<div class="p10-pro">${s}${p10x()}<p class="cap p10-pro-n">${ic('pencil-line', 14, 2)}<span>Sementara itu, ketik aja kayak biasa. Semua tetap kecatat.</span></p></div>`;
+      ? proSlim('Scan struk', 'Foto struk, item sama totalnya langsung kebaca.', { icon: 'scan-line' })
+      : proSlim('Catat pakai suara', 'Ngomong aja, langsung kecatat.', { icon: 'mic' });
+    return `<div class="p10-pro p10-pro-s">${s}${p10x()}</div>`;
   }
   if (t && t.k === 'suara') {
     if (t.st === 'na') return p10note('mic-off', '#6B7280', 'Browser ini belum bisa dengerin', 'Pakai mic di keyboard HP aja. Hasil ketikannya kebaca sama kayak biasa.');
     if (t.st === 'izin') return p10note('mic-off', '#E8590C', 'Mic-nya belum diizinin', 'Izinin mic buat situs ini di pengaturan browser, atau pakai mic di keyboard HP aja.');
     if (t.st === 'sepi') return p10note('mic', 'var(--brand-mark)', 'Belum kedengeran apa-apa', 'Coba lagi, ngomongnya agak deket ke HP.', `<div style="margin-top:8px">${btn('Coba lagi', 's sm', { act: 'p10Mic', icon: 'mic', is: 16 })}</div>`);
-    if (t.st === 'hasil' && CT.text.trim()) return `<div class="p10-vh">${stile('mic', '#257de0', 32)}<div style="flex:1;min-width:0"><b>Kebaca dari suaramu</b><p class="cap">Cek dulu sebelum disimpan. Ada yang salah? Ubah aja teksnya di atas.</p></div>${btn('Ulangi', 's sm', { act: 'p10Mic', icon: 'rotate-ccw', is: 16 })}</div>`;
+    if (t.st === 'hasil' && CT.text.trim()) return `<div class="p10-vh">${stile('mic', '#257de0', 32)}<div style="flex:1;min-width:0"><b>Kebaca dari suaramu</b><p class="cap">Salah? Ubah teksnya di atas.</p></div>${btn('Ulangi', 's sm', { act: 'p10Mic', icon: 'rotate-ccw', is: 16 })}</div>`;
   }
   if (!CT.text.trim()) {
     const n = (S.inbox || []).length;
@@ -346,16 +346,18 @@ function p10Scan1(t) {
   const g = p10groups(on), when = p10scanWhen(t);
   const lead = t.img ? `<span class="p10-th"><img src="${esc(t.img)}" alt="Foto struk"></span>` : tile(g[0] ? g[0].cat : 'belanja', 44);
   const head = `<div class="p10-rh">${lead}<div style="flex:1;min-width:0"><b class="p10-t1">${esc(R.toko)}</b><p class="cap p10-t1">${R.when ? `${relDay(R.when)}, ${hm(R.when)} · ` : ''}${R.items.length} item</p></div><div class="p10-rt"><span class="cap">Total struk</span><b class="num">${rp(R.total)}</b></div></div>`;
-  const rows = R.items.map((x, i) => `<div class="p10-row${x.on ? '' : ' off'}"><button type="button" class="p10-ck" role="checkbox" aria-checked="${x.on}" data-act="p10Item" data-i="${i}" aria-label="${esc(x.n)}">${ic('check', 14, 3)}</button>`
-    + `<div class="p10-rb"><b class="p10-n2">${esc(x.n)}</b><label class="p10-cc">${tile(x.cat, 20)}${esc(CAT[x.cat][0])}${selectBox(`p10.cat.${i}`, catOpts('out'), x.cat, 'Kategori ' + x.n, 'p10Cat')}${ic('chevron-down', 13, 2.2)}</label></div>`
-    + `<b class="num p10-ra">${rp(x.a)}</b></div>`).join('');
+  const ed = !!t.edit; // edit manual: nama sama harga tiap item bisa diubah, item bisa ditambah
+  const rows = R.items.map((x, i) => `<div class="p10-row${x.on ? '' : ' off'}${ed ? ' ed' : ''}"><button type="button" class="p10-ck" role="checkbox" aria-checked="${x.on}" data-act="p10Item" data-i="${i}" aria-label="${esc(x.n || 'Item ' + (i + 1))}">${ic('check', 14, 3)}</button>`
+    + `<div class="p10-rb">${ed ? `<input class="p10-ein" data-p10n="${i}" value="${esc(x.n)}" placeholder="Nama item" aria-label="Nama item ${i + 1}" autocomplete="off" maxlength="40">` : `<b class="p10-n2">${esc(x.n)}</b>`}<label class="p10-cc">${tile(x.cat, 20)}${esc(CAT[x.cat][0])}${selectBox(`p10.cat.${i}`, catOpts('out'), x.cat, 'Kategori ' + (x.n || 'item'), 'p10Cat')}${ic('chevron-down', 13, 2.2)}</label></div>`
+    + (ed ? `<label class="p8-shi p10-eam"><span>Rp</span><input class="num" inputmode="numeric" data-p10a="${i}" value="${esc(fmtIn(x.a))}" placeholder="0" aria-label="Harga item ${i + 1}" autocomplete="off"></label>` : `<b class="num p10-ra">${rp(x.a)}</b>`) + `</div>`).join('')
+    + (ed ? `<button type="button" class="brand p10-add" data-act="p10AddItem">${ic('plus', 15, 2.4)}Tambah item</button>` : '');
   const dOpts = [...(R.when ? [['s', `${relDay(R.when)}, sesuai struk`]] : []), ['0', 'Hari ini'], ['-1', 'Kemarin'], ['-2', '2 hari lalu']];
   const chip = (inner, sel) => `<label class="pill chip">${inner}${sel}${ic('chevron-down', 14, 2.2)}</label>`;
   const opts = `<div class="p10-opt">${chip(`${wlogo(t.w, 22, 7)}${esc(W(t.w)?.name || '?')}`, selectBox('p10.w', S.wallets.map((w) => [w.id, w.name]), t.w, 'Bayar pakai', 'p10W'))}${chip(`${ic('calendar', 15, 2)}${relDay(when)}`, selectBox('p10.d', dOpts, t.d, 'Tanggal', 'p10D'))}</div>`;
   const diff = R.total - R.items.reduce((s, x) => s + x.a, 0);
-  const split = g.length > 1 ? `<div class="p10-split"><p class="cap row" style="gap:6px">${ic('split', 15, 2)}<span>Satu transaksi, dipecah ke <b style="color:var(--ink)">${g.length} kategori</b></span></p><div class="p10-gs">${g.map((l) => `<span class="p10-g">${tile(l.cat, 22)}<span class="p10-t1">${esc(CAT[l.cat][0])}</span><b class="num">${rb(l.a)}</b></span>`).join('')}</div></div>` : '';
+  const split = g.length > 1 ? `<div class="p10-split"><div class="p10-gs">${g.map((l) => `<span class="p10-g">${tile(l.cat, 22)}<span class="p10-t1">${esc(CAT[l.cat][0])}</span><b class="num">${rb(l.a)}</b></span>`).join('')}</div></div>` : '';
   const imp = on.length ? ctImpact([{ k: 'out', a: sum, cat: g[0].cat, w: t.w, n: R.toko, split: g }]) : '';
-  return `<div class="p10-ph">${stile('scan-line', '#0B8A80', 34)}<div style="flex:1;min-width:0"><b>Struk kebaca</b><p class="cap">Kategorinya bisa diganti</p></div><span class="p10-hd-a"><label class="btn g sm p10-file">${ic('camera', 15, 2)}Foto ulang<input type="file" accept="image/*" capture="environment" data-act="p10File" aria-label="Foto ulang"></label></span></div>`
+  return `<div class="p10-ph">${stile('scan-line', '#0B8A80', 34)}<div style="flex:1;min-width:0"><b>Struk kebaca</b><p class="cap">Cek dulu sebelum dicatat</p></div><span class="p10-hd-a"><label class="btn g sm p10-file">${ic('camera', 15, 2)}Foto ulang<input type="file" accept="image/*" capture="environment" data-act="p10File" aria-label="Foto ulang"></label><button type="button" class="p10-ed p10-eds${ed ? ' on' : ''}" data-act="p10EdScan" aria-label="${ed ? 'Selesai edit' : 'Edit item'}" title="${ed ? 'Selesai' : 'Edit'}">${ic(ed ? 'check' : 'pencil', 17, 2.2)}</button></span></div>`
     + `<div class="p10-res">${head}<div class="p10-lh"><span class="lbl" style="margin:0">Centang yang mau dicatat</span><button type="button" class="brand p10-all" data-act="p10All">${all ? 'Kosongin' : 'Pilih semua'}</button></div><div class="p10-rows">${rows}</div>`
     + (diff ? `<p class="cap p10-diff">${ic('info', 14, 2)}<span>Ada selisih ${rb(Math.abs(diff))} dari total struk (${diff > 0 ? 'biasanya pajak atau ongkos' : 'biasanya diskon'}). Yang dicatat jumlah item yang dicentang.</span></p>` : '')
     + `<div class="p10-tot"><span>Dicentang ${on.length} dari ${R.items.length} item</span><b class="num out">${on.length ? '-' + rp(sum) : rp(0)}</b></div>${split}${opts}`
@@ -380,6 +382,14 @@ ACT.p10File = (el) => {
     p10Set(p10Struk(r, r.contoh), '[data-act="catatSave"]');
   }).catch(() => { if (tok === P10.tok && CT.open) p10Set({ k: 'scan', st: 'gagal' }, '.p10-back'); });
 };
+ACT.p10EdScan = () => { if (!CT.tool) return; CT.tool.edit = !CT.tool.edit; if (!CT.tool.edit) CT.tool.r.items = CT.tool.r.items.filter((x) => x.n.trim() || x.a > 0); paintCatat('.p10-eds'); };
+ACT.p10AddItem = () => { const t = CT.tool; if (!t) return; t.r.items.push({ n: '', a: 0, cat: t.r.items[0]?.cat || 'belanja', on: true }); paintCatat(`[data-p10n="${t.r.items.length - 1}"]`); };
+document.addEventListener('input', (e) => {
+  const d = e.target.dataset || {}, it = CT.tool?.r?.items; if (!it) return;
+  if (d.p10n != null && it[+d.p10n]) it[+d.p10n].n = e.target.value;
+  if (d.p10a != null && it[+d.p10a]) { const v = numIn(e.target.value); it[+d.p10a].a = v; e.target.value = v ? fmtIn(v) : ''; }
+});
+document.addEventListener('change', (e) => { const d = e.target.dataset || {}; if (d.p10a != null && CT.tool?.r) paintCatat(`[data-p10a="${d.p10a}"]`); });
 ACT.p10Item = (el) => { const x = CT.tool?.r?.items[+el.dataset.i]; if (!x) return; x.on = !x.on; paintCatat(`[data-act="p10Item"][data-i="${el.dataset.i}"]`); };
 ACT.p10All = (el) => {
   if (CT.open && CT.tool && CT.tool.st === 'hasil') { const it = CT.tool.r.items, all = it.every((x) => x.on); it.forEach((x) => { x.on = !all; }); return paintCatat('.p10-all'); }
@@ -407,7 +417,7 @@ function p10Dengar(t) {
     + `<div class="p10-mic"><div class="p10-orb" aria-hidden="true"><i class="p10-r1"></i><i class="p10-r2"></i><span class="p10-core">${ic('mic', 30, 2)}</span></div>`
     + `<div class="p10-eq" aria-hidden="true">${[10, 18, 26, 16, 22, 12, 20].map((h, i) => `<i style="--h:${h}px;--d:${i * 90}ms"></i>`).join('')}</div>`
     + `<p class="p10-said${said ? '' : ' ph'}" aria-live="polite">${said ? esc(said) : 'Ngomong aja, lagi dengerin...'}</p><p class="cap p10-st">${said ? 'Lanjut ngomong, atau pencet Selesai' : 'Lagi dengerin'}</p></div>`
-    + `<div class="p10-ex">${ic('lightbulb', 16, 2)}<span>Bisa beberapa sekaligus, pisahin pakai <b>terus</b> atau <b>sama</b>. Misal: <b>makan siang tiga puluh lima ribu, terus kopi dua puluh ribu gopay</b></span></div>`;
+    + `<div class="p10-ex">${ic('lightbulb', 16, 2)}<span>Bisa sekaligus, misal <b>makan 35 ribu terus kopi 20 ribu</b></span></div>`;
 }
 function p10Said() {
   const said = (P10.fin + ' ' + P10.tmp).replace(/\s+/g, ' ').trim();
@@ -467,42 +477,40 @@ const p10lead = (it, s = 44) => (it.app ? logo(it.app, s) : tile(it.cat || 'jaja
 function p10Card(it) {
   const bad = !it.a, dup = p10dup(it), w = W(it.w);
   const when = it.when ? `${relDay(it.when)}, ${hm(it.when)}` : `Masuk ${relDay(it.t).toLowerCase()}, ${hm(it.t)}`;
-  const src = it.src === 'bagikan' ? badge('Dari Bagikan', 'n', 'share-2') : badge('Ditempel', 'n', 'clipboard-paste');
   const chip = (inner, sel) => `<label class="pill chip">${inner}${sel}${ic('chevron-down', 14, 2.2)}</label>`;
   const chips = bad ? '' : `<div class="p10-chips">${chip(`${tile(it.cat, 22)}${esc(CAT[it.cat][0])}`, selectBox(`pd.cat.${it.id}`, catOpts('out'), it.cat, 'Kategori', 'p10Ed'))}`
     + `${chip(`${w ? wlogo(w.id, 22, 7) : ic('wallet', 16, 2)}${esc(w ? w.name : 'Pilih dompet')}`, selectBox(`pd.w.${it.id}`, [...(w ? [] : [['', 'Pilih dompet']]), ...S.wallets.map((x) => [x.id, x.name])], it.w || '', 'Dompet', 'p10Ed'))}</div>`;
   const note = bad ? `<div class="p8-warn">${ic('circle-alert', 15, 2)}<span>Nominalnya belum kebaca. Lengkapin di Catat ya.</span></div>`
-    : dup ? `<div class="p8-warn">${ic('triangle-alert', 15, 2)}<span>Mirip <b>${esc(dup.n)} ${rb(dup.a)}</b> yang udah kecatat ${relDay(dup.t).toLowerCase()}, ${hm(dup.t)}. Kalau sama, abaikan aja.</span></div>`
-    : it.wMiss ? `<p class="cap p10-nh">${ic('wallet', 14, 2)}<span>Dompet ${esc(P10LBL[it.app] || '')} belum ada, jadi dipilihin ${esc(w ? w.name : 'dompet lain')}. Ganti kalau beda.</span></p>` : '';
-  const acts = bad ? `${btn('Lengkapin di Catat', 'p sm', { act: 'p10Edit', icon: 'pencil-line', is: 16, data: { id: it.id } })}${btn('Abaikan', 'g sm', { act: 'p10Skip', data: { id: it.id } })}`
-    : `${btn('Catat', 'p sm', { act: 'p10Catat', icon: 'check', is: 16, data: { id: it.id } })}${btn('Ubah', 's sm', { act: 'p10Edit', icon: 'pencil-line', is: 16, data: { id: it.id } })}${btn('Abaikan', 'g sm', { act: 'p10Skip', data: { id: it.id } })}`;
-  return `<div class="p10-it"><div class="p10-ith">${p10lead(it)}<div style="flex:1;min-width:0"><b class="p10-t1">${esc(it.n || 'Belum kebaca')}</b><p class="cap p10-t1">${it.app ? esc(P10LBL[it.app]) + ' · ' : ''}${when}</p></div>`
-    + `<div class="p10-itr">${bad ? '<span class="badge w">Cek dulu</span>' : `<b class="num out">-${rp(it.a)}</b>`}${src}</div></div>`
-    + chips + `<p class="p10-raw"><span>${esc(it.raw)}</span></p>` + note + `<div class="p10-acts">${acts}</div></div>`;
+    : dup ? `<div class="p8-warn">${ic('triangle-alert', 15, 2)}<span>Mirip <b>${esc(dup.n)} ${rb(dup.a)}</b> yang udah kecatat. Sama? Abaikan aja.</span></div>`
+    : it.wMiss ? `<p class="cap p10-nh">${ic('wallet', 14, 2)}<span>Dompet ${esc(P10LBL[it.app] || '')} belum ada, dipilihin ${esc(w ? w.name : 'dompet lain')}.</span></p>` : '';
+  // maks 2 tombol: Abaikan + Catat di kanan bawah. Ubah cuma ikon di pojok kanan atas
+  const acts = `${btn('Abaikan', 's sm', { act: 'p10Skip', data: { id: it.id } })}${bad ? btn('Lengkapin', 'p sm', { act: 'p10Edit', icon: 'pencil-line', is: 16, data: { id: it.id } }) : btn('Catat', 'p sm', { act: 'p10Catat', icon: 'check', is: 16, data: { id: it.id } })}`;
+  return `<div class="p10-it"><button type="button" class="p10-ed" data-act="p10Edit" data-id="${esc(it.id)}" aria-label="Ubah ${esc(it.n || 'pembayaran')}" title="Ubah">${ic('pencil', 17, 2)}</button><div class="p10-ith">${p10lead(it)}<div style="flex:1;min-width:0"><b class="p10-n1">${esc(it.n || 'Belum kebaca')}</b><p class="cap">${when}</p></div>`
+    + `<div class="p10-itr">${bad ? '<span class="badge w">Cek dulu</span>' : `<b class="num out">-${rp(it.a)}</b>`}</div></div>`
+    + chips + note + `<div class="p10-acts">${acts}</div></div>`;
 }
 const p10nf = () => `<div class="p10-ill" aria-hidden="true"><div class="p10-nf a">${logo('gopay', 30, 9)}<span><i style="width:70%"></i><i style="width:46%"></i></span><b>-Rp25rb</b></div><div class="p10-nf b">${logo('bca', 30, 9)}<span><i style="width:58%"></i><i style="width:80%"></i></span><b>-Rp64,5rb</b></div>${orn.spark('right:8px;top:4px', 14, 'var(--brand-mark)', .7)}</div>`;
 PAGES.perluDicek = () => {
   p10init();
   const L = S.inbox.slice().sort((a, b) => String(b.when || b.t).localeCompare(String(a.when || a.t)));
   const n = L.length, ok = L.filter((x) => x.a), sum = ok.reduce((s, x) => s + x.a, 0);
-  const hd = head('Perlu dicek', 'Pembayaran dari notifikasi yang kamu tempel atau bagikan', ok.length > 1 ? btn(`Catat semua (${ok.length})`, 'p sm', { icon: 'check-check', is: 16, act: 'p10All' }) : '', ['Beranda', '#beranda']);
+  const hd = head('Perlu dicek', 'Cek dulu, baru kecatat', '', ['Beranda', '#beranda']);
   const apps = [...new Set(L.map((x) => x.app).filter(Boolean))];
   const stack = apps.length ? `<span class="p10-lst p10-hst" style="position:absolute;right:22px;top:22px">${apps.slice(0, 4).map((a) => logo(a, 38, 12)).join('')}</span>` : undefined;
-  const cnt = (s) => L.filter((x) => x.src === s).length;
-  const hero = p8hero(`${ic('bell-dot', 15, 2.2)}Perlu dicek`, n ? `${n}<span> pembayaran nunggu dicek</span>` : `0<span> semua udah beres</span>`,
-    n ? `Totalnya ${rp(sum)}. Belum masuk catatan, jadi jatahmu belum ngitung yang ini. Sekali ketuk, langsung kecatat.` : 'Nggak ada pembayaran yang nunggu. Tempel notifikasi yang baru di sini atau langsung di Catat.',
-    n ? `<div class="p8-chips">${p8chip('clipboard-paste', 'Ditempel', cnt('tempel'))}${p8chip('share-2', 'Dari Bagikan', cnt('bagikan'))}</div>` : '', { orn: stack });
+  const hero = p8hero(`${ic('bell-dot', 15, 2.2)}Perlu dicek`, n ? `${rb(sum)}<span> belum kecatat</span>` : `Rp0<span> semua udah beres</span>`,
+    n ? `${n} pembayaran. Jatahmu belum ngitung ini.` : 'Nggak ada yang nunggu dicek.',
+    ok.length > 1 ? `<div class="p8-acts">${btn(`Catat semua (${ok.length})`, 'sm', { icon: 'check-check', is: 16, act: 'p10All', style: 'background:#fff;color:var(--brand-ink)' })}</div>` : '', { orn: stack });
   const list = n ? card(ct('Nunggu dicek', `<span class="cap">${n} pembayaran</span>`) + L.map(p10Card).join(''))
-    : card(`<div class="p10-empty">${p10nf()}<p class="h3">Belum ada yang perlu dicek</p><p class="cap">Notifikasi pembayaran yang kamu tempel atau bagikan bakal nunggu di sini. Kamu cek dulu, baru kecatat.</p></div>`);
-  const paste = card(`<div><h2 class="h3">Tempel notifikasi</h2><p class="cap" style="margin-top:2px">Salin teks notifikasi atau SMS pembayaran, terus tempel di sini. Beberapa sekaligus juga bisa.</p></div>`
+    : card(`<div class="p10-empty">${p10nf()}<p class="h3">Belum ada yang perlu dicek</p><p class="cap">Notifikasi yang kamu tempel bakal nunggu di sini.</p></div>`);
+  const paste = card(`<div><h2 class="h3">Tempel notifikasi</h2><p class="cap" style="margin-top:2px">Salin notifikasi atau SMS pembayaran, tempel di sini.</p></div>`
     + `<label class="p10-ta-w"><textarea class="p10-ta" data-in="pd.raw" rows="4" placeholder="Misal: Pembayaran berhasil. Kamu bayar Rp35.000 ke ..." aria-label="Teks notifikasi atau SMS">${esc(val('pd.raw'))}</textarea></label>`
-    + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Masukin ke daftar', 'p sm', { act: 'p10Add', icon: 'plus', is: 16 })}${btn('Pakai contoh', 's sm', { act: 'p10Ex' })}</div>`
+    + `<div class="p10-acts">${btn('Pakai contoh', 's sm', { act: 'p10Ex' })}${btn('Masukin ke daftar', 'p sm', { act: 'p10Add', icon: 'plus', is: 16 })}</div>`
     + `<div class="p10-apps">${['gopay', 'ovo', 'dana', 'shopee', 'bca', 'mandiri', 'bri', 'bni', 'jago', 'seabank'].map((b) => logo(b, 26, 8)).join('')}<span class="cap">dan bank lain</span></div>`, 'no-bal');
   const st = (k, t) => `<li><span class="p7-sn">${k}</span><span>${t}</span></li>`;
-  const share = card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('share-2', '#0E8F6E', 40)}<div style="flex:1;min-width:0"><h2 class="h3">Bagikan dari HP Android</h2><p class="cap" style="margin-top:2px">Kalau Gaboncosplis udah kepasang di HP, nggak perlu salin-tempel.</p></div></div>`
-    + `<ol class="p7-steps">${st(1, 'Di SMS atau aplikasi bank dan e-wallet, pilih teks pembayarannya')}${st(2, 'Ketuk <b>Bagikan</b>, terus pilih <b>Gaboncosplis</b>')}${st(3, 'Masuk ke daftar ini, tinggal cek terus catat')}</ol>`
-    + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('shield-check', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Website nggak bisa baca notifikasi HP. Yang masuk cuma teks yang kamu pilih sendiri. Di iPhone, salin terus tempel aja.</span></p>`
-    + `<a class="brand" href="#akun" style="font-weight:600;font-size:14px">Cara pasang di HP</a>`, 'no-bal');
+  const share = card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('share-2', '#0E8F6E', 40)}<div style="flex:1;min-width:0"><h2 class="h3">Bagikan dari HP Android</h2><p class="cap" style="margin-top:2px">Nggak perlu salin-tempel.</p></div></div>`
+    + `<ol class="p7-steps">${st(1, 'Pilih teks pembayaran di SMS atau app bank')}${st(2, 'Ketuk <b>Bagikan</b>, pilih <b>Gaboncosplis</b>')}${st(3, 'Cek di sini, terus catat')}</ol>`
+    + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('shield-check', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Cuma teks yang kamu pilih yang masuk. Di iPhone, salin-tempel aja.</span></p>`
+    + `<a class="brand" href="#akun" style="font-weight:600;font-size:14px;justify-self:end">Cara pasang di HP</a>`, 'no-bal');
   return hd + `<div class="p8-g"><div class="c7 p8-col">${hero}${list}</div><div class="c5 p8-col">${paste}${share}</div></div>`;
 };
 const p10find = (id) => (S.inbox || []).find((x) => x.id === id);

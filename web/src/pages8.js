@@ -46,7 +46,7 @@ const stBadge = (s) => badge(ST8[s][0], ST8[s][1], ST8[s][2]);
 const txOf = (t) => t.tx && S.tx.find((x) => x.id === t.tx);
 function talLine(t) {
   const first = p8first(t.who), st = talStatus(t), inn = t.dir === 'in', x = txOf(t);
-  const sub = st === 'diikhlasin' ? 'Jadi pengeluaranmu' : st === 'sebagian' ? `Udah balik ${rb(t.paid)}, sisa ${rb(talSisa(t))}` : st === 'lunas' ? (t.off ? 'Impas, saling potong' : 'Udah balik semua') : inn ? `Kamu talangin ${esc(first)}` : `${esc(first)} nalangin kamu`;
+  const sub = st === 'diikhlasin' ? 'Diikhlasin' : st === 'sebagian' ? `Sisa ${rb(talSisa(t))}` : st === 'lunas' ? (t.off ? 'Impas' : 'Lunas') : inn ? 'Kamu talangin' : 'Kamu ditalangin';
   const lead = itile(inn ? 'arrow-down-left' : 'arrow-up-right', inn ? '#2B8A3E' : '#E8590C', 32);
   const inner = `${lead}<div style="flex:1;min-width:0"><b class="p8-t1">${esc(t.n)}</b><p class="cap">${dm(t.t)} · ${sub}</p></div><div class="p8-r"><b class="num">${rb(t.a)}</b>${stBadge(st)}</div>`;
   return x ? `<a class="p8-it" href="#transaksi-${x.id}">${inner}</a>` : `<div class="p8-it">${inner}</div>`;
@@ -67,30 +67,35 @@ function ppSum(p) {
   if (!open.length) { const last = p.items.slice().sort((a, b) => b.t.localeCompare(a.t))[0]; return last ? `${esc(last.n)} · ${dm(last.t)}` : ''; }
   return open.length === 1 ? `${esc(open[0].n)} · ${dm(open[0].t)}` : `${open.length} patungan, terakhir ${dm(open[open.length - 1].t)}`;
 }
+function ppSub(p) { // baris kecil di bawah nama: singkat, detailnya ada di daftar bawahnya
+  const ins = talOf(p, 'in'), outs = talOf(p, 'out'), n = ins.length + outs.length;
+  if (ins.length && outs.length) return `Dipotong utangmu ${rb(p.dout)}`;
+  return n ? `${n} patungan` : 'Beres';
+}
 function ppCard(p) {
   const st = ppState(p), shown = p.items.filter((t) => t.st !== 'ikhlas' && talSisa(t) > 0);
   const acts = p.net > 0
-    ? `${onApp(p.who) ? btn('Tagih', 's sm', { icon: 'bell', is: 16, act: 'p8Tagih', data: { k: p.key } }) : ''}${btn('Udah dibayar', 's sm', { icon: 'circle-check', is: 16, act: 'p8PoGo', data: { k: p.key, m: 'bayar' } })}${btn('Ikhlasin', 'g sm', { act: 'p8PoGo', data: { k: p.key, m: 'ikhlas' } })}`
+    ? `${onApp(p.who) ? btn('Tagih', 's sm', { icon: 'bell', is: 16, act: 'p8Tagih', data: { k: p.key } }) : ''}${btn('Udah dibayar', 's sm', { icon: 'circle-check', is: 16, act: 'p8PoGo', data: { k: p.key, m: 'bayar' } })}`
     : btn('Lunasin', 's sm', { icon: 'hand-coins', is: 16, act: 'p8PoGo', data: { k: p.key, m: 'bayar' } });
-  return `<div class="p8-pp"><a class="p8-pph" href="#patungan-${p.key}">${pav(p.who, 44)}<div style="flex:1;min-width:0"><b class="p8-t1" style="font-size:17px">${esc(p.who)}</b><p class="cap p8-t1">${ppSum(p)}</p></div>`
+  return `<div class="p8-pp"><a class="p8-pph" href="#patungan-${p.key}">${pav(p.who, 44)}<div style="flex:1;min-width:0"><b class="p8-t1" style="font-size:17px">${esc(p.who)}</b><p class="cap">${ppSub(p)}</p></div>`
     + `<div class="p8-r"><b class="num" style="font-size:18px">${rb(Math.abs(p.net))}</b>${stBadge(st)}</div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none"')}</a>`
     + `<div class="p8-its">${shown.map(talLine).join('')}</div><div class="p8-acts">${acts}</div></div>`;
 }
 function ptEmpty() {
   const step = (n, i, c, t, s) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 36)}<div style="flex:1"><b style="font-size:15px">${n}. ${t}</b><p class="cap">${s}</p></div></div>`;
   return `<div class="g12">`
-    + p8hero(`${ic('users', 15, 2.2)}Patungan`, `Rp0<span> belum ada yang ditalangin</span>`, 'Kalau kamu bayarin temen dulu, catat di sini. Jatahmu turun dulu, naik lagi pas mereka bayar. Kamu jadi tau persis siapa yang belum transfer.',
-      `<div class="p8-acts" style="position:relative">${btn('Patungan', 'sm', { icon: 'plus', is: 16, href: '#patungan-baru', style: 'background:#fff;color:var(--brand-ink)' })}</div>`, { cls: 'c7', orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${['Bima', 'Tika', 'Yoga'].map((n) => pav(n, 38)).join('')}</span>` })
+    + p8hero(`${ic('users', 15, 2.2)}Patungan`, `Rp0<span> belum ada yang ditalangin</span>`, 'Bayarin temen dulu? Catat di sini, biar tau siapa yang belum bayar.',
+      '', { cls: 'c7', orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${['Bima', 'Tika', 'Yoga'].map((n) => pav(n, 38)).join('')}</span>` })
     + card(`<h2 class="h3">Cara kerjanya</h2>`
-      + step(1, 'users', '#6741D9', 'Catat patungannya', 'Totalnya, siapa aja yang ikut, terus bagi rata atau atur sendiri.')
-      + step(2, 'bell', '#0E8F6E', 'Tagih yang pakai Gaboncosplis', 'Pengingatnya masuk ke app temenmu. Yang belum pakai, cukup tandain pas udah bayar.')
-      + step(3, 'circle-check', '#257de0', 'Tandain udah dibayar', 'Boleh sebagian. Uang yang balik nggak dihitung pemasukan, jatahmu naik lagi.'), 'c5')
-    + card(`<div><h2 class="h3">Lebih cepet lewat Catat</h2><p class="cap" style="margin-top:2px">Tulis kayak biasa, tambahin siapa aja yang ikut. Klik buat nyoba.</p></div>`
-      + [['makan 400rb bca patungan dimas sari ari', 'Bagi rata 4 orang'], ['tiket konser 1,5jt bca talangin dimas', 'Semua ditalangin'], ['makan 60rb dibayarin sari', 'Kamu yang ditalangin']]
-        .map(([t, d]) => `<button type="button" class="row ex p8-ex" data-act="p8Ex" data-t="${esc(t)}"><code>${esc(t)}</code><span class="cap">${d}</span></button>`).join('')
-      + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('heart-handshake', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Temen yang nggak bakal bayar bisa diikhlasin. Talangannya jadi pengeluaranmu, jatah nggak turun lagi.</span></p>`, 'c12')
+      + step(1, 'users', '#6741D9', 'Catat patungannya', 'Isi total sama siapa aja yang ikut.')
+      + step(2, 'bell', '#0E8F6E', 'Tagih', 'Temen yang pakai Gaboncosplis dapet pengingat.')
+      + step(3, 'circle-check', '#257de0', 'Tandain udah dibayar', 'Boleh sebagian. Jatahmu naik lagi.'), 'c5')
+    + p8tip([['makan 300rb patungan sari ari', 'Bagi rata'], ['tiket 1,5jt talangin dimas', 'Nalangin'], ['bakso 60rb dibayarin sari', 'Ditalangin']], 'c12')
     + `</div>`;
 }
+// contoh kalimat yang bisa langsung diketik di kolom Catat (judul + baris kiri-kanan)
+const p8tip = (rows, cls = '') => card(`<div><h2 class="h3">Bisa juga langsung diketik</h2><p class="cap" style="margin-top:2px">Tulis di kolom Catat paling atas. Klik contohnya buat nyoba.</p></div>`
+  + rows.map(([t, d]) => `<button type="button" class="row ex p8-ex" data-act="p8Ex" data-t="${esc(t)}"><code>${esc(t)}</code><span class="cap">${d}</span></button>`).join(''), cls);
 PAGES.patungan = () => {
   const all = talByPerson();
   const hd = head('Patungan', 'Yang kamu talangin dan yang nalangin kamu', btn('Patungan', 'p sm', { icon: 'plus', is: 16, href: '#patungan-baru' }))
@@ -103,27 +108,25 @@ PAGES.patungan = () => {
   let big, sub;
   if (totIn > 0) {
     big = `${rb(totIn)}<span> masih di ${din.length} temen</span>`;
-    sub = off ? `Udah dipotong ${rb(off)} yang kamu utang ke ${esc(offP.map((p) => p8first(p.who)).join(', '))}. Jatahmu naik lagi pas mereka bayar.` : 'Jatahmu naik lagi pas mereka bayar. Kamu yang pilih kapan nagih, app nggak pernah ngirim pesan sendiri.';
-  } else if (totOut > 0) { big = `${rb(totOut)}<span> kamu utang ke ${dout.length} temen</span>`; sub = 'Udah dikunci dari jatahmu sampai kamu bayar, jadi nggak bakal kepake jajan.'; }
-  else { big = `Rp0<span> semua udah beres</span>`; sub = 'Nggak ada talangan yang kebuka. Mantap.'; }
+    sub = off ? `Udah dipotong utangmu ${rb(off)} ke ${esc(offP.map((p) => p8first(p.who)).join(', '))}. Jatahmu naik lagi pas mereka bayar.` : 'Jatahmu naik lagi pas mereka bayar.';
+  } else if (totOut > 0) { big = `${rb(totOut)}<span> kamu utang ke ${dout.length} temen</span>`; sub = 'Udah dipotong dari jatahmu, jadi nggak kepake jajan.'; }
+  else { big = `Rp0<span> semua udah beres</span>`; sub = 'Nggak ada yang perlu ditagih.'; }
   const stack = din.length ? `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${din.slice(0, 4).map((p) => pav(p.who, 38)).join('')}</span>` : null;
   const hero = p8hero(`${ic('users', 15, 2.2)}Di temen`, big, sub, `<div class="p8-chips">${p8chip('hand-coins', 'Udah balik', rb(back))}${p8chip('arrow-up-right', 'Kamu utang', rb(totOut))}${typeof p11chip === 'function' ? p11chip() : ''}</div>`, { orn: stack ?? undefined });
-  const inCard = card(ct('Di temen', `<span class="cap num">${rb(totIn)}</span>`) + `<p class="cap" style="margin-top:-6px">Temen yang masih utang ke kamu. Dihitung bersih kalau saling talangin.</p>`
+  const inCard = card(ct('Di temen', `<span class="cap num">${rb(totIn)}</span>`) + `<p class="cap" style="margin-top:-6px">Temen yang belum bayar ke kamu.</p>`
     + (din.length ? din.map(ppCard).join('') : `<div class="empty">${ic('circle-check', 20, 2, ' style="color:var(--positive)"')}<span>Nggak ada temen yang utang ke kamu.</span></div>`));
-  const offNote = offP.filter((p) => p.net > 0).map((p) => { const o = talOf(p, 'out'); return `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('arrow-left-right', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(o.map((t) => t.n).join(', '))} ${rb(p.dout)} ke ${esc(p8first(p.who))} udah dipotong dari utang ${esc(p8first(p.who))} ke kamu.</span></p>`; }).join('');
+  const offNote = offP.filter((p) => p.net > 0).map((p) => { const o = talOf(p, 'out'); return `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('arrow-left-right', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(o.map((t) => t.n).join(', '))} ${rb(p.dout)} udah dipotong dari utang ${esc(p8first(p.who))}.</span></p>`; }).join('');
   const outCard = card(ct('Ke temen', `<span class="cap num">${rb(totOut)}</span>`)
     + (dout.length ? dout.map(ppCard).join('') : `<div class="empty">${ic('circle-check', 20, 2, ' style="color:var(--positive)"')}<span>Kamu nggak lagi utang ke siapa-siapa.</span></div>`)
-    + offNote + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('lock', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Utang ke temen dikunci dari jatahmu kayak kewajiban, sampai kamu lunasin.</span></p>`);
+    + offNote + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('lock', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Utang ke temen dipotong dari jatahmu sampai lunas.</span></p>`);
   const doneCard = done.length ? card(ct('Udah beres') + lst(done.slice(0, 6).map((p) => lia(`#patungan-${p.key}`, pav(p.who, 36), esc(p.who), ppSum(p), `<span class="v">${stBadge(ppState(p))}</span>`)).join(''))) : '';
-  const tip = card(`<div><h2 class="h3">Nyatet dari Catat juga bisa</h2><p class="cap" style="margin-top:2px">Klik buat nyoba.</p></div>`
-    + [['makan 400rb bca patungan dimas sari ari', 'Bagi rata'], [`${p8first(din[0]?.who || 'sari').toLowerCase()} bayar 50rb bca`, 'Temen transfer balik'], ['makan 60rb dibayarin sari', 'Kamu ditalangin']]
-      .map(([t, d]) => `<button type="button" class="row ex p8-ex" data-act="p8Ex" data-t="${esc(t)}"><code>${esc(t)}</code><span class="cap">${d}</span></button>`).join(''), 'no-bal');
+  const tip = p8tip([['makan 300rb patungan sari ari', 'Bagi rata'], [`${p8first(din[0]?.who || 'sari').toLowerCase()} bayar 50rb`, 'Temen bayar'], ['bakso 60rb dibayarin sari', 'Ditalangin']], 'no-bal');
   const pp = period(), ptx = txIn(pp.start, pp.next).filter((x) => x.k === 'out' && x.tal && x.tal.length);
   const row = (i, c, t, s) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 34)}<div style="flex:1"><b style="font-size:15px">${t}</b><p class="cap">${s}</p></div></div>`;
   const eff = card(`<h2 class="h3">Efek ke jatahmu</h2>`
-    + row('wallet', '#257de0', 'Pas kamu nalangin', 'Saldo turun penuh, jatah ikut turun. Jadi nggak kebobolan kalau temen telat bayar.')
-    + row('trending-up', '#2B8A3E', 'Pas temen bayar', 'Jatah naik lagi. Uangnya nggak dihitung pemasukan.')
-    + row('chart-pie', '#6741D9', 'Di Budget dan Laporan', ptx.length ? `Cuma bagianmu yang dihitung: ${rb(p8sum(ptx, own))} dari ${rb(p8sum(ptx, (x) => x.a))} patungan periode ini.` : 'Cuma bagianmu yang dihitung, bukan totalnya.'));
+    + row('wallet', '#257de0', 'Pas kamu nalangin', 'Jatah turun dulu, biar aman kalau temen telat bayar.')
+    + row('trending-up', '#2B8A3E', 'Pas temen bayar', 'Jatah naik lagi. Bukan pemasukan.')
+    + row('chart-pie', '#6741D9', 'Di Budget dan Laporan', ptx.length ? `Cuma bagianmu: ${rb(p8sum(ptx, own))} dari ${rb(p8sum(ptx, (x) => x.a))}.` : 'Cuma bagianmu yang dihitung.'));
   return hd + `<div class="p8-g"><div class="c7 p8-col">${hero}${inCard}</div><div class="c5 p8-col">${outCard}${eff}${doneCard}${tip}</div></div>`;
 };
 ACT.p8PoGo = (el) => { P8.open = el.dataset.m; go('patungan-' + el.dataset.k); };
@@ -195,7 +198,7 @@ function poIkhlas(p) {
   const conf = val('po.m') === 'ikhlas';
   return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('heart-handshake', '#C2255C', 36)}<div style="flex:1"><h2 class="h3">Ikhlasin aja?</h2><p class="cap" style="margin-top:2px">Kalau ${first} nggak bakal bayar, sisa ${rb(p.net)} jadi pengeluaran ${esc(cats)} kamu. Jatah nggak turun lagi, uangnya udah keitung keluar dari awal.</p></div></div>`
     + (conf ? `<div class="p8-conf"><b>Ikhlasin ${rb(p.net)} dari ${first}?</b><p class="cap">Statusnya jadi Diikhlasin. Riwayatnya tetap ada.</p><div class="p8-acts">${btn('Batal', 's sm', { act: 'setr', data: { k: 'po.m', v: '' } })}${btn(`Ya, ikhlasin ${rb(p.net)}`, 'p sm', { act: 'p8PoIkhlas', data: { k: p.key } })}</div></div>`
-      : btn(`Ikhlasin ${rb(p.net)}`, 's sm', { act: 'setr', data: { k: 'po.m', v: 'ikhlas' }, style: 'justify-self:start' })));
+      : btn(`Ikhlasin ${rb(p.net)}`, 's sm', { act: 'setr', data: { k: 'po.m', v: 'ikhlas' }, style: 'justify-self:end' })));
 }
 PAGES.patunganOrang = (key) => {
   const p = talByPerson().find((x) => x.key === key), back = ['Patungan', '#patungan'];
@@ -254,10 +257,12 @@ function shareSplit(a, names, fix = {}, meFix = null, meZero = false) {
   if (diff > 0 && meFree) { mine += diff; diff = 0; } else if (diff > 0 && free.length) { shares[free[0]] += diff; diff = 0; }
   return { shares, mine, diff };
 }
-function pbNames() {
-  const t = String(val('pb.names', '')).trim(); if (!t) return [];
-  return (t.includes(',') ? t.split(/[,;]|\s+dan\s+/) : t.split(/\s+/)).map((s) => s.trim()).filter((s) => s && !/^(dan|sama)$/i.test(s)).map(cap1);
+function pbList() { // satu kolom per temen, diisi manual
+  if (UI['pb.names'] != null) { const t = String(UI['pb.names']).split(/[,;]/).map((s) => s.trim()).filter(Boolean); t.forEach((n, i) => { UI['pb.nm.' + i] = n; }); UI['pb.nn'] = Math.max(2, t.length); delete UI['pb.names']; }
+  if (UI['pb.nn'] == null) UI['pb.nn'] = 2;
+  return Array.from({ length: UI['pb.nn'] }, (_, i) => String(UI['pb.nm.' + i] || ''));
 }
+function pbNames() { return pbList().map((s) => s.trim()).filter(Boolean).map(cap1); }
 function pbCalc() {
   const a = numIn(val('pb.a')), nm = pbNames();
   const names = nm.length ? nm : Array.from({ length: Math.max(1, +val('pb.cnt', 4) - 1) }, (_, i) => 'Temen ' + (i + 1));
@@ -279,7 +284,7 @@ PAGES.patunganBaru = () => {
   };
   const people = () => {
     const c = pbCalc(); let h = '';
-    if (val('pb.mode', 'rata') === 'atur') h +=`<div class="p8-sec"><p class="lbl" style="margin:0">Bagian tiap orang</p><p class="cap">Isi yang beda aja. Yang kosong ikut dibagi rata dari sisanya.</p>`
+    if (val('pb.mode', 'rata') === 'atur') h +=`<div class="p8-sec"><p class="lbl" style="margin:0">Bagian tiap orang</p><p class="cap">Yang kosong ikut bagi rata.</p>`
       + [['me', 'Bagianmu', `<span class="p8-me">${ic('user-round', 16, 2)}</span>`], ...c.names.map((n, i) => [String(i), n, pav(n, 32)])]
         .map(([k, n, lead]) => `<div class="row" style="gap:10px">${lead}<b style="flex:1;min-width:0;font-size:15px" class="p8-t1">${esc(n)}</b><div style="width:170px">${moneyIn('pb.sh.' + k, 'Ikut rata', false, 'Bagian ' + n)}</div></div>`).join('') + '</div>';
     return h;
@@ -289,22 +294,24 @@ PAGES.patunganBaru = () => {
     if (!c.a) return `<div class="p8-res" style="text-align:center;justify-items:center;padding:24px 10px">${itile('calculator', '#6B7280', 48)}<b>Isi totalnya dulu</b><p class="cap">Nanti kelihatan bagian tiap orang, plus efeknya ke jatahmu.</p></div>`;
     const row = (lead, n, v, sub = '') => `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0"><b class="p8-t1" style="font-size:15px">${n}</b>${sub ? `<p class="cap">${sub}</p>` : ''}</div><b class="num">${rp(v)}</b></div>`;
     const d = p8day((J.free - c.a) / Math.max(1, J.p.left));
-    return `<div class="p8-sec">${row(`<span class="p8-me">${ic('user-round', 16, 2)}</span>`, 'Bagianmu', c.mine, 'Yang dihitung di Budget dan Laporan')}${c.names.map((n, i) => row(pav(n, 32), esc(n), c.shares[i], 'Talangan, nunggu dibayar')).join('')}</div>`
+    return `<div class="p8-sec">${row(`<span class="p8-me">${ic('user-round', 16, 2)}</span>`, 'Bagianmu', c.mine)}${c.names.map((n, i) => row(pav(n, 32), esc(n), c.shares[i])).join('')}</div>`
       + (c.diff ? `<div class="p8-warn">${ic('triangle-alert', 16, 2)}<span>${c.diff < 0 ? `Bagiannya kelebihan ${rb(-c.diff)} dari total` : `Masih kurang ${rb(c.diff)} biar pas sama total`}</span></div>` : '')
-      + `<div class="p8-res"><div class="between"><span class="cap">Jadi talangan</span><b class="num">${rb(tal)} di ${c.names.length} temen</b></div><div class="between"><span class="cap">Jatah harian jadi</span><b class="num">${rb(d)}</b></div><p class="cap">Saldo turun penuh ${rb(c.a)} dulu, jatahmu naik lagi pas mereka bayar.</p></div>`
+      + `<div class="p8-res"><div class="between"><span class="cap">Jadi talangan</span><b class="num">${rb(tal)} di ${c.names.length} temen</b></div><div class="between"><span class="cap">Jatah harian jadi</span><b class="num">${rb(d)}</b></div><p class="cap">Jatahmu naik lagi pas mereka bayar.</p></div>`
       + `<div class="row" style="gap:10px;justify-content:flex-end">${btn('Batal', 's', { href: '#patungan', style: 'width:auto;padding:0 22px' })}${btn('Simpan patungan', 'p', { act: 'p8PbSave', style: 'width:auto;padding:0 22px', disabled: !!c.diff })}</div>`;
   };
-  const mode = val('pb.mode', 'rata');
+  const mode = val('pb.mode', 'rata'), pbW = val('pb.w', S.lastWallet.makan && W(S.lastWallet.makan) ? S.lastWallet.makan : p8bank().id);
   return head('Patungan baru', 'Kamu yang bayar dulu, temen-temen nyusul', '', ['Patungan', '#patungan'])
     + `<div class="p8-g">` + card(fld('Totalnya', moneyIn('pb.a', '0', true, 'Total'))
-      + `<div class="g2" style="gap:14px">${fld('Dibayar pakai', `<label class="inp fsel-w">${selectBox('pb.w', wo, val('pb.w', S.lastWallet.makan && W(S.lastWallet.makan) ? S.lastWallet.makan : p8bank().id), 'Dompet')}</label>`)}${fld('Kategori', `<label class="inp fsel-w">${selectBox('pb.cat', catOpts('out'), val('pb.cat', 'makan'), 'Kategori')}</label>`)}</div>`
+      + `<div class="g2" style="gap:14px">${fld('Dibayar pakai', `<label class="inp fsel-w fsel-i"><span class="fsel-ic">${wlogo(pbW, 26, 8)}</span>${selectBox('pb.w', wo, pbW, 'Dompet')}</label>`)}${fld('Kategori', `<label class="inp fsel-w fsel-i"><span class="fsel-ic">${tile(val('pb.cat', 'makan'), 26)}</span>${selectBox('pb.cat', catOpts('out'), val('pb.cat', 'makan'), 'Kategori')}</label>`)}</div>`
       + fld('Buat apa', textIn('pb.n', 'misal: Makan bareng kantor', 'Buat apa', { max: 40 }))
-      + fld('Patungan sama siapa', textIn('pb.names', 'misal: Bima, Tika, Yoga', 'Nama temen', { icon: 'users' })) + live('pbs', who, 'div', ' style="display:grid;gap:12px;margin-top:-4px"')
-      + fld('Cara bagi', `<div class="row" style="gap:6px;flex-wrap:wrap">${pill('Bagi rata', mode === 'rata', 'setr', { k: 'pb.mode', v: 'rata' })}${pill('Atur sendiri', mode === 'atur', 'setr', { k: 'pb.mode', v: 'atur' })}</div>`)
+      + fld('Patungan sama siapa', `<div class="p8-nms">${pbList().map((_, i) => textIn('pb.nm.' + i, `Nama temen ${i + 1}`, `Nama temen ${i + 1}`, { icon: 'user-round', max: 24 })).join('')}</div>`
+        + `<button type="button" class="btn s sm p8-nmadd" data-act="p8PbMore">${ic('plus', 16, 2.2)}Tambah temen</button>`) + live('pbs', who, 'div', ' style="display:grid;gap:12px;margin-top:-4px"')
+      + fld('Cara bagi', `<div class="ct-seg p8-seg2" role="radiogroup" aria-label="Cara bagi">${[['rata', 'Bagi rata'], ['atur', 'Atur sendiri']].map(([v, t]) => `<button type="button" role="radio" aria-checked="${mode === v}" data-act="setr" data-k="pb.mode" data-v="${v}"${mode === v ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`)
       + live('pbp', people, 'div', ' style="display:grid;gap:14px"'), 'c7')
     + card(`<h2 class="h3">Hasilnya</h2>` + live('pbr', result, 'div', ' style="display:grid;gap:14px"'), 'c5 p8-stick') + '</div>';
 };
-ACT.p8PbAdd = (el) => { const cur = pbNames(); cur.push(el.dataset.n); UI['pb.names'] = cur.join(', '); return 'render'; };
+ACT.p8PbAdd = (el) => { const l = pbList(), i = l.findIndex((s) => !s.trim()); if (i >= 0) UI['pb.nm.' + i] = el.dataset.n; else { UI['pb.nm.' + l.length] = el.dataset.n; UI['pb.nn'] = l.length + 1; } return 'render'; };
+ACT.p8PbMore = () => { const n = pbList().length; UI['pb.nn'] = n + 1; rerender(true); const el = document.querySelector(`[data-in="pb.nm.${n}"]`); if (el) el.focus(); };
 ACT.p8PbSave = () => {
   const c = pbCalc();
   if (!c.a) { toast('Totalnya diisi dulu ya', null, 'circle-alert'); return; }
@@ -392,14 +399,16 @@ function ctPat(r, i) {
   if (!r.pat || !r.a || !r.pat.names.length) return r;
   const sh = (CT.ov[i] || {}).sh || {}, fix = {};
   r.pat.names.forEach((_, j) => { if (sh[j] != null) fix[j] = sh[j]; });
-  const res = shareSplit(r.a, r.pat.names, fix, r.pat.full ? null : (sh.me ?? null), r.pat.full);
-  return { ...r, mine: res.mine, pat: { ...r.pat, shares: res.shares, diff: res.diff, atur: Object.keys(sh).length > 0 } };
+  const full = (CT.ov[i] || {}).full ?? r.pat.full; // pilihan "Aku ikut / Cuma nalangin" menang dari kata yang kebaca
+  const res = shareSplit(r.a, r.pat.names, fix, full ? null : (sh.me ?? null), full);
+  return { ...r, mine: res.mine, pat: { ...r.pat, full, shares: res.shares, diff: res.diff, atur: Object.keys(sh).length > 0 } };
 }
 document.addEventListener('input', (e) => {
   const el = e.target, d = el.dataset || {};
   if (d.p8sh) { const [i, j] = d.p8sh.split('|'); const o = (CT.ov[i] = CT.ov[i] || {}), sh = (o.sh = o.sh || {}); if (!el.value.trim()) delete sh[j]; else { sh[j] = numIn(el.value); el.value = fmtIn(sh[j]); } refreshLive(); }
   else if (d.p8rate) { const o = (CT.ov[d.p8rate] = CT.ov[d.p8rate] || {}); o.rate = el.value; refreshLive(); }
 });
+ACT.p8Full = (el) => { const o = (CT.ov[el.dataset.i] = CT.ov[el.dataset.i] || {}); o.full = el.dataset.m === 'tal'; delete o.sh; refreshLive(); };
 ACT.p8ShReset = (el) => { const o = CT.ov[el.dataset.i]; if (o) delete o.sh; refreshLive(); };
 ACT.p8Lc = (el) => { const [, , i, j] = el.dataset.k.split('.'); const o = (CT.ov[i] = CT.ov[i] || {}); o['lc' + j] = el.value; refreshLive(); };
 const cicRate = (r) => { const v = parseFloat(String(r.rate ?? '').replace(',', '.')); return v > 0 && v < 20 ? v : 0; };
@@ -434,53 +443,68 @@ ACT.p8RuOffer = (el) => { const r = ctRows()[+el.dataset.i]; const o = r && ruOf
 // isi tambahan di bawah tiap baris hasil Catat (app.js ctRow)
 function ctRowX(r, i) {
   const parts = [];
-  const box = (icon, col, title, body = '', extra = '') => `<div class="p8-cx"><div class="row" style="gap:10px;align-items:flex-start">${itile(icon, col, 30)}<div style="flex:1;min-width:0;display:grid;gap:2px"><b style="font-size:14.5px;line-height:19px">${title}</b>${body ? `<span class="cap">${body}</span>` : ''}</div></div>${extra}</div>`;
+  // kartu kecil di bawah hasil Catat: ikon + judul (+ angka di kanan), isinya visual, teksnya sesedikit mungkin
+  const box = (icon, col, title, body = '', extra = '', right = '') => `<div class="p8-cx"><div class="p8-cxh">${itile(icon, col, 30)}<div class="p8-cxt"><b>${title}</b>${body ? `<span class="cap">${body}</span>` : ''}</div>${right}</div>${extra}</div>`;
   if (r.pat) {
-    const ns = r.pat.names;
-    if (!ns.length) parts.push(box('users', '#6741D9', 'Patungan berapa orang?', 'Tulis jumlahnya atau namanya, misal <b>patungan 4</b> atau <b>patungan bima tika</b>.'));
-    else if (!r.a) parts.push(box('users', '#6741D9', `Patungan sama ${esc(ns.join(', '))}`, 'Isi nominalnya dulu, nanti kebagi otomatis.'));
+    const ns = r.pat.names, generic = /^Temen \d/.test(ns[0] || '');
+    if (!ns.length) parts.push(box('users', '#6741D9', 'Patungan berapa orang?', 'Tulis misal <b>patungan 4</b> atau <b>patungan bima tika</b>.'));
+    else if (!r.a) parts.push(box('users', '#6741D9', `Patungan sama ${esc(ns.join(', '))}`, 'Isi nominalnya dulu.'));
     else {
-      const sh = r.pat.shares || [];
+      const sh = r.pat.shares || [], full = !!r.pat.full;
       const inp = (j, v, n) => `<label class="p8-shi"><span>Rp</span><input class="fi num" inputmode="numeric" autocomplete="off" data-p8sh="${i}|${j}" value="${esc(fmtIn(v))}" aria-label="Bagian ${esc(n)}"></label>`;
-      const rows = [`<div class="p8-sh"><span class="p8-me">${ic('user-round', 15, 2)}</span><b>Bagianmu</b>${r.pat.full ? '<b class="num" style="padding-right:10px">Rp0</b>' : inp('me', r.mine, 'kamu')}</div>`]
+      const rows = [`<div class="p8-sh"><span class="p8-me">${ic('user-round', 15, 2)}</span><b>Bagianmu</b>${full ? '<b class="num" style="padding-right:10px">Rp0</b>' : inp('me', r.mine, 'kamu')}</div>`]
         .concat(ns.map((n, j) => `<div class="p8-sh">${pav(n, 26)}<b>${esc(n)}</b>${inp(j, sh[j], n)}</div>`)).join('');
-      const title = r.pat.full ? `Talangin ${esc(ns.join(', '))}` : `Patungan ${ns.length + 1} orang · ${r.pat.atur ? 'diatur sendiri' : 'bagi rata'}`;
-      const body = (r.pat.full ? 'Semua jadi talangan, bagianmu Rp0.' : 'Ganti nominal siapa aja, sisanya ikut nyesuaiin.') + (r.pat.num && !/^Temen/.test(ns[0]) ? '' : r.pat.num ? ' Nama temennya bisa diganti belakangan di Patungan.' : '');
-      const warn = r.pat.diff ? `<div class="p8-warn">${ic('triangle-alert', 15, 2)}<span>${r.pat.diff < 0 ? `Kelebihan ${rb(-r.pat.diff)} dari total` : `Kurang ${rb(r.pat.diff)} biar pas`}</span></div>` : '';
-      parts.push(box('users', '#6741D9', title, body, `<div class="p8-shs">${rows}</div>${warn}${r.pat.atur ? `<button type="button" class="brand p8-lnk" data-act="p8ShReset" data-i="${i}">Bagi rata lagi</button>` : ''}`));
+      // kebaca dari kata "patungan" / "talangin": kamu ikut nanggung atau cuma bayarin dulu? pilih di sini
+      const seg = `<div class="ct-seg p8-seg2" role="radiogroup" aria-label="Kamu ikut nanggung?">${[['ikut', 'Aku ikut'], ['tal', 'Cuma nalangin']].map(([m, t]) => { const on = (m === 'tal') === full; return `<button type="button" role="radio" aria-checked="${on}" data-act="p8Full" data-i="${i}" data-m="${m}"${on ? ' class="on"' : ''}>${t}</button>`; }).join('')}</div>`;
+      const who = generic ? `${ns.length} temen` : esc(ns.join(', '));
+      const title = full ? `Talangin ${who}` : generic ? `Patungan ${ns.length + 1} orang` : `Patungan sama ${who}`;
+      const body = full ? 'Bagianmu Rp0, semua kamu talangin.' : r.pat.atur ? 'Bagiannya diatur sendiri.' : `Bagi rata ${ns.length + 1} orang, termasuk kamu.`;
+      const warn = r.pat.diff ? `<div class="p8-warn">${ic('triangle-alert', 15, 2)}<span>${r.pat.diff < 0 ? `Kelebihan ${rb(-r.pat.diff)}` : `Kurang ${rb(r.pat.diff)}`}</span></div>` : '';
+      parts.push(box('users', '#6741D9', title, body, `${seg}<div class="p8-shs">${rows}</div>${warn}${r.pat.atur ? `<button type="button" class="brand p8-lnk" data-act="p8ShReset" data-i="${i}">Bagi rata lagi</button>` : ''}`));
     }
   }
-  if (r.by && r.k === 'out') parts.push(box('hand-coins', '#E8590C', `Dibayarin ${esc(r.by)}`, `Kamu utang ${r.a ? rb(r.a) : ''} ke ${esc(r.by)}. Masuk daftar Ke temen di Patungan, saldo dompetmu nggak berkurang.`));
+  if (r.by && r.k === 'out') parts.push(box('hand-coins', '#E8590C', `Dibayarin ${esc(r.by)}`, `Jadi utangmu ke ${esc(r.by)}. Saldo nggak berkurang.`));
   if (r.payBy) {
     const p = talByPerson().find((x) => x.key === talKey(r.payBy)), first = esc(p8first(r.payBy)), open = p ? p.din : 0;
-    const body = open ? (r.a >= open ? `Sisa ${rb(open)} jadi lunas.` : `Sisa ${rb(open)}, abis ini tinggal ${rb(open - (r.a || 0))}.`) + (p.dout ? ` Kamu masih utang ${rb(p.dout)} ke ${first}.` : '') : `${first} lagi nggak punya talangan yang kebuka. Tetap kecatat sebagai uang balik.`;
-    parts.push(box('hand-coins', '#2B8A3E', `Talangan ${first} balik`, body + ' Nggak dihitung pemasukan.'));
+    const body = open ? (r.a >= open ? 'Utangnya lunas.' : `Sisa utangnya ${rb(open - (r.a || 0))}.`) : `${first} lagi nggak punya utang ke kamu.`;
+    parts.push(box('hand-coins', '#2B8A3E', `${first} bayar balik`, body + ' Bukan pemasukan.'));
   }
   if (r.cicil && r.k === 'out') {
-    const w = W(r.w), kartu = isCardW(w), rate = cicRate(r), n = r.cicil, amt = r.a ? cicAmt(r.a, n, rate) : 0, st = cicStart(w);
+    const w = W(r.w), kartu = isCardW(w), rate = cicRate(r), n = r.cicil, amt = r.a ? cicAmt(r.a, n, rate) : 0, st = cicStart(w), end = addM(st, n - 1);
+    const stats = amt ? `<div class="p8-cst"><span><small>Per bulan</small><b class="num">${rb(amt)}</b></span><span><small>Mulai</small><b>${dm(st)}</b></span><span><small>Lunas</small><b>${BLN[end.getMonth()]} ${end.getFullYear()}</b></span></div>`
+      + `<div class="p8-cseg" aria-hidden="true">${Array.from({ length: Math.min(n, 24) }, (_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div>` : '';
     let extra = '';
     if (r.a && isPro()) {
       const cost = amt * n - r.a, eff = cicEff(r.a, n, amt), yr = Math.round((Math.pow(1 + eff, 12) - 1) * 100);
-      extra = `<div class="p8-rate"><span class="cap" style="font-weight:600">Bunga atau admin</span><label class="p8-shi" style="width:96px"><input class="fi num" inputmode="decimal" autocomplete="off" data-p8rate="${i}" value="${esc(r.rate ?? '')}" placeholder="0" aria-label="Bunga per bulan dalam persen"><span>%</span></label><span class="cap">sebulan</span></div>`
-        + `<p class="cap p8-asli">${badge('Pro', 'pro')} ${rate ? `Biaya asli <b>${rb(cost)}</b>${n === 12 ? ' setahun' : n > 12 ? ` total, ${rb(Math.round(cost / n * 12))} setahun` : ` selama ${n} bulan`}. Kalau dihitung kayak bunga bank, sekitar <b>${yr}% setahun</b>.` : 'Kalau 0%, biaya aslinya Rp0. Ada bunga atau biaya admin? Isi persennya biar kelihatan biaya aslinya per tahun.'}</p>`;
-    } else if (r.a) extra = `<a class="p8-pl" href="#pro">${ic('percent', 15, 2)}<span>Biaya asli cicilan ini per tahun</span>${proBadge()}</a>`;
-    parts.push(box('calendar-range', '#4B5563', `Dicicil ${n}x${amt ? `: ${rb(amt)} sebulan` : ''}`, `Mulai ${dm(st)}${kartu ? `, ikut tagihan ${esc(w.name)}` : ''}. Muncul di Kewajiban tiap bulan.${kartu ? '' : ' Biasanya cicilan pakai kartu kredit atau paylater, pilih dompetnya di atas.'}`, extra));
+      extra = `<div class="p8-rate"><span class="cap" style="font-weight:600">Bunga/admin</span><label class="p8-shi" style="width:96px"><input class="fi num" inputmode="decimal" autocomplete="off" data-p8rate="${i}" value="${esc(r.rate ?? '')}" placeholder="0" aria-label="Bunga per bulan dalam persen"><span>%</span></label><span class="cap">sebulan</span></div>`
+        + (rate ? `<div class="p8-cst p8-cst2"><span><small>Biaya asli</small><b class="num">${rb(cost)}</b></span><span><small>Setara bunga</small><b class="num">${yr}% setahun</b></span></div>` : '');
+    } else if (r.a) extra = `<a class="p8-pl" href="#pro">${ic('percent', 15, 2)}<span>Biaya asli per tahun</span>${proBadge()}</a>`;
+    parts.push(box('calendar-range', '#4B5563', `Dicicil ${n}x`, kartu ? `Masuk tagihan ${esc(w.name)}` : 'Pilih kartu kredit atau paylater di atas', stats + extra));
   }
   if (r.tag) {
     const a = (S.acara || []).find((x) => x.tag === tagOf(r.tag));
-    parts.push(box('tag', a ? a.color : '#257de0', `#${esc(tagOf(r.tag))}`, a ? `Masuk budget acara ${esc(a.name)}: kepake ${rb(acaraSpent(a) + (r.mine ?? r.a ?? 0))} dari ${rb(a.budget)}.` : 'Tag baru. Transaksi dengan tag ini bisa dikumpulin jadi budget acara di Budget.'));
+    if (a) {
+      const used = acaraSpent(a) + (r.mine ?? r.a ?? 0), p = used / Math.max(1, a.budget);
+      parts.push(box('tag', a.color, `#${esc(tagOf(r.tag))}`, esc(a.name), `<div class="p8-tgb">${pbar(p, a.color)}<div class="between cap"><span>${Math.round(p * 100)}% kepake</span><span>Sisa ${rb(Math.max(0, a.budget - used))}</span></div></div>`, `<span class="p8-cxr"><b class="num">${rb(used)}</b><small>dari ${rb(a.budget)}</small></span>`));
+    } else parts.push(box('tag', '#257de0', `#${esc(tagOf(r.tag))}`, 'Tag baru. Bisa jadi budget acara.'));
   }
   if (Array.isArray(r.split) && r.split.length) {
+    const tot = Math.max(1, p8sum(r.split, (l) => l.a));
+    const bar = `<div class="p8-sbar" aria-hidden="true">${r.split.map((l, j) => `<i style="flex:${l.a};background:${CAT[r['lc' + j] || l.cat][2]}"></i>`).join('')}</div>`;
     const lines = r.split.map((l, j) => {
       const c = r['lc' + j] || l.cat;
-      return `<div class="p8-sl">${tile(c, 28)}<div style="flex:1;min-width:0;display:grid;gap:3px"><b class="p8-t1" style="font-size:14.5px">${esc(l.n)}</b><span class="row" style="gap:6px;flex-wrap:wrap"><label class="pill chip p8-lc">${esc(CAT[c][0])}${selectBox(`ct.lc.${i}.${j}`, catOpts('out'), c, 'Kategori rincian', 'p8Lc')}${ic('chevron-down', 13, 2.2)}</label>${l.tag ? `<span class="p8-tc tag">#${esc(tagOf(l.tag))}</span>` : ''}</span></div><b class="num">${rp(l.a)}</b></div>`;
+      return `<div class="p8-sl">${tile(c, 28)}<div style="flex:1;min-width:0;display:grid;gap:3px"><b class="p8-t1" style="font-size:14.5px">${esc(l.n)}</b><span class="row" style="gap:6px;flex-wrap:wrap"><label class="pill chip p8-lc">${esc(CAT[c][0])}${selectBox(`ct.lc.${i}.${j}`, catOpts('out'), c, 'Kategori rincian', 'p8Lc')}${ic('chevron-down', 13, 2.2)}</label>${l.tag ? `<span class="p8-tc tag">#${esc(tagOf(l.tag))}</span>` : ''}</span></div><div class="p8-r"><b class="num">${rp(l.a)}</b><small class="cap">${Math.round(l.a / tot * 100)}%</small></div></div>`;
     }).join('');
-    parts.push(box('split', '#0B8A80', `Dipecah ke ${r.split.length} baris`, 'Satu transaksi, kategorinya per baris. Tag cuma nempel di barisnya.', `<div class="p8-sls">${lines}</div>${r.splitOver ? `<div class="p8-warn">${ic('triangle-alert', 15, 2)}<span>Rinciannya lewat ${rb(r.splitOver)} dari total</span></div>` : ''}`));
+    parts.push(box('split', '#0B8A80', `Dipecah ${r.split.length} kategori`, '', `${bar}<div class="p8-sls">${lines}</div>${r.splitOver ? `<div class="p8-warn">${ic('triangle-alert', 15, 2)}<span>Lewat ${rb(r.splitOver)} dari total</span></div>` : ''}`));
   }
   const o = ruOffer(r);
-  if (o) parts.push(`<div class="p8-cx p8-offer"><div class="row" style="gap:10px">${itile('repeat', '#257de0', 30)}<span style="flex:1;min-width:0;font-size:14.5px;line-height:19px"><b>${esc(o.n)}</b> kecatat ${o.label} 3 bulan ini. Jadiin rutin?</span><button type="button" class="btn s sm" data-act="p8RuOffer" data-i="${i}">Jadiin rutin</button></div></div>`);
+  if (o) {
+    const now = today(), chips = o.s === 'bulan' ? [2, 1, 0].map((k) => BLN[addM(now, -k).getMonth()]) : o.dows.map((d) => HARI[d]);
+    parts.push(`<div class="p8-cx p8-offer"><div class="p8-cxh">${itile('repeat', '#257de0', 30)}<div class="p8-cxt"><b>Rutin ${o.label}?</b><span class="p8-mths">${chips.map((c) => `<span>${ic('check', 12, 3)}${c}</span>`).join('')}</span></div><button type="button" class="btn s sm" data-act="p8RuOffer" data-i="${i}">Jadiin rutin</button></div></div>`);
+  }
   return parts.length ? `<div class="p8-cxs">${parts.join('')}</div>` : '';
 }
+
 // baris efek tambahan di hasil Catat (app.js ctImpact)
 function ctImpactX(rows, J) {
   const out = [], p = J.p, L = Math.max(1, p.left);
@@ -490,23 +514,23 @@ function ctImpactX(rows, J) {
   const pat = rows.filter((r) => r.pat && r.pat.shares);
   if (pat.length) {
     const tal = p8sum(pat, (r) => p8sum(r.pat.shares)), mine = p8sum(pat, (r) => r.mine), names = [...new Set(pat.flatMap((r) => r.pat.names))];
-    out.push([ic('users', 15, 2), p8imp(mine === 0 ? `Semua <b>${rb(tal)}</b> jadi talangan ${esc(names.join(', '))}` : `Bagianmu <b>${rb(mine)}</b>. ${rb(tal)} ada di ${esc(names.join(', '))}`)]);
-    out.push([ic('wallet', 15, 2), p8imp(`Jatahmu jadi <b>${rb(daily(spendAll + byAll))}</b> sehari, naik lagi pas mereka bayar`)]);
+    out.push([ic('users', 15, 2), p8imp(mine === 0 ? `Semua <b>${rb(tal)}</b> kamu talangin` : `Bagianmu <b>${rb(mine)}</b>, ${rb(tal)} kamu talangin`)]);
+    out.push([ic('wallet', 15, 2), p8imp(`Jatah harian jadi <b>${rb(daily(spendAll + byAll))}</b>`)]);
   }
   if (byAll) {
     if (!pat.length) out.push([ic('wallet', 15, 2), p8imp(`Jatah harian jadi <b>${rb(daily(spendAll + byAll))}</b>`)]);
-    out.push([ic('lock', 15, 2), p8imp(`Utang ke ${esc([...new Set(byRows.map((r) => r.by))].join(', '))} dikunci sampai kamu bayar`)]);
+    out.push([ic('lock', 15, 2), p8imp(`Utang ke ${esc([...new Set(byRows.map((r) => r.by))].join(', '))} dipotong dari jatah`)]);
   }
   if (rows.some((r) => r.payBy)) out.push([ic('hand-coins', 15, 2, ' style="color:var(--positive)"'), p8imp('Talangan balik, bukan pemasukan')]);
   rows.filter((r) => r.cicil && r.k === 'out' && r.a).forEach((r) => {
     const w = W(r.w), st = cicStart(w), amt = cicAmt(r.a, r.cicil, cicRate(r)), now = st < p.next;
-    out.push([ic(now ? 'lock' : 'calendar', 15, 2), p8imp(now ? `Cicilan pertama <b>${rb(amt)}</b> dikunci periode ini` : `Jatah sekarang nggak berubah, cicilan pertama ${dm(st)}`)]);
-    if (isCardW(w)) { const s = cardInfo(w).sisa - r.a; out.push(s >= 0 ? [ic('credit-card', 15, 2), p8imp(`Sisa limit ${esc(w.name)} jadi <b>${rb(s)}</b>`)] : [ic('triangle-alert', 15, 2, ' style="color:var(--warning)"'), p8imp(`Lewat limit ${esc(w.name)} <b>${rb(-s)}</b>, tetap kecatat`)]); }
+    out.push([ic(now ? 'lock' : 'calendar', 15, 2), p8imp(now ? `Cicilan pertama <b>${rb(amt)}</b> dipotong periode ini` : `Jatah aman, cicilan mulai ${dm(st)}`)]);
+    if (isCardW(w)) { const s = cardInfo(w).sisa - r.a; out.push(s >= 0 ? [ic('credit-card', 15, 2), p8imp(`Sisa limit ${esc(w.name)} jadi <b>${rb(s)}</b>`)] : [ic('triangle-alert', 15, 2, ' style="color:var(--warning)"'), p8imp(`Lewat limit <b>${rb(-s)}</b>`)]); }
   });
   rows.filter((r) => r.k === 'out' && r.a && !r.cicil && !r.by && isCardW(W(r.w))).forEach((r) => { const w = W(r.w); out.push([ic('credit-card', 15, 2), p8imp(`Tagihan berjalan ${esc(w.name)} jadi <b>${rb(cardInfo(w).tagihan + r.a)}</b>`)]); });
   rows.filter((r) => Array.isArray(r.split) && r.split.length).forEach((r) => {
     const tagged = r.split.filter((l) => l.tag), other = r.split.filter((l) => !l.tag);
-    if (tagged.length) { const a = (S.acara || []).find((x) => x.tag === tagOf(tagged[0].tag)); out.push([ic('tag', 15, 2), p8imp(`${rb(p8sum(tagged, (l) => l.a))} masuk ${a ? `acara ${esc(a.name)}` : `#${esc(tagOf(tagged[0].tag))}`}, ${rb(p8sum(other, (l) => l.a))} motong budget bulanan`)]); }
+    if (tagged.length) { const a = (S.acara || []).find((x) => x.tag === tagOf(tagged[0].tag)); out.push([ic('tag', 15, 2), p8imp(`<b>${rb(p8sum(tagged, (l) => l.a))}</b> masuk ${a ? esc(a.name) : `#${esc(tagOf(tagged[0].tag))}`}`)]); }
   });
   return out;
 }

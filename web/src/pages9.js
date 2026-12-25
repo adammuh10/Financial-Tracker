@@ -637,7 +637,7 @@ PAGES.tutup = () => {
   if (!G.length) {
     if (!T.over.length) return hd + `<div class="g12"><div class="c7">${card(`${itile('calendar-check', '#6B7280', 48)}<p class="h3">Belum ada periode yang perlu ditutup</p><p class="cap">Tutup periode muncul sehari setelah ${gjWord()}, buat milih sisa budget mau ke mana.</p>${btn('Balik ke Budget', 's', { href: '#budget' })}`)}</div></div>`;
     const hero = p9hero(`<p class="p9-hl">${isVar() ? `Bulan ${I.label}` : 'Periode kemarin'}</p><p class="p9-hbig">Lewat ${rb(T.overSum)}</p><p class="p9-hs">Nggak ada sisa yang perlu dipilih. Lebihnya udah kebayar dari jatah, periode ini mulai dari saldo sekarang.</p>`
-      + (I.rec ? '' : `<button type="button" class="btn" data-act="p9TpOk" style="background:#fff;color:var(--brand-ink);min-height:44px;width:auto;justify-self:start;padding:0 22px">Oke, lanjut</button>`), 'c7');
+      + (I.rec ? '' : `<button type="button" class="btn" data-act="p9TpOk" style="background:#fff;color:var(--brand-ink);min-height:44px;width:auto;justify-self:end;padding:0 22px">Oke, lanjut</button>`), 'c7');
     return hd + `<div class="p9-2c r"><div style="display:grid;gap:20px;min-width:0">${hero}</div><div style="display:grid;gap:20px;min-width:0">${overC}</div></div>`;
   }
   if (I.rec && !UI['tp.edit']) { // udah ditutup: ringkasan

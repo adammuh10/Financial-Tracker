@@ -312,7 +312,7 @@ PAGES.dompetDetail = (id) => {
     + card(`<h2 class="h3">Pengaturan</h2>${fld('Nama', textIn('dw.name', w.name, 'Nama dompet', { def: w.name, max: 18 }))}${fld('Keterangan', textIn('dw.sub', 'misal: Gaji masuk ke sini', 'Keterangan', { def: w.sub || '', max: 30 }))}`
       + `<div class="grid2" style="gap:8px">${btn('Simpan', 's', { act: 'wSave', data: { id } })}${btn('Hapus dompet', 's', { act: 'wDel', data: { id }, style: 'color:var(--critical)' })}</div>`) + '</div>')
     + `<div class="c7">${card(ct('Transaksi terakhir', more('Semua', '#transaksi')) + (txs.length ? lst(txs.map((x) => txRow(x, true)).join('')) : '<p class="cap">Belum ada transaksi di dompet ini.</p>')
-      + `<a class="btn s sm" href="#pindah" style="justify-self:start">${ic('arrow-left-right', 16, 2)}Pindahin saldo</a>`)}</div></div>`;
+      + `<a class="btn s sm" href="#pindah" style="justify-self:end">${ic('arrow-left-right', 16, 2)}Pindahin saldo</a>`)}</div></div>`;
 };
 ACT.wAdjust = (el) => {
   const w = W(el.dataset.id), nb = numIn(val('dw.bal')); const diff = nb - w.bal; if (!diff) return;

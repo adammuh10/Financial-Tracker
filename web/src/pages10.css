@@ -36,7 +36,7 @@
 .p10-ph .btn{flex:none}
 .p10-back{min-height:36px;padding:0 10px}
 .p10-h{display:block;font-size:19px;line-height:25px;letter-spacing:-.01em}
-.p10-t1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p10-t1{display:block;overflow-wrap:anywhere}
 @media (max-width:1279px){.dk-pop.ct-pop:has(.p10-pane){display:flex;flex-direction:column}.ct-pop:has(.p10-pane)>*{flex:none}}
 .ct-pop:has(.p10-pane)>[data-live="ctf"]{position:sticky;bottom:-24px;z-index:2;margin:auto -16px -24px;padding:12px 20px 18px!important;background:var(--surface);border-top:1px solid var(--separator)}
 @media (min-width:1280px){.ct-pop:has(.p10-pane)>[data-live="ctf"]{bottom:-10px;margin:0 -10px -10px;padding:12px 14px 12px!important;border-radius:0 0 22px 22px}}
@@ -154,7 +154,7 @@
 .p10-chips{display:flex;gap:6px;flex-wrap:wrap}
 .p10-raw{font-size:13px;line-height:18px;color:var(--ink-2);padding:8px 10px;border-radius:10px;background:var(--surface);border-left:3px solid var(--separator)}
 .p10-raw span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-.p10-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.p10-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .p10-acts .btn.g{min-height:36px;padding:0 10px}
 .p10-ta-w{display:block}
 .p10-ta{display:block;width:100%;min-height:104px;resize:vertical;padding:12px 14px;border:0;border-radius:var(--radius-control,12px);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator);color:var(--ink);font:500 15px/21px Inter,system-ui,sans-serif}
@@ -203,3 +203,28 @@
   .p10-tb,.p10-ck{transition:none!important}
 }
 @media (max-width:1279px){.p10-bc>.btn{margin-left:56px}}
+
+/* edit manual hasil scan */
+.p10-lha{display:inline-flex;align-items:center;gap:16px}
+.p10-edit{display:inline-flex!important;align-items:center;gap:5px}
+.p10-ein{width:100%;min-width:0;height:36px;padding:0 10px;border:0;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--separator);font:inherit;font-size:15px;font-weight:600;color:var(--ink)}
+.p10-ein:focus{outline:none;box-shadow:inset 0 0 0 2px var(--brand-text)}
+.p10-row.ed{align-items:start}
+.p10-row.ed .p10-ck{margin-top:6px}
+.p10-row.ed .p10-rb{gap:6px;justify-items:stretch}
+.p10-eam{width:118px;height:36px}
+.ct-pop .p10-add{display:flex;align-items:center;gap:6px;width:max-content;margin:4px 0 0 auto;border:0;background:none;font:inherit;font-weight:600;font-size:14px!important;cursor:pointer;padding:6px 0;min-height:0}
+/* ajakan Pro di Catat: kartu ramping, tombol tutup cuma ikon */
+.p10-pro-s .pro-slim .ps-in{padding-right:28px}
+.ct-pop .p10-pro .p10-x{background:none!important;box-shadow:none!important;border:0!important;color:rgba(255,255,255,.85);top:8px;right:8px}
+
+/* Perlu dicek: ubah = ikon di pojok kanan atas */
+.p10-it{position:relative}
+.p10-it>.p10-ith{align-items:flex-start}
+.p10-it>.p10-ith>.p10-itr{padding-top:32px}
+.p10-ed{position:absolute;top:10px;right:10px;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--ink-2);cursor:pointer}
+.p10-ed:hover{background:var(--fill);color:var(--ink)}
+.p10-n1{display:block;overflow-wrap:anywhere}
+.p10-hd-a{display:inline-flex;align-items:center;gap:4px}
+.p10-eds{position:static}
+.p10-eds.on{background:var(--brand-tint);color:var(--brand-text)}

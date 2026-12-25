@@ -460,7 +460,7 @@ a.tab,a.fab{text-decoration:none}a.tab{color:var(--ink)}a.tab.on{color:var(--bra
 .dk-body{width:100%;max-width:1240px;margin:0 auto;padding:28px 32px 56px;display:grid;gap:20px}
 .dk-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .dk-h h1{font-weight:700;font-size:30px;line-height:36px;letter-spacing:-.02em}
-.dk-h .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dk-h .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:start}
 .c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:1/-1}
 .dk .card{border-radius:20px;padding:20px}
@@ -586,6 +586,8 @@ a.card:hover{box-shadow:var(--shadow-card),inset 0 0 0 1px var(--separator)}
 .fsel-w{position:relative;padding-right:40px}
 .fsel-w::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);pointer-events:none}
 .fsel-w select{appearance:none;-webkit-appearance:none;flex:1;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:inherit;outline:none;min-height:50px;cursor:pointer;width:100%}
+.fsel-i{gap:10px}
+.fsel-ic{display:inline-flex;flex:none}
 .fsel-w select option,.chip select option,.fpill select option{color:#111113}
 select.cover,.chip select,.fpill select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .chip,.fpill{position:relative;cursor:pointer}
@@ -603,11 +605,11 @@ button.swap:hover{background:var(--fill)}
 .ct-pop input{font-weight:500}
 .ct-hd{display:none}
 /* baris hasil catat: nama selalu satu baris. Kalau nominalnya nggak muat di sebelahnya, nominal turun ke baris sendiri */
-.ct-top{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px}
+.ct-top{display:flex;align-items:center;gap:12px}
 .ct-top>:first-child{flex:none}
-.ct-nm{flex:1 0 auto;min-width:0;max-width:calc(100% - 56px)}
-.ct-nm b{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
-.ct-top>.num,.ct-top>.badge{margin-left:auto}
+.ct-nm{flex:1;min-width:0}
+.ct-nm b{display:block;overflow-wrap:anywhere;line-height:1.25}
+.ct-top>.num,.ct-top>.badge{margin-left:auto;flex:none}
 .ex{display:flex;flex-wrap:nowrap;gap:2px 10px;align-items:baseline;justify-content:space-between;padding:6px 0;text-align:left;width:100%;border-top:1px solid var(--separator);background:none;color:var(--ink);font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
 #catat .ex{background:none;color:var(--ink)}
 .ex .cap{color:var(--ink-2);text-align:right;margin-left:auto;min-width:0}

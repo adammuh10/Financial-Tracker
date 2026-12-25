@@ -213,7 +213,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .pnav-t b svg{color:var(--brand-text)}
 .pnav-t .cap{font-size:13px;line-height:17px}
 @media (max-width:1279px){
-  .dk-h .acts{width:100%;display:flex;flex-wrap:wrap;gap:8px}
+  .dk-h .acts{width:100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
   .dk-h .acts>.btn,.dk-h .acts>.pnav{flex:1 1 100%;width:100%;min-width:0}
   .dk-h .acts>.btn{min-height:44px;justify-content:center}
   .st3{grid-template-columns:repeat(2,minmax(0,1fr))!important}

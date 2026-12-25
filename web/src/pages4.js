@@ -622,7 +622,7 @@ function nysUse() {
   const r = parseOne(s); if (!r.a) return '<p class="cap">Nominalnya belum kebaca. Misal: <b>sepatu 450rb</b></p>';
   const cat = r.k === 'out' ? r.cat : 'hobi', over = r.a > F.left;
   return `<div class="row" style="gap:10px">${tile(cat, 32)}<div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n || CAT[cat][0])}</b><span class="cap">${esc(CAT[cat][0])} · ${esc(W(r.w)?.name || '')}</span></div><b class="num out">-${rp(r.a)}</b></div>`
-    + (over ? `<p class="cap out" style="font-weight:600">Lebih gede ${rb(r.a - F.left)} dari sisa uang bebas.</p>` : '') + btn(`Catat ${rb(r.a)} dari uang bebas`, 'p sm', { act: 'nysFun', disabled: over, style: 'justify-self:start' });
+    + (over ? `<p class="cap out" style="font-weight:600">Lebih gede ${rb(r.a - F.left)} dari sisa uang bebas.</p>` : '') + btn(`Catat ${rb(r.a)} dari uang bebas`, 'p sm', { act: 'nysFun', disabled: over, style: 'justify-self:end' });
 }
 ACT.nysPreset = (el) => { const x = S.tx.find((t) => t.id === el.dataset.id); if (!x) return; const s = nysSuggest(x, el.dataset.m); UI['ny.l'] = String(s.l); UI['ny.c'] = String(s.c); UI['ny.m'] = el.dataset.m; return 'render'; };
 ACT.nysSkip = (el) => {

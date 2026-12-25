@@ -74,7 +74,7 @@ function p11tabs(on) {
 }
 function p11chip() {
   const pi = grupPiutang(), ut = grupUtang();
-  return pi ? p8chip('users', 'Di temen grup', rb(pi)) : ut ? p8chip('users', 'Kurang di grup', rb(ut)) : '';
+  return pi ? p8chip('users', 'Di temen grup', rb(pi)) : ut ? p8chip('users', 'Utang di grup', rb(ut)) : '';
 }
 
 // ---------- daftar grup ----------
@@ -239,7 +239,7 @@ PAGES.grupDetail = (id) => {
   const conf = val('gd.del') === '1';
   const atur = card(ct('Atur grup') + fld('Tambah anggota', `<div class="row" style="gap:8px"><label class="inp" style="flex:1;min-width:0;font-size:17px;font-weight:600">${ic('user-plus', 18, 2, ' style="color:var(--ink-3)"')}<input class="fi" data-in="gd.add" data-enter="p11MAdd" data-g="${g.id}" value="${esc(val('gd.add', ''))}" placeholder="Nama anggota baru" autocomplete="off" aria-label="Nama anggota baru"></label>${btn('Tambah', 's', { act: 'p11MAdd', data: { g: g.id }, style: 'width:auto;padding:0 18px' })}</div>`)
     + (conf ? `<div class="p8-conf"><b>Hapus grup ${esc(g.name)}?</b><p class="cap">Saldo grupnya ikut hilang. Transaksi di dompetmu tetap ada.</p><div class="p8-acts">${btn('Batal', 's sm', { act: 'setr', data: { k: 'gd.del', v: '' } })}${btn('Ya, hapus grup', 'p sm', { act: 'p11Del', data: { g: g.id } })}</div></div>`
-      : btn('Hapus grup', 'g sm', { icon: 'trash-2', is: 16, act: 'setr', data: { k: 'gd.del', v: '1' }, style: 'justify-self:start' })));
+      : btn('Hapus grup', 'g sm', { icon: 'trash-2', is: 16, act: 'setr', data: { k: 'gd.del', v: '1' }, style: 'justify-self:end' })));
   return head(esc(g.name), `${g.members.length} anggota · grup patungan`, '', ['Patungan', '#patungan-grup'])
     + `<div class="p8-g p11-dg"><div class="c7 p8-col">${p11o(hero, 1)}${p11o(cara, 2)}${p11o(riw, 4)}</div><div class="c5 p8-col">${p11o(saldo, 3)}${p11o(inv, 5)}${p11o(p11eff(g), 6)}${p11o(atur, 7)}</div></div>`;
 };
