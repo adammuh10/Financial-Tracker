@@ -286,9 +286,13 @@ function sgAutoCard(D, a) {
 }
 function sgCardCard() {
   const cs = cards(); if (!cs.length) return '';
-  return card(ct('Kartu &amp; paylater', more('Dompet', '#dompet')) + `<div class="p7-cards">${cs.map((w) => { const c = cardInfo(w); return `<div style="display:grid;gap:8px">`
-    + `<div class="row" style="gap:12px">${wlogo(w.id, 36)}<div style="flex:1;min-width:0"><b style="font-size:15px;display:block">${esc(w.name)}</b><span class="cap">Tagihan berjalan ${rb(c.tagihan)}${c.cicilan ? `, cicilan ${rb(c.cicilan)}` : ''}</span></div><span class="cap num" style="text-align:right;flex:none">Cetak ${dm(c.cetak)}<br>Jatuh tempo ${dm(c.tempo)}</span></div>`
-    + `${pbar(c.pct, c.pct > .9 ? 'var(--warning)' : '')}<span class="cap">Sisa limit ${rb(c.sisa)} dari ${rb(w.limit || 0)}. Belanjanya udah motong jatah pas kejadian.</span></div>`; }).join('')}</div>`);
+  // tiap kartu: nama + tagihan, sisa limit gede + bar, tanggal cetak & jatuh tempo jadi 2 kotak
+  return card(ct('Kartu &amp; paylater', more('Dompet', '#dompet')) + `<div class="p7-cards">${cs.map((w) => { const c = cardInfo(w), hi = c.pct > .9;
+    return `<div class="p7-kc">`
+    + `<div class="p7-kc-t">${wlogo(w.id, 36)}<div class="p7-kc-n"><b>${esc(w.name)}</b><span class="cap">Tagihan berjalan${c.cicilan ? `, cicilan ${rb(c.cicilan)}` : ''}</span></div><b class="num p7-kc-a">${rb(c.tagihan)}</b></div>`
+    + `<div class="p7-kc-m"><div class="p7-kc-mh"><span class="cap">Sisa limit</span><span class="cap num${hi ? ' p7-kc-hi' : ''}">${Math.round(c.pct * 100)}% kepake</span></div>`
+    + `<div class="p7-kc-mv"><b class="num">${rb(c.sisa)}</b><span class="cap num">dari ${rb(w.limit || 0)}</span></div>${pbar(c.pct, hi ? 'var(--warning)' : '')}</div>`
+    + `<div class="p7-kc-d"><div><span class="cap">Cetak</span><b class="num">${dm(c.cetak)}</b></div><div><span class="cap">Jatuh tempo</span><b class="num">${dm(c.tempo)}</b></div></div></div>`; }).join('')}</div>`);
 }
 function sgMaybe(D) { // belum pasti: talangan di temen + pemasukan rutin yang belum masuk
   const tal = talOpen('in'), T = D.T;

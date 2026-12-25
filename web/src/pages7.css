@@ -119,3 +119,18 @@
 .ps-tx p{font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:1px}
 .pro-slim .ps-cta{background:#fff;color:var(--brand-ink)!important;min-height:38px;flex:none}
 @media (max-width:600px){.ps-in{grid-template-columns:38px minmax(0,1fr)}.pro-slim .ps-cta{grid-column:1/-1;width:100%;justify-content:center}}
+
+/* kartu & paylater di Sampai gajian: sisa limit visual, tanggal jadi kotak */
+.p7-kc{display:grid;gap:12px}
+.p7-kc-t{display:flex;align-items:center;gap:12px}
+.p7-kc-n{flex:1;min-width:0;display:grid}
+.p7-kc-n b{font-size:15px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p7-kc-a{flex:none;font-size:17px;line-height:22px}
+.p7-kc-m{display:grid;gap:2px}
+.p7-kc-mh{display:flex;justify-content:space-between;gap:8px}
+.p7-kc-hi{color:var(--warning-ink,#8a6d00);font-weight:600}
+.p7-kc-mv{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
+.p7-kc-mv b{font-size:24px;line-height:30px;letter-spacing:-.02em}
+.p7-kc-d{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p7-kc-d>div{display:grid;gap:1px;padding:9px 12px;border-radius:12px;background:var(--fill)}
+.p7-kc-d b{font-size:15px;line-height:20px}
