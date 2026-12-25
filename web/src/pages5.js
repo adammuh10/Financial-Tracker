@@ -50,7 +50,7 @@ function in5(key, cur, act, o = {}) {
 }
 function mon5(key, cur, act, o = {}) {
   if (UI[key] == null || o.force) UI[key] = cur ? String(cur) : '';
-  return `<label class="inp p5-inp p5-money"><span style="color:var(--ink-3)">Rp</span><input class="fi num" inputmode="numeric" autocomplete="off" data-in="${key}" data-money="1" data-act="${act}" data-enter="p5blur"${o.f ? ` data-f="${o.f}"` : ''}${o.id ? ` data-id="${o.id}"` : ''} value="${esc(fmtIn(numIn(val(key))))}" placeholder="${esc(o.ph || '0')}" aria-label="${esc(o.label || 'Nominal')}"></label>`;
+  return `<label class="inp p5-inp p5-money"><span style="color:var(--ink-3)">Rp</span><input class="fi num" inputmode="numeric" autocomplete="off" data-in="${key}" data-money="1" data-act="${act}" data-enter="${o.enter || 'p5blur'}"${o.f ? ` data-f="${o.f}"` : ''}${o.id ? ` data-id="${o.id}"` : ''} value="${esc(fmtIn(numIn(val(key))))}" placeholder="${esc(o.ph || '0')}" aria-label="${esc(o.label || 'Nominal')}"></label>`;
 }
 ACT.p5blur = (el) => { el.blur(); };
 // render ulang setelah fokus pindah, terus balikin fokus ke isian yang lagi dipegang
@@ -746,13 +746,13 @@ function p5timeline(L, W_, H_ = 132, lanes = 3, labels = true) {
   const T = today(), start = new Date(T.getFullYear(), T.getMonth(), 1), end = addM(start, 13), span = diffD(end, start);
   const X = (d) => 14 + diffD(d, start) / span * (W_ - 28), ax = H_ - 28;
   let s = `<line x1="14" x2="${W_ - 14}" y1="${ax}" y2="${ax}" stroke="var(--on-hero-2)" stroke-width="1.5"/>`;
-  for (let m = 0; m <= 12; m++) { const d = addM(start, m), x = X(d); s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${ax - 4}" y2="${ax + 4}" stroke="var(--on-hero-2)"/>`; if (labels || m % 2 === 0) s += `<text x="${(x + (W_ - 28) / 26).toFixed(1)}" y="${H_ - 8}" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.75)">${BLN[d.getMonth()]}</text>`; }
+  for (let m = 0; m <= 12; m++) { const d = addM(start, m), x = X(d); s += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${ax - 4}" y2="${ax + 4}" stroke="var(--on-hero-2)"/>`; if (labels || m % 2 === 0) s += `<text x="${(x + (W_ - 28) / 26).toFixed(1)}" y="${H_ - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--on-hero-2)">${BLN[d.getMonth()]}</text>`; }
   const tx = X(T); s += `<circle cx="${tx.toFixed(1)}" cy="${ax}" r="5" fill="var(--on-brand)"/><text x="${tx.toFixed(1)}" y="${ax - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-brand)">Hari ini</text>`;
   L.filter((x) => x.d < end).forEach((x, i) => {
     const cx = X(x.d), cy = 18 + (i % lanes) * (lanes > 2 ? 24 : 30), r = 11, flip = cx > W_ - 70;
     s += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${cy + r}" y2="${ax}" stroke="var(--on-hero-2)" stroke-dasharray="2 3"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${x.c}" stroke="#fff" stroke-width="2"/>`
       + `<svg x="${(cx - 7).toFixed(1)}" y="${cy - 7}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[x.i] || ''}</svg>`
-      + (labels ? `<text x="${(flip ? cx - r - 5 : cx + r + 5).toFixed(1)}" y="${cy + 4}" font-size="12" font-weight="600" fill="#fff"${flip ? ' text-anchor="end"' : ''}>${x.sh}</text>` : '');
+      + (labels ? `<text x="${(flip ? cx - r - 5 : cx + r + 5).toFixed(1)}" y="${cy + 4}" font-size="13" font-weight="700" fill="var(--on-brand)"${flip ? ' text-anchor="end"' : ''}>${x.sh}</text>` : '');
   });
   return `<svg width="${W_}" height="${H_}" viewBox="0 0 ${W_} ${H_}" role="img" aria-label="Kalender musim setahun ke depan">${s}</svg>`;
 }
@@ -777,7 +777,9 @@ PAGES.musim = () => {
       : P.n ? `<button type="button" class="btn s sm p5-mk" data-act="p5mtgt" data-id="${x.id}">${ic('piggy-bank', 16, 2)}Bikin tabungan otomatis${isPro() ? '' : ' ' + proBadge()}</button>` : '';
     return `<section class="card p5-ms c6" style="--c:${x.c}"><div class="row" style="gap:12px;align-items:flex-start">${p5dt(x)}<div style="flex:1;min-width:0"><div class="between" style="gap:4px 8px;align-items:flex-start;flex-wrap:wrap"><b style="font-size:17px;line-height:22px">${x.n}</b><span class="badge" style="background:color-mix(in srgb,${x.c} 14%,var(--surface));color:color-mix(in srgb,${x.c} 68%,var(--ink));flex:none">${p5when(x.days)}</span></div><p class="cap">${x.when(x.d)}</p></div></div>`
       + `<p class="cap" style="color:var(--ink-2)">${x.s}</p>`
-      + `<div style="display:grid;gap:6px"><span class="lbl" style="margin:0">Perkiraan biaya</span>${mon5('mu.' + x.id, est, 'p5mest', { id: x.id, label: 'Perkiraan biaya ' + x.n, ph: 'Isi kira-kira', force: 1 })}<p class="cap">${estSrc}</p></div>${res}${thr}`
+      + `<div style="display:grid;gap:6px"><span class="lbl" style="margin:0">Perkiraan biaya</span>${mon5('mu.' + x.id, est, 'p5nop', { id: x.id, label: 'Perkiraan biaya ' + x.n, ph: 'Isi kira-kira', enter: 'p5mest' })}`
+        + live('mu-' + x.id, () => numIn(val('mu.' + x.id)) === (est || 0) ? `<p class="cap">${estSrc}</p>`
+          : `<div class="p5-msave"><p class="cap">Belum kesimpen</p><div class="row" style="gap:8px"><button type="button" class="btn s sm" data-act="p5mbatal" data-id="${x.id}" data-v="${est || ''}">Batal</button><button type="button" class="btn p sm" data-act="p5mest" data-id="${x.id}">${ic('check', 16, 2.4)}Simpan</button></div></div>`) + `</div>${res}${thr}`
       + `<div class="between p5-mrow"><div style="min-width:0"><b style="font-size:14px">Ingetin 2 bulan sebelumnya</b><p class="cap">${diffD(remindAt, today()) > 0 ? `Tanggal ${dm(remindAt)}` : 'Udah lewat, ini udah deket'}${N.musim === false ? ' · semua pengingat musiman lagi mati' : ''}</p></div>${sw(on, 'p5mrem', 'Ingetin ' + x.n, { id: x.id })}</div>${(() => { const a9 = typeof p9MusimAcara === 'function' ? p9MusimAcara(x) : ''; return act || a9 ? `<div class="p5-macts">${act}${a9}</div>` : ''; })()}${proBox}</section>`;
   }).join('');
   const foot = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Tanggal Ramadan sama Lebaran masih perkiraan, pastinya nunggu sidang isbat.</p></div>`;
@@ -786,7 +788,11 @@ PAGES.musim = () => {
     + `<div class="p5-ml">${rest.map((x) => `<div class="p5-mli">${p5dt(x, 44)}<div style="min-width:0"><b>${x.n}</b><p class="cap">${x.when(x.d)}</p></div><span class="badge n">${p5when(x.days)}</span></div>`).join('')}</div>`, 'c12') : '';
   return hd + `<div class="g12">${hero}${cards}${later}${foot}</div>`;
 };
-ACT.p5mest = (el) => { const id = el.dataset.id, n = numIn(el.value); S.musim[id] = { ...(S.musim[id] || {}), est: n }; save(); if (n) toast('Perkiraan biayanya kesimpen', null, 'piggy-bank'); p5later(); };
+// perkiraan biaya musim: nggak kesimpen otomatis, harus pencet Simpan (atau Enter)
+ACT.p5mest = (el) => { const id = el.dataset.id, k = 'mu.' + id, n = numIn(val(k)); const prev = S.musim[id] ? S.musim[id].est : undefined;
+  S.musim[id] = { ...(S.musim[id] || {}), est: n }; UI[k] = n ? String(n) : ''; save();
+  toast(n ? `Perkiraan ${rp(n)} kesimpen` : 'Perkiraan biayanya dikosongin', () => { S.musim[id].est = prev; UI[k] = prev ? String(prev) : ''; }, 'piggy-bank'); return 'render'; };
+ACT.p5mbatal = (el) => { const k = 'mu.' + el.dataset.id; UI[k] = el.dataset.v || ''; const i = document.querySelector(`[data-in="${k}"]`); if (i) i.value = fmtIn(numIn(UI[k])); refreshLive(); };
 ACT.p5mrem = (el) => { const id = el.dataset.id; S.musim[id] = { ...(S.musim[id] || {}), remind: el.checked }; if (el.checked && S.notif.musim === false) S.notif.musim = true; save(); toast(el.checked ? 'Diingetin 2 bulan sebelumnya' : 'Pengingatnya dimatiin', null, 'bell'); return 'render'; };
 ACT.p5mtgt = (el) => {
   const x = musimList().find((m) => m.id === el.dataset.id); if (!x) return;
