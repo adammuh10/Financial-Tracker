@@ -385,7 +385,7 @@ function ctPreview() {
   const rows = ctRows();
   if (!rows.length) {
     const quick = QUICK.filter(([, , , w]) => W(w)).map(([c, n, a, w], i) => `<button type="button" class="pill" data-act="quick" data-i="${i}" style="padding-left:5px">${c === 'transport' && n === 'KRL' ? logo('krl', 26, 8) : tile(c, 26)}${n} <b class="num" style="font-weight:600">${rb(a)}</b></button>`).join('');
-    return `<div style="display:grid;gap:8px;padding:2px 4px"><p class="lbl" style="margin:0">Sekali klik</p><div style="display:flex;gap:8px;flex-wrap:wrap">${quick}</div></div>`
+    return ((CT.mode || 'out') === 'out' ? `<div style="display:grid;gap:8px;padding:2px 4px"><p class="lbl" style="margin:0">Sekali klik</p><div style="display:flex;gap:8px;flex-wrap:wrap">${quick}</div></div>` : '') // cuma buat uang keluar
       + `<div style="display:grid;gap:6px;padding:12px 14px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)"><p class="lbl" style="margin:0 0 2px">Contoh nulis</p>`
       + [['kopi 25rb gopay', 'Jajan, dari GoPay'], ['makan 35rb, parkir 3rb', 'Jadi 2 catatan'], ['gaji 7,5jt bca', 'Uang masuk'], ['top up gopay 100rb dari bca', 'Pindah saldo'], ['kemarin bensin 20rb', 'Tanggalnya kemarin']]
         .map(([t, d]) => `<button type="button" class="row ex" data-act="example" data-t="${esc(t)}"><code>${esc(t)}</code><span class="cap">${d}</span></button>`).join('')
@@ -409,9 +409,7 @@ function cfForm() {
   const f = cfVals(), move = f.k === 'move';
   const wo = S.wallets.map((w) => [w.id, `${w.name} · ${rp(w.bal)}`]);
   const sel = (k, opts, cur, l) => `<label class="inp fsel-w">${selectBox(k, opts, cur, l, 'cfSet')}</label>`;
-  const kinds = [['out', '<span class="dot" style="--c:var(--expense)"></span>Uang keluar'], ['in', '<span class="dot" style="--c:var(--income)"></span>Uang masuk'], ['move', ic('arrow-left-right', 14, 2) + 'Pindah saldo']]
-    .map(([m, t]) => pill(t, f.k === m, 'cfKind', { m })).join('');
-  return `<div class="row" style="gap:6px;padding:0 4px;flex-wrap:wrap">${kinds}</div>`
+  return `<div class="ct-jn"><span class="cap">Jenis</span>${ctSeg(f.k, 'cfKind')}</div>`
     + `<div style="display:grid;gap:14px;padding:14px 16px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)">`
     + fld('Nominal', moneyIn('cf.a', '0', true, 'Nominal'))
     + `<div class="g2" style="gap:14px">` + (move ? fld('Dari', sel('cf.w', wo, f.w, 'Dari dompet')) + fld('Ke', sel('cf.to', wo.filter(([id]) => id !== f.w), f.to, 'Ke dompet'))
@@ -440,8 +438,11 @@ function ctFoot() {
 }
 function ctModes() {
   const rows = ctRows(); const auto = rows[0] ? rows[0].k : 'out'; const cur = CT.mode || auto;
-  return [['out', '<span class="dot" style="--c:var(--expense)"></span>Uang keluar'], ['in', '<span class="dot" style="--c:var(--income)"></span>Uang masuk'], ['move', ic('arrow-left-right', 14, 2) + 'Pindah saldo']]
-    .map(([m, t]) => pill(t, cur === m, 'ctMode', { m })).join('');
+  return ctSeg(cur, 'ctMode');
+}
+// pilihan jenis: kontrol segmen satu bar (beda bentuk dari chip "Sekali klik" biar nggak dikira sama)
+function ctSeg(cur, act) {
+  return `<div class="ct-seg" role="radiogroup" aria-label="Jenis">${[['out', '<span class="dot" style="--c:var(--expense)"></span>Uang keluar'], ['in', '<span class="dot" style="--c:var(--income)"></span>Uang masuk'], ['move', ic('arrow-left-right', 14, 2) + 'Pindah saldo']].map(([m, t]) => `<button type="button" role="radio" aria-checked="${cur === m}" data-act="${act}" data-m="${m}"${cur === m ? ' class="on"' : ''}>${t}</button>`).join('')}</div>`;
 }
 function catatPop() {
   LIVE.ctf = ctFoot;
@@ -457,7 +458,7 @@ function catatPop() {
   return shell
     + `<label class="dk-cmd ct-in" style="max-width:none;height:54px;box-shadow:inset 0 0 0 2px var(--brand-text);color:var(--ink);font-size:17px">${ic('pencil-line', 18, 2)}<input id="ct-in" class="fi" data-in="ct.text" value="${esc(CT.text)}" placeholder="Abis beli apa? Misal &quot;kopi 25rb gopay&quot;" autocomplete="off" enterkeyhint="done" aria-label="Tulis transaksi">${typeof ctTools10 === 'function' ? ctTools10() : ''}</label>`
     + (px ? px.html : '')
-    + `<div class="row" style="gap:8px;padding:0 4px;flex-wrap:wrap"><span class="cap" style="font-weight:600">Jenis</span><div class="row" style="gap:6px;flex-wrap:wrap" data-live="ctm">${ctModes()}</div></div>`
+    + `<div class="ct-jn"><span class="cap">Jenis</span><div data-live="ctm">${ctModes()}</div></div>`
     + `<div data-live="ctp" style="display:grid;gap:12px">${ctPreview()}</div>`
     + `<div class="between" data-live="ctf" style="border-top:1px solid var(--separator);padding:12px 4px 2px;flex-wrap:wrap">${ctFoot()}</div></div>`;
 }
@@ -489,7 +490,7 @@ function closeCatat() {
 }
 ACT.catat = () => openCatat();
 ACT.catatClose = () => closeCatat();
-ACT.ctMode = (el) => { CT.mode = CT.mode === el.dataset.m ? null : el.dataset.m; CT.ov = {}; refreshLive(); };
+ACT.ctMode = (el) => { CT.mode = el.dataset.m; CT.ov = {}; refreshLive(); };
 ACT.example = (el) => { CT.text = el.dataset.t; document.getElementById('ct-in').value = CT.text; CT.ov = {}; refreshLive(); document.getElementById('ct-in').focus(); };
 ACT.ctov = (el) => {
   const [, f, i] = el.dataset.k.split('.'); const o = (CT.ov[i] = CT.ov[i] || {});
