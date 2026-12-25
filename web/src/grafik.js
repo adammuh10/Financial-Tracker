@@ -168,16 +168,22 @@ function budGauge(spent, prev, base, W_ = 320, o = {}) {
     const col = on ? (over ? `color-mix(in srgb,var(--bar-lewat) ${t}%,var(--db-w2))` : `color-mix(in srgb,var(--dn-1) ${t}%,var(--dn-2))`) : 'color-mix(in srgb,var(--ink) 9%,transparent)';
     s += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke-width="${f1(tw)}" stroke-linecap="round" style="stroke:${col}"/>`;
   }
-  // penanda periode lalu: jarum merah lancip kayak speedometer, pangkalnya bulat di dalam pita, ujungnya nembus keluar
+  // jarum = periode ini (0% nunjuk ke nol). Periode lalu di hari yang sama = garis merah tipis nembus pita (sama kayak legendanya)
   if (prev && base) {
-    const f = Math.min(1, Math.max(0, prev / base)), a = Math.PI + f * Math.PI, px = -Math.sin(a), py = Math.cos(a);
+    const f = Math.min(1, Math.max(0, prev / base)), [x1, y1] = at(f, ri - 4), [x2, y2] = at(f, ro + 6);
+    s += `<g><title>${o.pn || 'Lalu'} di hari yang sama: ${rp(prev)}</title>`
+      + `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke-width="8" stroke-linecap="round" style="stroke:var(--surface)"/>`
+      + `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke-width="4" stroke-linecap="round" style="stroke:var(--critical)"/></g>`;
+  }
+  if (base) {
+    const f = Math.min(1, Math.max(0, pct)), a = Math.PI + f * Math.PI, px = -Math.sin(a), py = Math.cos(a);
     const r0 = ri * .72, w0 = Math.max(3.4, W_ * .011), [bx, by] = at(f, r0), [tx, ty] = at(f, ro + 7);
     const pts = `${f1(bx + px * w0)},${f1(by + py * w0)} ${f1(tx)},${f1(ty)} ${f1(bx - px * w0)},${f1(by - py * w0)}`;
-    s += `<g><title>${o.pn || 'Lalu'} di hari yang sama: ${rp(prev)}</title>`
+    s += `<g class="gb-ndl"><title>${o.cn || 'Periode ini'}: ${rp(spent)}</title>`
       + `<polygon points="${pts}" stroke-width="5" stroke-linejoin="round" style="fill:var(--surface);stroke:var(--surface)"/>`
       + `<circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 + 3.5)}" style="fill:var(--surface)"/>`
-      + `<polygon points="${pts}" stroke-width="1" stroke-linejoin="round" style="fill:var(--critical);stroke:var(--critical)"/>`
-      + `<circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 + 1.2)}" style="fill:var(--critical)"/><circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 * .42)}" style="fill:var(--surface)"/></g>`;
+      + `<polygon points="${pts}" stroke-width="1" stroke-linejoin="round" style="fill:var(--ink);stroke:var(--ink)"/>`
+      + `<circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 + 1.2)}" style="fill:var(--ink)"/><circle cx="${f1(bx)}" cy="${f1(by)}" r="${f1(w0 * .42)}" style="fill:var(--surface)"/></g>`;
   }
   const big = o.big || 40;
   s += `<text x="${f1(cx)}" y="${f1(cy - big * .55)}" text-anchor="middle" style="font-size:${big}px;fill:var(--ink);font-weight:800;letter-spacing:-.03em">${Math.round(pct * 100)}%</text>`
