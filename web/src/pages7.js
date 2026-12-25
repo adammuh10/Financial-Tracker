@@ -135,7 +135,7 @@ function sgSeries(D, a, pers) {
 function sgChart(D, a, o = {}) {
   const W_ = o.W || 640, H = o.H || 260, fs = o.fs || 11, pers = o.pers || [D.p], long = pers.length > 1, id = 'sgc' + W_ + (long ? 'l' : '');
   const R_ = sgSeries(D, a, pers), { pts, cmp, n, end } = R_, T = D.T, neg = D.raw <= 0;
-  const L = 4, R = 8, Tp = 34, lane = long ? 16 : 0, B = lane + fs + 14, pw = W_ - L - R, ph = H - Tp - B;
+  const L = 4, R = 8, Tp = 34, lane = 0, B = lane + fs + 14, pw = W_ - L - R, ph = H - Tp - B;
   const all = [...pts, ...(neg ? [] : cmp)].map((x) => x[1]);
   let mx = Math.max(0, ...all), mn = Math.min(0, ...all); const sp = (mx - mn) || 1; mx += sp * .14; if (mn < 0) mn -= sp * .08;
   const X = (k) => L + k * pw / n, Y = (v) => Tp + (mx - v) / (mx - mn) * ph, y0 = Y(0), yb = Tp + ph;
@@ -147,10 +147,10 @@ function sgChart(D, a, o = {}) {
   const items = sgItems(D, end, pers), byDay = {};
   items.forEach((x) => { const k = diffD(x.d, T); (byDay[k] = byDay[k] || []).push(x); });
   // batas periode (3 bulan) sama garis bantu tipis di tanggal kejadian
-  if (long) pers.slice(1).forEach((p0) => { const x = X(diffD(p0.start, T)); s += `<line x1="${f1(x)}" x2="${f1(x)}" y1="${Tp - 8}" y2="${f1(yb)}" ${G_REF}/>`; });
+  if (long) pers.slice(1).forEach((p0) => { const x = X(diffD(p0.start, T)); s += `<line x1="${f1(x)}" x2="${f1(x)}" y1="${Tp - 4}" y2="${f1(yb)}" ${G_REF}/>` + gt(x, Tp - 10, isVar() ? 'Ganti bulan' : '+ Gaji', { a: 'middle', fs: fs - 1, b: 1 }); });
   s += `<line x1="${L}" x2="${f1(X(n))}" y1="${f1(y0)}" y2="${f1(y0)}" ${G_REF}/>` ;
   s += `<polygon points="${area}" fill="url(#${id}a)" clip-path="url(#${id}u)"/><polygon points="${area}" fill="url(#${id}n)" clip-path="url(#${id}d)"/>`;
-  if (!neg) s += `<polyline points="${P(cmp)}" fill="none" stroke="var(--chart-muted)" stroke-width="1.8" stroke-dasharray="1 5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (!neg && !long) s += `<polyline points="${P(cmp)}" fill="none" stroke="var(--chart-muted)" stroke-width="1.8" stroke-dasharray="1 5" stroke-linecap="round" stroke-linejoin="round"/>`;
   s += `<polyline points="${mainP}" fill="none" stroke="var(--chart-1)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#${id}u)"/>`
     + `<polyline points="${mainP}" fill="none" stroke="var(--critical)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#${id}d)"/>`;
   // titik awal
@@ -166,7 +166,8 @@ function sgChart(D, a, o = {}) {
     hb = [px - w / 2, px + w / 2, up];
   }
   // label garis Rp0: di kiri, atau abis label Hari ini kalau garisnya mepet
-  { const rx = near ? hiR + 6 : L + 2, rw = 3 * (fs - 1) * .62; if (!(hb && hb[2] && hb[0] < rx + rw + 4 && hb[1] > rx - 4)) s += gt(rx, y0 - 5, 'Rp0', { fs: fs - 1 }); }
+  if (long) s += gt(X(n), y0 - 5, 'Rp0', { fs: fs - 1, a: 'end' }); // 3 bulan: kiri rame sama garis naik turun, taruh di ujung kanan
+  else { const rx = near ? hiR + 6 : L + 2, rw = 3 * (fs - 1) * .62; if (!(hb && hb[2] && hb[0] < rx + rw + 4 && hb[1] > rx - 4)) s += gt(rx, y0 - 5, 'Rp0', { fs: fs - 1 }); }
   // label ujung kanan: nilai garis utama (gelap) + garis jatah (terang), dijauhin biar nggak numpuk
   const ev = pts[pts.length - 1][1], cv = cmp[cmp.length - 1][1];
   s += `<circle cx="${f1(X(n))}" cy="${f1(Y(ev))}" r="5" fill="${ev < 0 ? 'var(--critical)' : 'var(--chart-1)'}" stroke="var(--surface)" stroke-width="2"/>`;
@@ -175,12 +176,6 @@ function sgChart(D, a, o = {}) {
   ends.forEach(([y, t, b]) => { s += gpill(X(n) + R - 1, Math.max(Tp - 12, Math.min(yb - 4, y) - fs - 8), t, { fs: fs - (b ? 0 : 1), dark: b, a: 'end' }); }); // di atas titik ujung, rata kanan
   // penanda kejadian di jalur bawah
   const ly = yb + 8 + lane / 2, step = pw / n, ts = Math.max(12, Math.min(20, step - 2));
-  if (long) Object.entries(byDay).forEach(([k, xs]) => {
-    const top = xs.slice().sort((x, y) => ['gaji', 'card', 'bill', 'in', 'rutin'].indexOf(x.k) - ['gaji', 'card', 'bill', 'in', 'rutin'].indexOf(y.k))[0], [icn, col] = SG_MK[top.k], x = X(+k);
-    const tip = `${dm(addD(T, +k))}: ${xs.map((e) => `${e.t.replace(/&amp;/g, '&')}${e.a ? ' ' + rb(e.a) : ''}`).join(', ')}`;
-    s += long ? `<g><title>${esc(tip)}</title><circle cx="${f1(x)}" cy="${f1(ly)}" r="4" fill="${col}"/></g>`
-      : `<g><title>${esc(tip)}</title><rect x="${f1(x - ts / 2)}" y="${f1(ly - ts / 2)}" width="${f1(ts)}" height="${f1(ts)}" rx="${f1(ts * .3)}" fill="${col}"/><g transform="translate(${f1(x - ts * .3)},${f1(ly - ts * .3)}) scale(${(ts * .6 / 24).toFixed(3)})" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${ICONS[icn] || ''}</g>${xs.length > 1 ? `<circle cx="${f1(x + ts / 2)}" cy="${f1(ly - ts / 2)}" r="5.5" style="fill:var(--ink)"/><text x="${f1(x + ts / 2)}" y="${f1(ly - ts / 2 + 3)}" text-anchor="middle" font-size="8" font-weight="700" style="fill:var(--surface)">${xs.length}</text>` : ''}</g>`;
-  });
   // label sumbu x
   const xl = (k, t, an, b) => gt(X(k), H - 5, t, { a: an, fs, b });
   s += xl(0, 'Hari ini', 'start', 1);
@@ -236,7 +231,7 @@ function sgHero(D, a) {
   return `${orn.dots('right:0;top:0', 260, 200)}${orn.rings('right:-64px;top:-60px', 210)}<span class="p7-coin" aria-hidden="true">${orn.coin('right:22px;top:58px', 46, -14, true)}</span>${orn.spark('right:98px;top:78px', 12, '#f6ddd2')}`
     + `<div class="p7-hl"><span class="p7-lb"><span class="p7-ci">${ic('calendar-range', 15, 2.2)}</span>${isVar() ? `Sampai akhir ${BULAN[addD(p.next, -1).getMonth()]}` : `Sampai gajian ${dm(p.next)}`}</span><span class="p7-st ${st[1]}"><i></i>${st[0]}</span></div>`
     + `<div class="p7-ht">${R.neg ? '' : `<p class="p7-lead">${sgLead(D, a)}</p>`}<p class="p7-big">${sgBig(R)}</p><p class="p7-sub">${sub}${D.enough ? '' : ' Perkiraan makin pas setelah 2 minggu nyatet.'}</p></div>`
-    + `<div class="p7-trip"><div class="p7-days" style="grid-template-columns:repeat(${left},minmax(0,1fr))" role="img" aria-label="${cov} dari ${left} hari masih ketutup uang bebas">${days}</div><div class="p7-tf"><span>Hari ini</span><span>Cukup buat ${cov} dari ${left} hari</span><span>${cap1(gw)} ${dm(p.next)}</span></div></div>`
+    + `<div class="p7-trip"><div class="p7-days" style="grid-template-columns:repeat(${left},minmax(0,1fr))" role="img" aria-label="${cov} dari ${left} hari masih ketutup uang bebas">${days}</div><div class="p7-tf"><span>Hari ini</span><span>${R.neg ? 'Udah habis' : `Cukup ${cov} hari`}</span><span>${cap1(gw)} ${dm(p.next)}</span></div></div>`
     + `<div class="p7-chips">${chip('hand-coins', 'Bisa dipakai', rb(D.raw))}${chip('lock', 'Buat tagihan', rb(D.J.locked + D.J.reserved))}</div>`;
 }
 function sgCtl(D) {
@@ -316,14 +311,13 @@ PAGES.sampai = () => {
   const warn = live('sgw', () => sgWarnHtml(D, A()), 'div', ' class="g12 p7-wrow"');
   const btn3 = isPro() ? btn(long ? 'Sampai gajian aja' : 'Lihat 3 bulan ke depan', 's sm', { act: 'setr', data: { k: 'sg.m', v: long ? '' : '3' }, icon: 'calendar-range', is: 16 })
     : `<button type="button" class="btn s sm" data-act="setr" data-k="sg.m" data-v="${long ? '' : '3'}" aria-pressed="${long}">${ic('calendar-range', 16, 2)}Lihat 3 bulan ke depan ${proBadge()}</button>`;
-  const lg = keys([['var(--chart-1)', live('sgk', () => `Kalau jajan ${rb(A())} sehari`, 'span')], ...(D.raw > 0 ? [['cmp', `Ikut jatah ${rb(J.daily)}`]] : [])], 'gap:6px 16px');
-  const mk = `<div class="p7-mk">${[['bill', 'Kewajiban'], ['card', 'Kartu'], ['rutin', 'Rutin'], ['gaji', isVar() ? 'Ganti bulan' : 'Gajian']].map(([k, t]) => `<span><i style="background:${SG_MK[k][1]}">${ic(SG_MK[k][0], 10, 2.6)}</i>${t}</span>`).join('')}</div>`;
-  const sum3 = long && isPro() ? live('sg3', () => { const R_ = sgSeries(D, A(), pers); const rs = pers.map((P, i) => { const k = diffD(P.next, D.T), v = R_.pts.find((x) => x[0] === k)[1]; return [`background:${['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)'][i]}`, `${isVar() ? 'Akhir ' + BULAN[addD(P.next, -1).getMonth()] : 'Pas gajian ' + dm(P.next)}`, `${v < 0 ? '-' : ''}${rb(Math.abs(v))}`]; }); return `<div class="only-l">${statKeys(rs, 3)}</div><div class="only-s">${statKeys(rs, 1)}</div>`; }) : '';
-  const note3 = long && isPro() ? `<p class="cap">${isVar() ? 'Pemasukan belum dihitung karena belum pasti. Kewajiban sama rutin bulan depan udah ikut.' : `Gaji ${rb(S.user.income)} dianggap masuk tiap tanggal ${S.user.payday}. Kewajiban, cicilan, rutin, sama setoran target bulan depan udah ikut dihitung.`}</p>` : '';
+  const lg = keys([['var(--chart-1)', live('sgk', () => `Kalau jajan ${rb(A())} sehari`, 'span')], ...(D.raw > 0 && !(long && isPro()) ? [['cmp', `Ikut jatah ${rb(J.daily)}`]] : [])], 'gap:6px 16px');
+  const sum3 = long && isPro() ? live('sg3', () => { const R_ = sgSeries(D, A(), pers); return `<div class="p7-s3w"><p class="cap"><b>${isVar() ? 'Sisa uang tiap akhir bulan' : 'Sisa uang pas gajian'}</b></p><div class="p7-s3">${pers.map((P) => { const k = diffD(P.next, D.T), v = R_.pts.find((x) => x[0] === k)[1]; return `<div><span class="cap">${isVar() ? BULAN[addD(P.next, -1).getMonth()] : dm(P.next)}</span><b class="num${v < 0 ? ' out' : ''}">${v < 0 ? '-' : ''}${rb(Math.abs(v))}</b></div>`; }).join('')}</div></div>`; }) : '';
+  const note3 = long && isPro() ? `<p class="cap">${isVar() ? 'Pemasukan belum dihitung. Kewajiban bulan depan udah ikut.' : `Gaji ${rb(S.user.income)} masuk tiap tanggal ${S.user.payday}. Tagihan bulan depan udah ikut.`}</p>` : '';
   const pro3 = long && !isPro() ? proSlim(`Grafik sampai ${dm(sgPers(D, true)[2].next)}`, isVar() ? 'Kewajiban bulan depan ikut dihitung.' : 'Gajian sama tagihan ikut dihitung.', { icon: 'calendar-range' }) : '';
   const chart = card(`<div class="ct" style="flex-wrap:wrap;gap:8px 12px"><div style="min-width:0"><h2>Sisa uang bebas</h2><p class="cap">${long && isPro() ? `${dm(D.T)} sampai ${dm(end)}, 3 bulan` : `Hari ini sampai ${isVar() ? 'ganti bulan' : 'gajian'} ${dm(end)}`}</p></div>${btn3}</div>`
     + live('sgg', () => `<div class="only-l fit">${sgChart(D, A(), { W: 1060, H: 300, fs: 12, pers })}</div><div class="only-s fit">${sgChart(D, A(), { W: 334, H: 250, fs: 10, pers })}</div>`)
-    + `<div class="p7-lgw">${lg}${long && isPro() ? mk : ''}</div>` + sum3 + note3 + pro3, 'c12');
+    + `<div class="p7-lgw">${lg}</div>` + sum3 + note3 + pro3, 'c12');
   const list = card(ct(`Kejadian uang sampai ${gjWord()}`, `<span class="cap">${p.left} hari lagi</span>`) + live('sge', () => sgList(D, A())), 'c7');
   const auto = `<div class="c5 p6-col">${live('sgd', () => sgAutoCard(D, A()), 'div', ' style="display:grid"')}${sgCardCard()}${sgMaybe(D)}</div>`;
   const sub = isVar() ? 'Dari uang yang udah masuk aja. Bayaran yang belum pasti nggak dihitung.' : `${HARI[D.T.getDay()]}, ${dm(D.T)} sampai gajian ${dm(p.next)}`;

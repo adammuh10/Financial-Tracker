@@ -98,8 +98,10 @@
 
 /* udah lewat: merah danger */
 /* udah lewat: pil putih + teks merah tua, kotak hari arsir merah muda. Putih cocok di semua warna kartu (biru, burgundy, pink, oranye, citrus) */
-.p7-st.bad{background:#fff;color:#b3261e;box-shadow:0 4px 12px -6px rgba(16,16,24,.35)}
-.p7-st.bad i{background:#d93025}
+/* udah lewat: pil merah tua (bukan merah terang), cincin putih tipis biar kepisah dari kartu oranye/burgundy/pink */
+.p7-st.bad{background:#b3261e;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),0 4px 12px -6px rgba(16,16,24,.45)}
+.p7-st.bad i{background:#fff}
+.p7-sgb .badge.bad{background:#b3261e;color:#fff}
 .p7-dx.bad{background:repeating-linear-gradient(135deg,#ef8a80 0 4px,#fbe1de 4px 7px);opacity:1}
 
 /* tombol asumsi jajan: sebelahan, lebar sama */
@@ -134,3 +136,11 @@
 .p7-kc-d{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .p7-kc-d>div{display:grid;gap:1px;padding:9px 12px;border-radius:12px;background:var(--fill)}
 .p7-kc-d b{font-size:15px;line-height:20px}
+
+/* 3 bulan: sisa uang tiap gajian, 3 kotak sejajar */
+.p7-s3w{display:grid;gap:8px}
+.p7-s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.p7-s3>div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--fill);min-width:0}
+.p7-s3 b{font-size:17px;line-height:22px;white-space:nowrap}
+.p7-s3 b.out{color:var(--critical)}
+@media (max-width:420px){.p7-s3>div{padding:9px 10px}.p7-s3 b{font-size:15px;line-height:20px}}
