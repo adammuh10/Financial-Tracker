@@ -258,7 +258,7 @@ function sgWarnHtml(D, a) {
     const d = x.f.d, prev = addD(d, -1), when = diffD(d, D.T) <= 0 ? 'sekarang' : diffD(prev, D.T) <= 0 ? 'hari ini' : `sebelum tanggal ${prev.getDate()}`;
     const what = x.b.card ? `tagihan ${esc(W(x.b.card)?.name || x.b.name)}` : esc(x.b.name);
     const amt = Math.ceil(x.short / 10000) * 10000, src = x.src ? x.src.w : null, ok = x.src && x.src.v >= amt;
-    return `<div class="p7-warn c12" style="background:var(--warning-tint)" role="status">${ic('triangle-alert', 20, 2.2, ' style="flex:none"')}<p style="flex:1 1 280px;font-size:15px;line-height:21px"><b>Saldo ${esc(x.w.name)} tanggal ${d.getDate()} diperkirain ${x.proj > 0 ? rb(x.proj) : 'udah habis'}, kurang ${rb(x.short)} buat autodebet ${what}.</b> ${ok ? `Pindahin dari ${esc(src.name)} ${when}.` : `Isi saldo ${esc(x.w.name)} ${when} ya.`}</p>`
+    return `<div class="p7-warn c12" style="background:var(--warning-tint)" role="status">${ic('triangle-alert', 20, 2.2, ' style="flex:none"')}<div class="p7-wtx"><b class="p7-wt">Saldo ${esc(x.w.name)} kurang ${rb(x.short)} tanggal ${d.getDate()}</b><p class="p7-ws">Buat autodebet ${what}. ${ok ? `Pindahin dari ${esc(src.name)} ${when}.` : `Isi saldo ${esc(x.w.name)} ${when} ya.`}</p></div>`
       + `<button type="button" class="btn sm p7-wbtn" data-act="sgPindah" data-from="${src ? src.id : ''}" data-to="${x.w.id}" data-a="${amt}">${ic('arrow-left-right', 16, 2)}Pindahin</button></div>`;
   }).join('');
 }

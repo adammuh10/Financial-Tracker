@@ -272,7 +272,7 @@ function pindahLive() {
   const kurang = a + fee > f.bal;
   return `<div style="display:grid;gap:10px;padding:12px 14px;border-radius:16px;background:var(--surface-2)"><p style="font-weight:600;font-size:15px">Setelah dipindah</p>${after(f, f.bal - a - fee)}${after(t, t.bal + a)}</div>`
     + (kurang ? `<p class="row cap out" style="gap:8px;font-weight:600">${ic('circle-alert', 16, 2)}Saldo ${esc(f.name)} nggak cukup. Kalau saldonya beda, sesuaiin dulu di dompetnya.</p>`
-      : `<p class="row cap" style="gap:8px;align-items:flex-start">${ic('info', 16, 2)}<span>Jatah harianmu nggak berubah, uangnya cuma pindah tempat.${fee ? ` Admin ${rp(fee)} kecatat sebagai pengeluaran.` : ''}</span></p>`)
+      : `<p class="row cap" style="gap:8px;align-items:flex-start">${ic('info', 16, 2)}<span>${fee ? `Jatah harianmu tetap. Admin ${rp(fee)} kecatat keluar.` : 'Jatah harianmu tetap, uangnya cuma pindah.'}</span></p>`)
     + btn(a ? `Pindahin ${rp(a)}` : 'Pindahin', 'p', { act: 'pindah', disabled: !a || kurang });
 }
 function pindahForm() {
