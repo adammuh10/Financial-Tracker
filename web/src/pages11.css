@@ -74,7 +74,7 @@ span.p11-mc.is{padding-right:12px}
 .p11-fl{display:grid;gap:6px;align-content:start;padding:10px 12px;border-radius:14px;background:var(--surface-2);min-width:0}
 .p11-fl p{font-size:14px;line-height:19px;font-weight:600}
 .p11-fk{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--ink-2)}
-.p11-fl code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:17px;color:var(--ink-2);word-break:break-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.p11-fl code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:17px;color:var(--ink-2);word-break:break-all}
 .p11-fl.cy{background:var(--fill)}
 .p11-fa{align-self:center;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
 @media (max-width:479px){.p11-flow{grid-template-columns:1fr}.p11-fa{justify-self:center}}

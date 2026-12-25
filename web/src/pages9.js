@@ -71,7 +71,7 @@ function p9split(w) {
   const printed = I.stmt ? Math.min(owed, I.stmt.amt) : s.need ? s.amt : 0;
   return { I, s, owed, printed, run: Math.max(0, owed - printed) };
 }
-const p9AddKartu = (cls = 's sm') => `<a class="btn ${cls}" href="#dompet-kartu">${ic('plus', 16, 2)}Kartu${canAdd('dompet') ? '' : ' ' + proBadge()}</a>`;
+const p9AddKartu = (cls = 's sm', st = '') => `<a class="btn ${cls}"${st ? ` style="${st}"` : ''} href="#dompet-kartu">${ic('plus', 16, 2)}Kartu${canAdd('dompet') ? '' : ' ' + proBadge()}</a>`;
 function p9cic(b) {
   const sub = b.revolve ? `Utang lama dicicil · ${rb(b.amt)}/bulan` : `ke-${(b.paid || 0) + 1} dari ${b.total} · ${rb(b.amt)}/bulan`;
   return lia(`#kewajiban-${b.id}`, p9bl(b, 34), esc(b.note && b.revolve ? 'Sisa tagihan lama' : b.name), sub, `<span class="v num">${rb(billSisa(b))}<small>sisa</small></span>`);
@@ -85,28 +85,28 @@ function p9KartuRow(w) {
   const cic = I.cic.length ? `<div style="display:grid;gap:2px"><p class="lbl" style="margin:0">Cicilan di kartu ini</p>${lst(I.cic.map(p9cic).join(''))}</div>` : '';
   return `<div class="p9-kr">${p9kvis(w, { h: 196, amt: run, href: `#dompet-${w.id}` })}`
     + `<div class="p9-kr-i"><div class="p9-kd"><div><span class="cap">Cetak berikutnya</span><b>${dm(I.cetak)}</b><span class="cap">${inDays(I.cetak)}</span></div><div><span class="cap">Jatuh tempo</span><b>${dm(I.tempo)}</b><span class="cap">buat tagihan ${dm(I.cetak)}</span></div></div>`
-    + (over ? p9box('triangle-alert', `<b>Lewat limit ${rb(-I.sisa)}.</b> Belanjanya tetap kecatat. Cek lagi sebelum gesek, biar nggak ditolak atau kena biaya.`, 'w') : '')
+    + (over ? p9box('triangle-alert', `<b>Lewat limit ${rb(-I.sisa)}.</b> Gesek berikutnya bisa ditolak atau kena biaya.`, 'w') : '')
     + strow + cic
-    + (!strow && !cic ? `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Belum ada cicilan di kartu ini. Tanggal ${dm(I.cetak)}, app nanya total di e-statement buat dicocokin, abis itu tagihannya masuk Kewajiban.</span></p>` : '')
-    + `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:auto">${btn('Bayar tagihan', 'p sm', { href: '#bayar-' + w.id, icon: 'credit-card', is: 16 })}${btn('Detail kartu', 's sm', { href: '#dompet-' + w.id })}</div></div></div>`;
+    + (!strow && !cic ? `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Belum ada cicilan. Tanggal ${dm(I.cetak)}, cocokin tagihannya sama e-statement.</span></p>` : '')
+    + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:auto">${btn('Bayar tagihan', 'p sm', { href: '#bayar-' + w.id, icon: 'credit-card', is: 16 })}${btn('Detail kartu', 's sm', { href: '#dompet-' + w.id })}</div></div></div>`;
 }
 function p9KartuDompet() {
   const cs = cards(), tot = cs.reduce((a, w) => a + Math.max(0, -w.bal), 0);
-  const top = `<div class="between" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1 1 240px"><h2 class="h3">Kartu &amp; paylater</h2><p class="cap" style="margin-top:2px">${cs.length ? 'Tagihannya udah dikurangin dari jatah harianmu, jadi pas bayar nanti jatahmu nggak berubah.' : 'Belum ada kartu kredit atau paylater di sini.'}</p></div>${p9AddKartu('s sm')}</div>`;
-  if (!cs.length) return card(top + `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2)">${itile('credit-card', '#4B5563', 40)}<p class="cap" style="flex:1">Tambahin kartunya biar tiap gesek langsung kerasa di jatah harian, dan tagihan bulan depan nggak bikin kaget.</p></div>`, 'c12 p9-kart');
+  const top = `<div class="between" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1 1 240px"><h2 class="h3">Kartu &amp; paylater</h2><p class="cap" style="margin-top:2px">${cs.length ? 'Jatah turun pas belanja, bukan pas bayar tagihan.' : 'Belum ada kartu kredit atau paylater di sini.'}</p></div>${p9AddKartu('s sm', 'margin-left:auto')}</div>`;
+  if (!cs.length) return card(top + `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2)">${itile('credit-card', '#4B5563', 40)}<p class="cap" style="flex:1">Tambahin kartumu biar tagihan bulan depan nggak bikin kaget.</p></div>`, 'c12 p9-kart');
   return card(top + cs.map(p9KartuRow).join('')
     + (cs.length > 1 ? `<div class="between" style="border-top:1px solid var(--separator);padding-top:12px"><span class="sub">Total tagihan semua kartu</span><b class="num" style="font-size:18px">${rp(tot)}</b></div>` : ''), 'c12 p9-kart');
 }
 
 // ---------- + Kartu ----------
 PAGES.kartuTambah = () => {
-  const back = ['Dompet', '#dompet'], hd = head('Tambah kartu', 'Kartu kredit atau paylater. Tiap belanja pakai kartu langsung motong jatah hari itu.', '', back);
+  const back = ['Dompet', '#dompet'], hd = head('Tambah kartu', 'Kartu kredit atau paylater', '', back);
   const t = val('k9.t', 'kredit'), list = CARD_BRANDS[t] || CARD_BRANDS.kredit, br = val('k9.b', list[0][0]);
   const bn = (list.find((x) => x[0] === br) || list[0])[1];
   const draft = () => ({ id: 'pv9', brand: val('k9.b', list[0][0]), name: val('k9.n', '').trim() || (t === 'kredit' ? bn + ' cc' : bn), type: t, limit: numIn(val('k9.l')), cetak: +val('k9.c', 5), tempo: +val('k9.d', 20), bal: -numIn(val('k9.bal')) });
   if (!canAdd('dompet')) {
-    return hd + `<div class="g12"><div class="c6" style="display:grid;gap:14px">${p9kvis(draft(), { h: 196 })}${proCard('Kartu & dompet tanpa batas', `Kartu kredit sama paylater ikut batas ${LIMIT.dompet} dompet di paket gratis, sekarang udah ${countOf('dompet')}. Pakai Pro, semua kartu sama rekeningmu muat.`, { icon: 'credit-card' })}</div>`
-      + card(`<h2 class="h3">Atau rapihin yang lama</h2><p class="cap">Hapus dompet yang udah nggak kepake di halaman detailnya, slotnya kebuka lagi. Transaksinya tetap ada.</p>${lst(S.wallets.map((w) => lia(`#dompet-${w.id}`, p9wl(w.id, 34), esc(w.name), isCardW(w) ? p9tname(w) : WTYPE[w.type] || '', `<span class="v num">${isCardW(w) ? rb(Math.max(0, -w.bal)) : rp(w.bal)}${isCardW(w) ? '<small>tagihan</small>' : ''}</span>`)).join(''))}`, 'c6') + '</div>';
+    return hd + `<div class="g12"><div class="c6" style="display:grid;gap:14px">${p9kvis(draft(), { h: 196 })}${proCard('Kartu & dompet tanpa batas', `Udah ${countOf('dompet')} dari ${LIMIT.dompet} dompet gratis. Kartu ikut dihitung.`, { icon: 'credit-card' })}</div>`
+      + card(`<h2 class="h3">Atau rapihin yang lama</h2><p class="cap">Hapus dompet yang nggak kepake, slotnya kebuka lagi. Transaksinya tetap ada.</p>${lst(S.wallets.map((w) => lia(`#dompet-${w.id}`, p9wl(w.id, 34), esc(w.name), isCardW(w) ? p9tname(w) : WTYPE[w.type] || '', `<span class="v num">${isCardW(w) ? rb(Math.max(0, -w.bal)) : rp(w.bal)}${isCardW(w) ? '<small>tagihan</small>' : ''}</span>`)).join(''))}`, 'c6') + '</div>';
   }
   const days = Array.from({ length: 31 }, (_, i) => [String(i + 1), 'Tanggal ' + (i + 1)]);
   const types = [['kredit', 'credit-card', 'Kartu kredit', 'Dari bank, ada limit'], ['paylater', 'smartphone', 'Paylater', 'SPayLater, Kredivo, dll']]
@@ -116,7 +116,7 @@ PAGES.kartuTambah = () => {
     const d = draft(), nx = cetakDate(d), tp = tempoFor(d, nx), run = -d.bal;
     return p9kvis(d, { h: 196 })
       + `<div class="st3">${stat('Cetak berikutnya', dm(nx), inDays(nx))}${stat('Jatuh tempo', dm(tp), 'buat tagihan ' + dm(nx))}</div>`
-      + p9box('wallet', `<b>Tiap belanja pakai kartu ini, jatahmu langsung turun hari itu.</b> Pas bayar tagihannya nanti, jatahmu nggak berubah lagi.${run ? ` Tagihan ${rb(run)} yang udah ada langsung dikurangin dari jatahmu.` : ''}`, 'b')
+      + p9box('wallet', run ? `<b>Jatahmu langsung turun ${rb(run)}.</b> Belanja baru motong jatah hari itu.` : '<b>Jatah turun pas belanja, bukan pas bayar tagihan.</b>', 'b')
       + btn(`Tambah ${esc(d.name)}`, 'p', { act: 'p9kSave' });
   };
   return hd + `<div class="p9-2c r">` + card(`<div><h2 class="h3">Jenisnya apa?</h2></div><div class="grid2" style="gap:8px">${types}</div>`
@@ -124,7 +124,7 @@ PAGES.kartuTambah = () => {
       + fld('Namanya', textIn('k9.n', t === 'kredit' ? `misal: ${bn} cc` : `misal: ${bn}`, 'Nama kartu', { max: 22 }) + `<p class="cap">Nama ini yang dibaca pas nyatet, misal <b style="color:var(--ink)">kopi 25rb ${esc((t === 'kredit' ? bn.split(' ')[0].toLowerCase() + ' cc' : bn.toLowerCase()))}</b>.</p>`)
       + fld('Limit', moneyIn('k9.l', '0', true, 'Limit kartu'))
       + `<div class="g2" style="gap:14px">${fld('Tanggal cetak', `<label class="inp fsel-w">${selectBox('k9.c', days, val('k9.c', '5'), 'Tanggal cetak tagihan')}</label>`)}${fld('Jatuh tempo', `<label class="inp fsel-w">${selectBox('k9.d', days, val('k9.d', '20'), 'Tanggal jatuh tempo')}</label>`)}</div>`
-      + `<p class="cap" style="margin-top:-6px">Liat di e-statement atau aplikasinya. Biasanya jatuh tempo sekitar 2 minggu setelah tanggal cetak.</p>`
+      + `<p class="cap" style="margin-top:-6px">Liat di e-statement. Biasanya jatuh tempo 2 minggu setelah cetak.</p>`
       + fld('Tagihan yang udah jalan sekarang (boleh kosong)', moneyIn('k9.bal', '0', false, 'Tagihan berjalan sekarang') + '<p class="cap">Belanja yang belum kecetak. Kalau kartunya baru, kosongin aja.</p>'))
     + card(live('k9r', right, 'div', ' style="display:grid;gap:14px"'), 'p9-stk') + '</div>';
 };
@@ -139,7 +139,7 @@ ACT.p9kSave = () => {
   const w = { id, brand: br, name, type: t, sub: 'Limit ' + rb(limit), bal: -numIn(val('k9.bal')), limit, cetak: +val('k9.c', 5), tempo: +val('k9.d', 20) };
   w.stmtAt = ymd(cetakDate(w, today(), -1)); // tagihan cetak sebelum kartu ditambah nggak ditanyain
   S.wallets.push(w); save(); go('dompet-' + id);
-  toast(`${esc(name)} ditambah. Tiap belanja pakai kartu ini langsung motong jatah`, () => { S.wallets = S.wallets.filter((x) => x.id !== id); }, 'credit-card');
+  toast(`${esc(name)} udah ditambah`, () => { S.wallets = S.wallets.filter((x) => x.id !== id); }, 'credit-card');
 };
 
 // ---------- detail kartu (dipanggil dari PAGES.dompetDetail) ----------
@@ -149,12 +149,12 @@ function p9StmtCheck(w, s) {
     const E = numIn(val('st.a', ''));
     if (!E) return btn('Cocokin', 'p', { disabled: true });
     const d = E - s.amt;
-    if (!d) return p9box('circle-check', `<b>Pas sama catatanmu.</b> Tagihan ${rp(E)} masuk Kewajiban dengan jatuh tempo ${dm(s.tempo)}, dan muncul di Beranda seminggu sebelumnya.`, 'ok') + btn('Masukin ke Kewajiban', 'p', { act: 'p9StOk', data: { id: w.id } });
-    return p9box('scale', `<b>Beda ${rp(Math.abs(d))} dari catatanmu.</b> ${d > 0 ? 'Di e-statement lebih gede. Mungkin ada belanja yang belum kecatat.' : 'Di e-statement lebih kecil. Mungkin ada refund, atau ada yang kecatat dobel.'}`, 'w')
+    if (!d) return p9box('circle-check', `<b>Pas sama catatanmu.</b> Jatuh tempo ${dm(s.tempo)}, muncul di Beranda H-7.`, 'ok') + btn('Masukin ke Kewajiban', 'p', { act: 'p9StOk', data: { id: w.id } });
+    return p9box('scale', `<b>E-statement lebih ${d > 0 ? 'gede' : 'kecil'} ${rp(Math.abs(d))}.</b> ${d > 0 ? 'Ada yang belum kecatat?' : 'Ada refund atau catatan dobel?'}`, 'w')
       + `<div class="grid2" style="gap:8px">${btn('Cari dulu', 's', { act: 'p9StFind' })}${btn('Samain', 'p', { act: 'p9StSame', data: { id: w.id } })}</div>`
-      + `<p class="cap">Samain bikin satu transaksi penyesuaian ${rp(Math.abs(d))} di ${esc(w.name)}, terus tagihannya masuk Kewajiban.</p>`;
+      + `<p class="cap">Samain bakal nambah transaksi penyesuaian ${rp(Math.abs(d))}.</p>`;
   };
-  return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('receipt-text', '#B45309', 40)}<div style="flex:1;min-width:0"><span class="badge w">Tagihan ${dm(s.last)} udah kecetak</span><h2 class="h3" style="margin-top:6px">Tagihan ${esc(w.name)} di e-statement berapa?</h2><p class="cap" style="margin-top:2px">Buka e-statement atau aplikasinya, terus isi total tagihannya di sini.</p></div></div>`
+  return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('receipt-text', '#B45309', 40)}<div style="flex:1;min-width:0"><span class="badge w">Tagihan ${dm(s.last)} udah kecetak</span><h2 class="h3" style="margin-top:6px">Tagihan ${esc(w.name)} di e-statement berapa?</h2><p class="cap" style="margin-top:2px">Isi total tagihan dari e-statement atau aplikasinya.</p></div></div>`
     + `<div class="p9-mine"><div class="between"><span class="sub">Di catatanmu</span><b class="num" style="font-size:20px">${rp(s.amt)}</b></div><span class="cap">${n} transaksi, ${dm(s.prev)} sampai ${dm(addD(s.last, -1))}</span></div>`
     + fld('Total di e-statement', moneyIn('st.a', '0', true, 'Total tagihan di e-statement'))
     + live('st', res, 'div', ' style="display:grid;gap:10px"'), 'p9-stc');
@@ -162,7 +162,7 @@ function p9StmtCheck(w, s) {
 function p9StmtOpen(w, b) {
   const k = diffD(b.next, today());
   return card(`<div class="between" style="align-items:flex-start;gap:10px"><div><p class="sub">Tagihan cetak ${dm(new Date(b.cetak + 'T00:00'))}</p><p class="num" style="font-weight:700;font-size:30px;line-height:36px;letter-spacing:-.02em">${rp(b.amt)}</p></div>${badge(`Jatuh tempo ${k === 0 ? 'hari ini' : k === 1 ? 'besok' : dm(b.next)}`, k <= 3 ? 'w' : 'n', 'clock')}</div>`
-    + `<p class="cap">Udah masuk Kewajiban. Uangnya udah disisihin dari jatahmu sejak kamu belanja, jadi pas bayar nanti jatahmu nggak berubah.</p>`
+    + `<p class="cap">Udah masuk Kewajiban. Pas bayar, jatahmu nggak berubah.</p>`
     + btn(`Bayar tagihan ${rb(b.amt)}`, 'p', { href: '#bayar-' + w.id, icon: 'credit-card', is: 18 }));
 }
 function p9KartuDetail(w) {
@@ -172,10 +172,10 @@ function p9KartuDetail(w) {
   const paid = s.bill && s.bill.done ? p9box('circle-check', `<b>Tagihan cetak ${dm(s.last)} udah lunas.</b> ${rp(s.bill.amt)}, dibayar ${s.bill.paidAt ? dm(s.bill.paidAt) : 'sebelum jatuh tempo'}.`, 'ok') : '';
   const stmt = s.need ? p9StmtCheck(w, s) : I.stmt ? p9StmtOpen(w, I.stmt) : '';
   const dates = card(`<div class="st3">${stat('Cetak berikutnya', dm(I.cetak), inDays(I.cetak))}${stat('Jatuh tempo', dm(I.tempo), 'buat tagihan ' + dm(I.cetak))}</div>${paid}`
-    + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Di tanggal cetak, app nanya total di e-statement buat dicocokin. Abis itu tagihannya masuk Kewajiban.</span></p>`);
+    + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Pas tanggal cetak, cocokin sama e-statement, abis itu masuk Kewajiban.</span></p>`);
   const cic = card(ct('Cicilan di kartu ini', I.cic.length ? `<span class="cap num">${rb(I.cicilan)} sisa</span>` : '')
-    + (I.cic.length ? lst(I.cic.map(p9cic).join('')) + `<p class="cap">Sisa cicilan ikut makan limit. Yang dikunci dari jatah cuma cicilan periode ini.</p>`
-      : `<p class="cap">Belum ada. Belanja dicicil, misal <b style="color:var(--ink)">hp 6jt ${esc(w.name.toLowerCase())} cicil 12x</b>, bakal muncul di sini.</p>`));
+    + (I.cic.length ? lst(I.cic.map(p9cic).join('')) + `<p class="cap">Sisa cicilan ikut makan limit. Yang motong jatah cuma cicilan periode ini.</p>`
+      : `<p class="cap">Belum ada. Catat misal <b style="color:var(--ink)">hp 6jt ${esc(w.name.toLowerCase())} cicil 12x</b>.</p>`));
   const tsum = (L) => L.filter((x) => x.w === w.id && x.k === 'out' && !x.cicil).reduce((a, x) => a + x.a, 0);
   const txc = card(ct('Belum kecetak', `<span class="cap">sejak ${dm(s.last)}</span>`) + (since.length ? lst(since.slice(0, 10).map((x) => txRow(x, true)).join('')) : '<p class="cap">Belum ada belanja di siklus ini.</p>')
     + `<div class="between" style="border-top:1px solid var(--separator);padding-top:10px"><span class="sub">Masuk tagihan ${dm(I.cetak)}</span><b class="num">${rp(run)}</b></div>`
@@ -197,7 +197,7 @@ ACT.p9StOk = (el) => {
   const w = W(el.dataset.id), s = p9Stmt(w), E = numIn(val('st.a'));
   if (!s.need || E !== s.amt) return 'render';
   const b = p9MakeStmt(w, s, E); save(); UI['st.a'] = '';
-  toast(`Tagihan ${esc(w.name)} ${rp(E)} masuk Kewajiban, jatuh tempo ${dm(s.tempo)}`, () => { S.bills = S.bills.filter((x) => x !== b); delete w.stmtAt; }, 'receipt-text');
+  toast(`${rp(E)} masuk Kewajiban, jatuh tempo ${dm(s.tempo)}`, () => { S.bills = S.bills.filter((x) => x !== b); delete w.stmtAt; }, 'receipt-text');
   return 'render';
 };
 ACT.p9StSame = (el) => {
@@ -205,11 +205,11 @@ ACT.p9StSame = (el) => {
   if (!s.need || !E || !d) return 'render';
   const x = addTx({ k: d > 0 ? 'out' : 'in', a: Math.abs(d), cat: 'penyesuaian', w: w.id, n: 'Penyesuaian e-statement', adj: true, t: iso(new Date(s.last.getTime() - 60000)) });
   const b = p9MakeStmt(w, s, E); save(); UI['st.a'] = '';
-  toast(`Disamain jadi ${rp(E)}. Tagihannya masuk Kewajiban, jatuh tempo ${dm(s.tempo)}`, () => { removeTx(x.id); S.bills = S.bills.filter((z) => z !== b); delete w.stmtAt; }, 'scale');
+  toast(`Disamain jadi ${rp(E)}, jatuh tempo ${dm(s.tempo)}`, () => { removeTx(x.id); S.bills = S.bills.filter((z) => z !== b); delete w.stmtAt; }, 'scale');
   return 'render';
 };
 ACT.p9StFind = () => { document.getElementById('p9-cyc')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-ACT.p9kDelNo = () => { toast('Bayar tagihannya dulu sampai Rp0, baru kartunya bisa dihapus', null, 'circle-alert'); };
+ACT.p9kDelNo = () => { toast('Lunasin tagihannya dulu, baru kartunya bisa dihapus', null, 'circle-alert'); };
 ACT.p9kEdit = (el) => {
   const w = W(el.dataset.id); if (!w || lockedIds('dompet').has(w.id)) return;
   w.name = val('k9e.n', w.name).trim() || w.name; const l = numIn(val('k9e.l', '')); if (UI['k9e.l'] != null && l) { w.limit = l; w.sub = 'Limit ' + rb(l); }
@@ -232,18 +232,18 @@ PAGES.bayarKartu = (id) => {
   const fw = W(from);
   const src = `<label class="p9-src-s">${p9wl(from, 40)}<span style="flex:1;display:grid;min-width:0"><b>${esc(fw.name)}</b><span class="cap num">Saldo ${rp(fw.bal)}</span></span>${ic('chevron-down', 20, 2, ' style="color:var(--ink-3)"')}<select class="cover" data-act="setr" data-k="by.w" aria-label="Bayar dari dompet">${banks.map((x) => `<option value="${x.id}"${x.id === from ? ' selected' : ''}>${esc(x.name)} · ${rp(x.bal)}</option>`).join('')}</select></label>`;
   const res = () => {
-    const a = A(), f = W(from), after = (lead, n, v0, v1) => `<div class="row" style="gap:10px">${lead}<b style="flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n}</b><span class="cap num">${rp(v0)}</span>${ic('arrow-right', 14, 2.2, ' style="color:var(--ink-3)"')}<b class="num">${rp(v1)}</b></div>`;
+    const a = A(), f = W(from), after = (lead, n, v0, v1) => `<div class="row" style="gap:10px">${lead}<div style="flex:1;min-width:0;display:grid;gap:1px"><b style="font-size:15px">${n}</b><span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="cap num">${rp(v0)}</span>${ic('arrow-right', 14, 2.2, ' style="color:var(--ink-3)"')}<b class="num">${rp(v1)}</b></span></div></div>`;
     if (!a) return btn('Bayar', 'p', { disabled: true });
     const over = a > owed, kurang = a > f.bal;
     return `<div class="p9-big"><span class="cap">Yang dibayar</span><b class="num">${rp(a)}</b></div>`
       + `<div style="display:grid;gap:10px;padding:12px 14px;border-radius:16px;background:var(--surface-2)"><p style="font-weight:600;font-size:15px">Setelah dibayar</p>${after(p9wl(from, 28), esc(f.name), f.bal, f.bal - a)}${after(p9kmini(w, 28), 'Tagihan ' + esc(w.name), owed, Math.max(0, owed - a))}</div>`
-      + (over ? p9box('circle-alert', `Lebih gede dari tagihannya (${rp(owed)}). Bayar segitu aja, sisanya tetap di ${esc(f.name)}.`, 'w')
-        : kurang ? p9box('circle-alert', `Saldo ${esc(f.name)} cuma ${rp(f.bal)}. Pilih rekening lain, atau pindahin saldo dulu.`, 'w')
-          : p9box('wallet', `<b>Jatahmu nggak berubah.</b> Uang buat tagihan ini udah disisihin tiap kali kamu belanja pakai kartu.${b && a < b.amt ? ` Sisa ${rp(b.amt - a)} kebawa ke tagihan berikutnya. Bunganya dicatat pas muncul di e-statement, app nggak nebak.` : ''}`, 'n'))
+      + (over ? p9box('circle-alert', `<b>Lebih dari tagihannya.</b> Maksimal ${rp(owed)}.`, 'w')
+        : kurang ? p9box('circle-alert', `Saldo ${esc(f.name)} cuma ${rp(f.bal)}. Pilih rekening lain.`, 'w')
+          : (b && a < b.amt ? p9box('info', `<b>Sisa ${rp(b.amt - a)} kebawa ke tagihan depan</b>, bisa kena bunga.`, 'n') : p9box('wallet', '<b>Jatahmu nggak berubah.</b> Udah disisihin tiap kamu gesek kartu.', 'n')))
       + btn(`Bayar ${rp(a)}`, 'p', { act: 'p9Bayar', data: { id }, disabled: over || kurang });
   };
   return hd + `<div class="p9-2c"><div style="display:grid;gap:20px;align-content:start;min-width:0">${p9kvis(w, { h: 196, amt: owed, lbl: 'Total tagihan sekarang' })}`
-    + card(`<h2 class="h3">Bayar dari</h2>${src}<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Gaboncosplis nggak narik uangmu. Bayar dulu di aplikasi bank, terus catat di sini.</span></p>`) + '</div>'
+    + card(`<h2 class="h3">Bayar dari</h2>${src}<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Bayar dulu di aplikasi bank, terus catat di sini.</span></p>`) + '</div>'
     + card(`<div style="display:grid;gap:8px"><span class="lbl" style="margin:0">Bayar berapa?</span>${tiles}</div>`
       + (pick === 'lain' ? fld('Nominal', moneyIn('by.a', '0', true, 'Nominal bayar')) : '')
       + live('by', res, 'div', ' style="display:grid;gap:12px"')) + '</div>';
@@ -258,7 +258,7 @@ ACT.p9Bayar = (el) => {
   const before = b ? { done: b.done, paidAt: b.paidAt, paidAmt: b.paidAmt, w: b.w } : null;
   if (b) { b.done = true; b.paidAt = x.t; b.paidAmt = a; b.w = from; }
   save(); go('dompet-' + w.id);
-  toast(`Tagihan ${esc(w.name)} ${rp(a)} dibayar dari ${esc(W(from).name)}. Jatahmu nggak berubah`, () => { removeTx(x.id); if (b) Object.assign(b, before); }, 'credit-card');
+  toast(`${rp(a)} dibayar dari ${esc(W(from).name)}. Jatahmu nggak berubah`, () => { removeTx(x.id); if (b) Object.assign(b, before); }, 'credit-card');
 };
 // tombol bayar buat tagihan kartu di Kewajiban (nggak lewat payBill biasa, karena tagihannya udah ada di saldo minus kartu)
 // detail tagihan cetak (b.stmt) di Kewajiban: sekali bayar, bukan bulanan
@@ -275,8 +275,7 @@ function p9StmtDetail(b) {
     + (b.done ? '' : p9StmtPay(b)));
 }
 function p9StmtPay(b) {
-  const w = W(b.card);
-  return `<div style="display:grid;gap:10px;border-top:1px solid var(--separator);padding-top:14px">${p9box('info', `Tagihan kartu ${esc(w ? w.name : '')}. Pas dibayar, kecatat sebagai pindah saldo dari rekening ke kartu, jadi jatahmu nggak berubah.`, 'n')}${btn(`Bayar tagihan ${rb(b.amt)}`, 'p', { href: '#bayar-' + b.card, icon: 'credit-card', is: 18 })}</div>`;
+  return `<div style="display:grid;gap:10px;border-top:1px solid var(--separator);padding-top:14px">${p9box('info', 'Pas dibayar, jatahmu nggak berubah.', 'n')}${btn(`Bayar tagihan ${rb(b.amt)}`, 'p', { href: '#bayar-' + b.card, icon: 'credit-card', is: 18 })}</div>`;
 }
 
 // =====================================================================
@@ -308,7 +307,7 @@ const p9lnHref = (b) => (b.total ? '#lunas-' + b.id : '#kewajiban-' + b.id);
 function p9LnRow(d, i, maxM) {
   const b = d.b, tagR = d.rate == null ? 'Bunga belum diisi' : d.rate === 0 ? 'Cicilan 0%' : `Bunga ${p9pct(d.rate)} sebulan${b.flat ? ', flat' : ''}`;
   const note = d.rate === 0 ? '<span class="p9-note">0%, jadi paling akhir. Bayar lebih cepat nggak ngurangin biaya.</span>'
-    : b.flat ? '<span class="p9-note">Bunga flat: pelunasan dipercepat belum tentu hemat. Cek aturan dan biaya penalti leasingnya.</span>' : '';
+    : b.flat ? '<span class="p9-note">Bunga flat: lunas cepat belum tentu hemat, cek penalti leasingnya.</span>' : '';
   return `<a class="p9-ln" href="${p9lnHref(b)}"><span class="p9-no${i ? '' : ' one'}">${i + 1}</span><div class="p9-ln-m"><div class="row" style="gap:10px;align-items:flex-start">${p9bl(b, 36)}<div style="flex:1;min-width:0;display:grid;gap:2px"><div class="between" style="gap:10px;align-items:flex-start"><b class="p9-ln-n">${esc(b.name)}</b><b class="num" style="font-size:15px;flex:none">${my(d.end)}</b></div><div class="between" style="gap:10px;align-items:flex-start"><span class="cap">${tagR} · sisa ${rb(d.sisa)}</span><span class="cap" style="flex:none">${d.m} bulan lagi</span></div></div></div>`
     + `<div class="p9-ln-bar"><i style="width:${Math.max(4, d.m / maxM * 100).toFixed(1)}%"></i></div>${note}${b.extra ? `<span class="p9-note b">${ic('bookmark', 13, 2.2)}Rencanamu: bayar ${rb(b.amt + b.extra)} sebulan</span>` : ''}</div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none;align-self:center"')}</a>`;
 }
@@ -320,18 +319,18 @@ function p9LnSim(f) {
     const x = X(), sim = p9Sim(b, x), faster = base.m - sim.m, saved = Math.max(0, base.I - sim.I), J = jatah(), dJ = Math.round(x / Math.max(1, J.p.len) / 500) * 500;
     const bars = [['Bayar minimal', base.m, base.end, 'var(--fill)', 'var(--ink-3)'], [x ? `Bayar ${rb(b.amt + x)} sebulan` : 'Sama', sim.m, sim.end, 'var(--fill)', 'var(--brand-bar,var(--brand-mark))']]
       .map(([l, m, e, tr, c]) => `<div style="display:grid;gap:6px"><div class="between" style="font-size:14px"><span>${l}</span><b class="num">${m} bulan · ${my(e)}</b></div><div style="height:10px;border-radius:999px;background:${tr}"><i style="display:block;height:100%;width:${(m / Math.max(1, base.m) * 100).toFixed(1)}%;border-radius:999px;background:${c}"></i></div></div>`).join('');
-    const head1 = x ? (faster > 0 ? `${esc(b.name)} lunas ${myLong(sim.end)}, ${faster} bulan lebih cepat.` : `${esc(b.name)} masih lunas di bulan yang sama.`) : 'Geser buat liat bedanya.';
-    return `<div class="p9-simr"><p class="p9-simh">${head1}</p>${x && b.flat ? '<p class="sub">Hematnya tergantung aturan pelunasan leasingnya.</p>' : x && f.rate ? `<p class="sub">Bunga yang kehemat sekitar <b class="num in">${rb(p9k(saved))}</b>.</p>` : !f.rate ? '<p class="sub">Isi bunganya dulu biar hematnya kehitung.</p>' : ''}</div>`
+    const head1 = x ? (faster > 0 ? `Lunas ${myLong(sim.end)}, ${faster} bulan lebih cepat.` : 'Masih lunas di bulan yang sama.') : 'Geser buat liat bedanya.';
+    return `<div class="p9-simr"><p class="p9-simh">${head1}</p>${b.flat ? '' : x && f.rate ? `<p class="sub">Bunga yang kehemat sekitar <b class="num in">${rb(p9k(saved))}</b>.</p>` : !f.rate ? '<p class="sub">Isi bunganya dulu biar hematnya kehitung.</p>' : ''}</div>`
       + `<div style="display:grid;gap:12px">${bars}</div>`
       + (x ? `<div class="st3">${stat('Lebih cepat', `${Math.max(0, faster)} bulan`)}${b.flat ? stat('Bayar per bulan', rb(b.amt + x), `tadinya ${rb(b.amt)}`) : stat('Bunga yang kebayar', rb(p9k(sim.I)), `tadinya ${rb(p9k(base.I))}`)}</div>` : '')
-      + (b.flat ? p9box('info', 'Ini cicilan bunga flat. Pelunasan dipercepat belum tentu hemat, cek dulu aturan dan biaya penalti leasingnya.', 'w') : '')
-      + (x ? p9box('lock', `Mulai periode ini, ${rb(b.amt + x)} buat ${esc(b.name)} dikunci dari jatah tiap bulan. Jatah harianmu jadi sekitar ${rb(dJ)} lebih kecil sehari.`, 'b')
-        + `<p class="cap">Pas lunas ${my(sim.end)}, nanti ditanya ${rb(b.amt + x)} itu mau ke mana: ke utang berikutnya, masuk target, atau balik ke jatah.</p>` : '')
+      + (b.flat ? p9box('info', '<b>Bunga flat.</b> Lunas cepat belum tentu hemat, cek penalti leasingnya.', 'w') : '')
+      + (x ? p9box('lock', `<b>Jatah harian turun sekitar ${rb(dJ)}.</b> ${rb(b.amt + x)} dikunci tiap bulan.`, 'b')
+        + `<p class="cap">Pas lunas ${my(sim.end)}, kamu pilih ${rb(b.amt + x)} itu ke utang lain, target, atau jatah.</p>` : '')
       + `<div class="row" style="gap:10px;justify-content:flex-end;flex-wrap:wrap">${b.extra ? btn('Hapus rencana', 's', { act: 'p9LnSave', data: { id: b.id, x: 0 }, style: 'width:auto;padding:0 20px' }) : ''}${btn(x ? `Simpan, bayar ${rb(b.amt + x)} sebulan` : 'Simpan', 'p', { act: 'p9LnSave', data: { id: b.id, x }, disabled: !x || x === b.extra, style: 'width:auto;padding:0 20px' })}</div>`;
   };
   const chips = () => [[250000, '+250rb'], [500000, '+500rb'], [1000000, '+1jt']].filter(([v]) => v <= maxX).map(([v, t]) => `<button type="button" class="pill${X() === v ? ' on' : ''}" data-act="p9LnPick" data-v="${v}" aria-pressed="${X() === v}">${t}</button>`).join('');
   LIVE.ln9c = chips;
-  return card(`<div><span class="badge pro">Pro</span><h2 class="h3" style="margin-top:8px">Kalau bayar lebih tiap bulan, lunasnya kapan?</h2><p class="cap" style="margin-top:2px">Tambahannya masuk ke nomor 1, ${esc(b.name)}. Sekarang bayar ${rp(b.amt)} sebulan.</p></div>`
+  return card(`<div><span class="badge pro">Pro</span><h2 class="h3" style="margin-top:8px">Kalau bayar lebih tiap bulan, lunasnya kapan?</h2><p class="cap" style="margin-top:2px">Masuk ke nomor 1, ${esc(b.name)}. Sekarang ${rp(b.amt)} sebulan.</p></div>`
     + live('ln9v', () => `<div class="between"><span class="sub">Bayar lebih</span><b class="num" style="font-size:22px">+${rp(X())}</b></div>`)
     + `<input type="range" class="p6-range" min="0" max="${maxX}" step="50000" value="${X()}" data-in="ln9.x" aria-label="Bayar lebih per bulan">`
     + `<div class="row" style="gap:6px;flex-wrap:wrap" data-live="ln9c">${chips()}</div>`
@@ -342,7 +341,7 @@ ACT.p9LnSave = (el) => {
   const b = S.bills.find((x) => x.id === el.dataset.id), x = +el.dataset.x, old = [b.extra, b.extraEnd];
   if (x) { b.extra = x; b.extraEnd = iso(p9Sim(b, x).end); } else { delete b.extra; delete b.extraEnd; }
   save(); UI['ln9.x'] = x ? String(x) : null;
-  toast(x ? `Rencana kesimpen. Mulai periode ini ${rb(b.amt + x)} buat ${esc(b.name)} dikunci tiap bulan` : 'Rencananya dihapus', () => { b.extra = old[0]; b.extraEnd = old[1]; }, 'bookmark');
+  toast(x ? `Rencana kesimpen, ${rb(b.amt + x)} dikunci tiap bulan` : 'Rencananya dihapus', () => { b.extra = old[0]; b.extraEnd = old[1]; }, 'bookmark');
   return 'render';
 };
 ACT.p9LnRate = (el) => {
@@ -358,7 +357,7 @@ function p9Roll(rb0, D) {
   const v = rb0.amt + rb0.extra, nx = D[0], pick = val('rl.p', nx ? 'next' : 'jatah');
   const tg = S.targets.find((t) => t.id === val('rl.t')) || S.targets[0];
   const opts = (nx ? [['next', `Bayar lebih ${esc(nx.b.name)}`]] : []).concat(S.targets.length ? [['target', 'Masuk target']] : [], [['jatah', 'Balik ke jatah']]);
-  return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('party-popper', '#1a7a3a', 44)}<div style="flex:1;min-width:0"><span class="badge ok">${esc(rb0.name)} lunas</span><h2 class="h2" style="margin-top:6px">${rb(v)} tiap bulan itu mau ke mana?</h2><p class="sub" style="margin-top:2px">Selama ini uangnya dikunci buat ${esc(rb0.name)}. Sekarang kamu yang pilih.</p></div></div>`
+  return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('party-popper', '#1a7a3a', 44)}<div style="flex:1;min-width:0"><span class="badge ok">${esc(rb0.name)} lunas</span><h2 class="h2" style="margin-top:6px">${rb(v)} tiap bulan itu mau ke mana?</h2></div></div>`
     + `<div class="row" style="gap:8px;flex-wrap:wrap">${opts.map(([k, t]) => `<button type="button" class="pill${pick === k ? ' on' : ''}" data-act="setr" data-k="rl.p" data-v="${k}" aria-pressed="${pick === k}">${t}</button>`).join('')}</div>`
     + (pick === 'target' && tg ? fld('Target', `<label class="inp fsel-w">${selectBox('rl.t', S.targets.map((t) => [t.id, t.name]), tg.id, 'Target', 'setr')}</label>`) : '')
     + p9box(pick === 'next' ? 'flag' : pick === 'target' ? 'target' : 'wallet', pick === 'next' ? `${esc(nx.b.name)} jadi dibayar <b>${rb(nx.min + (nx.b.extra || 0) + v)}</b> sebulan.` : pick === 'target' ? `Setoran ${esc(tg.name)} nambah <b>${rb(v)}</b> tiap gajian.` : `Jatah harianmu naik sekitar <b>${rb(Math.round(v / 30 / 500) * 500)}</b> sehari mulai periode depan.`, 'ok')
@@ -375,15 +374,15 @@ ACT.p9Roll = (el) => {
 };
 PAGES.rencanaLunas = () => {
   const D = p9Debts(), O = p9Order(D), J = jatah(), roll = p9RollPending();
-  const hd = head('Rencana lunas', 'Semua utang sekaligus: urutan bayar, kapan beres, dan untungnya bayar lebih', '', ['Kewajiban', '#kewajiban']);
+  const hd = head('Rencana lunas', 'Urutan bayar semua utang dan kapan beresnya', '', ['Kewajiban', '#kewajiban']);
   const friends = talByPerson().filter((p) => p.dout > 0);
-  const tal = friends.length ? card(ct('Utang ke temen', more('Patungan', '#patungan')) + `<p class="cap">Nggak berbunga, jadi nggak masuk urutan. Tetap dikunci dari jatahmu sampai kamu bayar.</p>`
+  const tal = friends.length ? card(ct('Utang ke temen', more('Patungan', '#patungan')) + `<p class="cap">Nggak berbunga, jadi nggak masuk urutan. Tetap dikunci dari jatah.</p>`
     + lst(friends.map((p) => lia(`#patungan-${p.key}`, `<span class="p9-av">${esc(p.who[0].toUpperCase())}</span>`, esc(p.who), p.items.filter((t) => t.dir === 'out' && talSisa(t) > 0).map((t) => esc(t.n)).join(', ') || 'Patungan', `<span class="v num">${rp(p.dout)}</span>`)).join(''))) : '';
   const raw = J.total + J.spentToday - J.locked - J.reserved - J.fun;
-  const short = raw < 0 ? card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('hand-heart', '#B45309', 40)}<div style="flex:1;min-width:0"><h2 class="h3">Uang sampai ${gjWord()} kurang ${rb(-raw)} buat bayar minimal semua kewajiban</h2><p class="cap" style="margin-top:4px">Yang bisa dicoba: ngobrol sama bank atau leasing soal keringanan, misal tenornya diperpanjang biar cicilannya lebih kecil. Kabarin sebelum jatuh tempo, biasanya lebih gampang diurus.</p></div></div>`
+  const short = raw < 0 ? card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('hand-heart', '#B45309', 40)}<div style="flex:1;min-width:0"><h2 class="h3">Kurang ${rb(-raw)} buat bayar minimal sampai ${gjWord()}</h2><p class="cap" style="margin-top:4px">Coba minta keringanan ke bank atau leasing sebelum jatuh tempo.</p></div></div>`
     + (D.length ? lst(D.slice().sort((a, b) => a.b.next.localeCompare(b.b.next)).slice(0, 3).map((d) => lia(`#kewajiban-${d.b.id}`, p9bl(d.b, 34), esc(d.b.name), `Jatuh tempo ${relDay(d.b.next)}`, `<span class="v num">${rp(d.min)}</span>`)).join('')) : ''), 'c12 p9-short') : '';
   if (!D.length) {
-    const hero = p9hero(`<p class="p9-hl">Rencana lunas</p><p class="p9-hbig">Kamu bebas utang</p><p class="p9-hs">Nggak ada cicilan atau utang kartu yang lagi jalan. Kalau nanti ada, urutan bayarnya muncul di sini.</p>`, 'c12');
+    const hero = p9hero(`<p class="p9-hl">Rencana lunas</p><p class="p9-hbig">Kamu bebas utang</p><p class="p9-hs">Nggak ada cicilan atau utang kartu yang lagi jalan.</p>`, 'c12');
     return hd + `<div class="g12">${roll ? p9Roll(roll, D) : ''}${roll ? '' : hero}${short}${tal ? `<div class="c7">${tal}</div>` : ''}</div>`;
   }
   const end = D.reduce((a, d) => (d.end > a ? d.end : a), D[0].end), tot = D.reduce((a, d) => a + d.sisa, 0), mins = D.reduce((a, d) => a + d.min + (d.b.extra || 0), 0);
@@ -391,18 +390,18 @@ PAGES.rencanaLunas = () => {
   const hero = p9hero(`<p class="p9-hl">Bebas utang</p><p class="p9-hbig">${myLong(end)}</p><p class="p9-hs">${D.length} utang, sisa ${rb(tot)}. Bayar ${rb(mins)} sebulan${monthsTo(end) ? `, ${monthsTo(end)} bulan lagi` : ''}.</p>`
     + `<div class="row" style="gap:8px;flex-wrap:wrap">${D.length > 1 ? p9chip('flag', `Paling cepet beres: ${esc(first.b.name)}, ${my(first.end)}`) + p9chip('list', `${O.small ? 'Sisa paling kecil' : 'Bunga paling gede'} dibayar duluan`) : p9chip('flag', `Tinggal ${esc(first.b.name)}`)}</div>`
     + `<div class="p9-tl" style="${GLASS}">${O.list.slice().sort((a, b) => a.end - b.end).map((d) => `<div class="p9-tl-r"><div class="between" style="gap:8px"><span>${esc(d.b.name)}</span><b>${my(d.end)}</b></div><div class="p9-tl-b"><i style="width:${Math.max(5, monthsTo(d.end) / Math.max(1, monthsTo(end)) * 100).toFixed(1)}%"></i></div></div>`).join('')}<div class="p9-tl-x"><span>Sekarang</span><span>${my(end)}</span></div></div>`, 'c12 p9-lnh');
-  const ask = O.ask ? card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('percent', '#2563EB', 40)}<div style="flex:1;min-width:0"><h2 class="h3">Bunga ${esc(O.ask.b.name)} berapa persen sebulan?</h2><p class="cap" style="margin-top:2px">Liat di e-statement atau rincian tagihannya. Tanpa ini, urutannya pakai sisa utang paling kecil dulu.</p></div></div>`
+  const ask = O.ask ? card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('percent', '#2563EB', 40)}<div style="flex:1;min-width:0"><h2 class="h3">Bunga ${esc(O.ask.b.name)} berapa persen sebulan?</h2><p class="cap" style="margin-top:2px">Cek di e-statement. Kalau dilewatin, urutannya pakai sisa paling kecil.</p></div></div>`
     + `<div class="row" style="gap:8px;flex-wrap:wrap"><label class="inp" style="flex:1 1 160px;min-height:48px"><input class="fi" inputmode="decimal" data-in="ln9.r" value="${esc(val('ln9.r', ''))}" placeholder="misal 1,75" aria-label="Bunga per bulan dalam persen" style="font-size:17px;font-weight:600"><span style="color:var(--ink-3);font-weight:600">% sebulan</span></label>${btn('Simpan', 'p sm', { act: 'p9LnRate', data: { id: O.ask.b.id } })}${btn('Lewatin', 's sm', { act: 'p9LnSkip', data: { id: O.ask.b.id } })}</div>`, 'p9-ask') : '';
   const maxM = Math.max(...O.list.map((d) => d.m), 1);
   const order = card((D.length > 1 ? `<div><h2 class="h3">Urutan bayar yang disaranin</h2><p class="cap" style="margin-top:2px">${O.small ? 'Sisa paling kecil dulu, biar ada yang cepet beres.' : 'Bunga paling gede dulu, biar bunga yang kebayar paling sedikit.'}</p></div>`
-    + p9box('list-ordered', '<b>Semua tetap dibayar minimal.</b> Kalau ada uang lebih, masukin ke nomor 1 dulu. Pas nomor 1 lunas, uangnya pindah ke nomor 2.', 'b')
+    + p9box('list-ordered', '<b>Uang lebih ke nomor 1 dulu.</b> Yang lain tetap bayar minimal.', 'b')
     : `<div><h2 class="h3">Utang yang lagi jalan</h2><p class="cap" style="margin-top:2px">Tinggal satu. Kalau ada uang lebih, masukin ke sini biar cepet beres.</p></div>`)
     + `<div class="p9-lns">${O.list.map((d, i) => p9LnRow(d, i, maxM)).join('')}</div>`
-    + `<p class="cap">Klik utangnya buat liat simulasi per cicilan. Tanggal lunas dihitung dari bayar minimal${D.some((d) => d.b.extra) ? ' plus rencana tambahanmu' : ''}.</p>`, 'p9-ord');
+    + `<p class="cap">Tanggal lunas dihitung dari bayar minimal${D.some((d) => d.b.extra) ? ' plus rencanamu' : ''}.</p>`, 'p9-ord');
   const f = O.list[0];
   const pk = p9Sim(f.b, 500000), pk0 = p9Sim(f.b, 0);
   const peek = `<div class="p9-peek" aria-hidden="true">${[['Bayar minimal', pk0.m, pk0.end, .35], ['Bayar lebih', pk.m, pk.end, 1]].map(([l, m, e, o]) => `<div style="display:grid;gap:5px"><div class="between" style="font-size:13px"><span>${l}</span><b>${m} bulan · ${my(e)}</b></div><div style="height:9px;border-radius:999px;background:rgba(255,255,255,.16)"><i style="display:block;height:100%;width:${(m / Math.max(1, pk0.m) * 100).toFixed(1)}%;border-radius:999px;background:rgba(255,255,255,${o})"></i></div></div>`).join('')}</div>`;
-  const sim = isPro() ? p9LnSim(f) : proCard('Simulasi bayar lebih', `Kalau bayar lebih tiap bulan, ${esc(f.b.name)} lunas kapan? Liat bulan yang kepangkas sama bunga yang kehemat, terus simpan jadi rencana.`, { icon: 'calculator', mid: peek });
+  const sim = isPro() ? p9LnSim(f) : proCard('Simulasi bayar lebih', `Bayar lebih tiap bulan, ${esc(f.b.name)} lunas kapan?`, { icon: 'calculator', mid: peek });
   return hd + `<div class="g12">${roll ? p9Roll(roll, D) : ''}${hero}${short}</div>`
     + `<div class="p9-2c r"><div style="display:grid;gap:20px;align-content:start;min-width:0">${ask}${order}</div>`
     + `<div style="display:grid;gap:20px;align-content:start;min-width:0">${sim}${tal}</div></div>`;
@@ -439,11 +438,11 @@ function p9AcCard(a) {
 function p9AcaraBudget() {
   const L = S.acara || [], act = L.filter((a) => a.st !== 'selesai'), done = L.filter((a) => a.st === 'selesai');
   const lim = !isPro() && acaraAktif().length >= 1;
-  const add = `<a class="btn s sm" href="#acara-baru">${ic('plus', 16, 2)}Acara${lim ? ' ' + proBadge() : ''}</a>`;
-  const top = `<div class="between" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1 1 220px"><h2 class="h3">Budget acara</h2><p class="cap" style="margin-top:2px">Mudik, kondangan, liburan. Dihitung dari tag, terpisah dari budget bulanan.</p></div>${add}</div>`;
+  const add = `<a class="btn s sm" href="#acara-baru" style="margin-left:auto">${ic('plus', 16, 2)}Acara${lim ? ' ' + proBadge() : ''}</a>`;
+  const top = `<div class="between" style="gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="min-width:0;flex:1 1 220px"><h2 class="h3">Budget acara</h2><p class="cap" style="margin-top:2px">Mudik, kondangan, liburan. Terpisah dari budget bulanan.</p></div>${add}</div>`;
   if (!act.length) {
     const ms = typeof musimList === 'function' ? musimList().find((m) => m.big && m.days >= 21) : null;
-    return card(top + `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2);flex-wrap:wrap">${itile('calendar-heart', '#E8590C', 40)}<p class="cap" style="flex:1 1 200px">${ms ? `${esc(ms.n)} ${p5when(ms.days)}. Bikin budget acaranya dari sekarang, biar belanjanya nggak nyampur sama budget bulanan.` : 'Belum ada acara. Bikin budget sendiri buat acara besar, biar belanjanya nggak nyampur sama budget bulanan.'}</p>${ms ? `<button type="button" class="btn s sm" data-act="p9AcMusim" data-id="${ms.id}">Bikin buat ${esc(ms.sh)}</button>` : ''}</div>`
+    return card(top + `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2);flex-wrap:wrap">${itile('calendar-heart', '#E8590C', 40)}<p class="cap" style="flex:1 1 200px">${ms ? `${esc(ms.n)} ${p5when(ms.days)}. Siapin budgetnya dari sekarang.` : 'Belum ada acara yang lagi jalan.'}</p>${ms ? `<button type="button" class="btn s sm" data-act="p9AcMusim" data-id="${ms.id}" style="margin-left:auto">Bikin buat ${esc(ms.sh)}</button>` : ''}</div>`
       + (done.length ? `<p class="cap">${done.length} acara udah selesai. ${done.map((a) => `<a class="brand" href="#acara-${a.id}" style="font-weight:600">${esc(a.name)}</a>`).join(', ')}</p>` : ''), 'p9-acb');
   }
   return card(top + `<div class="p9-acg">${act.map(p9AcCard).join('')}</div>`
@@ -471,7 +470,7 @@ PAGES.acaraBaru = () => {
   const back = ['Budget', '#budget'], hd = head('Acara baru', 'Budget sendiri buat mudik, kondangan, atau liburan', '', back);
   if (!isPro() && acaraAktif().length >= 1) {
     const a = acaraAktif()[0];
-    return hd + `<div class="g12"><div class="c6">${proCard('Budget acara tanpa batas', `Paket gratis bisa jalanin 1 acara aktif, sekarang udah ada ${esc(a.name)}. Pakai Pro, mudik, kondangan, sama liburan bisa jalan bareng, plus target dana otomatis per acara.`, { icon: 'calendar-heart' })}</div>`
+    return hd + `<div class="g12"><div class="c6">${proCard('Budget acara tanpa batas', 'Gratis cuma 1 acara. Pro bisa barengan, plus target dana otomatis.', { icon: 'calendar-heart' })}</div>`
       + card(`<h2 class="h3">Acara yang lagi jalan</h2>${p9AcCard(a)}<p class="cap">Kalau ${esc(a.name)} udah selesai, slotnya kebuka lagi.</p>`, 'c6') + '</div>';
   }
   const mx = ML.find((m) => m.id === val('ac.m'));
@@ -482,13 +481,13 @@ PAGES.acaraBaru = () => {
   const right = () => {
     const d = D(), from = new Date(d.f + 'T00:00'), to = new Date(d.t + 'T00:00'), P = p9Setoran(from, d.b);
     const pv = { id: 'pv', name: d.n || 'Nama acara', tag: d.tag, budget: d.b, from: iso(from), to: iso(to), src: d.src, icon: d.icon, color: d.color };
-    const plan = d.src === 'target' && !d.b ? p9box('piggy-bank', '<b>Dicicil lewat target dana.</b> Isi budgetnya dulu, nanti kelihatan berapa yang disisihin tiap gajian.', 'n')
-      : d.src === 'target' ? p9box('piggy-bank', `<b>Sisihin ${rb(P.per)} tiap ${gjWord()}, ${P.n} kali:</b> sekarang${P.dates.length ? ', ' + (P.dates.length > 4 ? `sampai ${dm(P.dates[P.dates.length - 1])}` : P.dates.map(dm).join(', ')) : ''}. Setorannya dikunci dari jatah tiap periode, jadi uangnya udah siap pas acaranya.`, 'ok')
-      : p9box('wallet', `<b>Dananya dari jatah.</b> Belanja #${esc(d.tag)} motong jatah kayak biasa, tapi keitung di budget acara, bukan budget bulanan.`, 'n');
+    const plan = d.src === 'target' && !d.b ? p9box('piggy-bank', `<b>Isi budgetnya dulu.</b> Nanti keliatan setoran tiap ${gjWord()}.`, 'n')
+      : d.src === 'target' ? p9box('piggy-bank', `<b>Sisihin ${rb(P.per)} tiap ${gjWord()}, ${P.n} kali.</b> Sekarang${P.dates.length ? (P.dates.length > 4 ? ` sampai ${dm(P.dates[P.dates.length - 1])}` : ', ' + P.dates.map(dm).join(', ')) : ''}.`, 'ok')
+      : p9box('wallet', `<b>Dari jatah.</b> Belanja #${esc(d.tag)} masuk acara ini, bukan budget bulanan.`, 'n');
     const bad = to < from;
     return `<p class="lbl" style="margin:0">Pratinjau di Budget</p><div class="p9-acc">${p9AcCard(pv).replace(/^<a[^>]*>|<\/a>$/g, '')}</div>${plan}`
       + (bad ? p9box('circle-alert', 'Tanggal selesainya sebelum tanggal mulai.', 'w') : '')
-      + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('tag', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Pas nyatet, tulis <b style="color:var(--ink)">tiket kereta 450rb bca #${esc(d.tag)}</b>. Yang ber-tag masuk acara ini, tanggal berapa pun.</span></p>`
+      + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('tag', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Tulis tag-nya pas nyatet, misal <b style="color:var(--ink)">tiket kereta 450rb bca #${esc(d.tag)}</b>.</span></p>`
       + btn('Bikin acara', 'p', { act: 'p9AcSave', disabled: bad });
   };
   const mopt = [['', 'Nggak terkait musim']].concat(ML.map((m) => [m.id, `${m.n} · ${dm(m.d)}`]));
@@ -535,7 +534,7 @@ PAGES.acara = (id) => {
   let sum = '';
   if (past) {
     if (a.st === 'selesai' && a.close) sum = card(p9box('circle-check', `<b>Acaranya udah ditutup.</b> ${a.close.a ? (a.close.pick === 'target' ? `Sisa ${rb(a.close.a)} masuk ${esc(S.targets.find((t) => t.id === a.close.t)?.name || 'target')}.` : `Sisa ${rb(a.close.a)} balik ke jatah.`) : sisa < 0 ? `Lewat ${rb(-sisa)}, udah motong jatah pas kejadian.` : ''}`, 'ok') + `<p class="cap">Ringkasannya masuk Laporan per acara.</p>`);
-    else if (sisa < 0) sum = card(`<h2 class="h3">${esc(a.name)} udah lewat</h2>${p9box('info', `<b>Lewat ${rb(-sisa)} dari budget.</b> Lebihnya udah motong jatah pas kejadian, jadi nggak ada yang perlu dibayar lagi.`, 'n')}${btn('Tutup acara', 'p', { act: 'p9AcClose', data: { id } })}`);
+    else if (sisa < 0) sum = card(`<h2 class="h3">${esc(a.name)} udah lewat</h2>${p9box('info', `<b>Lewat budget ${rb(-sisa)}.</b> Udah motong jatah, nggak perlu dibayar lagi.`, 'n')}${btn('Tutup acara', 'p', { act: 'p9AcClose', data: { id } })}`);
     else {
       const pick = val('acs.p', 'jatah'), others = S.targets.filter((t) => t.id !== a.target), tt = others.find((t) => t.id === val('acs.t')) || others[0];
       sum = card(`<div><h2 class="h3">${esc(a.name)} udah lewat. Sisa ${rb(sisa)}</h2><p class="cap" style="margin-top:2px">Kepake ${rb(spent)} dari ${rb(a.budget)}. Sisanya mau ke mana?</p></div>`
@@ -548,13 +547,13 @@ PAGES.acara = (id) => {
   const rows = R.length ? lst(R.slice(0, 14).map((r) => `<a class="li" href="#transaksi-${r.x.id}">${tile(r.cat, 36)}<div class="m"><b>${esc(r.n)}</b><span>${dm(r.x.t)} · ${esc(W(r.x.w)?.name || 'Dibayarin temen')}${r.line ? ' · rincian dari ' + esc(r.x.n) : ''}</span></div><span class="v num out">-${rp(r.a)}</span></a>`).join(''))
     : `<p class="cap">Belum ada transaksi #${esc(a.tag)}.</p>`;
   const txc = card(ct(`Transaksi #${esc(a.tag)}`, `<span class="cap">${R.length} catatan</span>`) + rows
-    + p9box('tag', `Pas nyatet, tulis <b>#${esc(a.tag)}</b>, misal <code>oleh-oleh 300rb bca #${esc(a.tag)}</code>. Satu baris rincian juga bisa: <code>superindo 850rb bca: oleh-oleh 600rb #${esc(a.tag)}, sisanya dapur</code>.`, 'n'));
+    + p9box('tag', `Tulis <b>#${esc(a.tag)}</b> pas nyatet, misal <code>oleh-oleh 300rb bca #${esc(a.tag)}</code>.`, 'n'));
   const cats = {}; R.forEach((r) => { cats[r.cat] = (cats[r.cat] || 0) + r.a; });
   const cl = Object.entries(cats).sort((x, y) => y[1] - x[1]);
   const catc = cl.length ? card(ct('Per kategori') + `<div style="display:grid;gap:12px">${cl.map(([c, v]) => hbar(tile(c, 32), esc(CAT[c]?.[0] || c), v, cl[0][1], '', rb(v))).join('')}</div>`) : '';
-  const fund = card(ct('Dananya') + (tg ? `<a href="#target-${tg.id}" class="row" style="gap:12px">${itile(tg.icon, tg.color, 40)}<div style="flex:1;min-width:0"><b>${esc(tg.name)}</b><p class="cap num">${rb(tg.saved)} dari ${rb(tg.price)} · ${rb(tg.monthly)} tiap ${gjWord()}</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>${pbar(tg.price ? tg.saved / tg.price : 0, tg.color)}<p class="cap">Setorannya disisihin dari jatah tiap ${gjWord()} sampai ${dm(new Date(a.from))}, jadi uangnya udah siap pas acaranya.</p>`
-    : `${p9box('wallet', `<b>Dari jatah.</b> Belanja #${esc(a.tag)} motong jatah kayak biasa, tapi keitung di sini, bukan di budget bulanan.`, 'n')}`)
-    + `<div class="row" style="gap:8px;flex-wrap:wrap;border-top:1px solid var(--separator);padding-top:12px">${!past ? btn('Selesaiin sekarang', 's sm', { act: 'p9AcEnd', data: { id } }) : ''}${btn('Hapus acara', 's sm', { act: 'p9AcDel', data: { id }, style: 'color:var(--critical)' })}</div>`);
+  const fund = card(ct('Dananya') + (tg ? `<a href="#target-${tg.id}" class="row" style="gap:12px">${itile(tg.icon, tg.color, 40)}<div style="flex:1;min-width:0"><b>${esc(tg.name)}</b><p class="cap num">${rb(tg.saved)} dari ${rb(tg.price)} · ${rb(tg.monthly)} tiap ${gjWord()}</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>${pbar(tg.price ? tg.saved / tg.price : 0, tg.color)}<p class="cap">Disisihin dari jatah tiap ${gjWord()} sampai ${dm(new Date(a.from))}.</p>`
+    : `${p9box('wallet', `<b>Dari jatah.</b> Belanja #${esc(a.tag)} masuk acara ini, bukan budget bulanan.`, 'n')}`)
+    + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end;border-top:1px solid var(--separator);padding-top:12px">${!past ? btn('Selesaiin sekarang', 's sm', { act: 'p9AcEnd', data: { id } }) : ''}${btn('Hapus acara', 's sm', { act: 'p9AcDel', data: { id }, style: 'color:var(--critical)' })}</div>`);
   return head(esc(a.name), `Budget acara · ${p9rng(a.from, a.to)}`, '', back)
     + `<div class="p9-2c"><div style="display:grid;gap:20px;align-content:start;min-width:0">${hero}${sum}${fund}</div><div style="display:grid;gap:20px;align-content:start;min-width:0">${txc}${catc}</div></div>`;
 };
@@ -622,21 +621,21 @@ function p9TutupBanner() {
   const I = p9TpInfo(); if (!I.edit || !I.gaji) return '';
   const T = p9TpRows(I); if (!T.groups.length && !T.over.length) return '';
   const done = !!I.rec, allOver = !T.groups.length;
-  const t = done ? `Periode ${I.label} udah ditutup.` : allOver ? `Periode ${I.label} lewat ${rb(T.overSum)}.` : I.k >= 3 ? 'Sisa periode lalu udah balik ke jatah.' : `Periode ${I.label} udah selesai. Ada sisa ${rb(T.total)} di ${T.groups.reduce((s, g) => s + g.cats.length, 0)} kategori.`;
-  const s = done || I.k >= 3 ? `Pilihannya masih bisa diubah sampai ${dm(I.until)}.` : allOver ? 'Nggak ada sisa yang perlu dipilih.' : `Pilih ke mana larinya. Kalau nggak dipilih, semuanya balik ke jatah ${dm(I.autoAt)}.`;
-  return `<a class="p9-tpb" href="#budget-tutup">${stile('calendar-check', 'var(--brand)', 40)}<div style="flex:1;min-width:0"><b>${t}</b><p class="cap">${s}</p></div><span class="btn ${done ? 's' : 'p'} sm" style="flex:none">${done ? 'Liat' : allOver ? 'Liat ringkasan' : I.k >= 3 ? 'Atur sisanya' : 'Tutup periode'}</span></a>`;
+  const t = done ? `Periode ${I.label} udah ditutup.` : allOver ? `Periode ${I.label} lewat ${rb(T.overSum)}.` : I.k >= 3 ? 'Sisa periode lalu udah balik ke jatah.' : `Sisa ${rb(T.total)} dari periode ${I.label}`;
+  const s = done || I.k >= 3 ? `Pilihannya masih bisa diubah sampai ${dm(I.until)}.` : allOver ? 'Nggak ada sisa yang perlu dipilih.' : `Belum dipilih? Semua balik ke jatah ${dm(I.autoAt)}.`;
+  return `<a class="p9-tpb" href="#budget-tutup">${stile('calendar-check', 'var(--brand)', 40)}<div style="flex:1 1 200px;min-width:0"><b>${t}</b><p class="cap">${s}</p></div><span class="btn ${done ? 's' : 'p'} sm" style="flex:none;margin-left:auto">${done ? 'Liat' : allOver ? 'Liat ringkasan' : I.k >= 3 ? 'Atur sisanya' : 'Tutup periode'}</span></a>`;
 }
 PAGES.tutup = () => {
   const I = p9TpInfo(), back = ['Budget', '#budget'];
   const hd = head('Tutup periode', isVar() ? `Bulan ${I.label}` : `Periode ${I.label}`, '', back);
   if (!I.gaji && !isVar()) return hd + `<div class="g12"><div class="c7">${card(`${itile('hourglass', '#6B7280', 48)}<p class="h3">Nunggu gaji kecatat dulu</p><p class="cap">Begitu gaji ${dm(I.p.start)} dicatat, sisa periode lalu bisa dipilih di sini.</p>${btn('Balik ke Budget', 's', { href: '#budget' })}`)}</div></div>`;
-  if (!I.edit && !I.rec) return hd + `<div class="g12"><div class="c7">${card(`${itile('calendar-check', '#6B7280', 48)}<p class="h3">Belum ada periode yang perlu ditutup</p><p class="cap">Tutup periode muncul sehari setelah ${gjWord()}, buat milih sisa budget mau ke mana. Sisa periode lalu udah balik ke jatah.</p>${btn('Balik ke Budget', 's', { href: '#budget' })}`)}</div></div>`;
+  if (!I.edit && !I.rec) return hd + `<div class="g12"><div class="c7">${card(`${itile('calendar-check', '#6B7280', 48)}<p class="h3">Belum ada periode yang perlu ditutup</p><p class="cap">Muncul sehari setelah ${gjWord()}. Sisa periode lalu udah balik ke jatah.</p>${btn('Balik ke Budget', 's', { href: '#budget' })}`)}</div></div>`;
   const T = p9TpRows(I), G = T.groups;
   const overC = T.over.length ? card(ct(G.length ? 'Yang lewat' : 'Rinciannya') + lst(T.over.map((r) => li(tile(r.cat, 36), esc(CAT[r.cat][0]), `Kepake ${rb(r.used)} dari ${rb(r.b)}`, `<span class="v num" style="color:var(--ink-2)">lewat ${rb(-r.sisa)}</span>`)).join(''))
-    + `<p class="cap">Udah kebayar dari jatah periode lalu. Nggak perlu diapa-apain, periode baru mulai dari saldo sekarang.</p>`) : '';
+    + `<p class="cap">Udah kebayar dari jatah periode lalu, nggak perlu diapa-apain.</p>`) : '';
   if (!G.length) {
-    if (!T.over.length) return hd + `<div class="g12"><div class="c7">${card(`${itile('calendar-check', '#6B7280', 48)}<p class="h3">Belum ada periode yang perlu ditutup</p><p class="cap">Tutup periode muncul sehari setelah ${gjWord()}, buat milih sisa budget mau ke mana.</p>${btn('Balik ke Budget', 's', { href: '#budget' })}`)}</div></div>`;
-    const hero = p9hero(`<p class="p9-hl">${isVar() ? `Bulan ${I.label}` : 'Periode kemarin'}</p><p class="p9-hbig">Lewat ${rb(T.overSum)}</p><p class="p9-hs">Nggak ada sisa yang perlu dipilih. Lebihnya udah kebayar dari jatah, periode ini mulai dari saldo sekarang.</p>`
+    if (!T.over.length) return hd + `<div class="g12"><div class="c7">${card(`${itile('calendar-check', '#6B7280', 48)}<p class="h3">Belum ada periode yang perlu ditutup</p><p class="cap">Muncul sehari setelah ${gjWord()}, buat milih sisa budget mau ke mana.</p>${btn('Balik ke Budget', 's', { href: '#budget' })}`)}</div></div>`;
+    const hero = p9hero(`<p class="p9-hl">${isVar() ? `Bulan ${I.label}` : 'Periode kemarin'}</p><p class="p9-hbig">Lewat ${rb(T.overSum)}</p><p class="p9-hs">Lebihnya udah kebayar dari jatah. Nggak ada yang perlu dipilih.</p>`
       + (I.rec ? '' : `<button type="button" class="btn" data-act="p9TpOk" style="background:#fff;color:var(--brand-ink);min-height:44px;width:auto;justify-self:end;padding:0 22px">Oke, lanjut</button>`), 'c7');
     return hd + `<div class="p9-2c r"><div style="display:grid;gap:20px;min-width:0">${hero}</div><div style="display:grid;gap:20px;min-width:0">${overC}</div></div>`;
   }
@@ -644,7 +643,7 @@ PAGES.tutup = () => {
     const r = I.rec, lines = r.lines || [];
     const hero = p9hero(`<p class="p9-hl">Periode ${I.label}</p><p class="p9-hbig">Udah ditutup</p><p class="p9-hs">Sisa ${rb(r.total)} udah kamu atur ${dm(r.at)}.</p>`
       + `<div class="p9-sum">${lines.map(([i, t]) => `<p>${ic(i, 16, 2.2)}<span>${esc(t)}</span></p>`).join('')}</div>`
-      + `<div class="row" style="gap:8px;flex-wrap:wrap">${I.edit ? `<button type="button" class="btn" data-act="setr" data-k="tp.edit" data-v="1" style="background:#fff;color:var(--brand-ink);min-height:44px;width:auto;padding:0 22px">Ubah pilihan</button>` : ''}<a class="btn" href="#budget" style="${GLASS};color:#fff;min-height:44px;width:auto;padding:0 22px">Balik ke Budget</a></div>`, 'c7');
+      + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">${I.edit ? `<button type="button" class="btn" data-act="setr" data-k="tp.edit" data-v="1" style="background:#fff;color:var(--brand-ink);min-height:44px;width:auto;padding:0 22px">Ubah pilihan</button>` : ''}<a class="btn" href="#budget" style="${GLASS};color:#fff;min-height:44px;width:auto;padding:0 22px">Balik ke Budget</a></div>`, 'c7');
     const det = card(ct('Pilihanmu') + lst(r.rows.map((x) => li(x.key === '_r' ? itile('coins', '#B45309', 36) : tile(x.key, 36), esc(x.name), x.pick === 'jatah' ? 'Balik ke jatah' : x.pick === 'bawa' ? `Kebawa ke ${I.p.name}` : `Masuk ${esc(S.targets.find((t) => t.id === x.t)?.name || 'target')}`, `<span class="v num">${rp(x.a)}</span>`)).join(''))
       + `<p class="cap">${I.edit ? `Masih bisa diubah sampai ${dm(I.until)}.` : 'Udah lewat 7 hari setelah gajian, pilihannya dikunci.'}</p>`);
     return hd + `<div class="g12">${hero.replace('p9-hero c7', 'p9-hero c12')}</div><div class="p9-2c r"><div style="display:grid;gap:20px;min-width:0">${det}</div><div style="display:grid;gap:20px;min-width:0">${overC}</div></div>`;
@@ -659,12 +658,12 @@ PAGES.tutup = () => {
     return `<div class="p9-tpr"><div class="row" style="gap:12px">${lead}<div style="flex:1;min-width:0;display:grid"><b>${esc(g.name)}</b><span class="cap">${sub}</span></div><b class="num in" style="font-size:17px">${rp(g.a)}</b></div>`
       + `<div class="p9-seg" role="group" aria-label="Sisa ${esc(g.name)} mau ke mana">${[['jatah', 'Balik ke jatah'], ['bawa', 'Kebawa'], ['target', 'Masuk target']].filter(([k]) => k !== 'target' || S.targets.length).map(([k, l]) => `<button type="button" class="${pick === k ? 'on' : ''}" data-act="setr" data-k="tp.${g.key}" data-v="${k}" aria-pressed="${pick === k}">${l}</button>`).join('')}</div>`
       + (pick === 'target' && t ? `<label class="inp fsel-w" style="min-height:46px">${selectBox('tp.t.' + g.key, S.targets.map((x) => [x.id, x.name]), t.id, 'Target', 'set')}</label>` : '')
-      + (pick === 'bawa' ? `<p class="cap">Budget ${esc(CAT[g.cats[0].cat]?.[0] || '')} ${I.p.name} nambah ${rb(g.a)}. Uangnya dikunci, nggak ikut jatah jajan.</p>` : '')
+      + (pick === 'bawa' ? `<p class="cap">Budget ${esc(CAT[g.cats[0].cat]?.[0] || '')} ${I.p.name} nambah ${rb(g.a)}, nggak ikut jatah jajan.</p>` : '')
       + (g.small ? '' : `<label class="p9-chk"><input type="checkbox" data-act="set" data-k="tp.i.${g.key}"${rem ? ' checked' : ''}><span>Inget pilihan ini buat ${esc(CAT[g.key][0])}</span></label>`) + '</div>';
   };
   const list = card(`<div><h2 class="h3">Sisanya mau ke mana?</h2><p class="cap" style="margin-top:2px">Kategori tanpa budget sama budget acara nggak ikut ditanyain.</p></div><div class="p9-tps">${G.map(row).join('')}</div>`);
   const sum = card(`<h2 class="h3">Kalau disimpen kayak gini</h2>` + live('tps', () => `<div class="p9-sum dk9">${p9TpSummary(G, I).map(([i, t]) => `<p>${ic(i, 16, 2.2)}<span>${esc(t)}</span></p>`).join('') || '<p><span>Pilih dulu tiap sisanya.</span></p>'}</div>`)
-    + btn('Simpan', 'p', { act: 'p9TpSave' }) + `<p class="cap">Kalau 3 hari nggak dibuka, semua sisa otomatis balik ke jatah. Pilihannya masih bisa diubah sampai 7 hari setelah ${gjWord()}.</p>`, 'p9-tpsum');
+    + btn('Simpan', 'p', { act: 'p9TpSave' }), 'p9-tpsum');
   return hd + `<div class="g12">${hero}</div><div class="p9-2c r"><div style="display:grid;gap:20px;align-content:start;min-width:0">${list}</div><div class="p9-stk" style="display:grid;gap:20px;align-content:start;min-width:0">${sum}${overC}</div></div>`;
 };
 // balikin efek pilihan sebelumnya (pas diubah)

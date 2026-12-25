@@ -224,14 +224,14 @@ function p10Top() {
     return `<div class="p10-pro p10-pro-s">${s}${p10x()}</div>`;
   }
   if (t && t.k === 'suara') {
-    if (t.st === 'na') return p10note('mic-off', '#6B7280', 'Browser ini belum bisa dengerin', 'Pakai mic di keyboard HP aja. Hasil ketikannya kebaca sama kayak biasa.');
-    if (t.st === 'izin') return p10note('mic-off', '#E8590C', 'Mic-nya belum diizinin', 'Izinin mic buat situs ini di pengaturan browser, atau pakai mic di keyboard HP aja.');
+    if (t.st === 'na') return p10note('mic-off', '#6B7280', 'Browser ini belum bisa dengerin', 'Pakai mic di keyboard HP aja, hasilnya tetap kebaca.');
+    if (t.st === 'izin') return p10note('mic-off', '#E8590C', 'Mic-nya belum diizinin', 'Izinin mic di pengaturan browser, atau pakai mic keyboard HP.');
     if (t.st === 'sepi') return p10note('mic', 'var(--brand-mark)', 'Belum kedengeran apa-apa', 'Coba lagi, ngomongnya agak deket ke HP.', `<div style="margin-top:8px">${btn('Coba lagi', 's sm', { act: 'p10Mic', icon: 'mic', is: 16 })}</div>`);
     if (t.st === 'hasil' && CT.text.trim()) return `<div class="p10-vh">${stile('mic', '#257de0', 32)}<div style="flex:1;min-width:0"><b>Kebaca dari suaramu</b><p class="cap">Salah? Ubah teksnya di atas.</p></div>${btn('Ulangi', 's sm', { act: 'p10Mic', icon: 'rotate-ccw', is: 16 })}</div>`;
   }
   if (!CT.text.trim()) {
     const n = (S.inbox || []).length;
-    return `<p class="cap p10-tip">${ic('clipboard-paste', 15, 2)}<span>Ada notifikasi atau SMS pembayaran? Salin terus tempel di atas, langsung kebaca.${n ? ` <a class="brand" href="#perlu-dicek">${n} nunggu dicek</a>` : ''}</span></p>`;
+    return `<p class="cap p10-tip">${ic('clipboard-paste', 15, 2)}<span>Ada notifikasi pembayaran? Tempel di atas, langsung kebaca.${n ? ` <a class="brand" href="#perlu-dicek">${n} nunggu dicek</a>` : ''}</span></p>`;
   }
   const nr = ctRows().filter((r) => r.notif && r.a);
   if (!nr.length) return '';
@@ -327,7 +327,7 @@ function p10Scan1(t) {
   const fileBtn = (cls, icon, label, cap) => `<label class="btn ${cls} p10-file">${ic(icon, 18, 2)}${label}<input type="file" accept="image/*"${cap ? ' capture="environment"' : ''} data-act="p10File" aria-label="${label}"></label>`;
   if (t.st === 'pilih') {
     return hd('Scan struk')
-      + `<div class="p10-shot"><div class="p10-vf">${p10paper()}<i class="p10-vf-c"></i></div><div class="p10-shot-t"><b class="p10-h">Foto struk belanjamu</b><p class="cap">Item sama totalnya kebaca, kamu tinggal centang yang mau dicatat. Kategorinya bisa beda per item.</p>`
+      + `<div class="p10-shot"><div class="p10-vf">${p10paper()}<i class="p10-vf-c"></i></div><div class="p10-shot-t"><b class="p10-h">Foto struk belanjamu</b><p class="cap">Item sama totalnya kebaca, tinggal centang yang mau dicatat.</p>`
       + `<ul class="p10-tips"><li>${ic('lightbulb', 15, 2)}Tempat terang, struknya dilurusin</li><li>${ic('receipt-text', 15, 2)}Semua baris sampai total kelihatan</li><li>${ic('hand-coins', 15, 2)}Bisa juga struk yang udah lama</li></ul>`
       + `<div class="p10-fb"><span class="p10-hp">${fileBtn('p sm', 'camera', 'Foto struk', true)}${fileBtn('s sm', 'image', 'Pilih dari galeri')}</span><span class="p10-lp">${fileBtn('p sm', 'image', 'Pilih foto struk')}</span></div></div></div>`;
   }
@@ -338,7 +338,7 @@ function p10Scan1(t) {
   }
   if (t.st === 'gagal') {
     return hd('Scan struk')
-      + `<div class="p10-shot"><div class="p10-vf p10-vf-x">${p10paper('dim')}<span class="p10-xi">${ic('circle-alert', 26, 2)}</span></div><div class="p10-shot-t"><b class="p10-h">Struknya belum kebaca</b><p class="cap">Coba foto ulang yang lebih terang dan lurus. Atau ketik aja kayak biasa, misal <b>alfamart 85rb gopay</b>.</p>`
+      + `<div class="p10-shot"><div class="p10-vf p10-vf-x">${p10paper('dim')}<span class="p10-xi">${ic('circle-alert', 26, 2)}</span></div><div class="p10-shot-t"><b class="p10-h">Struknya belum kebaca</b><p class="cap">Coba foto lebih terang dan lurus. Atau ketik, misal <b>alfamart 85rb gopay</b>.</p>`
       + `<div class="p10-fb">${fileBtn('p sm', 'camera', 'Foto ulang', true)}${btn('Ketik aja', 's sm', { act: 'p10Back', icon: 'pencil-line', is: 16 })}</div></div></div>`;
   }
   // hasil
@@ -357,12 +357,12 @@ function p10Scan1(t) {
   const diff = R.total - R.items.reduce((s, x) => s + x.a, 0);
   const split = g.length > 1 ? `<div class="p10-split"><div class="p10-gs">${g.map((l) => `<span class="p10-g">${tile(l.cat, 22)}<span class="p10-t1">${esc(CAT[l.cat][0])}</span><b class="num">${rb(l.a)}</b></span>`).join('')}</div></div>` : '';
   const imp = on.length ? ctImpact([{ k: 'out', a: sum, cat: g[0].cat, w: t.w, n: R.toko, split: g }]) : '';
-  return `<div class="p10-ph">${stile('scan-line', '#0B8A80', 34)}<div style="flex:1;min-width:0"><b>Struk kebaca</b><p class="cap">Cek dulu sebelum dicatat</p></div><span class="p10-hd-a"><label class="btn g sm p10-file">${ic('camera', 15, 2)}Foto ulang<input type="file" accept="image/*" capture="environment" data-act="p10File" aria-label="Foto ulang"></label><button type="button" class="p10-ed p10-eds${ed ? ' on' : ''}" data-act="p10EdScan" aria-label="${ed ? 'Selesai edit' : 'Edit item'}" title="${ed ? 'Selesai' : 'Edit'}">${ic(ed ? 'check' : 'pencil', 17, 2.2)}</button></span></div>`
+  return `<div class="p10-ph">${stile('scan-line', '#0B8A80', 34)}<div style="flex:1;min-width:0"><b>Struk kebaca</b><p class="cap">Cek dulu sebelum dicatat</p></div><span class="p10-hd-a"><button type="button" class="p10-ed p10-eds${ed ? ' on' : ''}" data-act="p10EdScan" aria-label="${ed ? 'Selesai edit' : 'Edit item'}" title="${ed ? 'Selesai' : 'Edit'}">${ic(ed ? 'check' : 'pencil', 17, 2.2)}</button><label class="btn g sm p10-file">${ic('camera', 15, 2)}Foto ulang<input type="file" accept="image/*" capture="environment" data-act="p10File" aria-label="Foto ulang"></label></span></div>`
     + `<div class="p10-res">${head}<div class="p10-lh"><span class="lbl" style="margin:0">Centang yang mau dicatat</span><button type="button" class="brand p10-all" data-act="p10All">${all ? 'Kosongin' : 'Pilih semua'}</button></div><div class="p10-rows">${rows}</div>`
     + (diff ? `<p class="cap p10-diff">${ic('info', 14, 2)}<span>Ada selisih ${rb(Math.abs(diff))} dari total struk (${diff > 0 ? 'biasanya pajak atau ongkos' : 'biasanya diskon'}). Yang dicatat jumlah item yang dicentang.</span></p>` : '')
     + `<div class="p10-tot"><span>Dicentang ${on.length} dari ${R.items.length} item</span><b class="num out">${on.length ? '-' + rp(sum) : rp(0)}</b></div>${split}${opts}`
     + (imp ? `<div class="ct-imps p10-imps">${imp}</div>` : '') + `</div>`
-    + (t.contoh ? `<p class="cap p10-contoh">${ic('info', 14, 2)}<span>Pembaca struk masih disiapin, jadi yang tampil ini struk contoh. Cek lagi tiap item sebelum dicatat.</span></p>` : '');
+    + (t.contoh ? `<p class="cap p10-contoh">${ic('info', 14, 2)}<span>Ini struk contoh, pembaca struknya masih disiapin.</span></p>` : '');
 }
 ACT.p10Cam = () => {
   const t = CT.tool;
@@ -406,7 +406,7 @@ function p10ScanSave() {
   x.struk = on.map(({ n, a, cat }) => ({ n, a, cat }));
   S.lastWallet[main] = t.w; save(); closeCatat();
   const J = jatah();
-  toast(`${esc(t.r.toko)} ${rp(sum)} kecatat${g.length > 1 ? `, dipecah ke ${g.length} kategori` : ''}. Aman hari ini ${rp(Math.max(0, J.left))}`, () => removeTx(x.id), 'receipt-text');
+  toast(`${rp(sum)} kecatat${g.length > 1 ? ` ke ${g.length} kategori` : ''}. Aman hari ini ${rb(Math.max(0, J.left))}`, () => removeTx(x.id), 'receipt-text');
   rerender();
 }
 
@@ -521,7 +521,7 @@ ACT.p10Catat = (el) => {
   if (!it.a) { S.inbox.splice(i, 0, it); return ACT.p10Edit(el); }
   const x = p10tx(it); save();
   const J = jatah();
-  toast(`${esc(it.n)} ${rp(it.a)} kecatat. Aman hari ini ${rp(Math.max(0, J.left))}`, () => { removeTx(x.id); S.inbox.splice(Math.min(i, S.inbox.length), 0, it); });
+  toast(`${rp(it.a)} kecatat. Aman hari ini ${rb(Math.max(0, J.left))}`, () => { removeTx(x.id); S.inbox.splice(Math.min(i, S.inbox.length), 0, it); });
   return 'render';
 };
 function p10AllInbox() {
@@ -529,7 +529,7 @@ function p10AllInbox() {
   const keep = S.inbox.slice(), ids = ok.map(p10tx).map((x) => x.id);
   S.inbox = S.inbox.filter((x) => !x.a); save();
   const J = jatah();
-  toast(`${ids.length} pembayaran kecatat. Aman hari ini ${rp(Math.max(0, J.left))}`, () => { ids.forEach(removeTx); S.inbox = keep; });
+  toast(`${ids.length} pembayaran kecatat. Aman hari ini ${rb(Math.max(0, J.left))}`, () => { ids.forEach(removeTx); S.inbox = keep; });
   return 'render';
 }
 ACT.p10Skip = (el) => {

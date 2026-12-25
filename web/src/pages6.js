@@ -65,7 +65,7 @@ function berandaLayout(C) {
 }
 function habisBanner() {
   if (!trialOver()) return '';
-  return `<div class="p6-note" role="status">${itile('hourglass', '#6B7280', 36)}<p style="flex:1 1 220px;font-size:14px;line-height:19px"><b>Masa coba Pro udah habis.</b> Datamu aman, yang lewat batas jadi baca-saja.</p><a class="btn s sm" href="#pro" style="flex:none">Liat Pro</a></div>`;
+  return `<div class="p6-note" role="status">${itile('hourglass', '#6B7280', 36)}<p style="flex:1 1 220px;font-size:14px;line-height:19px"><b>Masa coba Pro udah habis.</b> Datamu aman, yang lewat batas jadi baca-saja.</p><a class="btn s sm" href="#pro" style="flex:none;margin-left:auto">Liat Pro</a></div>`;
 }
 // nawarin, bukan nebak: kalau banyak catatan kebutuhan bayi tapi profilnya belum ada anak
 const BABY = /(^|\s)(susu|popok|pampers|diaper|bayi|mpasi|daycare|stroller|anak)(\s|$)/i;
@@ -73,7 +73,7 @@ function anakNotes() { const T = today(); return txIn(addD(T, -45), addD(T, 1)).
 function anakOffer() {
   if ((prof().anak || 0) > 0 || (S.hide || []).includes('anak')) return '';
   const n = anakNotes().length; if (n < 3) return '';
-  return `<div class="p6-note">${tile('anak', 36)}<p style="flex:1 1 260px;font-size:14px;line-height:19px"><b>Mau aktifin kategori Anak?</b> Ada ${n} catatan kayak susu atau popok sebulan terakhir. Kalau diaktifin, Budget keluarga ikut nampilin Anak &amp; sekolah.</p>`
+  return `<div class="p6-note">${tile('anak', 36)}<p style="flex:1 1 260px;font-size:14px;line-height:19px"><b>Aktifin kategori Anak?</b> ${n} catatan susu atau popok sebulan terakhir.</p>`
     + `<span class="row" style="gap:8px;flex:none;margin-left:auto">${btn('Nanti aja', 's sm', { act: 'anakNo' })}${btn('Aktifin', 'p sm', { act: 'anakOn' })}</span></div>`;
 }
 ACT.anakOn = () => {
@@ -175,8 +175,8 @@ function kwLimitNote() {
   return `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('lock', 14, 2.2, ' style="flex:none;margin-top:2px"')}<span>${n} kewajiban aktif. Paket gratis bisa ngatur ${LIMIT.kewajiban}${over ? ', sisanya baca-saja tapi tetap dikunci dari jatahmu' : ''}. <a class="brand" href="#pro" style="font-weight:600">Liat Pro</a></span></p>`;
 }
 function kwLocked(b) {
-  return `<div style="display:grid;gap:12px;border-top:1px solid var(--separator);padding-top:14px"><p class="cap">Kewajiban ini kesimpen dan tetap dikunci dari jatahmu. Di paket gratis cuma ${LIMIT.kewajiban} kewajiban yang bisa diubah atau ditandain lunas.</p>`
-    + proCard('Kewajiban tanpa batas', `${esc(b.name)} bisa diubah sama ditandain lunas lagi. Semua cicilan, tagihan, dan langganan kekunci dari jatahmu.`, { icon: 'calendar-clock' }) + '</div>';
+  return `<div style="display:grid;gap:12px;border-top:1px solid var(--separator);padding-top:14px"><p class="cap">Tetap dikunci dari jatahmu. Di paket gratis, cuma ${LIMIT.kewajiban} kewajiban yang bisa diubah.</p>`
+    + proCard('Kewajiban tanpa batas', `${esc(b.name)} bisa diubah sama ditandain lunas lagi.`, { icon: 'calendar-clock' }) + '</div>';
 }
 function kwSimLink(b) {
   if (!b.total || b.done) return '';
@@ -186,7 +186,7 @@ function kwSimLink(b) {
 function kwLimitPage() {
   const act = S.bills.filter((b) => !b.done);
   return head('Tambah kewajiban', 'Yang rutin keluar tiap bulan', '', ['Kewajiban', '#kewajiban'])
-    + `<div class="g12"><div class="c6">${proCard('Kewajiban tanpa batas', `Paket gratis bisa ngatur ${LIMIT.kewajiban} kewajiban aktif, sekarang udah ${act.length}. Pakai Pro, semua cicilan, tagihan, dan langganan kekunci dari jatahmu.`, { icon: 'calendar-clock' })}</div>`
+    + `<div class="g12"><div class="c6">${proCard('Kewajiban tanpa batas', `${act.length} kewajiban aktif, gratis cuma ${LIMIT.kewajiban}. Pakai Pro biar semua kekunci.`, { icon: 'calendar-clock' })}</div>`
     + card(`<div><h2 class="h3">Atau beresin yang lama</h2><p class="cap" style="margin-top:2px">Slotnya kebuka lagi kalau ada yang lunas atau kamu hapus.</p></div>${lst(act.slice(0, 6).map((b) => krow(b)).join(''))}`, 'c6') + '</div>';
 }
 
@@ -224,7 +224,7 @@ PAGES.lunas = (id) => {
   const X = () => Math.min(C0.maxX, Math.max(0, +val('ln.x', 0) || 0));
   const chips = () => opts.map(([v, t]) => `<button type="button" class="pill${X() === v ? ' on' : ''}" data-act="lnPick" data-v="${v}" aria-pressed="${X() === v}">${t}</button>`).join('');
   const rateBox = noRate || UI['ln.re']
-    ? `<div style="display:grid;gap:10px;padding:12px 14px;border-radius:16px;background:var(--warning-tint)"><b style="font-size:15px">${noRate ? 'Bunganya berapa persen sebulan?' : 'Ubah bunga'}</b><p class="cap" style="color:var(--ink-2)">Liat di rincian tagihan di aplikasi ${esc(b.name)}, biasanya ditulis bunga atau biaya layanan per bulan. Tanpa ini, hemat bunganya belum bisa dihitung.</p>`
+    ? `<div style="display:grid;gap:10px;padding:12px 14px;border-radius:16px;background:var(--warning-tint)"><b style="font-size:15px">${noRate ? 'Bunganya berapa persen sebulan?' : 'Ubah bunga'}</b><p class="cap" style="color:var(--ink-2)">Cek rincian tagihan di ${esc(b.name)}, cari bunga atau biaya layanan per bulan.</p>`
       + `<div class="row" style="gap:8px;flex-wrap:wrap"><label class="inp" style="flex:1 1 140px;min-height:46px"><input class="fi" inputmode="decimal" data-in="ln.r" value="${esc(val('ln.r', b.rate ? String(b.rate).replace('.', ',') : ''))}" placeholder="misal 2,6" aria-label="Bunga per bulan dalam persen" style="font-size:17px;font-weight:600"><span style="color:var(--ink-3);font-weight:600">% sebulan</span></label>${btn('Simpan', 'p sm', { act: 'lnRate', data: { id: b.id } })}</div></div>`
     : `<p class="cap row" style="gap:6px">${ic('percent', 14, 2)}Bunga ${String(rate).replace('.', ',')}% sebulan dari pokok. <button type="button" class="brand" data-act="setr" data-k="ln.re" data-v="1" style="border:0;background:none;font:inherit;font-weight:600;cursor:pointer;padding:0">Ubah</button></p>`;
   const pick = card(`<div><h2 class="h3">Kalau bayar lebih tiap bulan</h2><p class="cap" style="margin-top:2px">Di atas cicilan biasanya ${rp(b.amt)}.</p></div>`
@@ -248,9 +248,9 @@ function lunasResult(b, C, peek) {
     + `<div style="display:grid;gap:10px;position:relative">${bars}</div></section>`;
   const hemat = rate ? `<b class="num in">${rb(C.save)}</b>` : '<b style="font-size:15px">Isi bunganya dulu</b>';
   const dJ = Math.round(C.X / Math.max(1, J.p.len) / 500) * 500;
-  const eff = card(`<div class="st3">${stat('Kira-kira hemat bunga', hemat, rate ? `Bunga ${rb(C.I)} sebulan nggak kepake ${C.faster} kali` : 'Biar bisa dihitung')}${stat('Bebas cicilan', my(bebas2), bebas2 < bebas0 ? `Tadinya ${my(bebas0)}` : lastOther && lastOther >= C.end2 ? 'Nunggu cicilan lain' : 'Sama kayak sekarang')}</div>`
-    + (C.X ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);align-items:flex-start">${ic('wallet', 18, 2, ' style="color:var(--ink-2);flex:none"')}<p style="font-size:14px;line-height:19px;flex:1">${all ? `Butuh sekitar ${rb(C.prem + C.I)} sekaligus. Uang yang bisa dipakai sampai ${gjWord()} sekarang ${rb(J.free)}${C.prem + C.I > J.free ? ', jadi belum cukup kalau diambil dari situ' : ''}.` : `Selama ${C.m2} bulan, uang yang dikunci tiap bulan nambah ${rb(C.X)}. Jatah harianmu jadi sekitar ${rp(dJ)} lebih kecil sehari.`}</p></div>` : '')
-    + `<p class="cap">Hitungan kasar pakai bunga flat dari pokok awal. Aturan pelunasan tiap aplikasi beda, kadang ada biaya pelunasan dipercepat. Cek dulu di ${esc(b.name)}.</p>`
+  const eff = card(`<div class="st3">${stat('Kira-kira hemat bunga', hemat, rate ? `Bunga ${rb(C.I)} x ${C.faster} bulan` : 'Biar bisa dihitung')}${stat('Bebas cicilan', my(bebas2), bebas2 < bebas0 ? `Tadinya ${my(bebas0)}` : lastOther && lastOther >= C.end2 ? 'Nunggu cicilan lain' : 'Sama kayak sekarang')}</div>`
+    + (C.X ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);align-items:flex-start">${ic('wallet', 18, 2, ' style="color:var(--ink-2);flex:none"')}<p style="font-size:14px;line-height:19px;flex:1">${all ? `Butuh ${rb(C.prem + C.I)} sekaligus, uang yang bisa dipakai ${rb(J.free)}${C.prem + C.I > J.free ? '. Belum cukup' : ''}.` : `Jatah harian turun sekitar ${rp(dJ)}, karena tiap bulan dikunci +${rb(C.X)}.`}</p></div>` : '')
+    + `<p class="cap">Hitungan kasar, bunga flat. Bisa ada biaya pelunasan dipercepat, cek dulu di ${esc(b.name)}.</p>`
     + (peek ? '' : `<div class="row" style="gap:10px;justify-content:flex-end;flex-wrap:wrap">${b.extra ? btn('Hapus rencana', 's', { act: 'lnSave', data: { id: b.id, x: 0 }, style: 'width:auto;padding:0 20px' }) : ''}${btn(C.X ? `Simpan rencana +${rb(C.X)}` : 'Simpan rencana', 'p', { act: 'lnSave', data: { id: b.id, x: C.X }, disabled: !C.X, style: 'width:auto;padding:0 20px' })}</div>`));
   return heroL + eff;
 }
@@ -269,7 +269,7 @@ ACT.lnSave = (el) => {
 // ---------- Dompet, Target, Aset: batas paket Gratis ----------
 function dompetLimit(sel) {
   const wb = sel && WBRANDS.find((x) => x[0] === sel);
-  return (wb ? wcard({ id: 'pv', brand: wb[0], name: wb[1], type: wb[2], sub: 'Bisa ditambah pakai Pro', bal: 0 }, { h: 196 }) : '') + proCard('Dompet tanpa batas', `Paket gratis sampai ${LIMIT.dompet} dompet, sekarang udah ${countOf('dompet')}. Pakai Pro, rekening kedua, e-wallet lain, sama kartu buatanmu muat semua.`, { icon: 'wallet' })
+  return (wb ? wcard({ id: 'pv', brand: wb[0], name: wb[1], type: wb[2], sub: 'Bisa ditambah pakai Pro', bal: 0 }, { h: 196 }) : '') + proCard('Dompet tanpa batas', `${countOf('dompet')} dari ${LIMIT.dompet} dompet gratis udah kepakai. Pakai Pro biar muat semua.`, { icon: 'wallet' })
     + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 16, 2, ' style="flex:none;margin-top:1px"')}<span>Atau hapus dompet yang udah nggak kepake di halaman detailnya. Transaksinya tetap ada.</span></p>`;
 }
 function dompetLockedList() {
@@ -277,16 +277,16 @@ function dompetLockedList() {
   return `<div style="display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--surface-2)"><p class="row" style="gap:8px;font-size:14px;font-weight:600">${ic('lock', 15, 2.2)}Baca-saja di paket gratis</p>${lst(S.wallets.filter((w) => lk.has(w.id)).map((w) => lia(`#dompet-${w.id}`, wlogo(w.id, 32), esc(w.name), 'Saldonya tetap kehitung ke jatahmu', `<span class="v num">${rp(w.bal)}</span>`)).join(''))}</div>`;
 }
 function dompetLockedDetail(w) {
-  return card(`<span style="justify-self:start">${lockNote()}</span><p class="cap">Saldo ${esc(w.name)} tetap kehitung ke jatahmu, tapi di paket gratis cuma ${LIMIT.dompet} dompet yang bisa diubah atau disesuaiin.</p>` + proCard('Dompet tanpa batas', `Sesuaiin saldo ${esc(w.name)} lagi, plus tambah dompet sebanyak yang kamu punya.`, { icon: 'wallet' }));
+  return card(`<span style="justify-self:start">${lockNote()}</span><p class="cap">Saldo ${esc(w.name)} tetap kehitung ke jatahmu. Di paket gratis, cuma ${LIMIT.dompet} dompet yang bisa diubah.</p>` + proCard('Dompet tanpa batas', `Saldo ${esc(w.name)} bisa disesuaiin lagi, dompet juga bebas nambah.`, { icon: 'wallet' }));
 }
 function targetLocked(t) {
-  return `<div style="display:grid;gap:12px;border-top:1px solid var(--separator);padding-top:14px"><p class="cap">${esc(t.name)} kesimpen, progresnya tetap keliatan. Di paket gratis cuma ${LIMIT.target} target yang bisa disetor atau diambil.</p>`
-    + proCard('Target tanpa batas', 'Nabung buat beberapa hal sekaligus, masing-masing kehitung sebulannya berapa.', { icon: 'target' }) + '</div>';
+  return `<div style="display:grid;gap:12px;border-top:1px solid var(--separator);padding-top:14px"><p class="cap">Progresnya tetap keliatan. Paket gratis cuma bisa nyetor ke ${LIMIT.target} target.</p>`
+    + proCard('Target tanpa batas', 'Nabung buat banyak hal sekaligus, setoran bulanannya kehitung.', { icon: 'target' }) + '</div>';
 }
 function targetLimitPage() {
   const t = S.targets.find((x) => !lockedIds('target').has(x.id));
   return head('Target baru', 'Isi dua langkah ini, sisanya kita yang ngitung.', '', ['Target', '#target'])
-    + `<div class="g12"><div class="c6">${proCard('Target tanpa batas', `Paket gratis buat ${LIMIT.target} target, dan kamu udah punya${S.targets.length > 1 ? ` ${S.targets.length}` : ''}. Pakai Pro, dana darurat, liburan, sama barang impian bisa jalan bareng.`, { icon: 'target' })}</div>`
+    + `<div class="g12"><div class="c6">${proCard('Target tanpa batas', `Gratis cuma ${LIMIT.target} target${S.targets.length > 1 ? `, kamu udah punya ${S.targets.length}` : ''}. Pakai Pro biar jalan bareng.`, { icon: 'target' })}</div>`
     + (t ? card(`<h2 class="h3">Sambil nunggu, lanjutin yang ini</h2><a href="#target-${t.id}" class="row" style="gap:12px">${itile(t.icon, t.color, 44)}<div style="flex:1;min-width:0"><b style="font-size:16px">${esc(t.name)}</b><p class="cap num">${rb(t.saved)} dari ${rb(t.price)} · ${rb(targetPlan(t).per)}/bln</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>${pbar(targetPlan(t).p, t.color)}<p class="cap">Kalau ${esc(t.name)} udah kesampaian atau kamu hapus, slotnya kebuka lagi.</p>`, 'c6') : '') + '</div>';
 }
 function musimLink() {
@@ -296,7 +296,7 @@ function musimLink() {
 }
 function asetLocked() {
   return head('Aset', 'Kekayaan bersih = yang kamu punya dikurangin utang', `<span class="badge pro">Pro</span>`)
-    + `<div class="g12"><div class="c7">${proCard('Aset & kekayaan bersih', 'Tabungan, investasi, emas, sama barang berharga dikumpulin jadi satu angka. Utang cicilan otomatis ngurangin, jadi kebaca kekayaanmu beneran naik atau nggak.', { icon: 'landmark' })}</div>`
+    + `<div class="g12"><div class="c7">${proCard('Aset & kekayaan bersih', 'Semua aset dikurangin utang. Kebaca kekayaanmu naik atau nggak.', { icon: 'landmark' })}</div>`
     + card(`<p class="sub">Yang kebuka di Pro</p>${lst(li(stile('chart-line', '#f47230', 32), 'Grafik 6 bulan', 'Kekayaan bersih naik turunnya') + li(stile('piggy-bank', '#257de0', 32), 'Tabungan sama investasi', 'Untung rugi dihitung dari modal') + li(stile('credit-card', '#c0352b', 32), 'Utang yang masih jalan', 'Ke-update tiap bayar cicilan'))}`, 'c5 wrap') + '</div>'
     + `<div class="p6-blur" aria-hidden="true" inert>${PAGES.aset(1)}</div>`;
 }
@@ -352,7 +352,7 @@ function ntCard() {
   };
   LIVE.ntw = what;
   const grp = [['pokok', 'Pokok'], ['keluarga', 'Keluarga'], ['gaya', 'Gaya hidup']].map(([g, n]) => `<div class="row" style="gap:8px"><span class="dot" style="--c:${GROUP[g][1]};width:10px;height:10px"></span><span style="flex:1;font-size:14px">${n}</span><span class="cap num"><b style="color:var(--ink)">${rb(N.fill[g].give)}</b> dari ${rb(N.fill[g].need)}</span></div>`).join('');
-  return `<div class="g12" style="align-items:stretch">` + card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('chart-no-axes-combined', '#0F8BA0', 40)}<div style="flex:1;min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><h2 class="h3">Mode budget naik-turun</h2>${badge(on ? 'Nyala' : 'Mati', on ? 'ok' : 'n')}</div><p class="cap" style="margin-top:2px">Budget bulan ini ngikutin uang yang udah masuk. Patokan amannya bulan sepi${low ? ` ${rb(low)}` : ''}.</p></div>${sw(on, 'ntToggle', 'Mode budget naik-turun')}</div>`
+  return `<div class="g12" style="align-items:stretch">` + card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('chart-no-axes-combined', '#0F8BA0', 40)}<div style="flex:1;min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><h2 class="h3">Mode budget naik-turun</h2>${badge(on ? 'Nyala' : 'Mati', on ? 'ok' : 'n')}</div><p class="cap" style="margin-top:2px">Ngikutin uang yang udah masuk.${low ? ` Patokan bulan sepi ${rb(low)}.` : ''}</p></div>${sw(on, 'ntToggle', 'Mode budget naik-turun')}</div>`
       + `<div class="st3">${stat('Udah masuk', rp(got), '', 'in')}${stat('Kewajiban & tabungan', rp(N.bills + N.keep))}${stat('Bisa dibudget', rp(N.total), low ? `Bulan sepi: ${rb(B0.total)}` : '')}</div>`
       + seg(N) + `<div style="display:grid;gap:8px">${grp}</div>`, 'c7')
     + card(`<div><h2 class="h3">Kalau masuk lagi</h2><p class="cap" style="margin-top:2px">Yang berubah kalau ada bayaran baru bulan ini.</p></div>` + `<div data-live="ntw" style="display:grid;gap:12px">${what()}</div>`
@@ -437,7 +437,7 @@ function ctBill(r, i) {
   if (lockedIds('kewajiban').has(b.id)) return { ...r, lockedBill: b.name, a: r.a || b.amt, cat: o.cat || (CAT[b.kind] ? b.kind : r.cat) };
   let s = ' ' + r.src.toLowerCase() + ' '; [f.k.full, ...f.k.al, ...f.k.words].forEach((w) => { s = s.split(' ' + w + ' ').join(' '); });
   const said = walletAliases().some(([a]) => new RegExp('(^|\\s)' + a.replace(/[-]/g, '\\-') + '($|\\s)').test(s));
-  return { ...r, bill: b.id, cat: o.cat || (CAT[b.kind] ? b.kind : 'tagihan'), n: 'Bayar kewajiban: ' + b.name, a: r.a || b.amt, w: o.w || (said ? r.w : W(b.w) ? b.w : r.w) };
+  return { ...r, bill: b.id, cat: o.cat || (CAT[b.kind] ? b.kind : 'tagihan'), n: 'Bayar ' + b.name, a: r.a || b.amt, w: o.w || (said ? r.w : W(b.w) ? b.w : r.w) };
 }
 function ctBillImpact(rows, J) {
   const out = [];

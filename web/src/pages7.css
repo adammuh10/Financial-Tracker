@@ -25,14 +25,13 @@
 .p7-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;min-width:0}
 .p7-chip>span:last-child{display:grid;min-width:0}
 .p7-chip small{font-size:12px;line-height:16px;color:var(--on-hero-2)}
-.p7-chip b{font-size:18px;line-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p7-chip b{font-size:18px;line-height:23px;white-space:nowrap}
 .p7-how{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator);font-size:13px;line-height:18px;color:var(--ink-2)}
 /* peringatan per dompet: kuning, teks gelap */
 .p7-wrow:empty{display:none}
 .p7-warn{display:flex;align-items:center;gap:10px 14px;padding:14px 16px;border-radius:18px;flex-wrap:wrap}
-/* judul peringatan maksimal 2 baris */
 .p7-wtx{flex:1 1 280px;min-width:0;display:grid;gap:2px}
-.p7-wt{font-size:15px;line-height:21px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.p7-wt{font-size:15px;line-height:21px}
 .p7-ws{font-size:14px;line-height:20px}
 .p7-warn .p7-wbtn{background:#2b2000;color:#ffd60a!important;flex:none;margin-left:auto}
 .p7-warn .p7-wbtn svg{color:#ffd60a!important}
@@ -73,7 +72,7 @@
 .p7-steps{display:grid;gap:8px;margin:4px 0 0;padding:0;list-style:none;font-size:14px;line-height:19px}
 .p7-steps li{display:flex;gap:10px;align-items:flex-start}
 .p7-sn{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:12px;background:var(--brand-tint);color:var(--brand-text)}
-.p7-oss{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 0 12px}
+.p7-oss{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:2px 0 12px}
 .p7-os{display:grid;gap:8px;align-content:start;padding:12px 14px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)}
 @media (max-width:1279px){.p7-hero{padding:18px}.p7-big{font-size:34px;line-height:40px}}
 @media (max-width:560px){.p7-big{font-size:30px;line-height:36px}.p7-lead{font-size:15px;line-height:21px}.p7-sub{font-size:14px;line-height:19px}.p7-oss{grid-template-columns:1fr}.p7-chip b{font-size:16px;line-height:21px}.p7-tutup .btn{width:100%}}
@@ -94,7 +93,7 @@
 .p7-rs-l i{width:10px;height:10px;border-radius:3px;background:var(--chart-1)}
 .p7-rs-l i.no{background:color-mix(in srgb,var(--critical) 72%,var(--surface))}
 /* Di temen: tombol Tagih di samping nominal, cuma buat temen yang pakai Gaboncosplis */
-.p7-tg{gap:12px;flex:none;align-items:center}
+.p7-tg{gap:6px;flex:none;flex-direction:column;align-items:flex-end}
 
 /* udah lewat: merah danger */
 /* udah lewat: pil putih + teks merah tua, kotak hari arsir merah muda. Putih cocok di semua warna kartu (biru, burgundy, pink, oranye, citrus) */
@@ -126,7 +125,7 @@
 .p7-kc{display:grid;gap:12px}
 .p7-kc-t{display:flex;align-items:center;gap:12px}
 .p7-kc-n{flex:1;min-width:0;display:grid}
-.p7-kc-n b{font-size:15px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p7-kc-n b{font-size:15px;line-height:20px}
 .p7-kc-a{flex:none;font-size:17px;line-height:22px}
 .p7-kc-m{display:grid;gap:2px}
 .p7-kc-mh{display:flex;justify-content:space-between;gap:8px}

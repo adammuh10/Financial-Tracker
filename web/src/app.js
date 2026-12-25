@@ -58,7 +58,7 @@ async function unduhFile(name, data) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   return 'ok';
 }
-const unduhNa = () => toast('Unduhan belum bisa di tampilan ini. Buka websitenya langsung buat ngunduh', null, 'circle-alert');
+const unduhNa = () => toast('Unduhan belum bisa di sini. Buka websitenya langsung ya', null, 'circle-alert');
 
 // ---------- toast ----------
 function toast(msg, undo, icon = 'circle-check', link) { // link opsional: { label, href } jadi tombol aksi
@@ -107,7 +107,7 @@ function sidebar() {
       h += `<a class="dk-nav${on === r ? ' on' : ''}" href="#${r}"${on === r ? ' aria-current="page"' : ''}>${ic(i, 19, 2)}${t}${n ? `<span class="n">${n}</span>` : ''}</a>`;
     }
   }
-  if (!isPro()) h += `<a class="dk-pro" href="#pro" style="background:${BLUE_CARD};color:var(--on-hero)">${orn.dots('right:0;top:0', 170, 130)}<span class="row" style="gap:10px"><span style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;${GLASS}">${ic('sparkles', 18, 2)}</span><b style="font-size:16px;line-height:21px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">${trialOver() ? 'Masa coba udah habis. Datamu aman, yang lewat batas jadi baca-saja.' : 'Cek keputusan besar, target tanpa batas, aset, mode berdua.'}</p><span class="btn sm" style="background:#fff;color:var(--brand-ink);min-height:38px;width:100%">${trialOver() ? 'Lanjut Pro' : 'Coba 7 hari gratis'}</span></a>`;
+  if (!isPro()) h += `<a class="dk-pro" href="#pro" style="background:${BLUE_CARD};color:var(--on-hero)">${orn.dots('right:0;top:0', 170, 130)}<span class="row" style="gap:10px"><span style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;${GLASS}">${ic('sparkles', 18, 2)}</span><b style="font-size:16px;line-height:21px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">${trialOver() ? 'Masa coba habis. Datamu tetap aman.' : 'Cek dulu, target tanpa batas, mode berdua.'}</p><span class="btn sm" style="background:#fff;color:var(--brand-ink);min-height:38px;width:100%">${trialOver() ? 'Lanjut Pro' : 'Coba 7 hari gratis'}</span></a>`;
   h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><span class="dk-av">${esc(S.user.name[0] || '?')}</span><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${planName()}</p></div><a class="x" href="#akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
   return h;
 }
@@ -428,7 +428,7 @@ function cfSave() {
   if (f.k !== 'move') S.lastWallet[f.cat] = f.w;
   save(); closeCatat();
   const J = jatah();
-  toast(`${esc(n)} ${rp(f.a)} kecatat${f.k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => removeTx(x.id), undefined, typeof nyasarLink === 'function' ? nyasarLink([x.id]) : null);
+  toast(f.k === 'out' ? `${rp(f.a)} kecatat. Aman hari ini ${rb(Math.max(0, J.left))}` : `${esc(n)} ${rp(f.a)} kecatat`, () => removeTx(x.id), undefined, typeof nyasarLink === 'function' ? nyasarLink([x.id]) : null);
   rerender();
 }
 function ctFoot() {
@@ -514,7 +514,7 @@ ACT.catatSave = () => {
   });
   save(); closeCatat();
   const J = jatah(), t8 = typeof ctToastX === 'function' ? ctToastX(ok) : null;
-  toast(t8 ? t8.msg : ok.length > 1 ? `${ok.length} catatan kesimpen. Aman hari ini ${rp(Math.max(0, J.left))}` : `${esc(ok[0].n || CAT[ok[0].cat][0])} ${rp(ok[0].a)} kecatat${ok[0].k === 'out' ? `. Aman hari ini ${rp(Math.max(0, J.left))}` : ''}`, () => { ids.forEach(removeTx); if (typeof ctUndoX === 'function') ctUndoX(ids); }, undefined, t8 ? t8.link : typeof nyasarLink === 'function' ? nyasarLink(ids) : null);
+  toast(t8 ? t8.msg : ok.length > 1 ? `${ok.length} catatan kesimpen. Aman hari ini ${rb(Math.max(0, J.left))}` : ok[0].k === 'out' ? `${rp(ok[0].a)} kecatat. Aman hari ini ${rb(Math.max(0, J.left))}` : `${esc(ok[0].n || CAT[ok[0].cat][0])} ${rp(ok[0].a)} kecatat`, () => { ids.forEach(removeTx); if (typeof ctUndoX === 'function') ctUndoX(ids); }, undefined, t8 ? t8.link : typeof nyasarLink === 'function' ? nyasarLink(ids) : null);
   rerender();
 };
 

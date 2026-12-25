@@ -10,7 +10,7 @@ function tstatus(t) {
 }
 function tcard(t, sel) {
   const P = targetPlan(t);
-  return `<a class="card" href="#target-${t.id}" style="display:grid;gap:10px${sel ? ';box-shadow:inset 0 0 0 2px var(--ink)' : ''}"${sel ? ' aria-current="true"' : ''}><div class="row" style="gap:12px">${itile(t.icon, t.color, 44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${esc(t.name)}</b><p class="cap">${my(t.due)} · ${rb(P.per)}/bln</p></div>${lockedIds('target').has(t.id) ? lockNote('Baca-saja') : tstatus(t)}</div>`
+  return `<a class="card" href="#target-${t.id}" style="display:grid;gap:10px${sel ? ';box-shadow:inset 0 0 0 2px var(--ink)' : ''}"${sel ? ' aria-current="true"' : ''}><div class="row" style="gap:8px 12px;flex-wrap:wrap">${itile(t.icon, t.color, 44)}<div style="flex:1 1 150px;min-width:0"><b style="font-size:17px">${esc(t.name)}</b><p class="cap">${my(t.due)} · ${rb(P.per)}/bln</p></div><span style="margin-left:auto">${lockedIds('target').has(t.id) ? lockNote('Baca-saja') : tstatus(t)}</span></div>`
     + `<div class="between"><b class="num" style="font-size:20px">${rp(t.saved)}</b><span class="cap num">dari ${rb(t.price)}</span></div>${pbar(Math.max(P.p, .02), t.color, t.saved ? P.frac : null)}</a>`;
 }
 function tchart(t, W_ = 700, H_ = 250, fs = 11) {
@@ -158,7 +158,7 @@ PAGES.budget = () => {
   const bg = ntApply(budgetGroups()), p = bg.p, day = Math.min(p.len, diffD(today(), p.start) + 1);
   const tot = Object.values(bg.g).reduce((a, x) => a + x.cap, 0), used = Object.values(bg.g).reduce((a, x) => a + x.used, 0);
   const ov = bg.over[0], sp = bg.spare.find(([c]) => (!ov || c !== ov[0]) && c !== 'anak') || bg.spare.find(([c]) => !ov || c !== ov[0]);
-  const warn = ov ? `<div class="row" style="gap:12px;padding:14px 18px;border-radius:18px;background:var(--warning-tint);flex-wrap:wrap">${ic('triangle-alert', 20, 2, ' style="color:var(--warning)"')}<p style="font-size:15px;line-height:21px;flex:1"><b>${esc(CAT[ov[0]][0])} udah lewat ${rb(ov[1] - ov[2])}.</b>${sp ? ` Mau ambil dari ${esc(CAT[sp[0]][0].toLowerCase())} yang masih sisa ${rb(sp[2] - sp[1])}?` : ''}</p>${sp ? `<button type="button" class="btn s sm" style="background:var(--surface)" data-act="geserFill" data-from="${sp[0]}" data-to="${ov[0]}" data-a="${Math.ceil((ov[1] - ov[2]) / 5000) * 5000}">Geser</button>` : ''}</div>` : '';
+  const warn = ov ? `<div class="row" style="gap:12px;padding:14px 18px;border-radius:18px;background:var(--warning-tint);flex-wrap:wrap">${ic('triangle-alert', 20, 2, ' style="color:var(--warning)"')}<p style="font-size:15px;line-height:21px;flex:1 1 calc(100% - 40px)"><b>${esc(CAT[ov[0]][0])} lewat ${rb(ov[1] - ov[2])}.</b>${sp ? ` ${esc(CAT[sp[0]][0])} masih sisa ${rb(sp[2] - sp[1])}.` : ''}</p>${sp ? `<button type="button" class="btn s sm" style="background:var(--surface);margin-left:auto" data-act="geserFill" data-from="${sp[0]}" data-to="${ov[0]}" data-a="${Math.ceil((ov[1] - ov[2]) / 5000) * 5000}">Geser</button>` : ''}</div>` : '';
   const boros = Object.values(bg.g).flatMap((x) => x.cats).filter((c) => c[2]).sort((a, b) => b[1] / b[2] - a[1] / a[2]).slice(0, 3), worst = boros[0];
   const stc = (r) => r >= .9 ? 'var(--warning)' : ''; // lewat budget paling keras warning, bukan merah (DS)
   const gcard = (g) => { const x = bg.g[g]; if (!x) return ''; const [name] = GROUP[g];
@@ -225,7 +225,7 @@ PAGES.laporan = () => {
   // paling boros pindah ke kanan judul (ngisi ruang kosong), legenda bawah jadi 1 baris
   const cal = card(`<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0"><p class="sub">Jatah harianmu aman</p><p style="font-weight:700;font-size:30px;line-height:36px;letter-spacing:-.02em;white-space:nowrap">${aman} dari ${days.length} hari</p></div>`
     + `<div style="text-align:right;flex:none"><p class="sub" style="font-size:12px;line-height:16px">Paling boros</p><p class="num" style="font-weight:700;font-size:18px;line-height:23px">${rb(days[topD].v)}</p><p style="font-size:12px;line-height:16px;color:var(--ink-2)">${HARI[days[topD].d.getDay()]}, ${dm(days[topD].d)}</p></div></div>${heat}`
-    + (od.top.length ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:14px;background:var(--fill)">${ic('lightbulb', 18, 2, ' style="color:var(--warning)"')}<p style="font-size:14px;line-height:19px;flex:1">Lewatnya paling sering hari ${od.top.join(' sama ')}. Coba siapin jatah lebih buat hari itu.</p></div>` : ''), 'c5');
+    + (od.top.length ? `<div class="row" style="gap:10px;padding:10px 12px;border-radius:14px;background:var(--fill)">${ic('lightbulb', 18, 2, ' style="color:var(--warning)"')}<p style="font-size:14px;line-height:19px;flex:1">${od.top.join(' sama ')} paling sering lewat. Siapin jatah lebih di hari itu.</p></div>` : ''), 'c5');
   const cs = cBy ? cBy(P.start, P.next) : {}; if (!cBy) txIn(P.start, P.next).filter(isSpend).forEach((x) => { cs[x.cat] = (cs[x.cat] || 0) + x.a; });
   const PP = period(addD(P.start, -1)), csp = cBy ? cBy(PP.start, addD(PP.start, days.length)) : {}; if (!cBy) txIn(PP.start, addD(PP.start, days.length)).filter(isSpend).forEach((x) => { csp[x.cat] = (csp[x.cat] || 0) + x.a; });
   const tot = Object.values(cs).reduce((a, v) => a + v, 0);
@@ -246,7 +246,7 @@ PAGES.laporan = () => {
   const flows = [['Tagihan & cicilan', bills, 'var(--chart-1)'], ['Kebutuhan pokok', grp('pokok'), 'var(--chart-2)'], ['Gaya hidup', grp('gaya'), 'var(--chart-3)'], ['Ditabung', saved, 'var(--chart-4)'], ['Keluarga & lainnya', grp('keluarga'), 'var(--chart-muted)']];
   const alur = card(ct('Ke mana gajimu pergi', `<span class="cap">Masuk ${rb(inc)}</span>`) + segBar(flows, inc, 20)
     + `<div class="gb-leg gb-leg--2">${legRows(flows.filter((x) => x[1] > 0), inc).replace(/^<div class="gb-leg">|<\/div>$/g, '')}<div class="gb-leg__r"><i style="box-shadow:inset 0 0 0 1.5px var(--ink-3)"></i><span class="gb-leg__n">${back ? 'Sisa' : 'Sisa, belum kepake'}</span><span class="gb-leg__v num">${rb(sisa)}<small>${Math.round(sisa / (inc || 1) * 100)}%</small></span></div></div>`
-    + (sisa && tg && !back ? `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2);flex-wrap:wrap">${itile(tg.icon, tg.color, 40)}<p style="flex:1;font-size:14px;line-height:19px">Sisa ${rb(sisa)}. Mau sebagian dipindah ke ${esc(tg.name)}?</p><a class="btn s sm" style="background:var(--surface)" href="#target-${tg.id}">Pindahin</a></div>` : ''), 'c7');
+    + (sisa && tg && !back ? `<div class="row" style="gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface-2);flex-wrap:wrap">${itile(tg.icon, tg.color, 40)}<p style="flex:1 1 calc(100% - 52px);font-size:14px;line-height:19px">Sisa ${rb(sisa)}. Mau sebagian dipindah ke ${esc(tg.name)}?</p><a class="btn s sm" style="background:var(--surface);margin-left:auto" href="#target-${tg.id}">Pindahin</a></div>` : ''), 'c7');
   const dots = days.map((x) => `<i style="width:100%;aspect-ratio:1;border-radius:50%;background:${x.v > J.daily ? 'var(--critical)' : 'var(--brand-bar,var(--brand-mark))'}"></i>`).join('') + Array.from({ length: P.len - days.length }, () => '<i style="width:100%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 25%,transparent)"></i>').join('');
   const hemat = Object.entries(cs).filter(([c]) => csp[c]).map(([c, v]) => [c, (csp[c] - v) / csp[c]]).sort((a, b) => b[1] - a[1])[0];
   let streak = 0, bestS = 0; days.forEach((x) => { streak = x.v > J.daily ? 0 : streak + 1; bestS = Math.max(bestS, streak); });
@@ -356,7 +356,7 @@ PAGES.aset = (preview) => {
     + `<div class="c4">${sec('Tabungan &amp; tunai', rp(walletT + save_.reduce((a, x) => a + x.val, 0)), li(stile('wallet', '#0B8A80', 36), 'Semua dompet', `${S.wallets.length} dompet harian`, `<span class="v num">${rp(walletT)}</span>`) + save_.map(arow).join(''))}</div>`
     + `<div class="c4">${sec(NW.piutang ? 'Investasi, barang &amp; piutang' : 'Investasi &amp; barang', rp([...inv, ...other].reduce((a, x) => a + x.val, 0) + (NW.piutang || 0)), [...inv, ...other].map(arow).join('') + (typeof asetPiutang === 'function' ? asetPiutang() : ''))}</div>`
     + `<div class="c4">${sec('Utang', '-' + rp(owe), debts.map((b) => lia(`#kewajiban-${b.id}`, billLogo(b, 36), esc(b.name), `sisa ${b.total - b.paid} dari ${b.total} bulan`, `<span class="v num out">-${rp(b.amt * (b.total - b.paid))}</span>`)).join('') + (typeof asetUtang === 'function' ? asetUtang() : ''), 'out')}</div>`
-    + `</div><p class="cap">Nilai investasi kamu update sendiri, cukup sebulan sekali. Klik asetnya buat update. Utang ikut ke-update tiap kamu bayar cicilan.</p>`;
+    + `</div><p class="cap">Update nilai investasi sebulan sekali, klik asetnya. Utang ke-update sendiri tiap bayar cicilan.</p>`;
 };
 ACT.asetEdit = (el) => { ASET_EDIT = el.dataset.id; go('aset-tambah'); };
 let ASET_EDIT = null;
@@ -374,8 +374,8 @@ PAGES.asetTambah = () => {
   return head(ed ? 'Update aset' : 'Tambah aset', 'Apa aja yang kamu punya, biar kekayaanmu kehitung jujur.', '', ['Aset', '#aset'])
     + `<div class="g12">` + card(`<h2 class="h3">Jenisnya</h2>${tiles}`, 'c7')
     + card(fld('Namanya', textIn('as.n', 'misal: Reksadana pasar uang', 'Nama aset', { f: true, max: 28 })) + (inv ? fld('Modal yang udah kamu masukin', moneyIn('as.m', '0', false, 'Modal')) : '') + fld(inv ? 'Nilainya hari ini' : 'Nilainya sekarang', moneyIn('as.v', '0', true, 'Nilai aset'))
-      + (inv ? `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('chart-line', 16, 2)}<span>Nilainya naik turun, jadi isi aja angka terakhir di aplikasinya. Nanti tinggal update kapan pun, untung ruginya dihitung dari modal.</span></p>` : '') + fld('Keterangan (boleh kosong)', textIn('as.s', 'misal: Di Bibit', 'Keterangan', { max: 28 }))
-      + `<p class="cap row" style="gap:8px">${ic('info', 16, 2)}Utang nggak perlu ditambah di sini. Cicilan sama paylater otomatis keitung dari Kewajiban.</p>`
+      + (inv ? `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('chart-line', 16, 2)}<span>Isi angka terakhir di aplikasinya. Untung ruginya dihitung dari modal.</span></p>` : '') + fld('Keterangan (boleh kosong)', textIn('as.s', 'misal: Di Bibit', 'Keterangan', { max: 28 }))
+      + `<p class="cap row" style="gap:8px">${ic('info', 16, 2)}Utang nggak perlu ditambah di sini, cicilan udah keitung dari Kewajiban.</p>`
       + live('asv', lv, 'div', ' style="display:grid;gap:8px"') + (ed ? btn('Hapus aset ini', 'g', { act: 'asDel', style: 'color:var(--critical)' }) : ''), 'c5 c-end') + '</div>';
 };
 ACT.asSave = () => {

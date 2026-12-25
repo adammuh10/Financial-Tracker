@@ -11,7 +11,7 @@ const STORE = {
 };
 const AKEY = { users: 'gb-akun-v1', sesi: 'gb-sesi-v1', pref: 'gb-tampilan-v1', data: (id) => 'gb-data-v1:' + id, rayakan: 'gb-rayakan-v1' };
 const DEMO_ID = 'contoh';
-let SESI = null; // { id, demo?, back? } — back: id akun yang lagi "nengok" data contoh
+let SESI = null; // { id, demo?, back? }, back: id akun yang lagi "nengok" data contoh
 const loggedIn = () => !!SESI;
 const isDemo = () => !!(SESI && SESI.demo);
 

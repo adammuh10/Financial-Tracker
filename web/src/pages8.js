@@ -53,12 +53,11 @@ function talLine(t) {
 }
 function tagihMsg(p) {
   const ins = talOf(p, 'in'), outs = talOf(p, 'out'), first = p8first(p.who), bank = p8bank();
-  const what = ins.length === 1 ? `patungan ${ins[0].n.toLowerCase()} ${HARI[new Date(ins[0].t).getDay()]}` : `${ins.length} patungan kemarin`;
-  let s = `Hai ${first}, ${what} `;
-  if (outs.length) s += `kurang ${rb(p.din)}, dipotong ${outs.map((t) => t.n.toLowerCase()).join(', ')} ${rb(p.dout)} yang kamu bayarin, jadi tinggal ${rb(p.net)} ya.`;
-  else if (ins.length === 1 && !ins[0].paid) s += `bagianmu ${rb(ins[0].a)} ya.`;
-  else s += `${ins.some((t) => t.paid) ? 'kurang' : 'totalnya'} ${rb(p.din)} ya.`;
-  return s + ` Bisa transfer ke ${bank ? bank.name : 'rekening'} ${S.user.name}. Makasih!`;
+  // pendek aja (maks 2 baris): nominal yang perlu ditransfer + ke mana. Rinciannya udah keliatan di app dia
+  const one = ins.length === 1 && !ins[0].paid && !outs.length;
+  const what = outs.length || ins.some((t) => t.paid) ? 'sisa patungan' : one ? 'bagian patunganmu' : 'total patungan';
+  const a = outs.length ? p.net : one ? ins[0].a : p.din;
+  return `Hai ${first}, ${what} ${rb(a)} ya. Transfer ke ${bank ? bank.name : 'rekening'} ${S.user.name}, makasih!`;
 }
 function ppSum(p) {
   const ins = talOf(p, 'in'), outs = talOf(p, 'out'), first = esc(p8first(p.who));
@@ -184,7 +183,7 @@ function poBayar(p, hi) {
     const st = left <= 0 ? 'Lunas' : `Sebagian, sisa ${rb(left)}`;
     return `<div class="p8-res"><div class="between"><span class="cap">Statusnya jadi</span><b>${st}</b></div>`
       + (inn ? `<div class="between"><span class="cap">Jatah harian jadi</span><b class="num">${rb(d)}</b></div><p class="cap">Uang balik dari temen nggak dihitung pemasukan.</p>`
-        : `<p class="cap">Kecatat sebagai pindah saldo ke ${first}. Jatah nggak berubah, utangnya udah dikunci dari awal.</p>`) + '</div>';
+        : `<p class="cap">Jadi pindah saldo ke ${first}. Jatah nggak berubah.</p>`) + '</div>';
   };
   return card(`<div><h2 class="h3">${inn ? `${first} udah bayar?` : `Lunasin ke ${first}`}</h2><p class="cap" style="margin-top:2px">${inn ? `Catat pas ${first} transfer. Boleh sebagian.` : 'Catat pas kamu udah transfer. Boleh dicicil.'}</p></div>`
     + `<div class="g2" style="gap:14px">${fld(inn ? 'Masuk ke' : 'Dibayar dari', `<label class="inp fsel-w">${selectBox('po.w', wo, val('po.w', p8bank().id), inn ? 'Masuk ke dompet' : 'Dibayar dari dompet')}</label>`)}${fld('Nominal', moneyIn('po.a', '0', false, 'Nominal'))}</div>`
@@ -196,7 +195,7 @@ function poIkhlas(p) {
   const first = esc(p8first(p.who)), ins = talOf(p, 'in');
   const cats = [...new Set(ins.map((t) => txOf(t)?.cat).filter(Boolean))].map((c) => CAT[c]?.[0].toLowerCase()).join(', ') || 'aslinya';
   const conf = val('po.m') === 'ikhlas';
-  return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('heart-handshake', '#C2255C', 36)}<div style="flex:1"><h2 class="h3">Ikhlasin aja?</h2><p class="cap" style="margin-top:2px">Kalau ${first} nggak bakal bayar, sisa ${rb(p.net)} jadi pengeluaran ${esc(cats)} kamu. Jatah nggak turun lagi, uangnya udah keitung keluar dari awal.</p></div></div>`
+  return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('heart-handshake', '#C2255C', 36)}<div style="flex:1"><h2 class="h3">Ikhlasin aja?</h2><p class="cap" style="margin-top:2px">Sisa ${rb(p.net)} jadi pengeluaran ${esc(cats)}. Jatah nggak turun lagi.</p></div></div>`
     + (conf ? `<div class="p8-conf"><b>Ikhlasin ${rb(p.net)} dari ${first}?</b><p class="cap">Statusnya jadi Diikhlasin. Riwayatnya tetap ada.</p><div class="p8-acts">${btn('Batal', 's sm', { act: 'setr', data: { k: 'po.m', v: '' } })}${btn(`Ya, ikhlasin ${rb(p.net)}`, 'p sm', { act: 'p8PoIkhlas', data: { k: p.key } })}</div></div>`
       : btn(`Ikhlasin ${rb(p.net)}`, 's sm', { act: 'setr', data: { k: 'po.m', v: 'ikhlas' }, style: 'justify-self:end' })));
 }
@@ -223,7 +222,7 @@ PAGES.patunganOrang = (key) => {
     if (m === 'bayar') right.push(pay, poTagih(p)); else right.push(poTagih(p), pay);
     right.push(poIkhlas(p));
   } else if (p.net < 0) right.push(poBayar(p, m === 'bayar'));
-  else if (p.din > 0 && p.dout > 0) right.push(card(`<h2 class="h3">Saling potong</h2><p class="cap">${first} utang ${rb(p.din)} ke kamu, kamu juga utang ${rb(p.dout)}. Pas banget, tinggal diimpasin.</p>${btn('Impasin', 'p', { act: 'p8PoPay', data: { k: p.key, z: 1 } })}`));
+  else if (p.din > 0 && p.dout > 0) right.push(card(`<h2 class="h3">Saling potong</h2><p class="cap">Utang ${first} ${rb(p.din)}, utangmu ${rb(p.dout)}. Pas, tinggal diimpasin.</p>${btn('Impasin', 'p', { act: 'p8PoPay', data: { k: p.key, z: 1 } })}`));
   else right.push(card(`<div class="row" style="gap:12px">${stile('circle-check', '#2B8A3E', 36)}<div><h2 class="h3">Semua beres</h2><p class="cap">Nggak ada yang perlu ditagih atau dibayar.</p></div></div>${btn('Patungan baru', 's', { icon: 'plus', is: 18, href: '#patungan-baru' })}`));
   return head(esc(p.who), 'Patungan dan talangan', '', back) + `<div class="g12"><div class="c7 p8-col">${hero}${rinci}</div><div class="c5 p8-col">${right.join('')}</div></div>`;
 };
@@ -279,7 +278,7 @@ PAGES.patunganBaru = () => {
     const sug = used.filter((n) => !have.has(n.toLowerCase())).slice(0, 6);
     let h = sug.length ? `<div class="row" style="gap:6px;flex-wrap:wrap"><span class="cap">Pernah patungan:</span>${sug.map((n) => `<button type="button" class="pill sm" data-act="p8PbAdd" data-n="${esc(n)}" style="padding-left:4px;min-height:30px">${pav(n, 22)}${esc(n)}</button>`).join('')}</div>` : '';
     if (!c.named) h += fld('Belum tau namanya? Berapa orang, termasuk kamu', `<label class="inp fsel-w">${selectBox('pb.cnt', Array.from({ length: 9 }, (_, i) => [String(i + 2), `${i + 2} orang`]), val('pb.cnt', '4'), 'Jumlah orang')}</label>`)
-      + `<p class="cap">Talangannya dicatat atas nama Temen 1 sampai Temen ${c.names.length}. Namanya bisa diganti belakangan.</p>`;
+      + `<p class="cap">Dicatat jadi Temen 1 sampai Temen ${c.names.length}, namanya bisa diganti nanti.</p>`;
     return h;
   };
   const people = () => {
@@ -612,7 +611,7 @@ function txExtra(x) {
     h.push(sec('Patungan', `<div class="p8-it"><span class="p8-me">${ic('user-round', 16, 2)}</span><div style="flex:1;min-width:0"><b>Bagianmu</b><p class="cap">Yang dihitung di Budget dan Laporan</p></div><b class="num">${rp(own(x))}</b></div>`
       + ts.map((t) => `<a class="p8-it" href="#patungan-${talKey(t.who)}">${pav(t.who, 32)}<div style="flex:1;min-width:0"><b class="p8-t1">${esc(t.who)}</b><p class="cap">${talStatus(t) === 'sebagian' ? `Udah balik ${rb(t.paid)}, sisa ${rb(talSisa(t))}` : 'Talangan'}</p></div><div class="p8-r"><b class="num">${rp(t.a)}</b>${stBadge(talStatus(t))}</div></a>`).join(''), `<a class="brand cap" href="#patungan" style="font-weight:600">Buka Patungan</a>`));
   }
-  if (x.by && !x.w) { const t = (S.talangan || []).find((q) => q.id === x.talOut); h.push(sec('Dibayarin temen', `<a class="p8-it" href="#patungan-${talKey(x.by)}">${pav(x.by, 32)}<div style="flex:1;min-width:0"><b>${esc(x.by)} yang bayar</b><p class="cap">Saldo dompetmu nggak berkurang. Utangnya dikunci dari jatah sampai kamu bayar.</p></div>${t ? stBadge(talStatus(t)) : ''}</a>`)); }
+  if (x.by && !x.w) { const t = (S.talangan || []).find((q) => q.id === x.talOut); h.push(sec('Dibayarin temen', `<a class="p8-it" href="#patungan-${talKey(x.by)}">${pav(x.by, 32)}<div style="flex:1;min-width:0"><b>${esc(x.by)} yang bayar</b><p class="cap">Saldomu aman. Dikunci dari jatah sampai lunas.</p></div>${t ? stBadge(talStatus(t)) : ''}</a>`)); }
   if (x.talPay || x.payBy) { const t = (S.talangan || []).find((q) => q.id === x.talPay), who = t ? t.who : x.payBy || x.by; if (who) h.push(sec('Talangan balik', `<a class="p8-it" href="#patungan-${talKey(who)}">${pav(who, 32)}<div style="flex:1;min-width:0"><b>${x.k === 'move' ? `Bayar utang ke ${esc(who)}` : `Dari ${esc(who)}`}</b><p class="cap">${x.k === 'move' ? 'Pindah saldo, jatah nggak berubah' : 'Nggak dihitung pemasukan'}${t ? ` · ${esc(t.n)}` : ''}</p></div>${t ? stBadge(talStatus(t)) : ''}</a>`)); }
   if (x.cicil) { const b = S.bills.find((q) => q.id === x.cicil.bill); h.push(sec('Dicicil', `<a class="p8-it" href="#kewajiban${b ? '-' + b.id : ''}">${itile('calendar-range', '#4B5563', 32)}<div style="flex:1;min-width:0"><b>${x.cicil.n || ''}x ${rb(x.cicil.amt || (b ? b.amt : 0))} sebulan</b><p class="cap">${b ? `${b.paid || 0} dari ${b.total} kali dibayar · berikutnya ${dm(b.next)}` : 'Cicilannya ada di Kewajiban'}</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`)); }
   if (x.rutin) { const r = (S.rutin || []).find((q) => q.id === x.rutin); if (r) h.push(`<a class="p8-it" href="#rutin-${r.id}" style="padding:0">${itile('repeat', '#257de0', 32)}<div style="flex:1;min-width:0"><b>Dari rutin ${esc(r.n)}</b><p class="cap">${ruSched(r)}</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`); }
@@ -621,11 +620,11 @@ function txExtra(x) {
 
 // ==================== TRANSAKSI RUTIN ====================
 const RU_K = { in: ['Masuk', 'arrow-down-left', '#2B8A3E', 'Uang yang rutin masuk, selain gaji'], move: ['Pindah', 'arrow-left-right', '#257de0', 'Ke tabungan, kantong pajak, atau e-wallet'], out: ['Keluar pasti', 'arrow-up-right', '#E8590C', 'Galon, bensin, laundry'] };
-const ruAmt = (r) => (r.pct ? `${String(r.pct).replace('.', ',')}% tiap masuk` : r.lo ? `${rb(r.lo)} sampai ${rb(r.hi).replace(/^Rp/, '')}` : rb(r.a || 0));
+const ruAmt = (r) => (r.pct ? `${String(r.pct).replace('.', ',')}% tiap masuk` : r.lo ? `${rb(r.lo)}-${rb(r.hi).replace(/^Rp/, '')}` : rb(r.a || 0));
 function ruSched(r) {
   const s = r.sched || {};
   if (s.t === 'bulan') return `Tiap tanggal ${s.day}`;
-  if (s.t === 'minggu') { const d = (s.dows || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)); return d.length === 7 ? 'Tiap hari' : `Tiap ${d.map((x) => HARI[x]).join(' dan ')}${d.length > 1 ? `, ${d.length}x seminggu` : ''}`; }
+  if (s.t === 'minggu') { const d = (s.dows || []).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)); const h = d.map((x) => HARI[x]); return d.length === 7 ? 'Tiap hari' : `Tiap ${h.length > 1 ? `${h.slice(0, -1).join(', ')} dan ${h[h.length - 1]}` : h[0]}`; }
   return 'Tiap ada pemasukan';
 }
 const ruNext = (r) => (r.sched?.t === 'masuk' || r.off ? null : rutinNext(r));
@@ -651,6 +650,8 @@ const RU_EX = [
   { k: 'move', n: 'Sisihin pajak', am: 'persen', pct: 10, s: 'masuk', t: 'Sisihin 10% tiap ada pemasukan' },
   { k: 'out', n: 'Galon', a: 22000, s: 'minggu', dows: [1, 4], cat: 'belanja', t: 'Galon 2x seminggu' },
 ];
+// daftar pendek buat hero (maks 2 baris): sisanya jadi "+N lainnya"
+function ruList(ls) { let k = ls.length; const t = (n) => ls.slice(0, n).join(', ') + (n < ls.length ? `, +${ls.length - n} lainnya` : ''); while (k > 1 && t(k).length > 70) k--; return t(k); }
 ACT.p8RuEx = (el) => { const o = RU_EX[+el.dataset.i]; P8.pre = { ...o }; go('rutin-baru'); };
 PAGES.rutin = () => {
   const L = S.rutin || [], n = rutinCount(), J = jatah(), lim = !isPro() && n >= 5;
@@ -658,17 +659,17 @@ PAGES.rutin = () => {
   const lock = p8sum(L, (r) => ruLock(r)), outs = L.filter((r) => ruLock(r) > 0);
   const nx = L.map((r) => [r, ruNext(r)]).filter(([, d]) => d).sort((a, b) => a[1] - b[1])[0];
   const hero = p8hero(`${ic('repeat', 15, 2.2)}Dikunci buat rutin sampai ${gjW()}`, `${rb(lock)}<span> dari jatahmu</span>`,
-    lock ? `${esc(outs.map((r) => `${r.n} ${rutinDates(r, today(), J.p.next).filter((d) => !rutinDone(r, d)).length} kali`).join(', '))}. Disisihin dari awal biar jatah jajanmu jujur. Pemasukan rutin baru dihitung pas udah masuk.` : 'Belum ada pengeluaran rutin yang dikunci periode ini. Pemasukan rutin baru dihitung pas udah masuk.',
-    `<div class="p8-chips">${p8chip('list', 'Rutin jalan', isPro() ? `${L.length}` : `${n} dari 5`)}${nx ? p8chip('calendar-clock', 'Berikutnya', `${esc(nx[0].n)}, ${ruWhen(nx[1])}`) : ''}</div>`);
+    lock ? esc(ruList(outs.map((r) => `${r.n} ${rutinDates(r, today(), J.p.next).filter((d) => !rutinDone(r, d)).length} kali`))) : 'Belum ada pengeluaran rutin yang dikunci periode ini.',
+    `<div class="p8-chips">${p8chip('list', 'Rutin jalan', isPro() ? `${L.length}` : `${n} dari 5`)}${nx ? p8chip('calendar-clock', esc(nx[0].n), ruWhen(nx[1])) : ''}</div>`);
   const grp = (k) => { const rs = L.filter((r) => r.k === k); return rs.length ? `<div class="p8-grp"><p class="lbl p8-gl">${ic(RU_K[k][1], 14, 2.2)}${RU_K[k][0]}</p>${lst(rs.map((r) => ruRow(r)).join(''))}</div>` : ''; };
   const list = L.length ? card(ct('Semua rutin', `<span class="cap">${L.length} rutin</span>`) + grp('in') + grp('move') + grp('out'))
-    : card(`<div style="display:grid;gap:6px;justify-items:center;text-align:center;padding:10px 0">${itile('repeat', '#257de0', 52)}<p class="h3">Belum ada transaksi rutin</p><p class="cap" style="max-width:380px">Yang pasti kejadian, kayak galon tiap minggu atau sisihin pajak tiap ada pemasukan. Biar jatahmu nggak ketipu.</p></div>`
+    : card(`<div style="display:grid;gap:6px;justify-items:center;text-align:center;padding:10px 0">${itile('repeat', '#257de0', 52)}<p class="h3">Belum ada transaksi rutin</p><p class="cap" style="max-width:380px">Mulai dari contoh, nanti bisa diubah.</p></div>`
       + `<div style="display:grid;gap:8px">${RU_EX.map((o, i) => `<button type="button" class="dur" data-act="p8RuEx" data-i="${i}">${itile(RU_K[o.k][1], RU_K[o.k][2], 34)}<span style="flex:1;text-align:left;font-weight:600">${o.t}</span>${ic('plus', 18, 2)}</button>`).join('')}</div>`);
   const how = card(`<h2 class="h3">Gimana rutin ngaruh ke jatah</h2>`
-    + ['in', 'move', 'out'].map((k) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(RU_K[k][1], RU_K[k][2], 34)}<div style="flex:1"><b style="font-size:15px">${RU_K[k][0]}</b><p class="cap">${{ in: 'Nggak dihitung sebelum beneran masuk. Kamu ditanya pas jadwalnya, jawab Udah atau Belum.', move: 'Pindah ke dompet simpanan (misal kantong pajak) dikunci dari jatah. Pindah biasa cuma pindah tempat.', out: 'Dikunci di awal periode, kayak kewajiban. Yang nominalnya naik-turun dikunci angka tengahnya.' }[k]}</p></div></div>`).join('')
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Gaji tetap diatur di <a class="brand" href="#akun" style="font-weight:600">Akun</a>. Tagihan kayak internet atau Spotify tetap di <a class="brand" href="#kewajiban" style="font-weight:600">Kewajiban</a>, karena punya jatuh tempo.</span></p>`);
-  const mode = card(`<h2 class="h3">Ingetin dulu atau catat sendiri</h2><div class="row" style="gap:10px;align-items:flex-start">${ic('bell', 18, 2, ' style="flex:none;margin-top:2px;color:var(--ink-2)"')}<p class="cap"><b style="color:var(--ink)">Ingetin dulu:</b> kamu ditanya pas jadwalnya, baru kecatat kalau udah kejadian.</p></div><div class="row" style="gap:10px;align-items:flex-start">${ic('zap', 18, 2, ' style="flex:none;margin-top:2px;color:var(--ink-2)"')}<p class="cap"><b style="color:var(--ink)">Catat sendiri:</b> cuma buat autodebet atau transfer terjadwal di bank, biar nggak nyatet yang nggak kejadian.</p></div>`);
-  const pro = lim ? proCard('Rutin tanpa batas', `Paket gratis bisa ngatur 5 transaksi rutin, sekarang udah ${n}. Gaji nggak ikut diitung.`, { icon: 'repeat' }) : '';
+    + ['in', 'move', 'out'].map((k) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(RU_K[k][1], RU_K[k][2], 34)}<div style="flex:1"><b style="font-size:15px">${RU_K[k][0]}</b><p class="cap">${{ in: 'Baru dihitung pas udah masuk.', move: 'Ke dompet simpanan dikunci dari jatah. Selain itu cuma pindah tempat.', out: 'Dikunci di awal periode. Nominal naik-turun dikunci angka tengahnya.' }[k]}</p></div></div>`).join('')
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Gaji diatur di <a class="brand" href="#akun" style="font-weight:600">Akun</a>, tagihan berjatuh tempo di <a class="brand" href="#kewajiban" style="font-weight:600">Kewajiban</a>.</span></p>`);
+  const mode = card(`<h2 class="h3">Ingetin dulu atau catat sendiri</h2><div class="row" style="gap:10px;align-items:flex-start">${ic('bell', 18, 2, ' style="flex:none;margin-top:2px;color:var(--ink-2)"')}<p class="cap"><b style="color:var(--ink)">Ingetin dulu:</b> kamu ditanya pas jadwalnya, baru kecatat kalau udah kejadian.</p></div><div class="row" style="gap:10px;align-items:flex-start">${ic('zap', 18, 2, ' style="flex:none;margin-top:2px;color:var(--ink-2)"')}<p class="cap"><b style="color:var(--ink)">Catat sendiri:</b> buat autodebet atau transfer terjadwal di bank.</p></div>`);
+  const pro = lim ? proCard('Rutin tanpa batas', `Kamu udah punya ${n} rutin, gratisnya maks 5. Gaji nggak ikut diitung.`, { icon: 'repeat' }) : '';
   return hd + `<div class="p8-g"><div class="c7 p8-col">${hero}${list}</div><div class="c5 p8-col">${pro}${how}${mode}</div></div>`;
 };
 
@@ -695,7 +696,7 @@ function rnObj(v, id) {
 }
 function ruLimitPage() {
   return head('Rutin baru', '', '', ['Rutin', '#transaksi-rutin'])
-    + `<div class="g12"><div class="c6">${proCard('Rutin tanpa batas', `Paket gratis bisa ngatur 5 transaksi rutin, sekarang udah ${rutinCount()}. Gaji nggak ikut diitung. Pakai Pro, semua yang pasti kejadian kekunci dari jatahmu.`, { icon: 'repeat' })}</div>`
+    + `<div class="g12"><div class="c6">${proCard('Rutin tanpa batas', `Kamu udah punya ${rutinCount()} rutin, gratisnya maks 5. Gaji nggak ikut diitung.`, { icon: 'repeat' })}</div>`
     + card(`<div><h2 class="h3">Atau beresin yang lama</h2><p class="cap" style="margin-top:2px">Slotnya kebuka lagi kalau ada rutin yang kamu hapus.</p></div>${lst((S.rutin || []).map((r) => ruRow(r)).join(''))}`, 'c6') + '</div>';
 }
 PAGES.rutinBaru = () => {
@@ -712,7 +713,7 @@ PAGES.rutinBaru = () => {
   const dowOrder = [1, 2, 3, 4, 5, 6, 0];
   const schSub = v.s === 'bulan' ? fld('Tanggal', `<label class="inp fsel-w">${selectBox('rn.day', Array.from({ length: 31 }, (_, i) => [String(i + 1), `Tanggal ${i + 1}`]), String(v.day), 'Tanggal')}</label>`)
     : v.s === 'minggu' ? fld('Hari apa aja', `<div class="row" style="gap:6px;flex-wrap:wrap">${dowOrder.map((d) => pill(HR[d], v.dows.includes(d), 'p8Dow', { d })).join('')}</div>`)
-      : `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Tiap kamu nyatet uang masuk, kamu ditanya mau nyisihin atau nggak. Nominalnya bisa persen dari uang yang masuk.</span></p>`;
+      : `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Ditanya tiap kamu nyatet uang masuk. Nominalnya bisa persen.</span></p>`;
   const ams = [['tetap', 'Tetap'], ['kisaran', 'Naik-turun'], ...(v.s === 'masuk' ? [['persen', 'Persen']] : [])].map(([a, t]) => pill(t, v.am === a, 'setr', { k: 'rn.am', v: a })).join('');
   const amIn = v.am === 'persen' ? `<label class="inp" style="font-size:17px;font-weight:600"><input class="fi num" inputmode="decimal" data-in="rn.pct" value="${esc(val('rn.pct', ''))}" placeholder="10" aria-label="Persen"><span style="color:var(--ink-3)">% dari tiap pemasukan</span></label>`
     : v.am === 'kisaran' ? `<div class="g2" style="gap:10px">${moneyIn('rn.lo', 'Paling kecil', false, 'Paling kecil')}${moneyIn('rn.hi', 'Paling gede', false, 'Paling gede')}</div><p class="cap">Yang dikunci angka tengahnya, yang dicatat angka aslinya.</p>`
@@ -730,12 +731,12 @@ PAGES.rutinBaru = () => {
     const ok = v2.am === 'persen' ? v2.pct > 0 && v2.pct <= 100 : v2.am === 'kisaran' ? v2.lo > 0 && v2.hi > v2.lo : v2.a > 0;
     let eff;
     if (!ok) eff = `<p class="cap">Isi nominalnya dulu, nanti kelihatan efeknya ke jatah.</p>`;
-    else if (v2.k === 'in') eff = `<p style="font-size:14px;line-height:19px">Nggak dihitung ke jatah sebelum beneran masuk. ${v2.s === 'bulan' ? `Tiap tanggal ${v2.day}` : 'Pas jadwalnya'}, Beranda nanya “${esc(r.n)} ${rb(rutinMid(r))} udah masuk?”</p>`;
-    else if (v2.s === 'masuk') { const ex = 1000000, a = v2.am === 'persen' ? Math.round(ex * v2.pct / 100) : rutinMid(r); eff = `<p style="font-size:14px;line-height:19px">Misal ada uang masuk ${rb(ex)}, kamu ditanya “Sisihin ${rb(a)}${v2.k === 'move' ? ` ke ${esc(W(v2.to)?.name || '')}` : ''}?”${v2.k === 'move' && W(v2.to)?.simpan ? ' Uang di dompet simpanan nggak ikut jatah jajan.' : ''}</p>`; }
+    else if (v2.k === 'in') eff = `<p style="font-size:14px;line-height:19px">${v2.s === 'bulan' ? `Tiap tanggal ${v2.day}` : 'Pas jadwalnya'}, Beranda nanya “${esc(r.n)} ${rb(rutinMid(r))} udah masuk?”</p>`;
+    else if (v2.s === 'masuk') { const ex = 1000000, a = v2.am === 'persen' ? Math.round(ex * v2.pct / 100) : rutinMid(r); eff = `<p style="font-size:14px;line-height:19px">Masuk ${rb(ex)}, kamu ditanya “Sisihin ${rb(a)}${v2.k === 'move' ? ` ke ${esc(W(v2.to)?.name || '')}` : ''}?”</p>`; }
     else {
       const cnt = rutinDates(r, today(), p.next).length, lock = rutinLocks(r) ? cnt * rutinMid(r) : 0;
       eff = lock ? `<div class="between"><span class="cap">Dikunci sampai ${gjW()}</span><b class="num">${rb(lock)}</b></div><div class="between"><span class="cap">Jatah harian jadi</span><b class="num">${rb(p8day((J.free - lock) / L))}</b></div><p class="cap">${cnt} kali ${r.lo ? `× angka tengah ${rb(rutinMid(r))}` : `× ${rb(rutinMid(r))}`}. Kalau dilewatin, uangnya balik ke jatah.</p>`
-        : v2.k === 'move' ? `<p style="font-size:14px;line-height:19px">Cuma pindah tempat antar dompet jajan, jatah nggak berubah. Kalau tujuannya dompet simpanan, uangnya dikunci.</p>` : `<p class="cap">Periode ini nggak ada jadwalnya lagi. Mulai dikunci periode depan.</p>`;
+        : v2.k === 'move' ? `<p style="font-size:14px;line-height:19px">Cuma pindah tempat, jatah nggak berubah.</p>` : `<p class="cap">Periode ini nggak ada jadwalnya lagi. Mulai dikunci periode depan.</p>`;
     }
     return `<p class="lbl" style="margin:0">Bakal kelihatan kayak gini</p>${lst(ruRow(r, false))}<div class="p8-res">${eff}</div>`
       + `<div class="row" style="gap:10px;justify-content:flex-end">${btn('Batal', 's', { href: '#transaksi-rutin', style: 'width:auto;padding:0 22px' })}${btn('Simpan rutin', 'p', { act: 'p8RnSave', style: 'width:auto;padding:0 22px', disabled: !ok })}</div>`;
@@ -784,13 +785,13 @@ PAGES.rutinDetail = (id) => {
     const ds = rutinDates(r, addD(T, -14), addD(T, 45)).slice(0, 7), nxt = ds.find((d) => diffD(d, T) >= 0 && !rutinDone(r, d));
     sched = card(ct('Jadwalnya', nxt ? btn('Lewatin sekali', 's sm', { icon: 'skip-forward', is: 16, act: 'p8RuSkip', data: { id: r.id, d: ymdK(nxt) } }) : '')
       + (ds.length ? lst(ds.map((d) => li(`<span class="p8-dt"><b>${d.getDate()}</b><small>${BLN[d.getMonth()]}</small></span>`, HARI[d.getDay()], `${r.lo ? `kira-kira ${rb(mid)}` : rb(mid)}${d === nxt ? ' · berikutnya' : ''}`, `<span class="v">${ruStat(r, d)}</span>`)).join('')) : `<div class="empty">${ic('calendar', 18, 2)}<span>Nggak ada jadwal dalam 45 hari ke depan.</span></div>`)
-      + `<p class="cap">${r.k === 'in' ? 'Kalau belum masuk, ditanya lagi 2 hari kemudian. Nggak pernah dihitung sebelum beneran masuk.' : 'Lewatin sekali kalau minggu ini nggak kejadian. Uang yang dikunci buat itu balik ke jatah.'}</p>`);
+      + `<p class="cap">${r.k === 'in' ? 'Kalau belum masuk, ditanya lagi 2 hari kemudian.' : 'Nggak kejadian? Lewatin sekali, uangnya balik ke jatah.'}</p>`);
   }
   const hist = S.tx.filter((x) => x.rutin === r.id);
   const histC = card(ct('Yang udah kecatat', `<span class="cap">${hist.length} transaksi</span>`) + (hist.length ? lst(hist.slice(0, 6).map((x) => txRow(x, true)).join('')) : `<div class="empty">${ic('receipt-text', 18, 2)}<span>Belum ada yang kecatat dari rutin ini.</span></div>`));
   const conf = val('rd.del') === '1';
-  const del = card(conf ? `<div class="p8-conf"><b>Hapus rutin ${esc(r.n)}?</b><p class="cap">Transaksi yang udah kecatat tetap ada. Uang yang dikunci buat rutin ini balik ke jatah.</p><div class="p8-acts">${btn('Batal', 's sm', { act: 'setr', data: { k: 'rd.del', v: '' } })}${btn('Ya, hapus', 'sm out-b', { act: 'p8RuDel', data: { id: r.id } })}</div></div>`
-    : `<div class="between" style="flex-wrap:wrap"><div><h2 class="h3">Udah nggak kejadian lagi?</h2><p class="cap">Transaksi yang udah kecatat tetap ada.</p></div>${btn('Hapus rutin', 's sm', { icon: 'trash-2', is: 16, act: 'setr', data: { k: 'rd.del', v: '1' }, style: 'color:var(--critical)' })}</div>`);
+  const del = card(conf ? `<div class="p8-conf"><b>Hapus rutin ${esc(r.n)}?</b><p class="cap">Transaksi yang udah kecatat tetap ada. Uang yang dikunci balik ke jatah.</p><div class="p8-acts">${btn('Batal', 's sm', { act: 'setr', data: { k: 'rd.del', v: '' } })}${btn('Ya, hapus', 'sm out-b', { act: 'p8RuDel', data: { id: r.id } })}</div></div>`
+    : `<div class="between" style="flex-wrap:wrap"><div><h2 class="h3">Udah nggak kejadian lagi?</h2><p class="cap">Transaksi yang udah kecatat tetap ada.</p></div>${btn('Hapus rutin', 's sm', { icon: 'trash-2', is: 16, act: 'setr', data: { k: 'rd.del', v: '1' }, style: 'color:var(--critical);margin-left:auto' })}</div>`);
   return head(esc(r.n), ruSched(r), '', back) + `<div class="g12">${hero}</div><div class="p8-g"><div class="c7 p8-col">${sched}</div><div class="c5 p8-col">${histC}${del}</div></div>`;
 };
 ACT.p8RuSkip = (el) => {
@@ -843,7 +844,7 @@ ACT.p8AskYes = (el) => {
   if (kind === 'in') {
     const x = addTx({ k: 'in', a: rutinMid(r), cat: r.cat || 'proyek', w: r.w, n: r.n, rutin: r.id });
     r.got = [...(r.got || []), key]; r.skip = [...(r.skip || []), key]; const was = r.belum; delete r.belum; save();
-    toast(`${esc(r.n)} ${rb(x.a)} kecatat masuk ${esc(W(r.w)?.name || '')}. Jatahmu naik`, () => { removeTx(x.id); r.got = r.got.filter((k) => k !== key); r.skip = r.skip.filter((k) => k !== key); if (was) r.belum = was; }, 'trending-up');
+    toast(`${rb(x.a)} masuk ${esc(W(r.w)?.name || '')}, jatahmu naik`, () => { removeTx(x.id); r.got = r.got.filter((k) => k !== key); r.skip = r.skip.filter((k) => k !== key); if (was) r.belum = was; }, 'trending-up');
     return 'render';
   }
   if (kind === 'pct') {

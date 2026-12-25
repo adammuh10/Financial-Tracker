@@ -12,13 +12,13 @@
 .p5-ico.big{width:64px;height:64px;border-radius:20px}
 .p5-av{border-radius:50%;display:grid;place-items:center;flex:none;background:var(--blush);color:var(--ink);font-weight:700;box-shadow:0 0 0 3px rgba(255,255,255,.5),0 8px 18px rgba(3,30,80,.2)}
 .p5-av.b{background:var(--cream);color:var(--brand-text)}
-.p5-name{font-weight:700;font-size:22px;line-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p5-name{font-weight:700;font-size:22px;line-height:28px;overflow-wrap:anywhere}
 .p5-chip{display:inline-flex;align-items:center;gap:5px;margin-top:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600}
 .p5-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .p5-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .p5-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .p5-gstat{display:grid;gap:1px;padding:10px 12px;border-radius:16px;min-width:0}
-.p5-gstat b{font-size:19px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p5-gstat b{font-size:19px;line-height:24px;white-space:nowrap}
 .p5-gstat span{font-size:12px;line-height:16px;color:var(--on-hero-2)}
 .p5-strip{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--cream);color:var(--ink)!important;font-weight:600;font-size:14px;line-height:18px;text-decoration:none}
 /* grup pengaturan */
@@ -60,7 +60,7 @@
 .p5-pers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .p5-per{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:0;background:var(--surface);box-shadow:inset 0 0 0 1px var(--separator);cursor:pointer;color:var(--ink);font:inherit}
 .p5-per b{font-size:14px;line-height:18px}
-.p5-per .cap{font-size:12px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p5-per .cap{font-size:12px;line-height:15px}
 .p5-per.on{box-shadow:inset 0 0 0 2px var(--brand-text);background:var(--brand-tint)}
 .p5-seg4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:16px;background:var(--fill)}
 .p5-seg4 button{min-height:36px;border:0;border-radius:12px;background:transparent;font:inherit;font-weight:500;font-size:14px;color:var(--ink-2);cursor:pointer}
@@ -211,7 +211,10 @@
 .p5-res span{color:var(--ink)}
 .p5-res.w{background:var(--warning-tint);color:var(--warning)}
 .p5-mrow{padding-top:10px;border-top:1px solid var(--separator)}
-.p5-mk{justify-self:start}
+.p5-mk{justify-self:end}
+/* tombol kartu musim (tabungan otomatis + budget acara): rata kanan, maks 2 */
+.p5-macts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.p5-macts>.p5-tgt{flex:1 1 100%}
 .p5-mk .badge{margin-left:2px}
 .p5-tgt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);text-decoration:none;color:inherit}
 .p5-tgt b,.p5-tgt .cap{display:block}
@@ -275,3 +278,13 @@
 .p5-btns{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 @media (max-width:1279px){.p5-akun>.p5-col{display:contents}.p5-akun .p5-o{grid-column:1/-1;order:var(--o)}}
 .p5-btns .btn{padding:0 18px}
+
+/* link teks kecil (misal Batalin undangan di header kartu) */
+.p5-lnk{border:0;background:none;padding:0;font:inherit;font-weight:600;font-size:14px;color:var(--brand-text);cursor:pointer}
+.p5-inv .ct h2 .badge{vertical-align:2px;margin-left:6px}
+/* HP: daftar musim "Nanti lagi", chip sisa hari turun ke bawah teks biar tanggal nggak pecah 3 baris */
+@media (max-width:1279px){
+  .p5-ml .p5-mli{grid-template-columns:44px minmax(0,1fr);row-gap:4px}
+  .p5-ml .p5-mli>.p5-dt{grid-row:span 2}
+  .p5-ml .p5-mli>.badge{grid-column:2;justify-self:start}
+}

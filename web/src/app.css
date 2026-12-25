@@ -717,3 +717,6 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 .ct-seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
 #catat .ct-seg button{font-size:14px;font-weight:600}
 @media (max-width:600px){.ct-jn{flex-direction:column;align-items:stretch}#catat .ct-seg button{font-size:13px;gap:5px}}
+
+/* Transaksi di HP: kolom jumlah selebar isinya, sisanya buat nama (tanggal pindah ke bawah nama) */
+@media (max-width:1279px){.tx-tbl th:last-child,.tx-tbl td:last-child{width:1%!important;white-space:nowrap}}

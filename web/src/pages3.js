@@ -61,22 +61,22 @@ function lnFeat() {
   const chip = (i, t) => `<span class="lp-tag">${ic(i, 15, 2.2)}${t}</span>`;
   const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   return [
-    ['split', '#0E8F6E', 'Bagi-bagi uang nyasar', 'Dapet THR, bonus, atau proyek dadakan? Langsung kebagi buat lunasin cicilan, nambah cadangan, sama uang bebas. Nggak abis gitu aja.',
+    ['split', '#0E8F6E', 'Bagi-bagi uang nyasar', 'THR, bonus, atau proyek dadakan langsung kebagi. Nggak abis gitu aja.',
       row(tile('bonus', 34), 'Bonus', 'Masuk ke BCA', '<b class="num in">+Rp2.000.000</b>')
       + '<div class="lp-split"><i style="flex:5;background:#0F8BA0"></i><i style="flex:3;background:#E8590C"></i><i style="flex:2;background:#D9447E"></i></div>'
       + `<div class="lp-leg cap">${leg('#0F8BA0', 'Lunasin Rp1jt')}${leg('#E8590C', 'Cadangan Rp600rb')}${leg('#D9447E', 'Bebas Rp400rb')}</div>`, 'w4'],
-    ['scale', '#6741D9', 'Cek dulu sebelum keputusan besar', 'Nyicil HP, resign, pindah kos, sampai nikah. Liat dulu efeknya ke jatah harianmu.',
+    ['scale', '#6741D9', 'Cek dulu sebelum keputusan besar', 'Liat dulu efeknya ke jatah harianmu.',
       `<div class="lp-tags">${chip('smartphone', 'Nyicil HP')}${chip('briefcase', 'Resign')}${chip('house', 'Pindah kos')}${chip('baby', 'Nikah')}</div>`
       + `<p class="lp-res">${ic('arrow-right', 15, 2.4)}<span>Nyicil Rp450rb x 12: jatah jadi <b class="num">Rp66,5rb</b> sehari</span></p>`, 'w2'],
-    ['clock', '#257de0', 'Setara jam kerja', 'Harga barang diterjemahin ke jam kerjamu, biar kerasa dulu sebelum checkout.',
+    ['clock', '#257de0', 'Setara jam kerja', 'Harga barang diubah jadi jam kerja. Biar kerasa sebelum checkout.',
       row(tile('pribadi', 34, 'footprints'), 'Sepatu lari', 'Rp899.000', '')
       + `<span class="lp-jam">${ic('clock', 14, 2.2)}≈ 21 jam kerja</span>`, 'w2'],
     ['calendar-days', '#E8590C', 'Kalender musiman', 'Lebaran, masuk sekolah, sampai liburan akhir tahun kebaca dari jauh.',
       `<div class="lp-mon">${lpBars([40, 36, 92, 44, 40, 42, 84, 40, 38, 42, 50, 96], -1, 0, 240, 58, (v) => v > 80 ? '#E8590C' : 'color-mix(in srgb,var(--ink-3) 35%,var(--surface))')}<div class="lp-mon-l">${months.map((m) => `<span>${m}</span>`).join('')}</div></div>`, 'w2'],
-    ['radar', '#9C36B5', 'Detektor langganan bocor', 'Langganan yang diem-diem kepotong tiap bulan dikumpulin, lengkap sama totalnya setahun.',
+    ['radar', '#9C36B5', 'Detektor langganan bocor', 'Langganan yang diem-diem kepotong dikumpulin, plus totalnya setahun.',
       row(logo('youtube', 28), 'YouTube Premium', '', '<span class="num cap">Rp59rb</span>') + row(logo('icloud', 28), 'iCloud 50GB', '', '<span class="num cap">Rp15rb</span>')
       + `<div class="between lp-tot"><span class="cap">Setahun</span><b class="num">${rb(373000 * 12)}</b></div>`, 'w2'],
-    ['badge-percent', '#C2255C', 'Biaya asli paylater &amp; cicilan 0%', 'Biaya layanan, bunga, sama denda dihitung jadi satu angka. Biar ketauan cicilan 0% beneran 0% atau nggak.',
+    ['badge-percent', '#C2255C', 'Biaya asli paylater &amp; cicilan 0%', 'Bunga sama biaya layanan dijumlahin. Ketauan 0% beneran 0% atau nggak.',
       row(logo('shopee', 34), 'Cicilan HP', 'Rp450.000 x 12 bulan', '<span class="badge n">Promo 0%</span>')
       + `<div class="between lp-tot"><span class="cap">Harga HP</span><b class="num">Rp4.500.000</b></div><div class="between"><span class="cap">Total dicicil</span><b class="num">Rp5.400.000</b></div>`
       + `<div class="between lp-tot"><span class="cap">Biaya aslinya</span><b class="num warn">+Rp900.000 (20%)</b></div>`, 'w6', true],
@@ -93,7 +93,7 @@ PAGES.landing = () => {
   const hero = `<section class="ln-hero" id="lp-top">${orbs('o1')}<div class="wrap-w ln-hero-in">`
     + `<div class="ln-copy"><span class="ln-pill">${G(22)}Buat yang gajian bulanan</span>`
     + `<h1>Tiap hari tau <em>aman jajan</em> berapa.</h1>`
-    + `<p class="ln-lead">Catat sekalimat kayak "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p>`
+    + `<p class="ln-lead">Catat sekalimat. Cicilan dikunci duluan, sisanya dibagi rata sampai gajian.</p>`
     + `<div class="ln-cta">${go_('Mulai gratis', 'ln-btn-w')}<a class="btn ln-btn-g" href="#landing" data-act="lpTo" data-to="cara">Liat cara kerjanya</a></div>`
     + `<div class="ln-trust">${chk('Gratis buat harian')}${chk('Tanpa iklan')}${chk('Nggak nyambung ke rekening bank')}</div></div>`
     + `<div class="ln-stage">${lnPhone()}`
@@ -108,36 +108,36 @@ PAGES.landing = () => {
   const steps = [
     ['pencil-line', 'Catat sekalimat', 'Ketik kayak lagi ngechat. Banyak sekaligus juga bisa, pisahin pakai koma.',
       `<div class="lp-type">${ic('pencil-line', 15, 2.2)}<code>kopi 25rb gopay, krl 6rb</code></div>` + mrow(tile('jajan', 34), 'Kopi', 'Jajan · GoPay', '<b class="num out">-Rp25.000</b>') + mrow(logo('krl', 34), 'KRL', 'Transport · KMT', '<b class="num out">-Rp6.000</b>')],
-    ['lock', 'Kewajiban dikunci duluan', 'Kos, cicilan, paylater, tagihan, sampai kiriman ortu disisihin sebelum jatah dihitung.',
+    ['lock', 'Kewajiban dikunci duluan', 'Kos, cicilan, paylater, tagihan, sampai kiriman ortu.',
       mrow(logo('kos', 34), 'Kos', 'Tiap tanggal 1', lock('Rp1,8jt')) + mrow(logo('shopee', 34), 'SPayLater', 'Besok', lock('Rp450rb')) + mrow(logo('bpjs', 34), 'BPJS Kesehatan', 'Tiap tanggal 10', lock('Rp100rb'))],
     ['wallet', 'Sisanya dibagi rata', 'Tiap pagi dihitung ulang sampai gajian. Hari ini hemat, besok jatahnya naik dikit.',
       `<div class="lp-eq"><div><p class="cap">Bisa dipakai</p><b class="num">Rp815rb</b></div><span>:</span><div><p class="cap">Sampai gajian</p><b class="num">10 hari</b></div><span>=</span><div class="res"><p class="cap">Sehari</p><b class="num">Rp81,5rb</b></div></div>`
       + lpBars([62, 74, 104, 55, 48, 126, 70, 58, 66, 31], 9, 81.5, 260, 64)],
   ];
-  const cara = `<section class="ln-sec" id="lp-cara"><div class="wrap-w">${head('Cara kerjanya', 'Tiga langkah, jatahmu kebaca tiap pagi.', 'Nggak perlu bikin tabel atau nyambungin rekening. Cukup catat, sisanya Gaboncosplis yang ngitung.')}`
+  const cara = `<section class="ln-sec" id="lp-cara"><div class="wrap-w">${head('Cara kerjanya', 'Tiga langkah, jatahmu kebaca tiap pagi.', 'Nggak perlu tabel atau nyambungin rekening. Cukup catat, sisanya diitungin.')}`
     + `<div class="ln-steps">${steps.map(([i, t, d, v], n) => `<article class="ln-step"><div class="ln-step-h"><span class="ln-num num">0${n + 1}</span><span class="ln-step-i">${ic(i, 20, 2.2)}</span></div><h3>${t}</h3><p>${d}</p><div class="ln-well">${v}</div></article>`).join('')}</div></div></section>`;
-  const fitur = `<section class="ln-sec" id="lp-fitur"><div class="wrap-w">${head('Fitur khas', 'Yang nggak ada di catatan keuangan biasa.', 'Enam hal kecil yang bikin keputusan soal uang jadi lebih enteng.')}<div class="ln-bento">${lnFeat()}</div></div></section>`;
-  const who = `<section class="ln-sec ln-blue" id="lp-buat">${orbs('o2')}<div class="wrap-w" style="position:relative">${head('Buat siapa', 'Situasinya beda-beda, jatahnya tetap kebaca.', 'Pas daftar kamu jawab tiga pertanyaan singkat. Saran sama isinya nyesuaiin situasimu.', true)}`
-    + `<div class="ln-who">${[['raka', 'SPayLater sama Kredivo dikunci duluan. Jatah jajan tetap jelas.'], ['dinda', 'Kiriman buat ortu masuk kewajiban. Nggak kelupaan, nggak ganggu jatah.'], ['sekar', 'Bayaran klien nggak tentu? Jatah dihitung dari uang yang udah masuk.'], ['fajar', 'Jatah belanja sekeluarga. Daycare sama BPJS keluarga dikunci duluan.']]
+  const fitur = `<section class="ln-sec" id="lp-fitur"><div class="wrap-w">${head('Fitur khas', 'Yang nggak ada di catatan biasa.', 'Enam hal kecil yang bikin keputusan soal uang jadi lebih enteng.')}<div class="ln-bento">${lnFeat()}</div></div></section>`;
+  const who = `<section class="ln-sec ln-blue" id="lp-buat">${orbs('o2')}<div class="wrap-w" style="position:relative">${head('Buat siapa', 'Situasinya beda-beda, jatahnya tetap kebaca.', 'Jawab tiga pertanyaan pas daftar, isinya nyesuaiin situasimu.', true)}`
+    + `<div class="ln-who">${[['raka', 'Cicilan SPayLater sama Kredivo dikunci duluan.'], ['dinda', 'Kiriman ortu masuk kewajiban, nggak bakal kelupaan.'], ['sekar', 'Jatah dihitung dari bayaran yang udah masuk.'], ['fajar', 'Jatah sekeluarga, daycare sama BPJS dikunci duluan.']]
       .map(([k, t]) => `<article class="ln-p"><div class="row" style="gap:12px"><span class="lp-av" style="--c:${WHO[k][0]}">${PERSONA[k].name[0]}</span><div><b>${PERSONA[k].name}</b><p>${WHO[k][1]}</p></div></div><p class="ln-p-t">${t}</p><button type="button" class="ln-p-a" data-act="obDemo" data-who="${k}">Liat contoh ${PERSONA[k].name}${ic('arrow-right', 15, 2.4)}</button></article>`).join('')}</div></div></section>`;
   const li = (t) => `<li>${ic('check', 16, 2.8)}<span>${t}</span></li>`;
-  const harga = `<section class="ln-sec" id="lp-harga"><div class="wrap-w">${head('Harga', 'Gratis buat sehari-hari. Pro kalau mau lebih.', 'Paket Gratis udah lengkap buat harian. Pro buat keputusan besar sama ngatur bareng pasangan.')}<div class="ln-price">`
+  const harga = `<section class="ln-sec" id="lp-harga"><div class="wrap-w">${head('Harga', 'Harian gratis. Pro kalau mau lebih.', 'Pro buat keputusan besar sama ngatur bareng pasangan.')}<div class="ln-price">`
     + `<article class="ln-plan"><div><p class="ln-pn">Gratis</p><p class="ln-amt num">Rp0</p><p class="cap">Selamanya, buat kebutuhan harian</p></div>${go_('Mulai gratis', 'p')}<ul class="ln-list">${['Catat sekalimat, banyak sekaligus juga bisa', 'Jatah aman harian sampai gajian', 'Sampai 5 dompet dan 5 kewajiban', '1 target tabungan', 'Budget per kategori', 'Pengingat sebelum jatuh tempo', 'Ekspor CSV kapan aja', 'Tanpa iklan'].map(li).join('')}</ul></article>`
     + `<article class="ln-plan pro">${orbs('o3')}<div style="position:relative"><p class="ln-pn">Pro <span class="badge pro">Coba 7 hari</span></p><p class="ln-amt num">Rp25.000<small>/bulan</small></p><p class="ln-pro-s">atau Rp199.000 setahun, sekitar Rp16.600 sebulan</p></div>`
     + `<div style="position:relative">${go_('Coba Pro 7 hari', 'ln-btn-w')}</div>`
     + `<ul class="ln-list" style="position:relative"><li class="ln-li-h">Semua yang ada di Gratis, plus:</li>${['Semua Cek keputusan besar', 'Biaya asli paylater', 'Simulasi pelunasan', 'Target tanpa batas', 'Aset &amp; kekayaan bersih', 'Budget naik-turun buat freelancer', 'Mode berdua', 'Tabungan musiman otomatis', 'Tren 12 bulan &amp; unduh PDF'].map(li).join('')}</ul></article></div>`
     + `<p class="ln-note">${ic('shield-check', 16, 2.2)}Tanpa kartu. Abis 7 hari otomatis balik ke Gratis, datanya tetap aman.</p></div></section>`;
   const FAQ = [
-    ['Datanya disimpen di mana?', 'Di server Gaboncosplis, jadi catatanmu bisa dibuka dari HP sama laptop. Penyedia hosting dan lokasi servernya ditulis lengkap di <a class="brand" href="#privasi">Kebijakan privasi</a>.'],
-    ['Aman nggak?', 'Gaboncosplis nggak nyambung ke rekening bank dan nggak pernah minta PIN atau password bank. Semua angka kamu sendiri yang nyatet, jadi nggak ada yang bisa mindahin uangmu dari sini. Data keuangan juga termasuk data pribadi yang bersifat spesifik menurut UU Pelindungan Data Pribadi, jadi penanganannya lebih ketat.'],
-    ['Datanya bisa dibawa keluar?', 'Bisa. Ekspor CSV gratis kapan aja, tinggal buka di Excel atau Google Sheets. Mau berhenti? Akun sama datanya bisa kamu hapus sendiri dari menu Akun.'],
-    ['Bedanya sama aplikasi bank apa?', 'Aplikasi bank cuma nunjukin saldo di bank itu. Gaboncosplis ngumpulin semua dompet (bank, e-wallet, sampai cash), ngunci cicilan sama tagihan duluan, terus ngasih tau aman jajan berapa hari ini sampai gajian.'],
-    ['Pemasukanku nggak tentu, bisa pakai?', 'Bisa. Buat freelancer, periodenya ikut bulan kalender dan jatahnya dihitung dari uang yang udah masuk aja. Bayaran yang belum cair nggak ikut dihitung.'],
+    ['Datanya disimpen di mana?', 'Di server Gaboncosplis, bisa dibuka dari HP sama laptop. Detailnya di <a class="brand" href="#privasi">Kebijakan privasi</a>.'],
+    ['Aman nggak?', 'Nggak nyambung ke bank, nggak minta PIN. Uangmu nggak bisa dipindahin dari sini.'],
+    ['Datanya bisa dibawa keluar?', 'Bisa, ekspor CSV gratis. Akun sama datanya juga bisa kamu hapus sendiri.'],
+    ['Bedanya sama aplikasi bank apa?', 'Semua dompet jadi satu, cicilan dikunci duluan, jatah harianmu langsung kebaca.'],
+    ['Pemasukanku nggak tentu, bisa pakai?', 'Bisa. Jatahnya dihitung dari uang yang udah masuk aja, per bulan kalender.'],
   ];
   const faq = `<section class="ln-sec" id="lp-faq"><div class="wrap-w ln-faq-in"><div class="ln-faq-h">${head('Tanya jawab', 'Yang sering ditanyain.', 'Belum ketemu jawabannya? Kirim email aja, dibales sama orang beneran.')}</div><div class="ln-faq">`
     + FAQ.map(([q, a], i) => `<details class="ln-q"${i === 0 ? ' open' : ''}><summary>${q}<span class="ln-q-i">${ic('plus', 18, 2.4)}</span></summary><div>${a}</div></details>`).join('') + '</div></div></section>';
   const band = `<section class="ln-sec ln-end"><div class="wrap-w"><div class="ln-band">${orbs('o4')}<div class="ln-band-in">`
-    + `<span class="ln-band-icon">${G(84)}</span><h2>Gajian berikutnya, kamu udah tau aman jajan berapa.</h2><p>Daftar cuma semenit. Pro bisa dicoba 7 hari, tanpa kartu.</p>`
+    + `<span class="ln-band-icon">${G(84)}</span><h2>Mulai sekarang, tau aman jajan berapa.</h2><p>Daftar cuma semenit. Pro bisa dicoba 7 hari, tanpa kartu.</p>`
     + `<div class="ln-cta">${go_('Mulai gratis', 'ln-btn-w')}<a class="btn ln-btn-g" href="#landing" data-act="lpTo" data-to="harga">Liat harga</a></div>`
     + `<div class="ln-trust">${chk('Tanpa iklan')}${chk('Nggak nyambung ke bank')}${chk('Ekspor CSV gratis')}</div></div></div></div></section>`;
   return `<div class="lp ln">${webNav()}<main>${hero}${cara}${fitur}${who}${harga}${faq}${band}</main>${webFoot()}</div>`;
@@ -170,7 +170,7 @@ PAGES.masuk = () => {
     + `<div class="seg2 au-tabs" role="group" aria-label="Daftar atau masuk">${tab('daftar', 'Daftar')}${tab('masuk', 'Masuk')}</div>`
     + fields + consent + (msg ? `<p class="au-err" role="alert">${ic('circle-alert', 16, 2.2)}<span>${msg}</span></p>` : '')
     + live('mgo', go_, 'div', ' class="au-go"')
-    + `<p class="au-safe">${ic('shield-check', 18, 2.2)}<span>Gaboncosplis nggak nyambung ke rekening bank dan nggak pernah minta PIN. Datamu bisa diekspor atau dihapus kapan aja.</span></p>`
+    + `<p class="au-safe">${ic('shield-check', 18, 2.2)}<span>Nggak nyambung ke bank, nggak minta PIN. Datamu bisa diekspor atau dihapus.</span></p>`
     + `<p class="cap au-sw">${d ? 'Udah punya akun? <a class="brand" href="#masuk" data-act="auth" data-tab="masuk">Masuk</a>' : 'Belum punya akun? <a class="brand" href="#masuk" data-act="auth" data-tab="daftar">Daftar gratis</a>'}</p></div></main></div>`;
 };
 function auErr(k, msg) { UI['m.err'] = k; UI['m.msg'] = msg; rerender(); const i = document.querySelector(k === 'm.ok' ? '.au-ck.bad input' : `[data-in="${k}"]`); if (i) i.focus(); }
@@ -428,7 +428,7 @@ PAGES.mulai = (n) => {
         + '<p class="cap">Data contoh nggak nyampur sama akunmu. Balik ke akunmu kapan aja lewat Akun.</p></div>'
       : btn('Liat pakai data contoh dulu', 's', { act: 'setr', data: { k: 'o.demo', v: '1' } });
     return wrap(`<div class="onb-hero"><span aria-hidden="true" class="onb-orn">${orn.dots('right:0;top:0', 260, 260) + orn.rings('right:-70px;top:-60px', 240) + orn.coin('right:26px;top:18px', 56, -14) + orn.coin('right:96px;top:30px', 30, 12, true) + orn.spark('left:52%;top:30px', 14, '#eac6b8') + orn.spark('right:150px;top:200px', 12, '#faf6ed', .8)}</span>`
-      + `<div style="position:relative;display:grid;gap:10px">${OB.name ? `<span class="ob-hai">Hai, ${esc(OB.name)}</span>` : G(52, '#fff', 'var(--brand)')}<h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;max-width:330px">Tiap hari tau aman jajan berapa.</h1><p style="font-size:16px;line-height:22px;color:var(--on-hero-2);max-width:340px">Catat cukup ngetik "kopi 25rb gopay". Cicilan sama tagihan dikunci duluan, sisanya dibagi rata sampai gajian.</p></div></div>`
+      + `<div style="position:relative;display:grid;gap:10px">${OB.name ? `<span class="ob-hai">Hai, ${esc(OB.name)}</span>` : G(52, '#fff', 'var(--brand)')}<h1 style="font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;max-width:330px">Tiap hari tau aman jajan berapa.</h1><p style="font-size:16px;line-height:22px;color:var(--on-hero-2);max-width:340px">Catat sekalimat. Cicilan dikunci duluan, sisanya dibagi rata sampai gajian.</p></div></div>`
       + `<div class="onb-body">${[['pencil-line', '#257de0', 'Nyatet sekalimat', 'Banyak sekaligus juga bisa, pisahin pakai koma'], ['lock', '#0B8A80', 'Kewajiban dikunci', 'Paylater, kos, kiriman ortu nggak ganggu jatah harian'], ['target', '#D9447E', 'Target kebaca', 'Tau sebulan perlu nyisihin berapa']].map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 40)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}`
       + `<div style="display:grid;gap:8px;margin-top:8px">${btn('Mulai, cuma 1 menit', 'p', { act: 'obGo', data: { n: 2 } })}${demo}</div>`
       + `<p class="cap" style="text-align:center">${OB.signed || loggedIn() ? 'Jawabanmu bisa diubah kapan aja di Akun.' : 'Udah punya akun? <a class="brand" href="#masuk" data-act="auth" data-tab="masuk" style="font-weight:600">Masuk</a>'}</p></div>`);
@@ -445,7 +445,7 @@ PAGES.mulai = (n) => {
         + `<div class="ob-sub"><span>Jumlah anak</span>${seg('anak', [[0, '0'], [1, '1'], [2, '2'], [3, '3+']], 'Jumlah anak')}</div>`
         + (OB.tang === 'pasangan' ? `<div class="ob-sub"><span>Pasangan juga punya pemasukan?</span>${seg('pasKerja', [[true, 'Ya'], [false, 'Nggak']], 'Pasangan punya pemasukan')}</div>` : ''))
       + q(3, 'Yang paling bikin pusing soal uang?', `<div class="ob-ch2">${ch('pusing', 'paylater', 'credit-card', '#6741D9', 'Paylater &amp; cicilan')}${ch('pusing', 'ortu', 'hand-heart', '#C2255C', 'Kiriman ortu')}${ch('pusing', 'tagihan', 'receipt', '#E8590C', 'Tagihan bulanan')}${ch('pusing', 'nabung', 'piggy-bank', '#0B8A80', 'Susah nabung')}</div>`)
-      + obNote('Bisa diubah kapan aja di Akun › Situasi kamu. Buat anak, yang disimpen cuma jumlahnya, tanpa nama atau tanggal lahir.', 'shield-check')
+      + obNote('Bisa diubah di Akun › Situasi kamu. Buat anak, cuma jumlahnya yang disimpen.', 'shield-check')
       + obNext(3, 'Lanjut', !OB.inc || !OB.pusing) + (!OB.inc || !OB.pusing ? `<p class="cap" style="text-align:center;margin-top:-6px">Pilih ${!OB.inc ? 'tipe pemasukan' : ''}${!OB.inc && !OB.pusing ? ' sama ' : ''}${!OB.pusing ? 'yang paling bikin pusing' : ''} dulu ya.</p>` : '') + '</div>');
   }
   if (n === 3) {
@@ -462,7 +462,7 @@ PAGES.mulai = (n) => {
     const extra = OB.inc === 'campur' || OB.extraOn
       ? `<div class="card ob-extra"><div class="between"><b>${OB.inc === 'campur' ? 'Pemasukan sampingan' : 'Sumber lain'}</b>${OB.inc === 'campur' ? '' : `<button type="button" class="x" data-act="obExtra" data-v="" aria-label="Hapus sumber lain">${ic('x', 16, 2.2)}</button>`}</div>`
         + `<div class="g2 ob-g2">${fld('Dari mana?', textIn('o.xn', OB.inc === 'campur' ? 'misal: Proyek desain' : 'misal: Jualan online', 'Nama sumber pemasukan', { max: 30 }))}${fld('Kira-kira sebulan', moneyIn('o.extra', '0', false, 'Pemasukan sampingan sebulan'))}</div>`
-        + `<p class="cap">Sampingan baru nambah jatah pas uangnya beneran masuk. Catat aja kayak biasa, misal "fee desain 1,5jt bca".</p></div>`
+        + `<p class="cap">Sampingan nambah jatah pas uangnya masuk. Catat aja, misal "fee desain 1,5jt bca".</p></div>`
       : `<button type="button" class="btn g ob-add" data-act="obExtra" data-v="1">${ic('plus', 18, 2.4)}Ada pemasukan lain? Tambahin (boleh dilewat)</button>`;
     return wrap(`<div class="onb-body"><div><h1 class="h1">Gajian tanggal berapa?</h1><p class="sub" style="margin-top:4px">Jatahmu dihitung dari gajian ke gajian.</p></div>`
       + `<div class="days">${Array.from({ length: 31 }, (_, i) => `<button type="button" class="${OB.payday === i + 1 ? 'on' : ''}" data-act="obDay" data-v="${i + 1}" aria-pressed="${OB.payday === i + 1}" aria-label="Tanggal ${i + 1}">${i + 1}</button>`).join('')}</div>`
@@ -479,8 +479,8 @@ PAGES.mulai = (n) => {
     LIVE.obTot = () => { const t = OB.wallets.reduce((a, k) => a + numIn(val('o.b.' + k)), 0); return `<span class="cap">Total di ${OB.wallets.length} dompet</span><b class="num">${rp(t)}</b>`; };
     return wrap(`<div class="onb-body"><div><h1 class="h1">Uangmu disimpen di mana aja?</h1><p class="sub" style="margin-top:4px">Pilih semua yang kamu pakai, terus isi saldonya sekarang.</p></div><div class="logo-grid ob-lg">${grid}</div>`
       + (OB.wallets.length ? `<p class="lbl" style="margin:4px 4px -2px">Saldonya sekarang</p><div class="card" style="display:grid;gap:10px">${bal}<div class="between ob-tot" data-live="obTot">${LIVE.obTot()}</div></div><p class="cap">Liat di aplikasinya masing-masing. Nggak usah persis, nanti bisa disesuaiin.</p>` : '')
-      + (obVar() ? obNote('Jatahmu dihitung dari saldo yang udah ada di sini. Bayaran yang belum cair nggak usah dimasukin.', 'wallet') : '')
-      + (OB.wallets.length > LIMIT.dompet ? obNote(`Paket Gratis nyimpen sampai ${LIMIT.dompet} dompet. Selama coba Pro 7 hari semuanya kebuka, abis itu yang lewat batas jadi baca-saja. Datanya nggak ilang.`, 'sparkles') : '')
+      + (obVar() ? obNote('Bayaran yang belum cair nggak usah dimasukin.', 'wallet') : '')
+      + (OB.wallets.length > LIMIT.dompet ? obNote(`Gratis sampai ${LIMIT.dompet} dompet. Abis coba Pro 7 hari, sisanya jadi baca-saja.`, 'sparkles') : '')
       + `<p class="cap">Bank kamu nggak ada? Nanti bisa bikin kartu sendiri di Dompet.</p>${obNext(5, 'Lanjut', !OB.wallets.length)}${OB.wallets.length ? '' : '<p class="cap" style="text-align:center;margin-top:-6px">Pilih minimal satu dompet dulu ya.</p>'}</div>`);
   }
   if (n === 5) {
@@ -497,7 +497,7 @@ PAGES.mulai = (n) => {
       + (hot.length ? `<div class="ob-q"><p class="ob-ql">${ic('sparkles', 15, 2.2, ' style="color:var(--brand-text)"')}Paling sering buat situasimu</p><div class="ob-chips">${hot.map((k) => chip(k, true)).join('')}</div></div>` : '')
       + (oth.length ? `<div class="ob-q"><p class="ob-ql">Lainnya</p><div class="ob-chips">${oth.map((k) => chip(k)).join('')}</div></div>` : '')
       + (rows ? `<div class="card ob-bills">${rows}<div class="between ob-tot" data-live="obKw">${LIVE.obKw()}</div></div>` : `<div class="empty">${ic('calendar-clock', 20, 2)}<span>Belum ada. Klik yang sesuai di atas, atau <b>lewatin dulu</b> juga boleh.</span></div>`)
-      + (OB.bills.length > LIMIT.kewajiban ? obNote(`Paket Gratis nyimpen sampai ${LIMIT.kewajiban} kewajiban. Selama coba Pro 7 hari semuanya kebuka, abis itu yang lewat batas jadi baca-saja.`, 'sparkles') : '')
+      + (OB.bills.length > LIMIT.kewajiban ? obNote(`Gratis sampai ${LIMIT.kewajiban} kewajiban. Abis coba Pro 7 hari, sisanya jadi baca-saja.`, 'sparkles') : '')
       + `<p class="cap">Sisa tenor cicilan sama catatan lain bisa dilengkapin nanti di Kewajiban.</p>${obNext(6, OB.bills.length ? 'Lanjut' : 'Lewatin dulu')}</div>`);
   }
   if (n === 6) {
@@ -505,7 +505,7 @@ PAGES.mulai = (n) => {
     const rows = OB_CATG.map(([g, cs]) => `<p class="sec-t" style="padding:6px 4px 0">${GROUP[g][0]}</p><div class="card ob-cats">${cs.map((c) => `<label class="row ob-cat">${tile(c, 36)}<span style="flex:1;min-width:0"><b>${CAT[c][0]}</b><small>${on.includes(c) ? `Saran awal ${rb(BG[c])} sebulan` : 'Nggak dipantau'}${c === 'anak' && OB.anak > 0 && on.includes(c) ? ' · nyala otomatis karena ada anak' : ''}</small></span>${sw(on.includes(c), 'obCat', CAT[c][0], { c })}</label>`).join('')}</div>`).join('');
     return wrap(`<div class="onb-body"><div><h1 class="h1">Kategori yang mau dipantau</h1><p class="sub" style="margin-top:4px">Yang nyala dapet budget sendiri. Angkanya saran awal, nanti bisa digeser di Budget.</p></div>`
       + `<div class="ob-count"><b class="num">${on.length}</b><span class="cap">kategori dipantau</span></div>` + rows
-      + obNote('Tagihan, cicilan, sama langganan nggak perlu dipantau di sini. Semuanya udah dikunci di kewajiban.', 'lock') + obNext(7) + '</div>');
+      + obNote('Tagihan, cicilan, sama langganan udah dikunci di kewajiban.', 'lock') + obNext(7) + '</div>');
   }
   // 7: jatah pertama
   const { T0, J } = obJatah(), v = obVar(), fam = obFam();
@@ -515,7 +515,7 @@ PAGES.mulai = (n) => {
   const prof = [{ tetap: 'Gaji tetap', nggak: 'Pemasukan nggak tentu', campur: 'Gaji plus sampingan' }[OB.inc || 'tetap'], OB.tang === 'pasangan' ? (OB.pasKerja ? 'Berdua, sama-sama kerja' : 'Ada pasangan') : 'Sendiri', OB.anak ? `${OB.anak === 3 ? '3+' : OB.anak} anak` : '', { paylater: 'Paylater & cicilan', ortu: 'Kiriman ortu', tagihan: 'Tagihan bulanan', nabung: 'Susah nabung' }[OB.pusing] || ''].filter(Boolean);
   const short = J.locked + J.reserved - J.total;
   const msg = !J.total ? `Saldonya belum diisi, jadi jatahnya masih Rp0. <a href="#mulai-4" data-act="obGo" data-n="4" style="color:var(--on-brand);text-decoration:underline">Isi saldo dulu</a>, atau nanti aja di Dompet.`
-    : short > 0 ? `Saldo sekarang belum nutup kewajiban sampai ${end}, kurang ${rp(short)}. Nggak apa-apa, nanti kebaca begitu ada uang masuk.`
+    : short > 0 ? `Kurang ${rp(short)} buat kewajiban sampai ${end}. Nanti kebaca begitu ada uang masuk.`
       : `Sisa ${rb(J.free)} dibagi rata ${J.p.left} hari.`;
   const tips = [['pencil-line', '#257de0', fam ? 'Abis belanja, ketik aja' : 'Abis jajan, ketik aja', 'Misal "kopi 25rb gopay". Jatahnya langsung kepotong.'], ['sunrise', '#E8590C', 'Tiap pagi jatahnya dihitung ulang', 'Hemat hari ini, besok naik dikit.'], ['bell', '#C2255C', 'Diingetin sebelum jatuh tempo', 'H-3 sama H-1, biar nggak telat.']];
   return wrap(`<div class="onb-body"><div><h1 class="h1">${nm ? `Siap, ${nm}. ` : 'Siap. '}Ini jatah pertamamu.</h1><p class="sub" style="margin-top:4px">Dihitung dari jawabanmu barusan.</p></div>`
@@ -524,7 +524,7 @@ PAGES.mulai = (n) => {
     + `<div class="ob-gls">${glass('Saldo', rb(J.total), `di ${T0.wallets.length} dompet`)}${glass('Dikunci', rb(J.locked), `${T0.bills.filter((b) => new Date(b.next) < J.p.next).length} kewajiban`)}${glass('Dibagi', `${J.p.left} hari`, v ? `sampai ${dm(addD(J.p.next, -1))}` : 'sampai gajian')}</div>`
     + `<p class="ob-msg">${msg}</p></section>`
     + `<div class="ob-prof"><div class="between"><span class="cap">Disesuaiin buat situasimu</span><a class="brand" href="#mulai-2" data-act="obGo" data-n="2">Ubah</a></div><div class="ob-prof-l">${prof.map((t) => `<span class="pill sm">${esc(t)}</span>`).join('')}</div></div>`
-    + `<div class="ob-pro">${stile('sparkles', 'var(--brand)', 40)}<div><b>Pro aktif 7 hari, tanpa kartu</b><p class="cap">Sampai ${dm(addD(today(), 7))} semua fitur Pro kebuka. Abis itu balik ke Gratis sendiri, datamu tetap aman.</p></div></div>`
+    + `<div class="ob-pro">${stile('sparkles', 'var(--brand)', 40)}<div><b>Pro aktif 7 hari, tanpa kartu</b><p class="cap">Pro kebuka sampai ${dm(addD(today(), 7))}, abis itu balik ke Gratis. Datamu tetap aman.</p></div></div>`
     + `<div class="card" style="display:grid;gap:12px">${tips.map(([i, c, t, s]) => `<div class="row" style="gap:12px">${stile(i, c, 36)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}</div>`
     + (typeof obPindahCard === 'function' ? obPindahCard() : '')
     + `${btn('Masuk ke Beranda', 'p', { act: 'obDone', icon: 'arrow-right' })}</div>`);

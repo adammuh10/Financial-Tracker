@@ -88,7 +88,7 @@ ACT.p5dl = async (el) => {
 
 // ---------- profil (jawaban onboarding) ----------
 const P5_INC = { tetap: ['Gaji tetap', 'Masuk tiap bulan, nominalnya kurang lebih sama', 'banknote', '#2B8A3E'], nggak: ['Nggak tentu', 'Freelance, proyekan, komisi', 'briefcase', '#0F8BA0'], campur: ['Campur', 'Gaji tetap plus sampingan', 'layers', '#6741D9'] };
-const P5_PUSING = { paylater: ['Paylater & cicilan', 'credit-card', '#6741D9'], ortu: ['Kiriman ke ortu', 'hand-heart', '#C2255C'], tagihan: ['Tagihan rumah tangga', 'receipt', '#E8590C'], nabung: ['Susah nabung', 'piggy-bank', '#D9447E'] };
+const P5_PUSING = { paylater: ['Paylater & cicilan', 'credit-card', '#6741D9'], ortu: ['Kiriman ke ortu', 'hand-heart', '#C2255C'], tagihan: ['Tagihan rumah', 'receipt', '#E8590C'], nabung: ['Susah nabung', 'piggy-bank', '#D9447E'] };
 function tangText(p) { const a = p.anak || 0; const b = p.tang === 'pasangan' ? 'Ada pasangan' : 'Sendiri'; return a ? `${b}, ${a >= 3 ? '3 anak atau lebih' : a + ' anak'}` : b; }
 function p5catOn(c) { if (S.catOff.includes(c)) return false; if (c === 'anak') return (prof().anak || 0) > 0 || (S.catOn || []).includes('anak'); return true; }
 
@@ -109,7 +109,7 @@ PAGES.akun = () => {
   const sit = card(ct('Situasi kamu', more('Ubah', '#situasi'))
     + `<div class="p5-sit">${[[I[2], I[3], 'Pemasukan', I[0]], [pf.tang === 'pasangan' || pf.anak ? 'users' : 'user-round', '#C2255C', 'Tanggungan', tangText(pf)], [Pz[1], Pz[2], 'Paling bikin pusing', Pz[0]]]
       .map(([i, c, l, v]) => `<a href="#situasi" class="p5-sit-i">${stile(i, c, 32)}<div style="min-width:0"><span class="cap">${l}</span><b>${v}</b></div></a>`).join('')}</div>`
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:1px"')}<span>Dari jawabanmu, nggak ditebak dari transaksi. Dipakai buat ngatur isi Beranda sama saran.</span></p>`);
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:1px"')}<span>Dari jawabanmu, nggak ditebak dari transaksi.</span></p>`);
 
   // mode berdua
   const D = S.duo;
@@ -144,7 +144,7 @@ PAGES.akun = () => {
   const gajian = grp5('Gajian & pemasukan rutin', lst(incRows + extra) + `<div style="padding:4px 0 14px;display:grid;gap:8px">${addX}<p class="cap">Pemasukan lebih dari satu sumber tetap gratis.</p></div>`);
 
   const nOn = OUT_CATS.filter(p5catOn).length;
-  const offer = !p5catOn('anak') && S.tx.some((x) => x.cat === 'anak') ? `<div class="p5-note">${tile('anak', 32)}<div style="flex:1"><b>Ada catatan buat anak</b><p class="cap">Mau aktifin kategori Anak? Keputusannya tetap di kamu.</p></div>${btn('Aktifin', 's sm', { act: 'p5cat', data: { c: 'anak' } })}</div>` : '';
+  const offer = !p5catOn('anak') && S.tx.some((x) => x.cat === 'anak') ? `<div class="p5-note">${tile('anak', 32)}<div style="flex:1;min-width:0;display:grid"><b>Ada catatan buat anak</b><p class="cap">Aktifin kategori Anak?</p>${btn('Aktifin', 's sm', { act: 'p5cat', data: { c: 'anak' }, style: 'margin-top:8px;justify-self:end' })}</div></div>` : '';
   const cats = grp5('Kategori yang dipantau', `<div class="p5-cats">${OUT_CATS.map((c) => { const on = p5catOn(c); return `<button type="button" class="p5-cat${on ? ' on' : ''}" data-act="p5cat" data-c="${c}" aria-pressed="${on}" style="--c:${CAT[c][2]}">${tile(c, 24)}<span>${CAT[c][0]}</span></button>`; }).join('')}</div>${offer}<p class="cap">Yang dimatiin nggak muncul di Catat sama Budget. Catatan lamanya tetap aman.</p>`, `<span class="cap">${nOn} dari ${OUT_CATS.length} dipantau</span>`, true);
 
   const N = S.notif;
@@ -153,19 +153,19 @@ PAGES.akun = () => {
     + rowB5('pencil-line', '#257de0', 'Belum nyatet hari ini', 'Kalau sampai jam segini belum ada catatan', `<span class="row" style="gap:8px"><span class="cap">Jam</span>${jamSel}</span>`, sw(N.nyatet, 'p5notif', 'Pengingat belum nyatet', { k: 'nyatet' }))
     + row5('calendar-heart', '#E8590C', 'Musim pengeluaran', `2 bulan sebelum Lebaran, kondangan, akhir tahun. <a class="brand" href="#musim" style="font-weight:600">Atur</a>`, sw(N.musim, 'p5notif', 'Pengingat musiman', { k: 'musim' }))
     + row5('mail', '#0F8BA0', 'Kirim juga lewat email', u.email ? esc(u.email) : 'Isi email dulu di Profil', sw(N.email, 'p5notif', 'Pengingat lewat email', { k: 'email' })))
-    + `<div class="p5-note" style="margin:2px 0 14px">${itile('smartphone', '#257de0', 32)}<div style="flex:1;min-width:0"><b>Pakai iPhone?</b><p class="cap">Notifikasi dari website baru bisa muncul kalau Gaboncosplis udah ditambah ke Layar Utama: buka di Safari, ketuk Bagikan, pilih Tambah ke Layar Utama. Email jadi cadangannya.</p>${btn('Nyalain notifikasi', 's sm', { act: 'p5push', icon: 'bell-ring', is: 16, style: 'margin-top:8px' })}</div></div>`);
+    + `<div class="p5-note" style="margin:2px 0 14px">${itile('smartphone', '#257de0', 32)}<div style="flex:1;min-width:0;display:grid"><b>Pakai iPhone?</b><p class="cap">Notifikasi muncul kalau udah dipasang ke Layar Utama lewat Safari.</p>${btn('Nyalain notifikasi', 's sm', { act: 'p5push', icon: 'bell-ring', is: 16, style: 'margin-top:8px;justify-self:end' })}</div></div>`);
 
   const theme = `<div class="gb-seg p5-theme" role="group" aria-label="Tampilan">${[['light', 'Terang'], ['dark', 'Gelap'], ['auto', 'Ikut HP']].map(([v, t]) => `<button type="button" aria-pressed="${S.theme === v}" data-act="theme" data-v="${v}">${t}</button>`).join('')}</div>`;
   const jamOn = pf.jam !== false;
   const jamBelow = jamOn ? `<div class="row" style="gap:10px;flex-wrap:wrap"><label class="inp p5-inp" style="width:110px"><input class="fi num" inputmode="numeric" data-in="ak.jb" data-act="p5jamBulan" data-enter="p5blur" value="${esc(val('ak.jb', String(pf.jamBulan || 173)))}" aria-label="Jam kerja sebulan" maxlength="3"></label><span class="cap">jam kerja sebulan</span></div>`
-    + `<p class="cap" style="margin-top:8px">Contoh: kopi Rp25.000 <b style="color:var(--ink)">${jamKerja(25000) || 'belum kebaca, isi pemasukan dulu'}</b>. Dihitung dari ${isVar() ? 'rata-rata pemasukan 3 bulan terakhir' : 'gaji sebulan'} dibagi jam kerja. 173 jam = 40 jam seminggu.</p>` : '';
+    + `<p class="cap" style="margin-top:8px">Contoh: kopi Rp25.000 <b style="color:var(--ink)">${jamKerja(25000) || 'belum kebaca, isi pemasukan dulu'}</b>. 173 jam = 40 jam seminggu.</p>` : '';
   // warna utama (DS: radio group, bulatan warna + nama + satu baris deskripsi, nama selalu ditulis)
   const pal = `<p class="cap p5-palsub">Ganti kapan aja. Angka dan isi kamu nggak berubah.</p><div class="p5-pal" role="radiogroup" aria-label="Warna utama">${Object.entries(PALS).map(([k, [t, c, d]]) => { const on = (S.pal || 'biru') === k; return `<button type="button" role="radio" aria-checked="${on}" aria-describedby="pal-d-${k}" class="p5-sw${on ? ' on' : ''}" data-act="palet" data-v="${k}"><i class="p5-dot" style="--sw:${c}" aria-hidden="true"></i><span class="p5-swt"><b>${t}</b><small id="pal-d-${k}">${d}</small></span><span class="p5-swc" aria-hidden="true">${on ? ic('check', 18, 2.6) : ''}</span></button>`; }).join('')}</div>`;
   const tampil = grp5('Tampilan & hitungan', lst(rowB5('sun-moon', '#6B7280', 'Tampilan', 'Terang, gelap, atau ngikutin HP', theme)
     + rowB5('palette', 'var(--brand)', 'Warna utama', 'Tombol, kartu utama, grafik, ilustrasi, sama latar ikut warna ini', pal)
     + rowB5('clock', '#B45309', 'Setara jam kerja', 'Nominal ditampilin juga dalam jam kerja', jamBelow, sw(jamOn, 'p5jamOn', 'Setara jam kerja'))));
 
-  const kunci = grp5('Keamanan', lst(row5('fingerprint', 'var(--brand)', 'Masuk pakai passkey', S.security.passkey ? 'Nyala di perangkat ini. Nggak perlu password' : 'Pakai sidik jari, wajah, atau PIN HP. Nggak perlu inget password', sw(S.security.passkey, 'p5passkey', 'Masuk pakai passkey'))
+  const kunci = grp5('Keamanan', lst(row5('fingerprint', 'var(--brand)', 'Masuk pakai passkey', S.security.passkey ? 'Nyala di perangkat ini. Nggak perlu password' : 'Sidik jari, wajah, atau PIN HP, tanpa password', sw(S.security.passkey, 'p5passkey', 'Masuk pakai passkey'))
     + row5('monitor-smartphone', '#4B5563', 'Perangkat yang login', `${S.devices.length} perangkat`, chev5(), '#privasi-data')));
   const priv = grp5('Privasi & data', lst(row5('download', '#0F8BA0', 'Unduh semua data', 'JSON atau CSV, kapan aja', chev5(), '#privasi-data')
     + (typeof p12akunRows === 'function' ? p12akunRows() : '') // pindahan + backup Drive (pages12.js)
@@ -216,7 +216,7 @@ ACT.p5cat = (el) => {
 ACT.p5notif = (el) => { S.notif[el.dataset.k] = el.checked; save(); toast(el.checked ? 'Pengingat dinyalain' : 'Pengingat dimatiin', null, 'bell'); };
 ACT.p5jam = (el) => { S.notif.jam = el.value; save(); toast(`Diingetin jam ${el.value} kalau belum nyatet`, null, 'bell'); return 'render'; };
 ACT.p5push = async () => {
-  if (diClaude()) { toast('Notifikasi browser nyala kalau websitenya dibuka langsung, bukan dari halaman Claude', null, 'circle-alert'); return; }
+  if (diClaude()) { toast('Notifikasi cuma nyala kalau websitenya dibuka langsung, bukan dari Claude', null, 'circle-alert'); return; }
   if (!('Notification' in window)) { toast('Browser ini belum bisa nampilin notifikasi', null, 'circle-alert'); return; }
   const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
   if (r !== 'granted') { toast('Izin notifikasinya ditolak. Bisa dinyalain lagi dari pengaturan browser', null, 'bell-off'); return; }
@@ -227,7 +227,7 @@ ACT.p5jamOn = (el) => { S.profile.jam = el.checked; save(); toast(el.checked ? '
 ACT.p5jamBulan = (el) => { const n = Math.min(320, Math.max(20, parseInt(el.value, 10) || 173)); S.profile.jamBulan = n; UI['ak.jb'] = String(n); save(); toast(`Dihitung ${n} jam kerja sebulan`, null, 'clock'); p5later(); };
 ACT.p5passkey = (el) => {
   if (isDemo()) { S.security.passkey = el.checked; save(); return 'render'; }
-  el.checked = false; toast('Passkey bisa dipasang begitu akun online. Sekarang masuknya pakai email sama kata sandi', null, 'fingerprint'); return 'render';
+  el.checked = false; toast('Passkey nyusul pas akun online. Sekarang masuk pakai email sama kata sandi', null, 'fingerprint'); return 'render';
 };
 ACT.p5persona = (el) => {
   const old = JSON.stringify(S), th = S.theme, pl = S.pal, plan = S.user.plan, te = S.user.trialEnd, who = el.dataset.who;
@@ -259,14 +259,14 @@ function p5effects(d, pf) {
   const ch = (k) => String(d[k]) !== String(k === 'pasKerja' ? !!pf[k] : (pf[k] ?? ''));
   const fam = d.tang === 'pasangan' || d.anak > 0;
   const hero = d.inc === 'nggak' ? 'Aman jajan hari ini, dari uang yang udah masuk' : fam ? 'Aman belanja hari ini buat sekeluarga' : 'Aman jajan hari ini';
-  const out = [['house', `Kalimat utama Beranda jadi "${hero}"`, ch('inc') || ((pf.tang === 'pasangan' || pf.anak > 0) !== fam)]];
-  if (d.inc === 'nggak') out.push(['calendar-range', 'Periode pakai bulan kalender. Bulan sepi jadi patokan aman, ada isian bulan sepi sama ramai di Akun', ch('inc')]);
-  else if (d.inc === 'campur') out.push(['layers', 'Gaji jadi patokan jatah. Sampingan baru ikut dihitung pas udah cair', ch('inc')]);
+  const out = [['house', `Beranda: "${hero}"`, ch('inc') || ((pf.tang === 'pasangan' || pf.anak > 0) !== fam)]];
+  if (d.inc === 'nggak') out.push(['calendar-range', 'Periode bulan kalender, bulan sepi jadi patokan aman', ch('inc')]);
+  else if (d.inc === 'campur') out.push(['layers', 'Gaji jadi patokan, sampingan dihitung pas udah cair', ch('inc')]);
   else out.push(['calendar-heart', 'Periode dari gajian ke gajian', ch('inc')]);
   if (d.anak > 0) out.push(['baby', 'Kategori Anak aktif, plus saran target dana pendidikan', ch('anak') && !(pf.anak > 0)]);
   else if (pf.anak > 0) out.push(['baby', 'Kategori Anak dimatiin. Catatan lamanya tetap ada', true]);
-  if (d.tang === 'pasangan') out.push(['users', d.pasKerja ? 'Budget keluarga ngitung pemasukan kalian berdua. Mode berdua (Pro) disaranin' : 'Budget keluarga muncul di Beranda. Mode berdua (Pro) disaranin', ch('tang') || ch('pasKerja')]);
-  const PZ = { paylater: 'Kewajiban terdekat sama tanggal bebas cicilan naik ke atas Beranda', ortu: 'Kiriman ortu dikunci duluan kayak tagihan, kartunya naik ke atas', tagihan: 'Kartu kewajiban bulan ini naik ke atas Beranda', nabung: 'Kartu target sama saran nyisihin naik ke atas Beranda' };
+  if (d.tang === 'pasangan') out.push(['users', d.pasKerja ? 'Budget keluarga ngitung pemasukan kalian berdua' : 'Budget keluarga muncul di Beranda', ch('tang') || ch('pasKerja')]);
+  const PZ = { paylater: 'Kewajiban sama tanggal bebas cicilan di atas Beranda', ortu: 'Kiriman ortu dikunci duluan, kartunya di atas Beranda', tagihan: 'Kartu kewajiban bulan ini di atas Beranda', nabung: 'Kartu target sama saran nyisihin di atas Beranda' };
   out.push([P5_PUSING[d.pusing][1], PZ[d.pusing], ch('pusing')]);
   return out;
 }
@@ -286,9 +286,9 @@ PAGES.situasi = () => {
   const fx = p5effects(d, pf), nCh = fx.filter((x) => x[2]).length;
   const prev = `<section class="card p5-prev"><div class="between"><h2 class="h3">${nCh ? 'Yang berubah kalau disimpen' : 'Yang kamu liat sekarang'}</h2>${nCh ? badge(`${nCh} berubah`, 'w') : badge('Belum berubah', 'n')}</div>`
     + `<div class="p5-fx">${fx.map(([i, t, c]) => `<div class="p5-fx-i${c ? ' on' : ''}">${itile(i, c ? 'var(--brand-text)' : '#6B7280', 34)}<p>${t}</p>${c ? '<span class="badge pro">Baru</span>' : ''}</div>`).join('')}</div>`
-    + `<div class="p5-rule">${ic('shield-check', 18, 2)}<p>Profil cuma dari jawabanmu di sini. Aplikasi nggak nebak diam-diam dari transaksi. Paling nawarin, keputusannya tetap di kamu.</p></div>`
+    + `<div class="p5-rule">${ic('shield-check', 18, 2)}<p>Profil cuma dari jawabanmu. Nggak ditebak diam-diam dari transaksi.</p></div>`
     + `<div class="p5-btns">${btn('Simpan situasi', 'p', { act: 'p5siSave', disabled: !nCh })}${btn('Batal', 's', { href: '#akun' })}</div></section>`;
-  return head('Situasi kamu', 'Bisa diubah kapan aja. Struktur aplikasinya tetap, isinya yang nyesuaiin.', '', ['Akun', '#akun'])
+  return head('Situasi kamu', 'Bisa diubah kapan aja, isi aplikasinya ikut nyesuaiin.', '', ['Akun', '#akun'])
     + `<div class="g12"><div class="c7 p5-col">${q1}${q2}${q3}</div><div class="c5 p5-sticky">${prev}</div></div>`;
 };
 ACT.p5si = (el) => { UI['si.' + el.dataset.k] = el.dataset.v; return 'render'; };
@@ -314,7 +314,7 @@ PAGES.privasiData = () => {
   const hero = p5blue(`<div class="row" style="gap:12px;align-items:flex-start"><span class="p5-ico" style="${GLASS}">${ic('shield-check', 22, 2)}</span><div style="min-width:0"><p class="p5-h">Datamu, kamu yang pegang</p><p class="p5-mute">Bisa diunduh, persetujuannya bisa ditarik, akunnya bisa dihapus kapan aja.</p></div></div>`
     + `<div class="p5-g4">${gst(nf.format(S.tx.length), 'catatan')}${gst(S.wallets.length, 'dompet')}${gst(S.bills.filter((b) => !b.done).length, 'kewajiban')}${gst(S.targets.length, 'target')}</div>`, { cls: 'c12' });
   const unduh = card(ct('Unduh semua data', badge('Gratis', 'ok')) + '<p class="cap">Semua catatan, dompet, kewajiban, target, aset, budget, sama profil situasimu.</p>'
-    + `<div class="p5-dl"><button type="button" class="p5-dlb" data-act="p5dl" data-f="json">${itile('file-json', '#6741D9', 40)}<span><b>JSON</b><span class="cap">Lengkap, buat dipindah ke aplikasi lain</span></span></button><button type="button" class="p5-dlb" data-act="p5dl" data-f="csv">${itile('file-spreadsheet', '#2B8A3E', 40)}<span><b>CSV transaksi</b><span class="cap">Buat dibuka di Excel atau Google Sheets</span></span></button></div>`
+    + `<div class="p5-dl"><button type="button" class="p5-dlb" data-act="p5dl" data-f="json">${itile('file-json', '#6741D9', 40)}<span><b>JSON</b><span class="cap">Lengkap, buat pindahan</span></span></button><button type="button" class="p5-dlb" data-act="p5dl" data-f="csv">${itile('file-spreadsheet', '#2B8A3E', 40)}<span><b>CSV transaksi</b><span class="cap">Buat Excel atau Google Sheets</span></span></button></div>`
     + '<p class="cap">Langsung jadi file di folder Unduhan.</p>', 'c7');
   const setuju = card(ct('Persetujuan') + lst(
     row5('scroll-text', '#6B7280', 'Syarat & kebijakan privasi', 'Wajib buat punya akun. Buat narik ini, hapus akun', badge('Disetujui', 'ok'))
@@ -322,8 +322,8 @@ PAGES.privasiData = () => {
     + row5('chart-column', '#257de0', 'Analitik anonim', 'Cara aplikasi dipakai, tanpa isi transaksimu', sw(C.analitik, 'p5consent', 'Analitik anonim', { k: 'analitik' })))
     + '<p class="cap">Mau dinyalain lagi juga bisa kapan aja dari sini.</p>', 'c5');
   const dev = card(ct('Perangkat yang login', `<span class="cap">${S.devices.length} perangkat</span>`) + p5devices(true), 'c7');
-  const hapus = card(`<div class="row" style="gap:12px;align-items:flex-start">${itile('trash-2', '#C0352B', 40)}<div style="min-width:0"><b style="font-size:17px">Hapus akun</b><p class="cap">Akun sama semua datanya dihapus permanen. Sebelumnya kamu ditawarin simpen data dulu.</p></div></div>${btn('Hapus akun', 's sm', { href: '#hapus-akun', style: 'justify-self:end;color:var(--critical)' })}`, 'c5');
-  const legal = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Kalau ada kebocoran data, kami kabarin kamu paling lambat 3x24 jam. ${more('Baca kebijakan privasi lengkap', '#privasi')}</p></div>`;
+  const hapus = card(`<div class="row" style="gap:12px;align-items:flex-start">${itile('trash-2', '#C0352B', 40)}<div style="min-width:0"><b style="font-size:17px">Hapus akun</b><p class="cap">Akun sama semua datanya dihapus permanen.</p></div></div>${btn('Hapus akun', 's sm', { href: '#hapus-akun', style: 'justify-self:end;color:var(--critical)' })}`, 'c5');
+  const legal = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Kalau ada kebocoran data, kami kabarin paling lambat 3x24 jam. ${more('Baca kebijakan privasi', '#privasi')}</p></div>`;
   const f12 = typeof backupCard === 'function' ? backupCard('c12') + pindahCard('c12') : ''; // backup Drive + pindahan (pages12.js)
   return head('Privasi & data', 'Unduh, atur persetujuan, keluarin perangkat, atau hapus akun', '', ['Akun', '#akun']) + `<div class="g12">${hero}${unduh}${setuju}${f12}${dev}${hapus}${legal}</div>`;
 };
@@ -335,17 +335,17 @@ ACT.p5devAll = () => { const old = S.devices.slice(); S.devices = S.devices.filt
 PAGES.hapusAkun = () => {
   p5init();
   if (UI['hp.done']) {
-    return `<div class="p5-done">${p5blue(`<span class="p5-ico big" style="${GLASS}">${ic('circle-check', 34, 2)}</span><h1 class="p5-h" style="font-size:28px;line-height:34px">Akunmu udah dihapus</h1><p class="p5-mute">Akun <b style="color:var(--on-brand)">${esc(UI['hp.email'] || 'kamu')}</b> sama semua catatannya udah dihapus dari sini. Makasih udah pernah nyobain Gaboncosplis.</p>`
+    return `<div class="p5-done">${p5blue(`<span class="p5-ico big" style="${GLASS}">${ic('circle-check', 34, 2)}</span><h1 class="p5-h" style="font-size:28px;line-height:34px">Akunmu udah dihapus</h1><p class="p5-mute">Akun <b style="color:var(--on-brand)">${esc(UI['hp.email'] || 'kamu')}</b> udah kehapus. Makasih udah nyobain Gaboncosplis.</p>`
       + btn('Balik ke halaman utama', 'p', { act: 'p5hapusDone', style: 'background:#fff;color:var(--brand-ink)' }), { cls: 'p5-done-c' })}</div>`;
   }
   const step = (n, t, inner) => card(`<div class="row" style="gap:10px;align-items:flex-start"><span class="p5-num">${n}</span><h2 class="h3" style="padding-top:2px">${t}</h2></div>${inner}`);
   const what = [['receipt-text', '#257de0', `${nf.format(S.tx.length)} catatan transaksi`], ['wallet', '#0B8A80', `${S.wallets.length} dompet sama saldonya`], ['calendar-clock', '#6741D9', `${S.bills.length} kewajiban sama pengingatnya`], ['target', '#D9447E', `${S.targets.length} target sama setorannya`], ['gem', '#00a37a', 'Aset, budget, profil situasi, sama pengaturan']];
-  const s1 = step(1, 'Simpen datamu dulu?', `<p class="cap">Kalau akunnya udah dihapus, datanya nggak bisa diambil lagi.</p><div class="row" style="gap:8px;flex-wrap:wrap">${btn('Unduh semua data (JSON)', 's sm', { act: 'p5dl', data: { f: 'json' }, icon: 'file-json', is: 16 })}${btn('Unduh transaksi (CSV)', 's sm', { act: 'p5dl', data: { f: 'csv' }, icon: 'file-spreadsheet', is: 16 })}</div>`);
+  const s1 = step(1, 'Simpen datamu dulu?', `<p class="cap">Kalau akunnya udah dihapus, datanya nggak bisa diambil lagi.</p><div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn('Unduh semua data (JSON)', 's sm', { act: 'p5dl', data: { f: 'json' }, icon: 'file-json', is: 16 })}${btn('Unduh transaksi (CSV)', 's sm', { act: 'p5dl', data: { f: 'csv' }, icon: 'file-spreadsheet', is: 16 })}</div>`);
   const s2 = step(2, 'Yang dihapus, dan kapan', `<div class="p5-what">${what.map(([i, c, t]) => `<div class="row" style="gap:10px">${itile(i, c, 32)}<span>${t}</span></div>`).join('')}</div>`
-    + `<div class="p5-note">${itile('clock', '#6B7280', 32)}<div style="flex:1;min-width:0"><p class="cap" style="color:var(--ink)">Akunmu langsung ditutup dan semua perangkat ikut keluar. Datanya dihapus permanen dari server kami paling lambat <b>[JUMLAH HARI]</b> hari, termasuk cadangannya. Abis itu kami kirim email bukti penghapusan ke <b>${esc(S.user.email || 'email kamu')}</b>.</p>${isPro() ? '<p class="cap" style="margin-top:6px">Paket Pro kamu ikut berhenti. [KEBIJAKAN SISA MASA PRO]</p>' : ''}</div></div>`);
+    + `<div class="p5-note">${itile('clock', '#6B7280', 32)}<div style="flex:1;min-width:0;display:grid;gap:6px"><p class="cap" style="color:var(--ink)">Akun langsung ditutup, semua perangkat keluar.</p><p class="cap" style="color:var(--ink)">Data dan cadangannya dihapus paling lambat <b>[JUMLAH HARI]</b> hari.</p><p class="cap" style="color:var(--ink)">Bukti penghapusan dikirim ke <b>${esc(S.user.email || 'email kamu')}</b>.</p>${isPro() ? '<p class="cap">Paket Pro kamu ikut berhenti. [KEBIJAKAN SISA MASA PRO]</p>' : ''}</div></div>`);
   LIVE.hpb = () => { const v = String(val('hp.k', '')).trim(), ok = v === 'HAPUS'; return `${btn('Hapus akun permanen', 'p p5-danger', { act: 'p5hapus', disabled: !ok, icon: 'trash-2', is: 18 })}${v && !ok ? '<p class="cap">Ketik persis HAPUS, huruf besar semua.</p>' : ''}`; };
-  const s3 = step(3, 'Ketik HAPUS buat lanjut', `<label class="inp" style="font-size:17px;font-weight:700;letter-spacing:.06em"><input class="fi" data-in="hp.k" value="${esc(val('hp.k', ''))}" placeholder="Ketik di sini" autocomplete="off" autocapitalize="characters" aria-label="Ketik HAPUS buat konfirmasi" maxlength="10"></label><div data-live="hpb" style="display:grid;gap:8px">${LIVE.hpb()}</div>${btn('Nggak jadi', 'g', { href: '#privasi-data' })}`);
-  const side = card(`<div class="p5-cat-ill">${G(56)}</div><b style="font-size:17px">Mau rehat aja?</b><p class="cap">Kalau cuma pengen berhenti sebentar, kamu bisa keluar aja. Datanya tetap aman di akunmu.</p>${isPro() ? '<p class="cap">Lagi Pro dan pengen berhenti bayar? Tinggal nggak usah diperpanjang. Akunnya balik ke Gratis, datanya tetap ada.</p>' : ''}${btn('Balik ke Akun', 's sm', { href: '#akun', style: 'justify-self:end' })}`, 'c5', 'background:linear-gradient(160deg,color-mix(in srgb,var(--blush) 45%,var(--surface)),var(--surface) 70%)');
+  const s3 = step(3, 'Ketik HAPUS buat lanjut', `<label class="inp" style="font-size:17px;font-weight:700;letter-spacing:.06em"><input class="fi" data-in="hp.k" value="${esc(val('hp.k', ''))}" placeholder="Ketik di sini" autocomplete="off" autocapitalize="characters" aria-label="Ketik HAPUS buat konfirmasi" maxlength="10"></label><div data-live="hpb" style="display:grid;gap:8px">${LIVE.hpb()}</div>${btn('Nggak jadi', 'g', { href: '#privasi-data', style: 'justify-self:end' })}`);
+  const side = card(`<div class="p5-cat-ill">${G(56)}</div><b style="font-size:17px">Mau rehat aja?</b><p class="cap">Kalau cuma mau berhenti sebentar, keluar aja. Datanya tetap aman.</p>${isPro() ? '<p class="cap">Mau berhenti bayar Pro? Nggak usah diperpanjang, akun balik ke Gratis.</p>' : ''}${btn('Balik ke Akun', 's sm', { href: '#akun', style: 'justify-self:end' })}`, 'c5', 'background:linear-gradient(160deg,color-mix(in srgb,var(--blush) 45%,var(--surface)),var(--surface) 70%)');
   return head('Hapus akun', 'Pelan-pelan dulu, ini nggak bisa dibalikin', '', ['Privasi & data', '#privasi-data'])
     + `<div class="g12"><div class="c7 p5-col">${s1}${s2}${s3}</div>${side}</div>`;
 };
@@ -360,10 +360,10 @@ ACT.p5hapusDone = () => { load(); go('landing'); };
 // ---------- Pro ----------
 const P5_TBL = [
   ['Harian', [['Catat sekalimat', 1, 1], ['Jatah aman harian', 1, 1], ['Dompet', 'Sampai 5', 'Tanpa batas'], ['Kewajiban', 'Sampai 5', 'Tanpa batas'], ['Budget', 1, 1], ['Pengingat', 1, 1], ['Tanpa iklan', 1, 1]]],
-  ['Rencana', [['Target', '1 target', 'Tanpa batas'], ['Cek keputusan besar', '1x sebulan, vonis aja', 'Tanpa batas, lengkap sama rinciannya', 'Nyicil, resign, pindah kos, nikah atau punya anak'], ['Biaya asli paylater & cicilan 0%', 0, 1], ['Simulasi pelunasan', 0, 1],
+  ['Rencana', [['Target', '1 target', 'Tanpa batas'], ['Cek keputusan besar', '1x sebulan, vonis aja', 'Tanpa batas, lengkap', 'Nyicil, resign, pindah kos, nikah, anak'], ['Biaya asli paylater & cicilan 0%', 0, 1], ['Simulasi pelunasan', 0, 1],
     ['Budget naik-turun buat freelancer', 0, 1], ['Bagi-bagi uang nyasar', 1, 1], ['Pengingat musiman', 1, 1], ['Tabungan musiman otomatis', 0, 1], ['Setara jam kerja', 1, 1], ['Detektor langganan bocor', 1, 1]]],
   ['Laporan & data', [['Laporan periode ini & lalu', 1, 1], ['Tren 12 bulan & unduh PDF', 0, 1], ['Ekspor CSV', 1, 1], ['Aset & kekayaan bersih', 0, 1]]],
-  ['Berdua', [['Mode berdua', 0, 1, 'Budget bareng pasangan, dompet pribadi tetap privat']]],
+  ['Berdua', [['Mode berdua', 0, 1, 'Budget bareng, dompet sendiri privat']]],
 ];
 function p5cmp() {
   const cell = (v, pro) => v === 1 ? `<span class="p5-ok${pro ? ' p' : ''}" role="img" aria-label="Ada">${ic('check', 14, 3)}</span>` : v === 0 ? `<span class="p5-no" role="img" aria-label="Nggak ada">${ic('minus', 14, 2.4)}</span>` : `<span>${v}</span>`;
@@ -386,26 +386,26 @@ PAGES.pro = () => {
   let panel;
   if (st === 'trial') {
     const n = trialLeft(), end = S.user.trialEnd || addD(today(), n);
-    panel = p5glass(`<div class="between"><b style="font-size:16px">Lagi masa coba Pro</b><span class="badge pro">Sisa ${n} hari</span></div><div class="p5-tbar"><i style="width:${Math.round((7 - Math.min(7, n)) / 7 * 100)}%"></i></div><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">Selesai ${dmy5(end)}. Kalau nggak lanjut, akunmu balik ke Gratis sendiri. Datamu tetap aman.</p>`)
+    panel = p5glass(`<div class="between"><b style="font-size:16px">Lagi masa coba Pro</b><span class="badge pro">Sisa ${n} hari</span></div><div class="p5-tbar"><i style="width:${Math.round((7 - Math.min(7, n)) / 7 * 100)}%"></i></div><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">Selesai ${dmy5(end)}. Nggak lanjut? Balik ke Gratis, datamu tetap aman.</p>`)
       + picker + wbtn(`Lanjut Pro, ${rp(price)}`, 'p5buy') + note('Bayarnya lewat QRIS, e-wallet, atau virtual account.');
   } else if (st === 'pro') {
-    panel = p5glass(`<div class="row" style="gap:10px">${ic('badge-check', 24, 2)}<b style="font-size:18px">Kamu udah Pro</b></div><p style="font-size:14px;line-height:19px;color:var(--on-hero-2)">Paket ${S.user.cycle === 'm' ? 'bulanan' : 'tahunan'}, aktif sampai <b style="color:var(--on-brand)">${dmy5(S.user.proUntil || addM(today(), 12))}</b>. Kami ingetin H-3 sebelum habis, jadi kamu yang mutusin mau lanjut atau nggak.</p>`)
+    panel = p5glass(`<div class="row" style="gap:10px">${ic('badge-check', 24, 2)}<b style="font-size:18px">Kamu udah Pro</b></div><p style="font-size:14px;line-height:19px;color:var(--on-hero-2)">Paket ${S.user.cycle === 'm' ? 'bulanan' : 'tahunan'}, aktif sampai <b style="color:var(--on-brand)">${dmy5(S.user.proUntil || addM(today(), 12))}</b>. Diingetin H-3 sebelum habis.</p>`)
       + wbtn('Perpanjang sekarang', 'p5renew') + btn('Balik ke paket gratis', 's sm', { act: 'proOff', style: 'background:rgba(255,255,255,.16);color:var(--on-brand);justify-self:center' });
   } else if (st === 'habis') {
     const lk = [['dompet', 'dompet'], ['kewajiban', 'kewajiban'], ['target', 'target']].map(([k, t]) => [lockedIds(k).size, t]).filter(([n]) => n);
     panel = p5glass(`<b style="font-size:16px">Masa coba udah habis</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2)">Datamu aman, yang lewat batas jadi baca-saja.</p>${lk.length || S.assets.length ? `<div class="p5-lk">${lk.map(([n, t]) => `<span style="${GLASS}">${ic('lock', 12, 2.4)}${n} ${t}</span>`).join('')}${S.assets.length ? `<span style="${GLASS}">${ic('lock', 12, 2.4)}Aset</span>` : ''}</div>` : ''}`)
       + picker + wbtn(`Lanjut Pro, ${rp(price)}`, 'p5buy') + note('Begitu lanjut, semuanya kebuka lagi kayak semula.');
   } else {
-    panel = picker + wbtn('Coba Pro 7 hari, tanpa kartu', 'proOn') + note('Abis 7 hari, kalau nggak lanjut, akunmu balik ke Gratis. Datamu tetap aman.');
+    panel = picker + wbtn('Coba Pro 7 hari, tanpa kartu', 'proOn') + note('Abis 7 hari, nggak lanjut? Balik ke Gratis, datamu tetap aman.');
   }
-  const feat = [['scale', 'Semua Cek keputusan besar', 'Nyicil, resign, pindah kos, nikah atau punya anak. Lengkap sama rinciannya'], ['credit-card', 'Biaya asli paylater & cicilan 0%', 'Skema checkout diubah jadi biaya per tahun'], ['calculator', 'Simulasi pelunasan', 'Kapan bebas cicilan kalau dilunasin lebih cepet'],
+  const feat = [['scale', 'Semua Cek keputusan besar', 'Nyicil, resign, pindah kos, nikah, punya anak'], ['credit-card', 'Biaya asli paylater & cicilan 0%', 'Skema checkout diubah jadi biaya per tahun'], ['calculator', 'Simulasi pelunasan', 'Kapan bebas cicilan kalau dilunasin lebih cepet'],
     ['target', 'Target tanpa batas', 'Plus tabungan musiman otomatis tiap gajian'], ['gem', 'Aset & kekayaan bersih', 'Tabungan, investasi, barang, dikurangi utang'], ['chart-line', 'Tren 12 bulan & PDF', 'Liat polanya setahun, unduh laporannya'],
     ['sliders-horizontal', 'Budget naik-turun', 'Buat freelancer, ngikutin bulan sepi sama ramai'], ['users', 'Mode berdua', 'Budget bareng pasangan, dompet pribadi tetap privat']];
   const fl = `<div class="p5-feat">${feat.map(([i, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start"><span class="p5-ico" style="${GLASS}">${ic(i, 19, 2)}</span><div style="min-width:0"><b style="font-size:16px">${t}</b><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">${s}</p></div></div>`).join('')}</div>`;
   const ORN = orn.dots('right:0;top:20px', 300, 320) + orn.rings('right:-84px;top:236px', 236) + `<span class="only-l">${orn.coin('right:42px;top:58px', 64, -14) + orn.coin('right:126px;top:40px', 32, 12, true)}</span>`
     + `<span class="only-s">${orn.coin('right:20px;top:10px', 38, -14) + orn.coin('right:66px;top:14px', 22, 12, true)}</span>` + orn.spark('right:40px;top:160px', 18, BLUSH) + orn.spark('right:170px;top:92px', 11, CREAM, .85);
   const hTitle = st === 'pro' ? 'Makasih udah Pro.' : st === 'trial' ? 'Lagi nyobain Pro.' : 'Atur uang tanpa nebak-nebak.';
-  const hSub = 'Gratis udah cukup buat harian. Pro buat keputusan besar sama rencana jangka panjang.';
+  const hSub = 'Gratis cukup buat harian. Pro buat keputusan besar sama rencana panjang.';
   const top = `<section class="pro-page p5-pro" style="background:${BLUE}">${ORN}<div class="pro-in"><div><a class="back" href="#beranda" style="color:var(--on-brand)">${ic('chevron-left', 18, 2.4)}Beranda</a></div>`
     + `<div><span class="badge pro">Pro</span><h1 class="p5-proh">${hTitle}</h1><p class="p5-mute" style="font-size:16px;line-height:22px;max-width:520px;margin-top:6px">${hSub}</p></div>`
     + `<div class="pro-g"><div>${fl}</div><div class="p5-panel">${panel}</div></div></div></section>`;
@@ -418,19 +418,19 @@ PAGES.pro = () => {
   return top + `<div class="g12"><section class="card c8" style="display:grid;gap:14px">${ct('Gratis vs Pro', '<span class="cap">Gratis tetap utuh buat harian</span>')}${p5cmp()}</section><div class="c4 p5-col p5-sticky">${bayar}${kode}</div></div>`;
 };
 ACT.proOn = () => {
-  if (S.user.trialUsed && !isDemo()) { toast('Masa coba Pro cuma sekali per akun. Lanjut pakai kode bonus atau tunggu pembayaran dibuka ya', null, 'info'); return; }
+  if (S.user.trialUsed && !isDemo()) { toast('Masa coba Pro cuma sekali per akun. Pakai kode bonus dulu ya', null, 'info'); return; }
   S.user.plan = 'trial'; S.user.trialEnd = iso(addD(today(), 7)); S.user.trialUsed = true; save(); toast('Pro kebuka 7 hari, tanpa kartu', null, 'sparkles'); return 'render';
 };
 ACT.proOff = () => { S.user.plan = 'gratis'; save(); toast('Balik ke paket gratis'); return 'render'; };
 // pembayaran (QRIS, e-wallet, VA) nyusul bareng server; sementara Pro kebuka lewat masa coba atau kode bonus
-ACT.p5buy = () => toast('Pembayaran lewat QRIS, e-wallet, sama VA lagi disiapin. Sementara pakai masa coba atau kode bonus dulu ya', null, 'info');
-ACT.p5renew = () => toast('Perpanjang lewat pembayaran lagi disiapin. Pro kamu tetap jalan sampai masa aktifnya habis', null, 'info');
+ACT.p5buy = () => toast('Pembayaran lagi disiapin. Sementara pakai masa coba atau kode bonus ya', null, 'info');
+ACT.p5renew = () => toast('Perpanjang lagi disiapin. Pro tetap jalan sampai masa aktif habis', null, 'info');
 // kode bonus pembeli template: format GMGR-XXXX, sekali per akun. Lama bonusnya masih placeholder di DS: [BONUS PEMBELI TEMPLATE]
 const PROMO = { re: /^GMGR-[A-Z0-9]{4,12}$/, bulan: 1 };
 ACT.p5code = () => {
   const c = String(val('pro.code', '')).trim().toUpperCase().replace(/\s+/g, '');
   if (!c) { toast('Isi kodenya dulu ya', null, 'circle-alert'); return; }
-  if (!PROMO.re.test(c)) { toast('Kodenya belum pas. Formatnya GMGR- terus 4 huruf atau angka, cek lagi di email pembelian', null, 'circle-alert'); return; }
+  if (!PROMO.re.test(c)) { toast('Kodenya belum pas. Contoh: GMGR-AB12, cek di email pembelian', null, 'circle-alert'); return; }
   const from = S.user.plan === 'pro' && S.user.proUntil && new Date(S.user.proUntil) > today() ? new Date(S.user.proUntil) : today();
   S.user.code = c; S.user.plan = 'pro'; S.user.cycle = S.user.cycle || 'm'; S.user.proUntil = iso(addM(from, PROMO.bulan)); delete UI['pro.code']; save();
   toast(`Kode ${esc(c)} kepakai. Pro aktif sampai ${dmy5(S.user.proUntil)}`, null, 'ticket'); return 'render';
@@ -547,32 +547,30 @@ function p5impView() {
     + `<div><p class="lbl" style="margin:0 4px 8px">Kolomnya kebaca kayak gini</p><div class="p5-maps">${mapUI}</div>${I.typeCol >= 0 ? `<p class="cap" style="margin-top:8px">Kolom "${esc(I.head[I.typeCol])}" dipakai buat bedain uang masuk sama keluar.</p>` : ''}</div>`
     + `<div><div class="between" style="margin:0 4px 8px"><p class="lbl" style="margin:0">Contoh isinya</p><span class="cap">${pick.length} dari ${rows.length} baris</span></div><div class="p5-prs">${prev}</div></div>`
     + `<div class="p5-sum"><div><b class="num">${good.length}</b><span>transaksi baru</span></div><div><b class="num">${dup}</b><span>dobel, dilewat</span></div><div><b class="num">${bad}</b><span>nggak kebaca</span></div></div>`
-    + (unk ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:1px"')}<span>${unk} baris kategorinya nggak dikenal, masuk ke ${CAT.jajan[0]}. Bisa diganti satu-satu nanti.</span></p>` : '')
+    + (unk ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:1px"')}<span>${unk} baris kategorinya nggak dikenal, masuk ke ${CAT.jajan[0]}.</span></p>` : '')
     + (wUnk.length ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:1px"')}<span>Dompet ${wUnk.map(esc).join(', ')} belum ada, masuk ke ${esc(S.wallets[0].name)}.</span></p>` : '')
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('wallet', 15, 2, ' style="flex:none;margin-top:1px"')}<span>Saldo dompet nggak berubah, karena saldo sekarang udah kamu isi sendiri. Yang masuk cuma riwayatnya.</span></p>`
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('wallet', 15, 2, ' style="flex:none;margin-top:1px"')}<span>Saldo dompet nggak berubah, yang masuk cuma riwayatnya.</span></p>`
     + btn(need ? 'Pilih kolom tanggal sama nominal dulu' : `Impor ${good.length} transaksi`, 'p', { act: 'p5imp', icon: 'import', disabled: need || !good.length });
 }
 PAGES.data = () => {
   p5init();
   const T = today(), first = S.tx.length ? S.tx[S.tx.length - 1].t : iso(T);
   const gst = (v, l) => `<div class="p5-gstat" style="${GLASS}"><b class="num">${v}</b><span>${l}</span></div>`;
-  const hero = p5blue(`<div class="p5-dh"><div style="display:grid;gap:8px;align-content:start"><p class="p5-mute" style="font-weight:600">Impor & ekspor</p><p class="p5-big">Data kamu, bisa dibawa kapan aja</p><p class="p5-mute">Keluarin jadi CSV buat Excel, atau pindahin riwayat lama dari aplikasi lain, Excel, sama mutasi bank.</p></div>`
+  const hero = p5blue(`<div class="p5-dh"><div style="display:grid;gap:8px;align-content:start"><p class="p5-mute" style="font-weight:600">Impor & ekspor</p><p class="p5-big">Data kamu, bisa dibawa kapan aja</p><p class="p5-mute">Ekspor ke CSV, atau pindahin riwayat lama dari app lain sama mutasi bank.</p></div>`
     + `<div class="p5-g3" style="align-self:end">${gst(nf.format(S.tx.length), 'catatan')}${gst(dm(first), 'catatan pertama')}${gst(S.imports.length, 'kali impor')}</div></div>`,
   { cls: 'c12', orn: orn.dots('right:0;top:0', 300, 220) + orn.rings('right:-70px;top:-70px', 230) + orn.spark('right:96px;top:26px', 14, BLUSH) + orn.spark('right:44px;top:18px', 9, CREAM, .8) });
   // ekspor
   const R = val('ex.r', 'ini'), p = period(), pl = period(addD(p.start, -1));
   const list = R === 'ini' ? txIn(p.start, p.next) : R === 'lalu' ? txIn(pl.start, pl.next) : S.tx;
-  const csv = p5csvOut(list), lines = csv.split('\n');
   const ex = card(ct('Ekspor CSV', badge('Gratis', 'ok')) + `<div class="p5-pills">${[['ini', `Periode ini`], ['lalu', 'Periode lalu'], ['semua', 'Semua']].map(([v, t]) => pill(t, R === v, 'setr', { k: 'ex.r', v })).join('')}</div>`
     + `<div class="between"><span class="cap">${list.length} transaksi · ${R === 'semua' ? `sejak ${dm(first)}` : R === 'ini' ? `${dm(p.start)} sampai ${dm(addD(p.next, -1))}` : `${dm(pl.start)} sampai ${dm(addD(pl.next, -1))}`}</span></div>`
-    + `<pre class="p5-code" tabindex="0" aria-label="Contoh isi file CSV">${esc(lines.slice(0, 4).join('\n'))}${lines.length > 4 ? '\n...' : ''}</pre>`
-    + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Unduh CSV', 'p sm', { act: 'p5ex', icon: 'download', is: 16, disabled: !list.length })}<span class="cap">Langsung jadi file .csv</span></div>`, 'c5');
+    + `<div class="row" style="gap:8px;justify-content:flex-end">${btn('Unduh CSV', 'p sm', { act: 'p5ex', icon: 'download', is: 16, disabled: !list.length })}</div>`, 'c5');
   // impor
   let imp;
   if (typeof p12imp === 'function') imp = p12imp('data'); // pindahan dari aplikasi lain, Excel, mutasi bank (pages12.js)
   else if (IMP5 && IMP5.done) {
     const d = IMP5.done;
-    imp = `<div class="p5-ok-box">${stile('circle-check', '#2B8A3E', 44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${d.n} transaksi masuk</b><p class="cap">${d.dup ? `${d.dup} yang dobel dilewat. ` : ''}${d.bad ? `${d.bad} baris nggak kebaca. ` : ''}Saldo dompet nggak berubah.</p></div></div><div class="row" style="gap:8px;flex-wrap:wrap">${btn('Liat di Transaksi', 'p sm', { href: '#transaksi' })}${btn('Impor file lain', 's sm', { act: 'p5impX' })}</div>`;
+    imp = `<div class="p5-ok-box">${stile('circle-check', '#2B8A3E', 44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${d.n} transaksi masuk</b><p class="cap">${d.dup ? `${d.dup} yang dobel dilewat. ` : ''}${d.bad ? `${d.bad} baris nggak kebaca. ` : ''}Saldo dompet nggak berubah.</p></div></div><div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn('Liat di Transaksi', 'p sm', { href: '#transaksi' })}${btn('Impor file lain', 's sm', { act: 'p5impX' })}</div>`;
   } else if (IMP5) imp = p5impView();
   else {
     const src = val('imp.src', 'gmg');
@@ -583,8 +581,8 @@ PAGES.data = () => {
   }
   const impC = card(ct(typeof p12imp === 'function' ? 'Pindahan dari aplikasi lain' : 'Impor', `<span class="cap">${IMP5 && !IMP5.done ? 'Cek dulu sebelum masuk' : typeof p12imp === 'function' ? (IMP5 ? 'Selesai' : 'Pilih asalnya dulu') : 'Tanggal, nominal, kategori, dompet, catatan'}</span>`) + imp, 'c7');
   const hist = card(ct('Riwayat impor', S.imports.length ? `<span class="cap">${S.imports.length} kali</span>` : '')
-    + (S.imports.length ? lst(S.imports.map((h) => `<div class="li">${typeof p12lead === 'function' ? p12lead(h.src, 40) : itile(h.src === 'gmg' ? 'file-spreadsheet' : 'file-up', h.src === 'gmg' ? '#2B8A3E' : '#257de0', 40)}<div class="m"><b>${esc(h.file)}</b><span>${relDay(h.t)}, ${hm(h.t)} · ${h.n} masuk${h.dup ? `, ${h.dup} dobel dilewat` : ''}</span></div>${btn('Hapus hasilnya', 's sm', { act: 'p5impDel', data: { id: h.id } })}</div>`).join(''))
-      : `<div class="empty">${ic('history', 18, 2)}Belum pernah impor. Riwayatnya muncul di sini, dan tiap impor bisa dihapus lagi kalau salah.</div>`), 'c12');
+    + (S.imports.length ? lst(S.imports.map((h) => `<div class="li">${typeof p12lead === 'function' ? p12lead(h.src, 40) : itile(h.src === 'gmg' ? 'file-spreadsheet' : 'file-up', h.src === 'gmg' ? '#2B8A3E' : '#257de0', 40)}<div class="m"><b>${esc(h.file)}</b><span>${relDay(h.t)}, ${hm(h.t)} · ${h.n} masuk${h.dup ? `, ${h.dup} dobel` : ''}</span></div>${btn('Hapus hasilnya', 's sm', { act: 'p5impDel', data: { id: h.id } })}</div>`).join(''))
+      : `<div class="empty">${ic('history', 18, 2)}Belum pernah impor. Tiap impor bisa dihapus lagi kalau salah.</div>`), 'c12');
   return head('Impor & ekspor', 'Bawa masuk riwayat lama, atau bawa keluar kapan aja') + `<div class="g12">${hero}${impC}${ex}${hist}</div>`;
 };
 ACT.p5ex = async () => { const R = val('ex.r', 'ini'), p = period(), pl = period(addD(p.start, -1)); const list = R === 'ini' ? txIn(p.start, p.next) : R === 'lalu' ? txIn(pl.start, pl.next) : S.tx; const r = await unduh(`gaboncosplis-${R === 'semua' ? 'semua' : 'periode-' + R}-${fileTgl()}.csv`, p5csvOut(list)); if (r === 'na') unduhNa(); else if (r === 'ok') toast(`${list.length} transaksi diunduh. Tinggal buka di Excel atau Google Sheets`, null, 'download'); };
@@ -649,7 +647,7 @@ function langgananCard(compact, cls = '') {
   const mon = L.reduce((a, x) => a + x.amt, 0), off = L.filter((x) => S.subsOff.includes(x.key)), hemat = off.reduce((a, x) => a + x.amt * 12, 0);
   const s = compact ? 26 : 30;
   const logos = `<span class="p5-stack">${L.slice(0, 4).map((x) => p5subLogo(x.name, s, x.brand)).join('')}${L.length > 4 ? `<i style="width:${s}px;height:${s}px">+${L.length - 4}</i>` : ''}</span>`;
-  return `<a href="#langganan" class="card p5-lgc ${cls}${compact ? ' sm' : ''}"><div class="row" style="gap:12px;align-items:flex-start">${compact ? '' : stile('repeat', '#9C36B5', 40)}<div style="flex:1;min-width:0"><p class="cap" style="font-weight:600">Detektor langganan</p><b class="p5-lgc-t">Langganan kamu ${rb(mon * 12)} setahun.</b><p class="cap">${off.length ? `${off.length} udah kamu tandain nggak kepake. Kalau distop, hemat ${rb(hemat)} setahun.` : 'Masih kepake semua?'}</p></div></div>`
+  return `<a href="#langganan" class="card p5-lgc ${cls}${compact ? ' sm' : ''}"><div class="row" style="gap:12px;align-items:flex-start">${compact ? '' : stile('repeat', '#9C36B5', 40)}<div style="flex:1;min-width:0"><p class="cap" style="font-weight:600">Detektor langganan</p><b class="p5-lgc-t">Langganan kamu ${rb(mon * 12)} setahun.</b><p class="cap">${off.length ? `${off.length} nggak kepake, hemat ${rb(hemat)} setahun kalau distop.` : 'Masih kepake semua?'}</p></div></div>`
     + `<div class="between" style="gap:10px">${logos}<span class="btn s sm" style="flex:none">Cek satu-satu</span></div></a>`;
 }
 PAGES.langganan = () => {
@@ -660,20 +658,20 @@ PAGES.langganan = () => {
   const how = card(ct('Gimana bacanya') + [['calendar-clock', '#6741D9', 'Dari kewajiban', 'Tagihan yang jenisnya langganan'], ['repeat', '#9C36B5', 'Dari catatanmu', 'Pembayaran kategori Langganan yang berulang tiap bulan'], ['lock', '#2B8A3E', 'Cuma buat kamu', 'Dibaca dari yang kamu catat aja. Hasilnya nggak dipakai buat nawarin apa pun']]
     .map(([i, c, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 34)}<div style="min-width:0"><b>${t}</b><p class="cap">${s}</p></div></div>`).join(''), 'c5');
   if (!L.length) {
-    return hd + `<div class="g12">${card(`<div class="p5-empty">${stile('repeat', '#9C36B5', 56)}<b style="font-size:19px">Belum ada langganan yang kebaca</b><p class="cap">Catat pembayaran langganan pakai kategori Langganan, atau tambahin di Kewajiban. Begitu kebaca berulang tiap bulan, muncul di sini.</p>${btn('Tambah ke Kewajiban', 's sm', { href: '#kewajiban-tambah' })}</div>`, 'c7')}${how}</div>`;
+    return hd + `<div class="g12">${card(`<div class="p5-empty">${stile('repeat', '#9C36B5', 56)}<b style="font-size:19px">Belum ada langganan yang kebaca</b><p class="cap">Catat pakai kategori Langganan, atau tambahin di Kewajiban.</p>${btn('Tambah ke Kewajiban', 's sm', { href: '#kewajiban-tambah' })}</div>`, 'c7')}${how}</div>`;
   }
   const jk = jamKerja(yr);
   const hero = p5blue(`<div class="p5-lh"><div style="display:grid;gap:6px;align-content:start;min-width:0"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Detektor langganan bocor</p><span class="badge" style="background:transparent;color:var(--on-hero);box-shadow:inset 0 0 0 1px var(--on-hero-2)">Gratis</span></div>`
     + `<p class="p5-big">Langgananmu ${rb(yr)} setahun</p><p class="p5-mute">${L.length} langganan, ${rp(mon)} sebulan.${jk ? ` Setara ${jk.replace('≈ ', '')}.` : ''}</p></div>`
     + `<div class="p5-lgo">${L.slice(0, 6).map((x) => `<span class="p5-lgo-i">${p5subLogo(x.name, 44, x.brand)}</span>`).join('')}</div></div>`
-    + (off.length ? p5glass(`<div class="row" style="gap:10px">${ic('piggy-bank', 22, 2)}<p style="font-size:15px;line-height:20px;flex:1">Kalau ${off.length} yang nggak kepake distop, kamu hemat <b>${rp(hemat)}</b> setahun.</p></div>`) : p5glass(`<div class="row" style="gap:10px">${ic('hand-pointer', 20, 2)}<p style="font-size:14px;line-height:19px;flex:1">Masih kepake semua? Matiin yang udah jarang dipakai, nanti kebaca hematnya berapa.</p></div>`)),
+    + (off.length ? p5glass(`<div class="row" style="gap:10px">${ic('piggy-bank', 22, 2)}<p style="font-size:15px;line-height:20px;flex:1">Kalau ${off.length} yang nggak kepake distop, kamu hemat <b>${rp(hemat)}</b> setahun.</p></div>`) : p5glass(`<div class="row" style="gap:10px">${ic('hand-pointer', 20, 2)}<p style="font-size:14px;line-height:19px;flex:1">Tandain yang jarang dipakai, biar keliatan hematnya.</p></div>`)),
   { cls: 'c7', orn: orn.dots('right:0;top:0', 260, 200) + orn.rings('right:-60px;top:-60px', 200) + orn.spark('right:80px;top:20px', 12, BLUSH) });
   const max = Math.max(...L.map((x) => x.amt));
   const rows = L.map((x) => {
     const on = !S.subsOff.includes(x.key);
-    const sub = `Tiap bulan${x.last ? ` · terakhir dibayar ${dm(x.last)}` : ''}${x.src === 'bill' ? ` · berikutnya ${dm(x.next)}` : ''}`;
+    const sub = x.src === 'bill' ? `Berikutnya ${dm(x.next)}` : x.last ? `Terakhir ${dm(x.last)}` : 'Tiap bulan';
     const src = x.src === 'bill' ? badge('Kewajiban', 'n') : badge('Kebaca dari catatan', 'n');
-    const stop = on ? '' : `<div class="p5-stop">${ic('piggy-bank', 18, 2, ' style="flex:none;color:var(--positive)"')}<div style="min-width:0"><b class="in">Kalau distop, hemat ${rp(x.amt * 12)} setahun</b><p class="cap">${x.src === 'bill' ? `Berhentiinnya dari aplikasi ${esc(x.name)}, terus hapus juga dari Kewajiban biar jatahmu naik. ${more('Buka kewajibannya', x.href)}` : `Berhentiinnya dari aplikasi ${esc(x.name)} langsung ya. Abis itu catatannya berhenti sendiri.`}</p></div></div>`;
+    const stop = on ? '' : `<div class="p5-stop">${ic('piggy-bank', 18, 2, ' style="flex:none;color:var(--positive)"')}<div style="min-width:0"><b class="in">Kalau distop, hemat ${rp(x.amt * 12)} setahun</b><p class="cap">${x.src === 'bill' ? `Stop dari ${esc(x.name)}, terus hapus dari <a class="brand" href="${x.href}" style="font-weight:600">Kewajiban</a>.` : `Stop langsung dari ${esc(x.name)}.`}</p></div></div>`;
     return `<div class="p5-sub${on ? '' : ' off'}"><div class="lead">${p5subLogo(x.name, 44, x.brand)}</div><div class="nm"><b>${esc(x.name)}</b><span class="cap">${sub}</span><span>${src}</span></div>`
       + `<div class="am"><div><b class="num">${rp(x.amt)}</b><span class="cap">sebulan</span></div><div><b class="num">${rb(x.amt * 12)}</b><span class="cap">setahun</span></div></div>`
       + `<div class="bar"><i style="width:${Math.max(4, x.amt / max * 100).toFixed(1)}%"></i></div>`
@@ -691,7 +689,7 @@ ACT.p5sub = (el) => {
   const k = el.dataset.k;
   if (el.checked) S.subsOff = S.subsOff.filter((x) => x !== k); else if (!S.subsOff.includes(k)) S.subsOff.push(k);
   save(); const x = langgananList().find((x) => x.key === k);
-  toast(el.checked ? `${esc(x.name)} masih kepake` : `${esc(x.name)} ditandain nggak kepake. Hemat ${rp(x.amt * 12)} setahun kalau distop`, null, el.checked ? 'circle-check' : 'piggy-bank');
+  toast(el.checked ? `${esc(x.name)} masih kepake` : `${esc(x.name)} nggak kepake. Hemat ${rp(x.amt * 12)} setahun kalau distop`, null, el.checked ? 'circle-check' : 'piggy-bank');
   return 'render';
 };
 
@@ -704,7 +702,7 @@ function musimList() {
   const L = [
     { id: 'natal', n: 'Natal & tahun baru', sh: 'Natal', i: 'tree-pine', c: '#2B8A3E', d: next(11, 25), when: (d) => `25 Desember sampai 1 Januari ${d.getFullYear() + 1}`, s: 'Kado, kumpul keluarga, liburan akhir tahun', big: true, hm: [11] },
     { id: 'ramadan', n: 'Ramadan', sh: 'Ramadan', i: 'moon-star', c: '#6741D9', d: new Date(2027, 1, 8), when: () => 'Mulai sekitar 8 atau 9 Februari 2027', s: 'Bukber mulai rame, takjil, sama nyiapin THR buat ponakan atau ART', hm: [1] },
-    { id: 'lebaran', n: 'Lebaran', sh: 'Lebaran', i: 'moon', c: '#0E8F6E', d: new Date(2027, 2, 9), when: () => 'Sekitar 9 atau 10 Maret 2027', s: 'Mudik, baju, angpao, oleh-oleh. Tanggal pastinya nunggu sidang isbat', big: true, hm: [2], thr: gaji },
+    { id: 'lebaran', n: 'Lebaran', sh: 'Lebaran', i: 'moon', c: '#0E8F6E', d: new Date(2027, 2, 9), when: () => 'Sekitar 9 atau 10 Maret 2027', s: 'Mudik, baju, angpao, oleh-oleh', big: true, hm: [2], thr: gaji },
     { id: 'syawal', n: 'Musim kondangan Syawal', sh: 'Syawal', i: 'gift', c: '#B45309', d: new Date(2027, 2, 20), when: () => 'Sekitar Maret sampai April 2027', s: 'Abis Lebaran banyak yang nikahan. Amplop sama ongkos jalan numpuk', hm: [3] },
     { id: 'besar', n: 'Musim kondangan bulan Besar', sh: 'Besar', i: 'heart-handshake', c: '#C2255C', d: new Date(2027, 4, 8), when: () => 'Sekitar Mei sampai Juni 2027 (Dzulhijjah)', s: 'Musim nikahan kedua dalam setahun', hm: [4, 5] },
     { id: 'sekolah', n: 'Tahun ajaran baru', sh: 'Sekolah', i: 'backpack', c: '#257de0', d: new Date(2027, 6, 12), when: () => 'Sekitar 12 Juli 2027, beda tiap daerah', s: 'Seragam, buku, uang pangkal', big: true, hm: [6], only: anak },
@@ -743,7 +741,7 @@ function musimCard(cls = '') {
   const L = musimList(); if (!L.length) return '';
   const x = L.find((m) => m.big && m.days >= 21) || L.find((m) => m.days >= 21) || L[0];
   const est = x.est.v, P = p5per(x, est);
-  const t2 = est ? (P.n ? `Sisihin ${rp(P.per)} sebulan dari sekarang biar nggak minus.` : `Siapin ${rp(est)} dari jatah periode ini biar nggak minus.`) : 'Udah kebayang butuh berapa? Isi perkiraannya, nanti kebaca sebulan perlu nyisihin berapa.';
+  const t2 = est ? (P.n ? `Sisihin ${rp(P.per)} sebulan dari sekarang biar nggak minus.` : `Siapin ${rp(est)} dari jatah periode ini biar nggak minus.`) : 'Isi perkiraannya, kebaca perlu nyisihin berapa sebulan.';
   return `<a href="#musim" class="card p5-mc ${cls}"><div class="row" style="gap:12px;align-items:flex-start">${p5dt(x, 50)}<div style="flex:1;min-width:0"><p class="cap" style="font-weight:600">Kalender musiman</p><b class="p5-lgc-t">${x.n} ${p5when(x.days)}.</b><p class="cap">${t2}</p></div>${chev5()}</div></a>`;
 }
 function p5timeline(L, W_, H_ = 132, lanes = 3, labels = true) {
@@ -766,25 +764,25 @@ PAGES.musim = () => {
   const hd = head('Kalender musiman', 'Pengeluaran yang datang setahun sekali, biar nggak bikin minus', '', ['Beranda', '#beranda']);
   if (!L.length) return hd + card('<p class="cap">Belum ada musim yang kebaca ke depan.</p>');
   const x0 = L.find((m) => m.big && m.days >= 21) || L[0], P0 = p5per(x0, x0.est.v);
-  const heroSub = x0.est.v ? (P0.n ? `Sisihin <b style="color:var(--on-brand)">${rp(P0.per)}</b> sebulan mulai sekarang, ${P0.n}x gajian lagi.` : `Siapin <b style="color:var(--on-brand)">${rp(x0.est.v)}</b> dari jatah periode ini.`) : 'Isi perkiraan biayanya di bawah, nanti kebaca sebulan perlu nyisihin berapa.';
+  const heroSub = x0.est.v ? (P0.n ? `Sisihin <b style="color:var(--on-brand)">${rp(P0.per)}</b> sebulan mulai sekarang, ${P0.n}x gajian lagi.` : `Siapin <b style="color:var(--on-brand)">${rp(x0.est.v)}</b> dari jatah periode ini.`) : 'Isi perkiraan biayanya, kebaca perlu nyisihin berapa sebulan.';
   const hero = p5blue(`<div class="p5-mh"><div style="display:grid;gap:6px;align-content:start;min-width:0"><p class="p5-mute" style="font-weight:600">Musim besar berikutnya</p><p class="p5-big">${x0.n} ${p5when(x0.days)}</p><p class="p5-mute">${heroSub}</p></div>`
     + `<div class="p5-tl"><div class="only-l fit">${p5timeline(L, 560)}</div><div class="only-s fit">${p5timeline(L, 330, 124, 3, false)}</div></div></div>`,
   { cls: 'c12', orn: orn.dots('right:0;top:0', 280, 200) + orn.spark('right:30px;top:20px', 12, BLUSH) + orn.spark('left:40%;top:16px', 9, CREAM, .7) });
   const cards = L.slice(0, 6).map((x) => {
     const m = S.musim[x.id] || {}, est = x.est.v, P = p5per(x, est), on = m.remind !== false && N.musim !== false;
     const remindAt = addD(x.d, -61), tgt = m.target && S.targets.find((t) => t.id === m.target);
-    const estSrc = x.est.src === 'data' ? `Dari catatanmu: ${x.est.m} tahun lalu keluar sekitar ${rb(est)} lebih banyak dari bulan biasa. Boleh diubah.` : x.est.src === 'kamu' ? 'Isian kamu sendiri.' : 'Belum ada catatan tahun lalu. Isi kira-kira aja dulu.';
+    const estSrc = x.est.src === 'data' ? `${x.est.m} tahun lalu keluar ${rb(est)} lebih dari biasa.` : x.est.src === 'kamu' ? 'Isian kamu sendiri.' : 'Belum ada catatan tahun lalu. Isi kira-kira aja dulu.';
     const res = est ? (P.n ? `<div class="p5-res">${ic('piggy-bank', 18, 2, ' style="flex:none"')}<span>Sisihin <b>${rp(P.per)}</b> sebulan mulai sekarang<span class="cap"> · ${P.n}x gajian lagi</span></span></div>` : `<div class="p5-res w">${ic('clock', 18, 2, ' style="flex:none"')}<span>Udah deket. Siapin <b>${rp(est)}</b> dari jatah periode ini.</span></div>`) : '';
-    const thr = x.thr ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('banknote', 15, 2, ' style="flex:none;margin-top:1px;color:var(--positive)"')}<span>THR dari kantor wajib cair paling lambat 7 hari sebelum hari raya, jadi sekitar awal Maret 2027. Pas masuk, bisa langsung dibagi-bagi biar nggak nyasar.</span></p>` : '';
-    const proBox = UI['mu.pro'] === x.id ? proCard('Tabungan musiman otomatis', 'Versi gratis maksimal 1 target. Di Pro, tiap musim punya tabungan sendiri yang disisihin tiap gajian.', { icon: 'piggy-bank' }) : '';
+    const thr = x.thr ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('banknote', 15, 2, ' style="flex:none;margin-top:1px;color:var(--positive)"')}<span>THR wajib cair paling lambat H-7, sekitar awal Maret 2027.</span></p>` : '';
+    const proBox = UI['mu.pro'] === x.id ? proCard('Tabungan musiman otomatis', 'Gratis cuma 1 target. Di Pro, tiap musim punya tabungan sendiri.', { icon: 'piggy-bank' }) : '';
     const act = tgt ? `<a class="p5-tgt" href="#target-${tgt.id}">${itile(tgt.icon, tgt.color, 32)}<span style="flex:1;min-width:0"><b>Tabungan jalan</b><span class="cap">${rb(tgt.saved)} dari ${rb(tgt.price)}</span></span>${chev5()}</a>`
       : P.n ? `<button type="button" class="btn s sm p5-mk" data-act="p5mtgt" data-id="${x.id}">${ic('piggy-bank', 16, 2)}Bikin tabungan otomatis${isPro() ? '' : ' ' + proBadge()}</button>` : '';
     return `<section class="card p5-ms c6" style="--c:${x.c}"><div class="row" style="gap:12px;align-items:flex-start">${p5dt(x)}<div style="flex:1;min-width:0"><div class="between" style="gap:4px 8px;align-items:flex-start;flex-wrap:wrap"><b style="font-size:17px;line-height:22px">${x.n}</b><span class="badge" style="background:color-mix(in srgb,${x.c} 14%,var(--surface));color:color-mix(in srgb,${x.c} 68%,var(--ink));flex:none">${p5when(x.days)}</span></div><p class="cap">${x.when(x.d)}</p></div></div>`
       + `<p class="cap" style="color:var(--ink-2)">${x.s}</p>`
       + `<div style="display:grid;gap:6px"><span class="lbl" style="margin:0">Perkiraan biaya</span>${mon5('mu.' + x.id, est, 'p5mest', { id: x.id, label: 'Perkiraan biaya ' + x.n, ph: 'Isi kira-kira', force: 1 })}<p class="cap">${estSrc}</p></div>${res}${thr}`
-      + `<div class="between p5-mrow"><div style="min-width:0"><b style="font-size:14px">Ingetin 2 bulan sebelumnya</b><p class="cap">${diffD(remindAt, today()) > 0 ? `Tanggal ${dm(remindAt)}` : 'Udah lewat, ini udah deket'}${N.musim === false ? ' · semua pengingat musiman lagi mati' : ''}</p></div>${sw(on, 'p5mrem', 'Ingetin ' + x.n, { id: x.id })}</div>${act}${typeof p9MusimAcara === 'function' ? p9MusimAcara(x) : ''}${proBox}</section>`;
+      + `<div class="between p5-mrow"><div style="min-width:0"><b style="font-size:14px">Ingetin 2 bulan sebelumnya</b><p class="cap">${diffD(remindAt, today()) > 0 ? `Tanggal ${dm(remindAt)}` : 'Udah lewat, ini udah deket'}${N.musim === false ? ' · semua pengingat musiman lagi mati' : ''}</p></div>${sw(on, 'p5mrem', 'Ingetin ' + x.n, { id: x.id })}</div>${(() => { const a9 = typeof p9MusimAcara === 'function' ? p9MusimAcara(x) : ''; return act || a9 ? `<div class="p5-macts">${act}${a9}</div>` : ''; })()}${proBox}</section>`;
   }).join('');
-  const foot = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Tanggal Ramadan sama Lebaran 1448 H masih perkiraan: kalender Kemenag 10 Maret, Muhammadiyah 9 Maret 2027. Pastinya nunggu sidang isbat. Iduladha 17 Mei 2027 ngikut SKB libur nasional. Libur sekolah sama tahun ajaran baru bisa beda tiap daerah.</p></div>`;
+  const foot = `<div class="c12 p5-legal">${ic('info', 16, 2)}<p>Tanggal Ramadan sama Lebaran masih perkiraan, pastinya nunggu sidang isbat.</p></div>`;
   const rest = L.slice(6);
   const later = rest.length ? card(ct('Nanti lagi', `<span class="cap">${rest.length} musim lagi sampai ${BULAN[rest[rest.length - 1].d.getMonth()]} ${rest[rest.length - 1].d.getFullYear()}</span>`)
     + `<div class="p5-ml">${rest.map((x) => `<div class="p5-mli">${p5dt(x, 44)}<div style="min-width:0"><b>${x.n}</b><p class="cap">${x.when(x.d)}</p></div><span class="badge n">${p5when(x.days)}</span></div>`).join('')}</div>`, 'c12') : '';
@@ -809,27 +807,27 @@ PAGES.berdua = () => {
   p5init();
   const D = S.duo, me = S.user.name, pro = isPro(), pn = D.name || 'pasanganmu';
   const av = (t, b, s = 56) => `<span class="p5-av${b ? ' b' : ''}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .4)}px">${t}</span>`;
-  const sim = `<div class="p5-sim c12">${ic('flask-conical', 18, 2, ' style="flex:none"')}<p><b>Segera nyala.</b> Mode berdua butuh akun online buat dua orang. Undanganmu disimpen dulu, kekirim begitu akun online dibuka.</p></div>`;
+  const sim = `<div class="p5-sim c12">${ic('flask-conical', 18, 2, ' style="flex:none"')}<p><b>Segera nyala.</b> Undanganmu disimpen, kekirim begitu akun online dibuka.</p></div>`;
   const title = D.status === 'on' && pro ? `${esc(me)} & ${esc(D.name)}, ngatur bareng` : D.status === 'pending' && pro ? `Nunggu ${esc(D.name || 'pasanganmu')} gabung` : 'Atur uang bareng, tetap punya ruang sendiri';
-  const hero = p5blue(`<div class="p5-dh"><div style="display:grid;gap:8px;align-content:start;min-width:0"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Mode berdua</p><span class="badge pro">Pro</span></div><p class="p5-big">${title}</p><p class="p5-mute">Dompet bareng, budget keluarga, sama target bareng kelihatan berdua. Dompet pribadi tetap privat.</p></div>`
+  const hero = p5blue(`<div class="p5-dh"><div style="display:grid;gap:8px;align-content:start;min-width:0"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Mode berdua</p><span class="badge pro">Pro</span></div><p class="p5-big">${title}</p><p class="p5-mute">Yang bareng keliatan berdua, dompet pribadi tetap privat.</p></div>`
     + `<div class="p5-duoill"><span class="p5-pair big">${av(esc(me[0] || '?'), false, 72)}${av(D.status === 'on' && pro ? esc(D.name[0] || '?') : ic('plus', 26, 2.4), true, 72)}</span><span class="p5-shared" style="${GLASS}">${ic('wallet', 18, 2)}Dompet bareng</span></div></div>`,
   { cls: 'c12', orn: orn.dots('right:0;top:0', 300, 220) + orn.rings('right:-50px;top:-60px', 220) + orn.spark('right:84px;top:10px', 12, BLUSH) + orn.spark('right:40px;bottom:30px', 10, CREAM, .8) });
   const feats = [['wallet', '#0B8A80', 'Dompet bareng', 'Saldo sama catatannya kelihatan berdua. Yang nyatet keliatan namanya'], ['chart-pie', '#E8590C', 'Budget keluarga', 'Makan, belanja bulanan, tagihan rumah, anak. Satu budget buat berdua'], ['target', '#D9447E', 'Target bareng', 'Setoran dari kalian berdua masuk ke satu target'], ['lock', '#2B8A3E', 'Dompet pribadi tetap privat', 'Jajan sama saldo pribadi nggak kelihatan sama pasangan']];
   const featC = card(ct('Yang kebuka berdua') + feats.map(([i, c, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 36)}<div style="min-width:0"><b>${t}</b><p class="cap">${s}</p></div></div>`).join(''), pro ? '' : 'c7');
-  if (!pro) return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}${featC}<div class="c5 p5-col">${proCard('Mode berdua', 'Undang pasangan, pilih apa aja yang dibagi. Dompet pribadi tetap privat.', { icon: 'users' })}</div>${sim}</div>`;
+  if (!pro) return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}${featC}<div class="c5 p5-col">${proCard('Mode berdua', 'Undang pasangan, pilih apa aja yang dibagi.', { icon: 'users' })}</div>${sim}</div>`;
   let main;
   if (D.status === 'none') {
-    main = card(ct('Undang pasangan') + `<p class="cap">Kami kirim undangan ke emailnya. Begitu dia daftar dan nerima, kalian bisa liat yang dibagi.</p>`
-      + `<div class="row" style="gap:8px;flex-wrap:wrap"><label class="inp" style="flex:1;min-width:200px">${ic('mail', 18, 2, ' style="color:var(--ink-3)"')}<input class="fi" type="email" data-in="du.email" data-enter="p5inv" value="${esc(val('du.email', ''))}" placeholder="Email pasanganmu" autocomplete="off" aria-label="Email pasangan"></label>${btn('Kirim undangan', 'p', { act: 'p5inv', icon: 'send', is: 18 })}</div>`
+    main = card(ct('Undang pasangan') + `<p class="cap">Kami kirim undangan ke emailnya. Begitu diterima, kalian bisa liat yang dibagi.</p>`
+      + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end"><label class="inp" style="flex:1;min-width:200px">${ic('mail', 18, 2, ' style="color:var(--ink-3)"')}<input class="fi" type="email" data-in="du.email" data-enter="p5inv" value="${esc(val('du.email', ''))}" placeholder="Email pasanganmu" autocomplete="off" aria-label="Email pasangan"></label>${btn('Kirim undangan', 'p', { act: 'p5inv', icon: 'send', is: 18 })}</div>`
       + `<div class="p5-or"><span>atau</span></div>${btn('Salin link undangan', 's', { act: 'p5link', icon: 'link', is: 18 })}`, '');
   } else if (D.status === 'pending') {
-    main = card(ct('Undangan kekirim', badge('Nunggu', 'w')) + `<div class="row" style="gap:12px">${av(ic('mail', 22, 2), true, 48)}<div style="min-width:0;flex:1"><b>${esc(D.email || 'Lewat link undangan')}</b><p class="cap">Dikirim ${relDay(D.sent || iso(today())).toLowerCase()}. Begitu nerima, langsung kelihatan di sini.</p></div></div>`
-      + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Kirim ulang', 's sm', { act: 'p5resend', icon: 'send', is: 16 })}${btn('Salin link', 's sm', { act: 'p5link', icon: 'link', is: 16 })}${btn('Batalin undangan', 'g', { act: 'p5leave' })}</div>`
-      + (isDemo() ? `<div class="p5-note">${ic('flask-conical', 18, 2, ' style="flex:none"')}<div style="flex:1;min-width:0"><p class="cap" style="color:var(--ink)">Ini data contoh, jadi undangannya nggak kekirim ke siapa-siapa.</p>${btn(`Coba: ${esc(pn)} nerima`, 'p sm', { act: 'p5acc', style: 'margin-top:8px' })}</div></div>` : ''), '');
+    main = card(ct(`Undangan kekirim ${badge('Nunggu', 'w')}`, '<button type="button" class="p5-lnk" data-act="p5leave">Batalin</button>') + `<div class="row" style="gap:12px">${av(ic('mail', 22, 2), true, 48)}<div style="min-width:0;flex:1"><b>${esc(D.email || 'Lewat link undangan')}</b><p class="cap">Dikirim ${relDay(D.sent || iso(today())).toLowerCase()}. Begitu nerima, langsung kelihatan di sini.</p></div></div>`
+      + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn('Salin link', 's sm', { act: 'p5link', icon: 'link', is: 16 })}${btn('Kirim ulang', 's sm', { act: 'p5resend', icon: 'send', is: 16 })}</div>`
+      + (isDemo() ? `<div class="p5-note">${ic('flask-conical', 18, 2, ' style="flex:none"')}<div style="flex:1;min-width:0;display:grid"><p class="cap" style="color:var(--ink)">Data contoh, undangannya nggak kekirim ke siapa-siapa.</p>${btn(`Coba: ${esc(pn)} nerima`, 'p sm', { act: 'p5acc', style: 'margin-top:8px;justify-self:end' })}</div></div>` : ''), 'p5-inv');
   } else {
     const mem = (a, b, n, r, s) => `<div class="li">${av(a, b, 44)}<div class="m"><b>${n}</b><span>${s}</span></div>${badge(r, b ? 'n' : 'ok')}</div>`;
     main = card(ct('Anggota', `<span class="cap">Sejak ${dm(D.since || today())}</span>`) + lst(mem(esc(me[0] || '?'), false, esc(me) + ' (kamu)', 'Pemilik', 'Bisa ngatur yang dibagi') + mem(esc(D.name[0] || '?'), true, esc(D.name), 'Anggota', `${esc(D.email || '')}${D.email ? ' · ' : ''}Bisa nyatet ke yang dibagi`))
-      + btn('Keluar dari mode berdua', 'g', { act: 'p5leave' }), '');
+      + btn('Keluar dari mode berdua', 'g', { act: 'p5leave', style: 'justify-self:end' }), '');
   }
   const chips = (list, sel, k) => `<div class="p5-pills" style="padding:0 0 10px 46px">${list.map(([id, t, lead]) => `<button type="button" class="pill chip${sel.includes(id) ? ' on5' : ''}" data-act="p5duoPick" data-k="${k}" data-id="${id}" aria-pressed="${sel.includes(id)}">${lead}${esc(t)}${sel.includes(id) ? ic('check', 14, 2.6) : ''}</button>`).join('')}</div>`;
   const share = card(ct('Yang dibagi', '<span class="cap">Bisa diubah kapan aja</span>') + lst(
@@ -838,7 +836,7 @@ PAGES.berdua = () => {
     + lst(row5('chart-pie', '#E8590C', 'Budget keluarga', 'Makan, belanja bulanan, tagihan rumah, anak', sw(D.share.budget, 'p5share', 'Budget keluarga', { k: 'budget' }))
       + row5('target', '#D9447E', 'Target bareng', 'Setoran berdua masuk ke satu target', sw(D.share.target, 'p5share', 'Target bareng', { k: 'target' })))
     + (D.share.target && S.targets.length ? chips(S.targets.map((t) => [t.id, t.name, itile(t.icon, t.color, 22)]), D.targets, 'targets') : '')
-    + `<div class="p5-note">${ic('lock', 18, 2, ' style="flex:none;color:var(--positive)"')}<p class="cap" style="color:var(--ink)">${S.wallets.length - D.wallets.length} dompet lain tetap privat. ${esc(D.status === 'on' ? D.name : 'Pasanganmu')} nggak bisa liat saldo, catatan, atau jajanmu di dompet itu.</p></div>`, '');
+    + `<div class="p5-note">${ic('lock', 18, 2, ' style="flex:none;color:var(--positive)"')}<p class="cap" style="color:var(--ink)">${S.wallets.length - D.wallets.length} dompet lain tetap privat, ${esc(D.status === 'on' ? D.name : 'pasanganmu')} nggak bisa liat isinya.</p></div>`, '');
   let feed = '';
   if (D.status === 'on') {
     const wn = W(D.wallets[0])?.name || 'Dompet bareng', tg = S.targets.find((t) => D.targets.includes(t.id));
@@ -870,22 +868,22 @@ function duoExtra(D) {
   const st = (t) => t.paid === 'dia' ? badge(`Dibayar ${pn}`, 'n') : t.paid === 'aku' ? badge('Kamu yang bayar', 'ok') : t.paid === 'lunas' ? badge('Selisih lunas', 'ok', 'check') : badge('Belum dibayar', 'w');
   const tag = card(ct('Tagihan bareng', `<a class="brand" href="#berdua-tagihan" style="font-weight:600">+ Tambah</a>`)
     + lst(D.tagihan.map((t) => `<div class="li">${lead(t)}<div class="m"><b>${esc(t.n)}</b><span>Tiap tanggal ${t.day} · bagianmu <b style="color:var(--ink)">${rb(t.a * p / 100)}</b></span></div><div style="display:grid;gap:4px;justify-items:end"><span class="v num">${rp(t.a)}</span>${st(t)}</div></div>`).join(''))
-    + `<p class="cap row" style="gap:6px">${ic('lock', 15, 2)}<span>Tiap periode bagianmu (${p}%) dikunci dari jatahmu, bagian ${pn} dari jatahnya sendiri.</span></p>`, '');
+    + `<p class="cap row" style="gap:6px">${ic('lock', 15, 2)}<span>Bagianmu (${p}%) dikunci dari jatahmu, bagian ${pn} dari jatahnya.</span></p>`, '');
   const owe = sel > 500, due = sel < -500;
   const selC = card(`<div class="row between" style="align-items:flex-start;gap:12px"><div style="min-width:0"><p class="lbl" style="margin:0 0 4px">Selisih antar kalian</p>`
     + `<p class="num" style="font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15">${owe ? rp(sel) : due ? rp(-sel) : 'Rp0'}</p>`
     + `<p class="cap" style="margin-top:4px">${owe ? `Kamu kurang segini ke ${pn}` : due ? `${pn} kurang segini ke kamu` : 'Udah impas, nggak ada yang kurang'}</p></div>`
     + `<span class="p5-pair">${`<span class="p5-av" style="width:40px;height:40px;font-size:16px">${me[0] || '?'}</span><span class="p5-av b" style="width:40px;height:40px;font-size:16px">${pn[0] || '?'}</span>`}</span></div>`
     + (owe || due ? lst(D.tagihan.filter((t) => t.paid === 'dia' || t.paid === 'aku').map((t) => `<div class="li" style="min-height:0;padding:8px 0"><div class="m"><b style="font-size:15px">${esc(t.n)} dibayar ${t.paid === 'dia' ? pn : 'kamu'}</b><span>${rp(t.a)} · ${t.paid === 'dia' ? `bagianmu ${p}%` : `bagian ${pn} ${100 - p}%`}</span></div><span class="v num">${rp(t.a * (t.paid === 'dia' ? p : 100 - p) / 100)}</span></div>`).join(''))
-      + `<div class="row" style="gap:8px;flex-wrap:wrap">${owe ? btn('Lunasin selisih', 'p', { act: 'p5settle', icon: 'check', is: 18 }) : btn(`Ingetin ${pn}`, 's', { act: 'p5remind', icon: 'bell', is: 18 })}</div>` : ''), '');
+      + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">${owe ? btn('Lunasin selisih', 'p', { act: 'p5settle', icon: 'check', is: 18 }) : btn(`Ingetin ${pn}`, 's', { act: 'p5remind', icon: 'bell', is: 18 })}</div>` : ''), '');
   const opt = [['rata', 'Rata'], ['persen', 'Persen'], ['gaji', 'Sesuai gaji']].map(([m, t]) => pill(t, D.bagi === m, 'p5bagi', { m })).join('');
   const bagi = card(ct('Cara bagi') + `<div class="row" style="gap:6px;flex-wrap:wrap">${opt}</div>`
     + `<div style="display:grid;grid-template-columns:${p}fr ${100 - p}fr;gap:4px;height:12px;border-radius:99px;overflow:hidden"><span style="background:var(--brand)"></span><span style="background:var(--chart-2,#eac6b8)"></span></div>`
     + `<div class="row between"><span class="row" style="gap:8px"><span class="dot" style="--c:var(--brand)"></span><b>${me} ${p}</b></span><span class="row" style="gap:8px"><b>${pn} ${100 - p}</b><span class="dot" style="--c:var(--chart-2,#eac6b8)"></span></span></div>`
     + (D.bagi === 'persen' ? fld('Bagianmu', selectBox('du.pct', [50, 55, 60, 65, 70, 75, 80, 85, 90].map((v) => [v, `${v} : ${100 - v}`]), D.pct || 50, 'Persen bagianmu', 'p5pct')) : '')
-    + `<p class="cap">${D.bagi === 'gaji' ? 'Dihitung dari pemasukan kalian berdua. Yang kelihatan cuma rasionya, nominal gaji masing-masing nggak.' : D.bagi === 'rata' ? 'Semua tagihan bareng dibagi dua sama rata.' : 'Kalian tentuin sendiri bagian masing-masing.'}</p>`, '');
+    + `<p class="cap">${D.bagi === 'gaji' ? 'Dari pemasukan kalian berdua. Yang keliatan cuma rasionya, bukan nominal.' : D.bagi === 'rata' ? 'Semua tagihan bareng dibagi dua sama rata.' : 'Kalian tentuin sendiri bagian masing-masing.'}</p>`, '');
   const priv = card(ct('Yang nggak pernah kelihatan') + [['gauge', 'Jatah harianmu'], ['banknote', 'Gaji dan pemasukanmu'], ['landmark', 'Kekayaan bersih'], ['wallet', 'Dompet sama catatan pribadi']].map(([i, t]) => `<div class="row" style="gap:12px">${stile(i, '#2B8A3E', 32)}<b style="font-weight:600">${t}</b></div>`).join('')
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${pn} pakai paket Gratis, tetap kebuka semua karena Pro-mu dipakai berdua. Kalau Pro berhenti, item bareng jadi baca-saja, nggak ada yang kehapus.</span></p>`, '');
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${pn} ikut kebuka pakai Pro-mu. Kalau Pro berhenti, item bareng jadi baca-saja.</span></p>`, '');
   return { tag, sel: selC, bagi, priv };
 }
 ACT.p5bagi = (el) => { S.duo.bagi = el.dataset.m; save(); return 'render'; };
@@ -956,7 +954,7 @@ PAGES.menu = () => {
   const note = nU ? `<a class="wm-box wm-note" href="#pengingat">${ic('bell', 19, 2)}<span class="wm-t"><b>${nU} pengingat baru</b><span class="cap">Tagihan, nyatet, musim</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>` : '';
   const me = `<a class="wm-box" href="#akun"><span class="p5-av" style="width:40px;height:40px;font-size:16px">${esc(S.user.name[0] || '?')}</span><span class="wm-t"><b>${esc(S.user.name)}</b><span class="cap">${planName()}${S.user.plan === 'trial' ? `, sisa ${trialLeft()} hari` : ''} · nyatet ${days} hari</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
   const akun = [['settings', 'Akun & pengaturan', 'akun'], ['user-round-check', 'Situasi kamu', 'situasi'], ['users', 'Mode berdua', 'berdua'], ['bell', 'Pengingat', 'pengingat'], ['shield-check', 'Privasi & data', 'privasi-data']];
-  const pro = S.user.plan === 'pro' ? '' : `<a class="wm-box" href="#pro"><span class="badge pro">Pro</span><span class="wm-t"><b>${S.user.plan === 'trial' ? `Masa coba sisa ${trialLeft()} hari` : S.user.plan === 'habis' ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</b><span class="cap">Cek keputusan besar, target tanpa batas, aset, mode berdua.</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
+  const pro = S.user.plan === 'pro' ? '' : `<a class="wm-box" href="#pro"><span class="badge pro">Pro</span><span class="wm-t"><b>${S.user.plan === 'trial' ? `Masa coba sisa ${trialLeft()} hari` : S.user.plan === 'habis' ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</b><span class="cap">Cek dulu, target tanpa batas, mode berdua.</span></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
   const out = isDemo() && SESI.back ? ['undo-2', 'Balik ke akunku', 'demoUdah'] : ['log-out', isDemo() ? 'Keluar dari data contoh' : 'Keluar', 'keluar'];
   const keluar = `<a class="wm-a" href="#landing" data-act="${out[2]}">${ic(out[0], 19, 2)}<b>${out[1]}</b><span class="wm-m"></span>${ic('chevron-right', 16, 2, ' class="wm-c"')}</a>`;
   return `<h1 class="sr">Menu</h1><div class="wm">${note}${me}${NAV.map(([sec, items]) => grp(sec, items)).join('')}${grp('Akun', akun).replace(/<\/section>$/, keluar + '</section>')}${pro}</div>`;

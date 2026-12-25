@@ -201,3 +201,9 @@
 
 /* kartu ngambang di hero: kaca terang yang lebih tebal biar isinya kebaca, tepinya tetap membiaskan */
 .ln-fl{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.6))}
+/* HP: judul besar maks 2 baris (ukuran ikut lebar layar) */
+@media (max-width:600px){
+  .ln-hero h1{font-size:min(40px,10.2vw);line-height:1.08}
+  .ln-head h2{font-size:min(34px,8.7vw)}
+  .ln-band h2{font-size:min(32px,8.2vw)}
+}

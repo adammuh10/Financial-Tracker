@@ -69,7 +69,7 @@ function p12beranda() {
   const a = card(nh('hourglass', '#0F8BA0', 'Saldo cukup') + `<div><p class="p12-nv num${A1.e ? ' p12-nv0' : ''}">${A1.v}</p><p class="cap">${A1.s}</p></div>`
     + (R ? `<div class="p12-trk" role="img" aria-label="Saldo bebas cukup ${R.label} dari patokan 3 bulan"><span class="p12-trk-b"><b style="width:${(f * 100).toFixed(1)}%"></b><i style="left:33.33%"></i><i style="left:66.66%"></i></span>`
       + `<span class="p12-trk-l"><span style="left:0">Hari ini</span><span style="left:33.33%">1 bln</span><span style="left:66.66%">2 bln</span><span style="left:100%">3 bln</span></span></div>`
-      + `<p class="cap">Saldo bebas ${rb(R.bebas)} dibagi rata-rata keluar ${rb(R.avg)} sebulan (${R.from}). Kantong simpanan sama uang target nggak ikut.</p>` : imp), 'c4 only-l p12-n');
+      + `<p class="cap">Saldo bebas ${rb(R.bebas)} ÷ keluar ${rb(R.avg)} sebulan (${R.from}).</p>` : imp), 'c4 only-l p12-n');
   // laptop: dibanding bulan lalu
   let b;
   if (B.has) {
@@ -276,7 +276,7 @@ function p12load(rows, file, src, ctx = 'data') {
     const any = P12_GEN.map(([, re]) => re).concat(...Object.values(P12_SRC).map((P) => Object.values(P.f || {})));
     let hi = -1;
     for (let i = 0; i < Math.min(rows.length, 25); i++) if (rows[i].filter((c) => any.some((re) => re.test(c))).length >= 2) { hi = i; break; }
-    if (hi < 0 || rows.length - hi < 2) { toast('Kolom tanggal sama nominalnya belum ketemu. Coba simpen ulang sebagai CSV, atau cek file-nya', null, 'circle-alert'); return false; }
+    if (hi < 0 || rows.length - hi < 2) { toast('Kolom tanggal sama nominal belum ketemu. Cek lagi file-nya ya', null, 'circle-alert'); return false; }
     const head = rows[hi], body = rows.slice(hi + 1), det = p12detect(head, src), map = p12map(head, body, det);
     const yrs = rows.slice(0, hi).join(' ').match(/\b(20\d\d)\b/g);
     const P = P12_SRC[det] || {}, plain = S.wallets.filter((w) => !isCardW(w));
@@ -392,11 +392,11 @@ function p12demoLoad(src, ctx = 'data') { return p12load(p5csv(p12withOB(ctx, ()
 // ---------- tampilan: pilih asal, cek kolom, selesai ----------
 function p12how(src) {
   const P = p12srcOf(src);
-  if (P.t === 'bank') return `Unduh mutasi rekening ${P.n} dari internet banking atau aplikasinya, simpan sebagai CSV atau Excel. Baris saldo awal sama saldo akhir dilewat otomatis, transfer masuk jadi pemasukan.`;
-  if (src === 'csv') return 'Kolom yang wajib cuma tanggal sama nominal. Kategori, dompet, sama catatan ikut kebaca kalau ada. Asal aplikasinya dicocokin otomatis dari judul kolom.';
-  if (src === 'xlsx') return 'Yang dibaca sheet pertama. Baris judul kolom dicari sendiri, jadi baris info di atasnya nggak masalah.';
-  if (src === 'gmg') return 'Buka spreadsheet-nya, pilih tab Catat, lalu File, Download, CSV.';
-  return `Buka ${P.n}, cari menu ekspor atau backup (biasanya di Pengaturan), pilih CSV atau Excel, terus simpan file-nya di perangkat ini.`;
+  if (P.t === 'bank') return `Unduh mutasi dari m-banking ${P.n}, simpan sebagai CSV atau Excel.`;
+  if (src === 'csv') return 'Wajib ada kolom tanggal sama nominal, sisanya boleh kosong.';
+  if (src === 'xlsx') return 'Yang dibaca sheet pertama aja.';
+  if (src === 'gmg') return 'Buka tab Catat, lalu File, Download, CSV.';
+  return `Di ${P.n}, cari menu ekspor di Pengaturan, pilih CSV atau Excel.`;
 }
 function p12pick(ctx) {
   const src = val('imp.src', '');
@@ -405,8 +405,8 @@ function p12pick(ctx) {
   const P = P12_SRC[src], acc = src === 'xlsx' ? '.xlsx' : src === 'gmg' ? '.csv,.tsv,.txt' : '.csv,.tsv,.txt,.xlsx,.xls';
   const how = P ? `<div class="p12-how">${p12lead(src, 36)}<div style="flex:1;min-width:0"><b>Dari ${esc(P.n)}</b><p class="cap">${p12how(src)}</p></div></div>` : '';
   const drop = `<label class="p5-drop p12-drop"><input type="file" accept="${acc}" data-act="p12file" data-ctx="${ctx}" data-src="${src || 'csv'}" aria-label="Pilih file CSV atau Excel">${stile('upload', 'var(--brand)', 44)}<b>${P ? `Pilih file dari ${esc(P.n)}` : 'Pilih file CSV atau Excel'}</b><span class="cap">${P ? 'CSV atau Excel (.xlsx). Kolomnya dicocokin otomatis' : 'Asalnya dicocokin otomatis dari judul kolom'}</span></label>`;
-  const demo = isDemo() ? `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">${btn('Coba pakai file contoh', 's sm', { act: 'p12demo', icon: 'flask-conical', is: 16, data: { ctx, src: src || 'csv' } })}</div>` : '';
-  return grid + how + drop + demo + p12info('Saldo dompet nggak berubah, yang masuk cuma riwayatnya. Yang udah kecatat nggak dobel.', 'wallet');
+  const demo = isDemo() ? `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn('Coba pakai file contoh', 's sm', { act: 'p12demo', icon: 'flask-conical', is: 16, data: { ctx, src: src || 'csv' } })}</div>` : '';
+  return grid + how + drop + demo + p12info('Saldo nggak berubah, cuma riwayatnya yang masuk. Nggak bakal dobel.', 'wallet');
 }
 function p12impView(ctx) {
   const I = IMP5, rows = p12rows(), good = rows.filter((r) => r.ok && !r.dup), dup = rows.filter((r) => r.dup).length;
@@ -434,19 +434,19 @@ function p12impView(ctx) {
     + `<div><p class="lbl" style="margin:0 4px 8px">Kolomnya kebaca kayak gini</p><div class="p5-maps p12-maps">${maps}</div></div>${wsel}`
     + `<div><div class="between" style="margin:0 4px 8px;gap:8px;flex-wrap:wrap"><p class="lbl" style="margin:0">Contoh isinya</p><span class="cap">${rng || `${pick.length} dari ${rows.length} baris`}</span></div><div class="p5-prs p12-prs">${prev}</div></div>`
     + `<div class="p5-sum"><div><b class="num">${good.length}</b><span>transaksi baru${inN ? `, ${inN} masuk` : ''}</span></div><div><b class="num">${dup}</b><span>dobel, dilewat</span></div><div><b class="num">${sk + bad}</b><span>${sk ? 'saldo &amp; pindah saldo' : 'nggak kebaca'}</span></div></div>`
-    + (unk ? p12info(`${unk} baris kategorinya ditebak dari catatannya. Bisa diganti satu-satu nanti di Transaksi.`) : '')
-    + (bank && inN ? p12info(`${inN} transfer masuk dicatat jadi pemasukan. Kalau ada yang sebenernya patungan balik dari temen, ganti kategorinya jadi Talangan balik.`, 'arrow-down-left') : '')
-    + (sk && bank ? p12info('Tarik tunai sama top up e-wallet dianggap pindah saldo, jadi nggak diimpor biar nggak keitung dua kali.', 'arrow-left-right') : '')
+    + (unk ? p12info(`${unk} kategori ditebak dari catatannya, bisa diganti nanti di Transaksi.`) : '')
+    + (bank && inN ? p12info(`${inN} transfer masuk jadi pemasukan. Kalau itu patungan balik, ganti ke Talangan balik.`, 'arrow-down-left') : '')
+    + (sk && bank ? p12info('Tarik tunai sama top up e-wallet dilewat, biar nggak keitung dua kali.', 'arrow-left-right') : '')
     + (wUnk.length ? p12info(`Dompet ${wUnk.map(esc).join(', ')} belum ada, masuk ke ${esc(W(I.wallet)?.name || S.wallets[0].name)}.`) : '')
-    + p12info('Saldo dompet nggak berubah, karena saldo sekarang udah kamu isi sendiri. Yang masuk cuma riwayatnya.', 'wallet')
+    + p12info('Saldo dompet nggak berubah, yang masuk cuma riwayatnya.', 'wallet')
     + btn(need ? 'Pilih kolom tanggal sama nominal dulu' : go, 'p', { act: 'p12imp', icon: 'import', disabled: need || !good.length, data: { ctx } });
 }
 function p12done() {
   const d = IMP5.done, P = P12_SRC[d.src], R = p12runway(), B = p12banding();
   const chip = (i, l, v) => `<a class="p12-dn" href="#beranda">${ic(i, 16, 2.2)}<span><span class="cap">${l}</span><b>${v}</b></span></a>`;
-  return `<div class="p5-ok-box">${stile('circle-check', '#2B8A3E', 44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${d.n} transaksi${P ? ` dari ${esc(P.n)}` : ''} masuk</b><p class="cap">${d.from ? `Sejak ${dm(d.from)} ${new Date(d.from).getFullYear()}. ` : ''}${d.dup ? `${d.dup} yang dobel dilewat. ` : ''}${d.skip ? `${d.skip} baris saldo atau pindah saldo dilewat. ` : ''}${d.bad ? `${d.bad} baris nggak kebaca. ` : ''}Saldo dompet nggak berubah.</p></div></div>`
+  return `<div class="p5-ok-box">${stile('circle-check', '#2B8A3E', 44)}<div style="flex:1;min-width:0"><b style="font-size:17px">${d.n} transaksi${P ? ` dari ${esc(P.n)}` : ''} masuk</b><p class="cap">${d.from ? `Sejak ${dm(d.from)} ${new Date(d.from).getFullYear()}. ` : ''}${d.dup + d.skip ? `${d.dup + d.skip} baris dilewat. ` : ''}${d.bad ? `${d.bad} nggak kebaca. ` : ''}Saldo tetap.</p></div></div>`
     + `<div class="p12-dns">${R ? chip('hourglass', 'Saldo cukup', R.label) : ''}${B.has ? chip(B.d >= 0 ? 'trending-down' : 'trending-up', 'Dibanding bulan lalu', p12hemat(B)) : ''}</div>`
-    + `<div class="row" style="gap:8px;flex-wrap:wrap">${btn('Liat di Transaksi', 'p sm', { href: '#transaksi' })}${btn('Impor file lain', 's sm', { act: 'p5impX' })}</div>`;
+    + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn('Liat di Transaksi', 'p sm', { href: '#transaksi' })}${btn('Impor file lain', 's sm', { act: 'p5impX' })}</div>`;
 }
 // isi kartu Impor di halaman Impor & ekspor (PAGES.data manggil ini)
 function p12imp(ctx = 'data') {
@@ -459,8 +459,8 @@ function p12imp(ctx = 'data') {
 ACT.p12file = (el) => {
   const f = el.files && el.files[0]; if (!f) return;
   const ctx = el.dataset.ctx || 'data', src = el.dataset.src || 'csv';
-  const fail = () => toast('File Excel-nya belum kebaca. Coba simpen ulang sebagai CSV (File, Simpan sebagai, CSV)', null, 'circle-alert');
-  if (/\.(xls|numbers|ods)$/i.test(f.name)) { toast('Format ini belum kebaca. Buka di Excel atau Google Sheets, lalu simpen ulang sebagai .xlsx atau CSV ya', null, 'circle-alert'); el.value = ''; return; }
+  const fail = () => toast('File Excel-nya belum kebaca. Coba simpen ulang sebagai CSV', null, 'circle-alert');
+  if (/\.(xls|numbers|ods)$/i.test(f.name)) { toast('Format ini belum kebaca. Simpen ulang sebagai .xlsx atau CSV ya', null, 'circle-alert'); el.value = ''; return; }
   if (/\.xlsx$/i.test(f.name)) f.arrayBuffer().then(p12xlsx).then((rows) => { if (p12load(rows, f.name, src, ctx)) rerender(); else el.value = ''; }).catch(fail);
   else if (/\.(csv|tsv|txt)$/i.test(f.name)) { const r = new FileReader(); r.onload = () => { if (p12load(p5csv(r.result), f.name, src, ctx)) rerender(); }; r.readAsText(f); }
   else toast('Pilih file CSV atau Excel (.xlsx) ya', null, 'circle-alert');
@@ -474,7 +474,7 @@ ACT.p12imp = (el) => {
   const ctx = (el && el.dataset && el.dataset.ctx) || 'data';
   if (ctx === 'mulai') {
     obCollect(); const nm = OB.name; S = obBuild(); const r = p12doImport(); save(); onbReset(); IMP5 = null;
-    go('beranda'); toast(`Siap${nm ? ', ' + esc(nm) : ''}. ${r ? r.n + ' transaksi lama masuk, ' : ''}saldo tetap sama kayak yang kamu isi`, null, 'sparkles');
+    go('beranda'); toast(`Siap${nm ? ', ' + esc(nm) : ''}. ${r ? r.n + ' transaksi lama masuk, ' : ''}saldo tetap`, null, 'sparkles');
     return;
   }
   const r = p12doImport(); if (!r) return;
@@ -493,12 +493,12 @@ function obPindahan() {
   const top = `<div class="onb-top"><a class="back" href="#mulai-7">${ic('chevron-left', 18, 2.4)}Kembali</a><span class="cap">Opsional</span></div>`;
   const body = p12withOB('mulai', () => (I ? p12impView('mulai') : p12pick('mulai')));
   const zero = I ? '' : `<div class="p12-zero">${btn('Mulai dari nol aja', 's', { act: 'obDone', icon: 'arrow-right' })}<p class="cap">Riwayat lama bisa diimpor nanti dari Akun.</p></div>`;
-  return `<div class="ob-card">${top}<div class="onb-body"><div><h1 class="h1">Pindahan dari aplikasi lain?</h1><p class="sub" style="margin-top:4px">Bawa riwayat lamamu, biar rata-rata jajan sama perbandingan bulan lalu langsung kebaca. Saldo yang barusan kamu isi tetap.</p></div>`
+  return `<div class="ob-card">${top}<div class="onb-body"><div><h1 class="h1">Pindahan dari aplikasi lain?</h1><p class="sub" style="margin-top:4px">Bawa riwayat lamamu, biar perbandingan bulan lalu langsung kebaca.</p></div>`
     + `<div class="p12-ob">${body}</div>${zero}</div></div>`;
 }
 // kartu ajakan di langkah 7 (sebelum tombol Masuk ke Beranda)
 function obPindahCard() {
-  return `<a class="p12-obc" href="#mulai-pindahan">${stile('import', '#0F8BA0', 40)}<span style="flex:1;min-width:0"><b>Pindahan dari aplikasi lain?</b><span class="cap">Bawa riwayat dari file CSV, Excel, atau mutasi bank. Boleh dilewat.</span></span>${ic('chevron-right', 18, 2.2, ' style="color:var(--ink-3);flex:none"')}</a>`;
+  return `<a class="p12-obc" href="#mulai-pindahan">${stile('import', '#0F8BA0', 40)}<span style="flex:1;min-width:0"><b>Pindahan dari aplikasi lain?</b><span class="cap">CSV, Excel, atau mutasi bank. Boleh dilewat.</span></span>${ic('chevron-right', 18, 2.2, ' style="color:var(--ink-3);flex:none"')}</a>`;
 }
 
 // =====================================================================
@@ -517,21 +517,21 @@ function backupCard(cls = 'c12') {
     + `<div class="p12-bkb">${btn('Backup sekarang', 's sm', { act: 'p12bkNow', icon: 'cloud-upload', is: 16 })}</div></div>`;
   const right = `<div class="p12-bkc p12-rest"><p class="lbl" style="margin:0">Pulihin di perangkat baru</p><ol class="p12-steps">${steps.map(([i, t], k) => `<li><span class="p12-sn">${k + 1}</span>${ic(i, 15, 2)}<span>${t}</span></li>`).join('')}</ol>`
     + `<div class="p12-bkb">${btn('Pulihin dari Drive', 's sm', { act: 'p12bkNow', icon: 'rotate-ccw', is: 16 })}</div></div>`;
-  return card(`<div class="row" style="gap:12px;align-items:flex-start">${p12drive(44)}<div style="flex:1;min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><b style="font-size:17px">Backup ke Google Drive</b>${badge('Gratis', 'ok')}${p12soon()}</div><p class="cap" style="margin-top:2px">Tiap minggu datamu dibackup otomatis ke Google Drive punyamu sendiri. Ganti HP tinggal pulihin.</p></div></div>`
+  return card(`<div class="row" style="gap:12px;align-items:flex-start">${p12drive(44)}<div style="flex:1;min-width:0"><div class="row" style="gap:8px;flex-wrap:wrap"><b style="font-size:17px">Backup ke Google Drive</b>${badge('Gratis', 'ok')}${p12soon()}</div><p class="cap" style="margin-top:2px">Ke Drive punyamu sendiri. Ganti HP tinggal pulihin.</p></div></div>`
     + `<div class="p12-bkg">${left}${right}</div>`
-    + p12info('Sambungan ke Google lagi disiapin. Gaboncosplis cuma bisa liat file backup buatannya sendiri di Drive-mu. Sementara, pakai Unduh semua data buat cadangan.', 'info'), `${cls} p12-bk`);
+    + p12info('Sambungan ke Google masih disiapin. Sementara, cadangin pakai Unduh semua data.', 'info'), `${cls} p12-bk`);
 }
 function pindahCard(cls = 'c12') {
   const n = S.imports ? S.imports.length : 0;
-  return card(`<div class="p12-pc">${stile('import', '#0F8BA0', 40)}<div class="p12-pct"><b style="font-size:17px">Pindahan dari aplikasi lain</b><p class="cap" style="margin-top:2px">Bawa riwayat dari aplikasi pencatat lain, Excel, atau mutasi bank. Saldo dompet nggak berubah. ${n ? `Udah ${n} kali impor.` : ''}</p></div>`
+  return card(`<div class="p12-pc">${stile('import', '#0F8BA0', 40)}<div class="p12-pct"><b style="font-size:17px">Pindahan dari aplikasi lain</b><p class="cap" style="margin-top:2px">Cuma riwayatnya yang masuk, saldo nggak berubah.${n ? ` Udah ${n}x impor.` : ''}</p></div>`
     + `<div class="p12-pl">${['csv', 'xlsx', 'bca', 'mandiri', 'bri'].map((id) => p12lead(id, 32)).join('')}<span class="p12-more">+2</span></div>${btn('Mulai impor', 'p sm', { href: '#data', icon: 'arrow-right', is: 16, style: 'flex:none' })}</div>`, `${cls} p12-pcd`);
 }
 ACT.p12bk = (el) => {
   p12init(); S.backup.on = el.checked; save();
-  toast(el.checked ? 'Backup mingguan dinyalain. Yang pertama jalan begitu sambungan ke Google siap' : 'Backup mingguan dimatiin', null, 'calendar-check');
+  toast(el.checked ? 'Backup mingguan nyala. Mulai jalan pas sambungan ke Google siap' : 'Backup mingguan dimatiin', null, 'calendar-check');
   return 'render';
 };
-ACT.p12bkNow = () => toast('Sambungan ke Google Drive nyusul. Sementara, Unduh semua data (JSON) buat cadangan', null, 'info');
+ACT.p12bkNow = () => toast('Sambungan ke Google nyusul. Sementara, pakai Unduh semua data', null, 'info');
 
 // baris di Akun
 function p12akunRows() {
@@ -580,36 +580,36 @@ function p12answer(q) {
     else { raw = J.total + J.spentToday - J.locked - J.reserved - J.fun; avg = Math.max(500, Math.round(txIn(addD(T, -n14), T).filter(isSpend).reduce((a, x) => a + own(x), 0) / n14 / 500) * 500); }
     const need = avg * p.left, n = raw > 0 ? Math.floor(raw / avg) : 0, out = addD(T, n);
     if (raw <= 0) { A.big = `Uang bebasmu udah lewat ${rb(-raw)}`; A.lines.push(`Kewajiban sama target sampai ${p12end()} lebih gede dari saldo sekarang.`, 'Coba geser target bulan ini, atau tunda yang belum jatuh tempo.'); }
-    else if (need <= raw) { A.big = `Cukup, sisa sekitar ${rb(raw - need)} pas ${p12end()}`; A.lines.push(`Uang bebasmu ${rb(raw)} buat ${p.left} hari. Rata-rata jajanmu ${rb(avg)} sehari, jadi kepake sekitar ${rb(need)}.`); }
-    else { A.big = `Belum cukup: habis sekitar ${dm(out)}`; A.lines.push(`Itu ${diffD(p.next, out)} hari sebelum ${isVar() ? 'ganti bulan' : 'gajian'}. Uang bebasmu ${rb(raw)}, rata-rata jajanmu ${rb(avg)} sehari.`, `Biar cukup, jajan paling banyak ${rb(J.daily)} sehari. Itu jatah harianmu.`); }
+    else if (need <= raw) { A.big = `Cukup, sisa sekitar ${rb(raw - need)} pas ${p12end()}`; A.lines.push(`Uang bebas ${rb(raw)} buat ${p.left} hari.`, `Jajan ${rb(avg)} sehari, kepake sekitar ${rb(need)}.`); }
+    else { A.big = `Belum cukup: habis sekitar ${dm(out)}`; A.lines.push(`${diffD(p.next, out)} hari sebelum ${isVar() ? 'ganti bulan' : 'gajian'}. Uang bebas ${rb(raw)}, jajan ${rb(avg)} sehari.`, `Biar cukup, maks ${rb(J.daily)} sehari. Itu jatah harianmu.`); }
     A.lines.push(`Kewajiban ${rb(J.locked)} sampai ${p12end()} udah dikunci duluan.`);
-    A.asumsi = `jajan tetap kayak rata-rata 14 hari terakhir, nggak ada uang masuk sebelum ${p12end()}, kewajiban dibayar sesuai jadwal.`;
+    A.asumsi = `jajan kayak 14 hari terakhir, tanpa uang masuk sampai ${p12end()}.`;
     A.src = ['Jatah harian', 'Sampai gajian', 'Kewajiban']; A.link = ['Liat perkiraan per hari', '#sampai'];
   } else if (id === 'boros') {
     const B = p12banding(), top = Object.entries(B.c1).sort((a, b) => b[1] - a[1]), tot = B.cur;
     if (!top.length) { A.big = 'Belum ada pengeluaran periode ini'; A.lines.push('Begitu ada catatan, ketauan ke mana aja uangmu.'); }
     else {
       A.big = `Paling banyak di ${p12catN(top[0][0])}: ${rb(top[0][1])}`;
-      A.lines.push(`Itu ${Math.round(top[0][1] / Math.max(1, tot) * 100)}% dari ${rb(tot)} yang kepake buat jajan &amp; kebutuhan sejak ${dm(p.start)}.`);
+      A.lines.push(`Itu ${Math.round(top[0][1] / Math.max(1, tot) * 100)}% dari ${rb(tot)} jajan &amp; kebutuhan sejak ${dm(p.start)}.`);
       if (top[1]) A.lines.push(`Abis itu ${p12catN(top[1][0])} ${rb(top[1][1])}${top[2] ? ` sama ${p12catN(top[2][0])} ${rb(top[2][1])}` : ''}.`);
-      if (B.up && B.has) A.lines.push(`Dibanding bulan lalu di tanggal yang sama, ${p12catN(B.up[0])} paling naik: +${rb(B.up[1])}.`);
+      if (B.up && B.has) A.lines.push(`Paling naik dari bulan lalu: ${p12catN(B.up[0])} +${rb(B.up[1])}.`);
     }
-    A.asumsi = `periode ${dm(p.start)} sampai hari ini, patungan dihitung bagianmu aja, kewajiban sama cicilan nggak ikut.`;
+    A.asumsi = `sejak ${dm(p.start)}, patungan cuma bagianmu, kewajiban &amp; cicilan nggak ikut.`;
     A.src = ['Kategori', 'Bulan lalu']; A.link = ['Buka Laporan', '#laporan'];
   } else if (id === 'cicil') {
     const tm = q.match(/(\d+)\s*(bulan|bln|kali|x)\b/i), ten = tm ? Math.max(1, Math.min(60, +tm[1])) : 12;
     const pa = parseAmount(' ' + q.replace(tm ? tm[0] : '', ' ').toLowerCase() + ' '), price = pa ? pa.v : 0;
     const item = ((q.match(/beli\s+([a-z ]+?)(?=\s*(rp|\d|seharga|harga|dicicil|cicil|,|\?|$))/i) || [])[1] || 'barangnya').trim();
-    if (!price) { A.big = 'Harganya berapa?'; A.lines.push('Sebutin harga sama lama cicilannya, misal: kalau beli HP 3jt dicicil 6 bulan, jatahku jadi berapa?'); A.src = ['Jatah harian']; }
+    if (!price) { A.big = 'Harganya berapa?'; A.lines.push('Sebutin harganya, misal: beli HP 3jt dicicil 6 bulan.'); A.src = ['Jatah harian']; }
     else {
       const mon = Math.ceil(price / ten / 1000) * 1000, drop = Math.round(mon / Math.max(28, p.len) / 500) * 500, nd = Math.max(0, J.daily - drop);
       const avg = typeof sgData === 'function' ? sgData().avg : 0;
       const kw = S.bills.filter((b) => !b.done && !b.stmt).reduce((a, b) => a + (b.amt || 0), 0);
       A.big = `Jatah harian turun sekitar ${rb(drop)}, jadi ${rb(nd)}`;
-      A.lines.push(`Cicilan ${esc(item)} ${rb(mon)} sebulan selama ${ten} bulan, dikunci tiap bulan kayak kewajiban lain. Lunas ${myLong(addM(T, ten))}.`);
+      A.lines.push(`Cicilan ${esc(item)} ${rb(mon)} sebulan, ${ten} bulan. Lunas ${myLong(addM(T, ten))}.`);
       A.lines.push(`Kewajiban bulananmu jadi sekitar ${rb(kw + mon)}.`);
-      if (avg && avg > nd) A.lines.push(`Rata-rata jajanmu ${rb(avg)} sehari, jadi bakal lebih sering lewat jatah kalau kebiasaannya sama.`);
-      A.asumsi = `${rb(price)} dibagi rata ${ten} bulan tanpa bunga sama biaya admin, mulai bulan depan, pemasukan sama kewajiban lain tetap. Kalau ada bunga, cicilannya lebih gede.`;
+      if (avg && avg > nd) A.lines.push(`Jajanmu biasanya ${rb(avg)} sehari, bakal sering lewat jatah.`);
+      A.asumsi = `dibagi rata ${ten} bulan tanpa bunga &amp; admin, mulai bulan depan.`;
       A.src = ['Jatah harian', 'Kewajiban']; A.link = ['Hitung lengkap di Cek dulu', '#cek-barang'];
     }
   } else if (id === 'banding') {
@@ -617,26 +617,26 @@ function p12answer(q) {
     if (!B.has) { A.big = 'Belum ada catatan bulan lalu'; A.lines.push('Perbandingannya kebaca bulan depan, atau impor riwayat lama dari aplikasi lain.'); A.link = ['Impor riwayat', '#data']; }
     else {
       A.big = `${p12hemat(B)} dibanding bulan lalu`;
-      A.lines.push(`Sampai hari ke-${B.day} periode ini kepake ${rb(B.cur)}. Bulan lalu di hari yang sama ${rb(B.prev)}.`);
+      A.lines.push(`Hari ke-${B.day} periode ini: ${rb(B.cur)}`, `Bulan lalu di hari yang sama: ${rb(B.prev)}`);
       if (B.d >= 1000 && B.down) A.lines.push(`Paling turun: ${p12catN(B.down[0])}, ${rb(-B.down[1])} lebih dikit.`);
       if (B.d < 1000 && B.up) A.lines.push(`Paling naik: ${p12catN(B.up[0])}, +${rb(B.up[1])}.`);
     }
-    A.asumsi = 'yang dibandingin jajan &amp; kebutuhan aja (bagianmu di patungan), kewajiban sama pemasukan nggak ikut.';
+    A.asumsi = 'cuma jajan &amp; kebutuhan (patungan bagianmu aja), kewajiban nggak ikut.';
     A.src = ['Kategori', 'Bulan lalu'];
   } else if (id === 'saldo') {
     const R = p12runway();
     if (!R) { A.big = 'Belum kebaca'; A.lines.push('Butuh riwayat sebulan buat ngitung rata-rata uang keluar.'); A.link = ['Impor riwayat', '#data']; }
     else {
       A.big = `Saldo bebasmu cukup ${R.label}`;
-      A.lines.push(`Saldo bebas ${rb(R.bebas)}, rata-rata keluar ${rb(R.avg)} sebulan, termasuk kewajiban.`);
+      A.lines.push(`Saldo bebas ${rb(R.bebas)}`, `Keluar ${rb(R.avg)} sebulan, termasuk kewajiban`);
       const tg = S.targets.reduce((a, t) => a + (t.saved || 0), 0);
-      if (tg) A.lines.push(`Uang di target ${rb(tg)} nggak ikut dihitung. Kalau dipakai juga, cukup sekitar ${p12f1((R.bebas + tg) / R.avg)} bulan.`);
+      if (tg) A.lines.push(`Kalau uang target ${rb(tg)} ikut dipakai: cukup ${p12f1((R.bebas + tg) / R.avg)} bulan.`);
     }
-    A.asumsi = 'nggak ada uang masuk sama sekali, keluarnya kayak rata-rata 3 bulan terakhir, kantong simpanan nggak dipakai.';
+    A.asumsi = 'nggak ada uang masuk, keluar kayak rata-rata 3 bulan terakhir.';
     A.src = ['Saldo dompet', 'Ringkasan bulanan'];
   } else {
     A.big = 'Yang ini belum bisa kejawab';
-    A.lines.push('Versi sekarang baru bisa jawab soal: cukup sampai gajian, paling boros di mana, cicilan, dibanding bulan lalu, sama saldo cukup berapa lama.', 'Tanya bebas pakai AI nyusul.');
+    A.lines.push('Yang bisa: cukup sampai gajian, paling boros, cicilan, bulan lalu, saldo.', 'Tanya bebas pakai AI nyusul.');
   }
   return A;
 }
@@ -644,7 +644,7 @@ function p12ansCard(A, o = {}) {
   const src = A.src.length ? `<div class="p12-srcl">${A.src.map((s) => `<span>${ic('database', 12, 2.2)}${s}</span>`).join('')}</div>` : '';
   return `<article class="card p12-a${o.cls ? ' ' + o.cls : ''}"><div class="p12-ah">${stile('sparkles', 'var(--brand)', 28)}<span class="cap">${o.lbl || `Dihitung dari catatanmu · ${hm(A.t)}`}</span></div>`
     + `<p class="p12-ab">${A.big}</p>${A.lines.length ? `<ul class="p12-al">${A.lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}`
-    + (A.asumsi ? `<p class="p12-as"><b>Asumsinya:</b> ${A.asumsi}</p>` : '')
+    + (A.asumsi ? `<p class="p12-as"><b>Asumsi:</b> ${A.asumsi}</p>` : '')
     + (src || A.link ? `<div class="p12-af">${src}${A.link ? `<a class="brand p12-al2" href="${A.link[1]}">${A.link[0]}${ic('arrow-right', 14, 2.2)}</a>` : ''}</div>` : '') + '</article>';
 }
 function p12qa(A) {
@@ -658,7 +658,7 @@ function p12dipakai() {
   const no = [['user-round', 'Nama, email, nomor HP'], ['pencil-line', 'Catatan per transaksi: nama tempat, nama temen'], ['landmark', 'Nomor rekening sama isi file impor']];
   const li2 = (i, t, ok) => `<li>${ic(ok ? 'check' : 'x', 15, 2.6, ` style="color:${ok ? 'var(--positive)' : 'var(--ink-3)'};flex:none"`)}${ic(i, 15, 2, ' style="flex:none;color:var(--ink-2)"')}<span>${t}</span></li>`;
   return card(ct('Yang dipakai buat jawab') + `<ul class="p12-yn">${yes.map(([i, t]) => li2(i, t, true)).join('')}</ul><p class="lbl" style="margin:2px 0 0">Yang nggak pernah dipakai</p><ul class="p12-yn">${no.map(([i, t]) => li2(i, t, false)).join('')}</ul>`
-    + p12info('Sekarang semuanya dihitung di browser ini, belum ada yang dikirim ke mana-mana. Pas tanya bebas pakai AI nyusul, yang dikirim cuma ringkasan angka di atas.', 'shield-check'), 'p12-dp');
+    + p12info('Sekarang dihitung di browser ini aja. AI nanti cuma dapet ringkasan di atas.', 'shield-check'), 'p12-dp');
 }
 function p12chips(dis) {
   return `<div class="p12-chips">${P12_Q.slice(0, 3).map((x) => `<button type="button" class="p12-chip" data-act="p12ask" data-q="${esc(p12qText(x))}"${dis ? ' disabled' : ''} style="${GLASS}">${esc(p12qText(x))}</button>`).join('')}</div>`;
@@ -673,20 +673,20 @@ PAGES.tanya = () => {
     // mati (Pro) atau Gratis: penjelasan dulu, saklarnya mati dari awal
     const sw0 = pro ? `<label class="p12-hsw" style="${GLASS}"><span style="flex:1;min-width:0"><b>Tanya pakai AI</b><small>Mati dari awal. Nyalain kalau mau</small></span>${sw(false, 'p12ai', 'Tanya pakai AI')}</label>` : '';
     const hero = p12hero(`<div class="row" style="gap:8px">${pro ? '' : '<span class="badge pro">Pro</span>'}<span class="p12-hl">Tanya</span></div><p class="p12-hbig">Tanya soal uangmu, dijawab pakai angka</p>`
-      + `<p class="p12-hs">Jawabannya selalu nyebut angka dari catatanmu, plus asumsinya, biar bisa kamu cek sendiri.</p>${p12chips(true)}${stats}${sw0}`);
+      + `${p12chips(true)}${stats}${sw0}`);
     const ex = p12ansCard(p12answer(p12qText(P12_Q[0])), { lbl: `Contoh jawaban dari catatanmu: ${esc(p12qText(P12_Q[0]))}`, cls: 'p12-ex' });
-    const pc = pro ? '' : proCard('Tanya ada di Pro', 'Tanya soal cukup sampai gajian, kategori paling boros, atau cicilan. Jawabannya pakai angka dari catatanmu.', { icon: 'message-circle-question' });
-    const soon = `<div class="p12-soonbox">${ic('clock', 16, 2.2)}<p><b>Tanya bebas pakai AI nyusul.</b> Sekarang yang bisa dijawab: cukup sampai gajian, paling boros di mana, cicilan, dibanding bulan lalu, sama saldo cukup berapa lama.</p></div>`;
+    const pc = pro ? '' : proCard('Tanya ada di Pro', 'Cek cukup sampai gajian, paling boros di mana, sama cicilan.', { icon: 'message-circle-question' });
+    const soon = `<div class="p12-soonbox">${ic('clock', 16, 2.2)}<p><b>Tanya bebas pakai AI nyusul.</b> Sekarang baru bisa jawab 5 jenis pertanyaan.</p></div>`;
     return H + `<div class="p12-2c"><div class="p12-col">${hero}${ex}${pc}</div><div class="p12-col">${p12dipakai()}${soon}</div></div>`;
   }
   // nyala (Pro): tanya-jawab
   const input = `<div class="p12-ask-in"><label class="inp f p12-inp">${ic('message-circle-question', 18, 2, ' style="color:var(--ink-3)"')}<input class="fi" data-in="ty.q" data-enter="p12ask" value="${esc(val('ty.q'))}" placeholder="Tulis pertanyaanmu, misal: cukup sampai gajian?" aria-label="Pertanyaan" autocomplete="off" maxlength="140"></label>${btn('Tanya', 'p', { act: 'p12ask', icon: 'send', is: 18, style: 'background:#fff;color:var(--brand-ink)' })}</div>`;
   const hero = p12hero(`<span class="p12-hl">Tanya</span><p class="p12-hbig">Mau tanya apa soal uangmu?</p>${input}${p12chips(false)}${stats}`);
   const log = S.ai.log;
-  const thread = log.length ? log.map(p12qa).join('') : `<div class="empty p12-empty">${ic('message-circle-question', 18, 2)}Pilih salah satu pertanyaan di atas, atau ketik sendiri. Jawabannya muncul di sini.</div>`;
+  const thread = log.length ? log.map(p12qa).join('') : `<div class="empty p12-empty">${ic('message-circle-question', 18, 2)}Pilih pertanyaan di atas atau ketik sendiri.</div>`;
   const ctl = card(`<div class="row" style="gap:12px">${stile('message-circle-question', 'var(--brand)', 36)}<div style="flex:1;min-width:0"><b>Tanya pakai AI</b><p class="cap">Nyala. Matiin kapan aja dari sini atau dari Akun.</p></div>${sw(true, 'p12ai', 'Tanya pakai AI')}</div>`
-    + `<div class="between" style="gap:8px;flex-wrap:wrap"><span class="cap">${log.length ? `${log.length} pertanyaan, kesimpen di browser ini aja` : 'Riwayat tanya kesimpen di browser ini aja'}</span>${log.length ? btn('Hapus riwayat', 's sm', { act: 'p12clr', icon: 'trash-2', is: 15 }) : ''}</div>`);
-  const soon = `<div class="p12-soonbox">${ic('clock', 16, 2.2)}<p><b>Tanya bebas pakai AI nyusul.</b> Sekarang pertanyaanmu dicocokin ke 5 jenis yang bisa dihitung langsung dari catatanmu.</p></div>`;
+    + `<div class="between" style="gap:8px;flex-wrap:wrap"><span class="cap">${log.length ? `${log.length} pertanyaan, cuma di browser ini` : 'Riwayat tanya cuma di browser ini'}</span>${log.length ? btn('Hapus riwayat', 's sm', { act: 'p12clr', icon: 'trash-2', is: 15, style: 'margin-left:auto' }) : ''}</div>`);
+  const soon = `<div class="p12-soonbox">${ic('clock', 16, 2.2)}<p><b>Tanya bebas pakai AI nyusul.</b> Sekarang baru bisa jawab 5 jenis pertanyaan.</p></div>`;
   return H + `<div class="p12-2c"><div class="p12-col">${hero}<div class="p12-thread">${thread}</div></div><div class="p12-col">${ctl}${p12dipakai()}${soon}</div></div>`;
 };
 ACT.p12ai = (el) => {

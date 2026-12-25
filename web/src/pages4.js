@@ -39,8 +39,8 @@ PAGES.cek = () => {
   const art = `<div class="ck-art only-l" aria-hidden="true">${orn.coin('left:6px;top:96px', 40, -16)}${orn.coin('right:4px;top:118px', 30, 14, true)}<span class="ck-core">${ic('scale', 56, 1.7)}</span>`
     + `${chip('left:36px;top:4px', 'shopping-bag', -10)}${chip('right:30px;top:0', 'briefcase', 8)}${chip('left:62px;bottom:0', 'key-round', 6)}${chip('right:52px;bottom:8px', 'heart-handshake', -8)}</div>`;
   const quota = pro ? `<p class="ck-q">${ic('sparkles', 16, 2)}<span>Pro: semua cek tanpa batas, lengkap sama rinciannya.</span></p>`
-    : `<p class="ck-q">${ic('ticket', 16, 2)}<span><b>Gratis 1x sebulan, hasilnya vonis aja.</b> Pro: semua cek tanpa batas, lengkap sama rinciannya.</span></p>`
-      + `<div class="row" style="gap:10px;flex-wrap:wrap;position:relative"><span class="ck-qs">${used ? `${ic('circle-check', 14, 2.4)}Cek gratis bulan ini udah kepake. Ada lagi ${dm(ckNextFree())}` : `${ic('ticket', 14, 2.4)}Sisa 1 cek gratis bulan ini`}</span><a class="btn sm" href="#pro" style="background:#fff;color:var(--brand-ink)">${trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</a></div>`;
+    : `<p class="ck-q">${ic('ticket', 16, 2)}<span><b>Gratis 1 cek sebulan, vonis aja.</b> Pro: tanpa batas, plus rinciannya.</span></p>`
+      + `<div class="row" style="gap:10px;flex-wrap:wrap;position:relative"><span class="ck-qs">${used ? `${ic('circle-check', 14, 2.4)}Cek gratis bulan ini udah kepake. Ada lagi ${dm(ckNextFree())}` : `${ic('ticket', 14, 2.4)}Sisa 1 cek gratis bulan ini`}</span><a class="btn sm" href="#pro" style="background:#fff;color:var(--brand-ink);margin-left:auto">${trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</a></div>`;
   const hero = `<section class="ck-hero c12" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 320, 230)}${orn.rings('right:-80px;top:-90px', 280, .2)}${orn.spark('right:26px;top:24px', 14, '#eac6b8')}<span class="ck-abs only-l">${orn.spark('right:300px;bottom:22px', 10, '#faf6ed', .8)}</span>`
     + `<div class="ck-hl"><p class="ck-ht">Mau mutusin hal gede? Liat dulu efeknya ke uangmu.</p><p class="ck-hs">Dihitung dari catatanmu sendiri. Keputusannya tetap di kamu.</p>${quota}</div>${art}</section>`;
   const tiles = ckOrder().map((j) => {
@@ -54,9 +54,9 @@ PAGES.cek = () => {
       + `<button type="button" class="x" data-act="ckDel" data-id="${r.id}" aria-label="Hapus ${esc(r.title)}">${ic('x', 15, 2.2)}</button></div>`;
   }).join('');
   const last = card(ct('Cek terakhir', L.length ? `<span class="cap">${L.length} kesimpen</span>` : '')
-    + (rows ? `<div>${rows}</div>` : `<div class="ck-none">${itile('bookmark', '#6741D9', 52)}<b>Belum ada cek yang disimpen</b><p class="cap">Abis ngecek, pencet Simpan hasil. Nanti nongol di sini, biar gampang dibandingin.</p></div>`), 'c7');
+    + (rows ? `<div>${rows}</div>` : `<div class="ck-none">${itile('bookmark', '#6741D9', 52)}<b>Belum ada cek yang disimpen</b><p class="cap">Abis ngecek, pencet Simpan hasil biar gampang dibandingin.</p></div>`), 'c7');
   const pr = [['notebook-pen', '#0F8BA0', 'Dari catatanmu sendiri', 'Saldo, kewajiban, target, sama jajanmu. Bukan rata-rata orang lain.'],
-    ['ban', '#C2255C', 'Nggak nawarin pinjaman', 'Gaboncosplis nggak jualan utang. Isinya cuma angka buat bantu kamu mikir.'],
+    ['ban', '#C2255C', 'Nggak nawarin pinjaman', 'Gaboncosplis nggak jualan utang, cuma bantu kamu ngitung.'],
     ['scale', '#6741D9', 'Kamu yang mutusin', 'Hasilnya gambaran, bukan perintah. Angkanya bebas kamu ubah.']];
   const why = card(ct('Biar kamu tenang') + `<div style="display:grid;gap:14px">${pr.map(([i, c, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start">${itile(i, c, 40)}<div><b style="font-size:15px">${t}</b><p class="cap">${s}</p></div></div>`).join('')}</div>`, 'c5');
   return head(`Cek dulu${pro ? '' : ' <span class="badge pro" style="vertical-align:6px">Pro</span>'}`, 'Timbang dulu sebelum mutusin hal gede')
@@ -83,7 +83,7 @@ const CK_HEAD = {
 PAGES.cekJenis = (j) => {
   if (!CKJ[j]) return PAGES.cek();
   const body = { barang: ckbPage, resign: ckrPage, kos: ckkPage, keluarga: cklPage }[j]();
-  const strip = isPro() ? '' : `<div class="ck-strip">${ic('ticket', 18, 2)}<p>${ckUsed() ? `Cek gratis bulan ini udah kepake, ada lagi ${dm(ckNextFree())}.` : 'Paket gratis: 1 cek sebulan, hasilnya vonis aja.'} Pro buka semua cek tanpa batas, lengkap sama rinciannya.</p><a class="btn sm" href="#pro" style="background:#111113;color:#fff">Liat Pro</a></div>`;
+  const strip = isPro() ? '' : `<div class="ck-strip">${ic('ticket', 18, 2)}<p>${ckUsed() ? `Cek gratis udah kepake, ada lagi ${dm(ckNextFree())}.` : 'Gratis 1 cek sebulan, vonis aja.'} Pro: tanpa batas, plus rinciannya.</p><a class="btn sm" href="#pro" style="background:#111113;color:#fff">Liat Pro</a></div>`;
   return head(`${CKJ[j][0]}${isPro() ? '' : ' <span class="badge pro" style="vertical-align:6px">Pro</span>'}`, j === 'resign' && isVar() ? 'Kalau proyek lagi sepi, tabunganmu tahan berapa lama' : CK_HEAD[j], '', ['Cek dulu', '#cek']) + strip + body;
 };
 const ckFormHead = (j, t = 'Isi angkanya', s = 'Udah diisi dari datamu. Ubah aja kalau beda.') => `<div class="row" style="gap:12px">${stile(CKJ[j][1], CKJ[j][2], 42)}<div><h2 class="h3">${t}</h2><p class="cap">${s}</p></div></div>`;
@@ -96,21 +96,21 @@ const CK_LOCK = {
 };
 // hasil: kosong, gerbang Gratis, vonis aja (Gratis), atau lengkap (Pro)
 function ckOut(j, R) {
-  if (!R.ok) { UI['ck.anim'] = 0; return `<section class="card ck-empty"><span class="cek-scale" aria-hidden="true">${ic('scale', 44, 1.8)}</span><p class="h3">${CK_EMPTY[j]}</p><p class="cap" style="max-width:320px">Hasilnya langsung muncul di sini begitu angkanya keisi. Semua dihitung dari datamu sendiri.</p></section>`; }
+  if (!R.ok) { UI['ck.anim'] = 0; return `<section class="card ck-empty"><span class="cek-scale" aria-hidden="true">${ic('scale', 44, 1.8)}</span><p class="h3">${CK_EMPTY[j]}</p><p class="cap" style="max-width:320px">Hasilnya langsung muncul di sini.</p></section>`; }
   const st = UI['ck.anim'] ? ' cek-still' : ''; UI['ck.anim'] = 1;
   if (isPro()) return ckVerdict(j, R, false, st) + R.details(st);
   if (UI['ck.shown']) return ckVerdict(j, R, true, st) + `<div class="ck-lock"><div class="ck-blur" aria-hidden="true" inert>${R.details(' cek-still')}</div><div class="ck-lockin">${proCard('Rinciannya ada di Pro', CK_LOCK[j], { icon: 'lock' })}</div></div>`;
   if (!ckUsed()) {
-    return `<section class="card ck-gate">${stile('ticket', '#E8590C', 52)}<div style="display:grid;gap:4px"><p class="h3">Cek gratis bulan ini masih ada 1x</p><p class="cap" style="max-width:360px">Hasilnya vonis aja: aman, mepet, atau belum aman. Angka sama rinciannya ada di Pro.</p></div>`
-      + `${btn('Liat vonisnya', 'p', { icon: 'scale', is: 18, act: 'ckShow', style: 'width:auto;padding:0 26px' })}<p class="cap">Kepake 1x begitu kamu pencet. Ada lagi tiap tanggal 1.</p></section>`;
+    return `<section class="card ck-gate">${stile('ticket', '#E8590C', 52)}<div style="display:grid;gap:4px"><p class="h3">Cek gratis bulan ini masih ada 1x</p><p class="cap" style="max-width:360px">Hasilnya vonis aja: aman, mepet, atau belum aman.</p></div>`
+      + `${btn('Liat vonisnya', 'p', { icon: 'scale', is: 18, act: 'ckShow', style: 'width:auto;padding:0 26px' })}<p class="cap">Kepake begitu dipencet. Ada lagi tiap tanggal 1.</p></section>`;
   }
-  return `<section class="card ck-gate">${stile('calendar-clock', '#6B7280', 52)}<div style="display:grid;gap:4px"><p class="h3">Cek gratis bulan ini udah kepake</p><p class="cap" style="max-width:360px">Ada lagi ${dm(ckNextFree())}. Hasil yang udah kamu simpen tetap bisa dibuka di <a class="brand" href="#cek">Cek dulu</a>.</p></div></section>`
-    + proCard('Mau ngecek sekarang?', 'Di Pro semua cek kebuka tanpa batas, lengkap sama angka dan rinciannya.', { icon: 'scale' });
+  return `<section class="card ck-gate">${stile('calendar-clock', '#6B7280', 52)}<div style="display:grid;gap:4px"><p class="h3">Cek gratis bulan ini udah kepake</p><p class="cap" style="max-width:360px">Ada lagi ${dm(ckNextFree())}. Hasil yang kesimpen ada di <a class="brand" href="#cek">Cek dulu</a>.</p></div></section>`
+    + proCard('Mau ngecek sekarang?', 'Di Pro semua cek tanpa batas, plus rinciannya.', { icon: 'scale' });
 }
 function ckVerdict(j, R, lite, st) {
   const saved = UI['ck.saved'] === R.key;
   const sv = `<button type="button" class="btn s sm"${saved ? ' disabled' : ` data-act="ckSave" data-j="${j}"`}>${ic(saved ? 'bookmark-check' : 'bookmark', 15, 2)}${saved ? 'Kesimpen' : 'Simpan hasil'}</button>`;
-  const body = lite ? `<p class="ck-vonis">${R.vonis}</p><p class="cap">Ini vonisnya aja. Angka sama rinciannya ada di Pro.</p>`
+  const body = lite ? `<p class="ck-vonis">${R.vonis}</p><p class="cap">Angka sama rinciannya ada di Pro.</p>`
     : (R.big ? `<div>${R.pre ? `<p class="ck-pre">${R.pre}</p>` : ''}<p class="ck-big num${R.bigCls ? ' ' + R.bigCls : ''}">${R.big}</p>${R.bigCap ? `<p class="cap">${R.bigCap}</p>` : ''}</div>` : '')
       + (R.chips || '') + (R.head ? `<p class="h3">${R.head}</p>` : '') + (R.expl ? `<p class="ck-ex">${R.expl}</p>` : '');
   return `<section class="card ck-v ck-${R.lv} cek-in${st}" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 220, 150)}${orn.spark('right:34px;top:18px', 11, BLUSH)}<div class="row ck-vrow">${!lite && R.side ? R.side : ''}<div class="ck-vm"><div class="between" style="gap:8px;flex-wrap:wrap">${badge(R.chip, R.lv)}${sv}</div>${body}</div></div></section>`;
@@ -161,22 +161,22 @@ function ckbCalc() {
   const X = ckbScheme(price), n = X.n;
   const cicJ = Math.floor((J.daily - X.monthly / 30) / 500) * 500, sav = Math.floor((J.daily - per / 30) / 500) * 500;
   const pct = price / inc, g = isVar() ? 'pemasukan' : 'gaji', gj = isVar() ? 'akhir bulan' : 'gajian';
-  const L = pct < .2 ? (nowJ < 0 ? [isVar() ? 'Tunggu bulan depan' : 'Tunggu gajian', 'w', `Ringan buat ${g}mu, cuma uang bebas sampai ${gj} belum cukup.`] : ['Aman', 'ok', nowJ < J.daily * .5 ? `Ringan buat ${g}mu, tapi jatah sampai ${gj} jadi ketat.` : `Masih ringan buat ${g}mu.`]) : pct < .6 ? ['Mikir dulu', 'w', 'Lumayan gede. Mending direncanain.'] : ['Berat', 'bad', `Lebih dari setengah ${g} sebulan. Pelan-pelan aja mutusinnya.`];
+  const L = pct < .2 ? (nowJ < 0 ? [isVar() ? 'Tunggu bulan depan' : 'Tunggu gajian', 'w', `Ringan buat ${g}mu, cuma uang bebas sampai ${gj} belum cukup.`] : ['Aman', 'ok', nowJ < J.daily * .5 ? `Ringan buat ${g}mu, tapi jatah sampai ${gj} jadi ketat.` : `Masih ringan buat ${g}mu.`]) : pct < .6 ? ['Mikir dulu', 'w', 'Lumayan gede. Mending direncanain.'] : ['Berat', 'bad', `Lebih dari setengah ${g} sebulan.`];
   const nm = val('c.n0', '').trim() || 'Barang impian';
   const R = { ok: !!price, price, J, inc, pct, nowJ, per, months, ready, X, n, cicJ, sav, sel, g, lv: L[1], chip: L[0], vonis: L[2], head: L[2],
     key: ['b', price, n, sel, X.monthly, X.once, val('c.n0', ''), val('c.c', '')].join('|'), title: `${nm} ${rb(price)}`, num: `${Math.round(pct * 100)}% dari ${g} sebulan` };
   R.side = ckbGauge(R);
-  R.expl = `Kalau dibeli sekarang pakai uang yang ada, jatah harianmu ${nowJ < 0 ? `<b class="out">nggak cukup sampai ${gj}</b>` : `jadi <b>${rb(nowJ)}</b> dari ${rb(J.daily)}`}.`
+  R.expl = `Beli sekarang, jatah harianmu ${nowJ < 0 ? `<b class="out">nggak cukup sampai ${gj}</b>` : `jadi <b>${rb(nowJ)}</b> dari ${rb(J.daily)}`}.`
     + `<span class="ck-fx">${ic('target', 15, 2)}<span>${ckbFx(R)}</span></span>`;
   R.details = (st) => ckbDetails(R, st);
   return R;
 }
 function ckbFx(R) {
   const tg = S.targets.filter((t) => t.saved < t.price), sumPer = tg.reduce((a, t) => a + targetPlan(t).per, 0);
-  if (R.sel === 'nabung') return `Jadi target baru: setoran semua target ${rb(sumPer)} sebulan jadi ${rb(sumPer + R.per)}.`;
-  if (R.sel === 'cicil') return R.cicJ < 0 ? 'Cicilannya lebih gede dari jatah harian. Biar kebayar, setoran target bulan depan kemungkinan kepotong.' : `Cicilan ${rb(R.X.monthly)} dikunci tiap bulan kayak kewajiban lain. Target tetap jalan, yang turun jatah harian.`;
+  if (R.sel === 'nabung') return `Jadi target baru: setoran target ${rb(sumPer)} sebulan jadi ${rb(sumPer + R.per)}.`;
+  if (R.sel === 'cicil') return R.cicJ < 0 ? 'Cicilan ngelebihin jatah harian. Setoran target bulan depan bisa kepotong.' : `Cicilan ${rb(R.X.monthly)} sebulan dikunci. Target aman, yang turun jatah harian.`;
   const gap = R.price - R.J.free;
-  return gap > 0 ? `Uang bebasmu kurang ${rb(gap)}. Kalau tetap beli sekarang, kekurangannya kepaksa ambil dari ${tg[0] ? esc(tg[0].name) : 'tabungan'}.` : 'Target kamu nggak kesentuh, yang kepotong jatah harian.';
+  return gap > 0 ? `Uang bebas kurang ${rb(gap)}. Sisanya kepaksa ambil dari ${tg[0] ? esc(tg[0].name) : 'tabungan'}.` : 'Target aman, yang kepotong jatah harian.';
 }
 function ckbGauge(R) {
   // speedometer: pita 0 sampai 100% gaji, jarum (warna teks kartu) nunjuk posisinya (lewat 100% mentok di ujung kanan)
@@ -200,22 +200,22 @@ function ckbDetails(R, st) {
   const jmax = Math.max(1, ...jrows.map((r) => r[1]));
   // jatah harian = uang aman buat jajan per hari sampai gajian; tiap pilihan motong jatah ini dengan cara beda
   const chart = card(ct('Jatah jajan per hari, tiap pilihan', '<span class="cap">per hari</span>')
-    + `<p class="cap" style="margin-top:-6px">Jatah harian itu uang yang aman kamu pakai jajan tiap hari sampai ${R.g === 'gaji' ? 'gajian' : 'akhir bulan'}, setelah tagihan sama tabungan dikunci. Makin pendek batangnya, makin ketat hari-harimu.</p>` + jrows.map(([l, v, c], i) => `<div class="cek-jr"><span style="font-size:14px;font-weight:600">${l}</span><div class="cek-track"><i style="width:${Math.max(0, Math.min(100, v / jmax * 100)).toFixed(1)}%;background:${c || jc(v)};animation-delay:${250 + i * 110}ms"></i></div><b class="num${v < 0 ? ' warn' : ''}" style="text-align:right">${v < 0 ? 'Nggak cukup' : rb(v)}</b></div>`).join(''), 'cek-in' + st, 'animation-delay:80ms');
+    + jrows.map(([l, v, c], i) => `<div class="cek-jr"><span style="font-size:14px;font-weight:600">${l}</span><div class="cek-track"><i style="width:${Math.max(0, Math.min(100, v / jmax * 100)).toFixed(1)}%;background:${c || jc(v)};animation-delay:${250 + i * 110}ms"></i></div><b class="num${v < 0 ? ' warn' : ''}" style="text-align:right">${v < 0 ? 'Nggak cukup' : rb(v)}</b></div>`).join(''), 'cek-in' + st, 'animation-delay:80ms');
   let oi = 0;
   const opt = (id, i, c, t, b, rows) => `<button type="button" class="card opt cek-in${st}${R.sel === id ? ' on' : ''}" style="animation-delay:${160 + 80 * oi++}ms" data-act="setr" data-k="c.o" data-v="${id}" aria-pressed="${R.sel === id}"><div class="row" style="gap:12px">${itile(i, c, 40)}<b style="flex:1;font-size:16px;text-align:left">${t}</b>${b}</div><div class="st3" style="grid-template-columns:repeat(3,minmax(0,1fr))">${rows.map(([l, v, cls]) => `<div style="display:grid;gap:2px;text-align:left"><span class="cap">${l}</span><b class="num ${cls || ''}" style="font-size:15px">${v}</b></div>`).join('')}</div></button>`;
   const opts = opt('nabung', 'piggy-bank', '#D9447E', 'Nabung dulu', badge('Paling aman', 'ok'), [['Kebeli', myLong(R.ready)], ['Jatah per hari', rb(Math.max(0, R.sav))], ['Disisihin/bulan', rb(R.per)]])
     + opt('cicil', 'calendar-range', '#257de0', `Cicilan ${R.n}x`, R.cicJ < 0 || X.monthly / 30 > D * .5 ? badge('Berat', 'bad') : badge('Ketat', 'w'), [['Cicilan/bulan', rb(X.monthly)], ['Jatah per hari', R.cicJ < 0 ? 'Nggak cukup' : rb(R.cicJ), R.cicJ < 0 ? 'warn' : ''], ['Biaya tambahan', X.extra > 0 ? '+' + rb(X.extra) : 'Rp0', X.extra > 0 ? 'out' : '']])
     + opt('now', 'zap', '#E8590C', 'Beli sekarang', R.nowJ < 0 ? badge('Nggak cukup', 'bad') : badge('Bisa', 'n'), [['Kebeli', 'Hari ini'], ['Jatah per hari', R.nowJ < 0 ? 'Nggak cukup' : rb(R.nowJ), R.nowJ < 0 ? 'warn' : ''], ['Sampai', isVar() ? 'Akhir bulan' : 'Gajian']]);
-  const note = X.src === 'est' ? `Cicilan dikira-kira pakai bunga ${X.est.nm ? esc(X.est.nm) + ' kamu' : 'contoh'}, ${String(X.est.r).replace('.', ',')}% sebulan.${R.sel === 'cicil' ? ' Isi angka dari checkout di bawah biar pas.' : ' Pilih Cicilan buat isi angka aslinya dari checkout.'}`
+  const note = X.src === 'est' ? `Cicilan dikira dari bunga ${X.est.nm ? esc(X.est.nm) + ' kamu' : 'contoh'}, ${String(X.est.r).replace('.', ',')}% sebulan.${R.sel === 'cicil' ? ' Isi angka checkout di bawah biar pas.' : ''}`
     : `Cicilan pakai angka dari checkout: ${rb(X.monthly)} x ${R.n}${X.once ? ` + ${rb(X.once)} di awal` : ''}.`;
-  return chart + `<div class="between" style="padding:6px 4px 0"><p class="h3">3 cara biar tetep kebeli</p><span class="cap num">jatah sekarang ${rb(D)}/hari</span></div><p class="cap" style="padding:0 4px;margin-top:-4px">Angka per bulan itu yang kamu sisihin atau bayar tiap bulan. Uang itu dikunci duluan, jadi jatah jajan per hari ikut turun.</p>${opts}<p class="cap" style="padding:0 4px">${note}</p>`;
+  return chart + `<div class="between" style="padding:6px 4px 0"><p class="h3">3 cara biar tetep kebeli</p><span class="cap num">jatah sekarang ${rb(D)}/hari</span></div>${opts}<p class="cap" style="padding:0 4px">${note}</p>`;
 }
 function ckbHero() {
   const c = val('c.c', 'hobi'), icn = (CKB_CATS.find((x) => x[0] === c) || [, 'package'])[1], col = CAT[c][2], nm = val('c.n0', '').trim() || 'Barang impian', price = numIn(val('c.p'));
   return `<div class="cek-hero" style="--c:${col};--c2:${shade(col, .62)}">` + orn.dots('right:0;top:0', 220, 180) + orn.rings('right:-60px;top:-64px', 210, .22)
     + `<span class="cek-tw">${orn.spark('right:136px;top:24px', 13, '#fff', .9)}</span><span class="cek-tw">${orn.spark('right:14px;top:124px', 10, '#fff', .8)}</span>`
     + `<span class="cek-float" aria-hidden="true">${ic(icn, 50, 1.7)}</span>`
-    + `<span class="badge" style="justify-self:start;position:relative;background:transparent;color:var(--on-hero);box-shadow:inset 0 0 0 1px var(--on-hero-2)">${ic(icn, 12, 2.4)}${esc(CAT[c][0])}</span><b class="cek-nm">${esc(nm)}</b><span class="num cek-pr">${price ? rp(price) : 'Rp...'}</span></div>`;
+    + `<span class="badge" style="justify-self:start;position:relative;background:transparent;color:var(--on-hero);box-shadow:inset 0 0 0 1px var(--on-hero-2)">${ic(icn, 12, 2.4)}${esc(CAT[c][0])}</span><b class="cek-nm">${esc(nm)}</b><span class="num cek-pr">${price ? rp(price) : 'Rp0'}</span></div>`;
 }
 // kartu "Biaya asli": isiannya di luar bagian live biar fokus ketikan nggak ilang
 function ckbSchemeCard() {
@@ -225,7 +225,7 @@ function ckbSchemeCard() {
     : `<label class="inp ck-unit"><input class="fi num" inputmode="decimal" autocomplete="off" data-in="c.r" value="${esc(val('c.r'))}" placeholder="0" aria-label="Bunga per bulan"><span>% sebulan</span></label>`;
   const per = `<div class="row" style="gap:6px;flex-wrap:wrap">${[['trx', 'Sekali per transaksi'], ['bln', 'Tiap cicilan']].map(([v, t]) => `<button type="button" class="pill${admp === v ? ' on' : ''}" data-act="pick" data-k="c.admp" data-v="${v}" aria-pressed="${admp === v}">${t}</button>`).join('')}</div>`;
   return `<section class="card ck-sch" style="display:grid;gap:14px">${ct(`${ic('receipt-text', 18, 2)} Biaya asli cicilan ini`, live('cbn', () => `<span class="cap num">bayar ${val('c.n', 12)}x</span>`, 'span'))}`
-    + `<p class="cap" style="margin-top:-6px">Paylater dan cicilan 0% sering ada admin sama biaya layanan. Isi sesuai halaman checkout, kita itung yang beneran kamu bayar.</p>`
+    + `<p class="cap" style="margin-top:-6px">Isi persis kayak di checkout, admin sama biaya layanan ikut keitung.</p>`
     + fld('Yang tertulis di checkout', seg + inp) + `<div class="g2 ck-g2">${fld('Biaya admin', moneyIn('c.adm', '0', false, 'Biaya admin'))}${fld('Dihitungnya', per)}</div>`
     + fld('Biaya layanan (sekali, boleh kosong)', moneyIn('c.lay', '0', false, 'Biaya layanan')) + live('cba', ckbSchemeRes) + '</section>';
 }
@@ -236,7 +236,7 @@ function ckbSchemeRes() {
   const w1 = Math.min(price, X.total) / Math.max(1, X.total) * 100;
   return `<div class="ck-ba"><p class="ck-bah">${hl}</p><div class="st3">${stat('Total yang dibayar', rp(X.total), `${X.n}x ${rb(X.monthly)}${X.once ? ` + ${rb(X.once)} di awal` : ''}`)}${stat('Biaya tambahan', X.extra > 0 ? '+' + rb(X.extra) : 'Rp0', jk || 'di luar harga barang', '')}${stat('Setara bunga', yr, 'setahun')}</div>`
     + `<div class="ck-cbt" style="height:12px" aria-hidden="true"><i style="width:${w1.toFixed(1)}%;background:var(--chart-1)"></i><i style="flex:1;background:var(--chart-2)"></i></div>${keys([['var(--chart-1)', `Harga barang ${rb(price)}`], ['var(--chart-2)', 'Biaya tambahan']])}`
-    + `<p class="cap ck-how">${ic('calculator', 14, 2)}<span>${X.src === 'est' ? 'Cicilannya masih kira-kira, isi angka dari checkout biar pas. ' : ''}Cara ngitung: hari ini kamu dapet barang seharga ${rb(price)}, biaya sekali bayar dianggap lunas pas checkout, cicilan mulai bulan depan. Dari arus uang itu dicari bunga per bulannya (IRR), terus disetahunin: (1 + bunga sebulan) pangkat 12, dikurang 1.</span></p></div>`;
+    + (X.src === 'est' ? `<p class="cap ck-how">${ic('calculator', 14, 2)}<span>Cicilannya masih kira-kira. Isi angka dari checkout biar pas.</span></p>` : '') + '</div>';
 }
 function ckbFoot() {
   if (!isPro() || !numIn(val('c.p'))) return '';
@@ -245,11 +245,11 @@ function ckbFoot() {
 }
 function ckbPage() {
   const c = val('c.c', 'hobi'), sel = val('c.o', 'nabung'), n = +val('c.n', 12);
-  const form = card(`<div><h2 class="h3">Mau beli apa?</h2><p class="cap" style="margin-top:2px">Kita timbang dulu efeknya ke jatah harian sama target kamu.</p></div>` + live('ch', ckbHero)
+  const form = card(`<div><h2 class="h3">Mau beli apa?</h2><p class="cap" style="margin-top:2px">Liat dulu efeknya ke jatah harian sama target kamu.</p></div>` + live('ch', ckbHero)
     + fld('Namanya', textIn('c.n0', 'misal: PS5 Slim, HP baru, liburan', 'Nama barang', { f: true, max: 28 })) + fld('Harganya', moneyIn('c.p', '0', true, 'Harga'))
     + fld('Kategorinya', `<div style="display:flex;gap:6px;flex-wrap:wrap">${CKB_CATS.map(([k, i, nm]) => `<button type="button" class="pill${c === k ? ' on' : ''}" data-act="pick" data-k="c.c" data-v="${k}" style="padding-left:6px">${itile(i, CAT[k][2], 22)}${nm}</button>`).join('')}</div>`)
     + fld('Kalau dicicil, berapa kali?', `<div style="display:flex;gap:6px;flex-wrap:wrap">${[3, 4, 6, 12, 24].map((k) => `<button type="button" class="pill${n === k ? ' on' : ''}" data-act="pick" data-k="c.n" data-v="${k}" aria-pressed="${n === k}">${k}x</button>`).join('')}</div>`)
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('receipt-text', 15, 2)}<span>${isPro() ? 'Admin, bunga, sama biaya layanan dari checkout bisa diisi pas kamu pilih Cicilan.' : 'Biaya asli paylater (admin, bunga, biaya layanan) keitung lengkap di Pro.'}</span></p>`, 'c5');
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('receipt-text', 15, 2)}<span>${isPro() ? 'Admin, bunga, sama biaya layanan diisi pas pilih Cicilan.' : 'Biaya asli paylater (admin, bunga, layanan) ada di Pro.'}</span></p>`, 'c5');
   return `<div class="g12">${form}<div class="c7 ck-col">${live('cr', () => ckOut('barang', ckbCalc()), 'div', ' class="ck-col"')}${isPro() && sel === 'cicil' && numIn(val('c.p')) ? ckbSchemeCard() : ''}${live('ckf', ckbFoot)}</div></div>`;
 }
 ACT.ckbGo = () => {
@@ -272,15 +272,15 @@ function ckrPage() {
   const P = ckrPre(), tgt = +val('rs.tgt', 6);
   ckDef('rs.tab', P.tab); ckDef('rs.w', P.bills + P.spend);
   if (isVar()) { ckDef('rs.lo', S.user.low || ''); ckDef('rs.hi', Math.round(avgIncome() / 1e5) * 1e5 || ''); }
-  const src = [...P.tg.map((t) => `${esc(t.name)} ${rb(t.saved)}`), ...P.banks.map((w) => `saldo ${esc(w.name)} ${rb(w.bal)}`)].join(' + ');
+  const src = [...P.tg.map((t) => `${esc(t.name)} ${rb(t.saved)}`), ...P.banks.map((w) => `${esc(w.name)} ${rb(w.bal)}`)].join(' + ');
   const mini = (k, t) => `<div style="display:grid;gap:6px"><span class="cap" style="font-weight:600">${t}</span>${moneyIn(k, '0', false, t)}</div>`;
   const form = card(ckFormHead('resign')
     + fld('Tabungan yang bisa dipakai', moneyIn('rs.tab', '0', true, 'Tabungan yang bisa dipakai')) + (src ? `<p class="cap">Dari ${src}.</p>` : '')
-    + fld('Pengeluaran wajib sebulan', moneyIn('rs.w', '0', true, 'Pengeluaran wajib sebulan')) + `<p class="cap">Kewajiban ${rb(P.bills)} + jajan dan belanja periode lalu ${rb(P.spend)}.${isVar() ? '' : ' Setelah resign, iuran BPJS sama alat kerja bisa jadi tanggunganmu sendiri, masukin juga ya.'}</p>`
+    + fld('Pengeluaran wajib sebulan', moneyIn('rs.w', '0', true, 'Pengeluaran wajib sebulan')) + `<p class="cap">Kewajiban ${rb(P.bills)} + jajan periode lalu ${rb(P.spend)}.${isVar() ? '' : ' Tambahin BPJS sama alat kerja.'}</p>`
     + fld(isVar() ? 'Pemasukan freelance sebulan' : 'Perkiraan pemasukan freelance sebulan', `<div class="g2 ck-g2 ck-g2s">${mini('rs.lo', 'Paling sepi')}${mini('rs.hi', 'Biasanya')}</div>`)
     + `<p class="cap">${isVar() ? 'Diisi dari profil sama rata-rata 3 bulan terakhir.' : 'Boleh kosong. Kalau belum ada klien, biarin 0.'}</p>`
     + fld('Pengen tahan berapa bulan tanpa proyek?', `<div style="display:flex;gap:6px;flex-wrap:wrap">${[3, 6, 9, 12].map((m) => `<button type="button" class="pill${tgt === m ? ' on' : ''}" data-act="pick" data-k="rs.tgt" data-v="${m}" aria-pressed="${tgt === m}">${m} bulan</button>`).join('')}</div>`)
-    + '<p class="cap">Ini patokanmu sendiri buat nentuin aman atau belum.</p>', 'c5');
+    , 'c5');
   return `<div class="g12">${form}${live('ckr', () => ckOut('resign', ckrCalc()), 'div', ' class="c7 ck-col"')}</div>`;
 }
 function ckrCalc() {
@@ -292,8 +292,8 @@ function ckrCalc() {
     key: ['rs', tab, w, lo, hi, tgt].join('|'), title: isVar() ? 'Tahan berapa bulan kalau sepi' : 'Resign jadi freelancer', num: `Tahan ${N} bulan` };
   R.vonis = { ok: 'Tabunganmu udah cukup buat jaga-jaga.', w: 'Lumayan, tapi masih mepet.', bad: isVar() ? 'Belum aman kalau proyek sepi lama.' : 'Belum aman buat resign sekarang.' }[lv];
   R.pre = 'Tabunganmu cukup buat'; R.big = `${N} bulan`; R.bigCap = 'kalau proyek belum masuk sama sekali';
-  const sepi = m1 == null ? '' : isFinite(m1) ? ` Kalau lagi sepi dapet ${rb(lo)}, tahan <b>${fmtBln(m1)} bulan</b>.` : ` Kalau lagi sepi dapet ${rb(lo)}, pengeluaran wajibnya udah ketutup.`;
-  R.expl = `Pengeluaran wajibmu ${rb(w)} sebulan, tabungan ${rb(tab)}.${sepi}` + (need ? ` Biar tahan ${tgt} bulan, kurang <b>${rb(need)}</b>${jk ? ` (${jk})` : ''}.` : ` Udah lewat patokan ${tgt} bulanmu.`);
+  const sepi = m1 == null ? '' : isFinite(m1) ? `Kalau sepi dapet ${rb(lo)}, tahan <b>${fmtBln(m1)} bulan</b>. ` : `Kalau sepi dapet ${rb(lo)}, pengeluaran wajib udah ketutup. `;
+  R.expl = sepi + (need ? `Biar tahan ${tgt} bulan, kurang <b>${rb(need)}</b>${jk && !sepi ? ` (${jk})` : ''}.` : `Udah lewat patokan ${tgt} bulanmu.`);
   R.details = (st) => ckrDetails(R, st);
   return R;
 }
@@ -331,19 +331,19 @@ function ckrDetails(R, st) {
   const inc = isVar() ? avgIncome() : S.user.income || 0, surplus = Math.round((inc - R.w) / 1e4) * 1e4;
   const subs = S.bills.filter((b) => !b.done && b.kind === 'langganan' && !/kerja/i.test(b.note || '')).reduce((a, b) => a + b.amt, 0);
   const items = [];
-  if (R.lv === 'ok') items.push(['party-popper', '#2B8A3E', 'Udah lewat patokanmu', `Tahan ${fmtBln(R.m0)} bulan, lebih dari ${R.tgt} bulan yang kamu pengen. Pisahin di target sendiri biar nggak kepake jajan.`]);
+  if (R.lv === 'ok') items.push(['party-popper', '#2B8A3E', 'Udah lewat patokanmu', `Tahan ${fmtBln(R.m0)} bulan. Pisahin di target sendiri biar nggak kepake jajan.`]);
   else if (surplus > 0) {
     const k = Math.ceil(R.need / surplus), n3 = Math.max(0, 3 * R.w - R.tab), k3 = Math.ceil(n3 / surplus);
-    if (k <= 18) items.push(['calendar-clock', '#6741D9', isVar() ? `Nambah cadangan ${k} bulan dulu` : `Nunda resign ${k} bulan`, `Sambil nyisihin ${rb(surplus)} sebulan ke cadangan, tabunganmu bisa tahan ${R.tgt} bulan.`]);
-    else if (R.tgt > 3 && n3 && k3 <= 18) items.push(['calendar-clock', '#6741D9', 'Kejar cadangan 3 bulan dulu', `Kurang ${rb(n3)}. Nyisihin ${rb(surplus)} sebulan, kekumpul dalam ${k3} bulan${isVar() ? '' : ', abis itu baru mikirin resign'}.`]);
-    else items.push(['calendar-clock', '#6741D9', 'Nambah cadangan pelan-pelan', `Sisa ${rb(surplus)} sebulan bisa jadi awal. Gabung sama saran di bawah biar lebih cepet kekumpul.`]);
+    if (k <= 18) items.push(['calendar-clock', '#6741D9', isVar() ? `Nambah cadangan ${k} bulan dulu` : `Nunda resign ${k} bulan`, `Nyisihin ${rb(surplus)} sebulan, tabunganmu bisa tahan ${R.tgt} bulan.`]);
+    else if (R.tgt > 3 && n3 && k3 <= 18) items.push(['calendar-clock', '#6741D9', 'Kejar cadangan 3 bulan dulu', `Kurang ${rb(n3)}. Nyisihin ${rb(surplus)} sebulan, kekumpul ${k3} bulan lagi.`]);
+    else items.push(['calendar-clock', '#6741D9', 'Nambah cadangan pelan-pelan', `Mulai dari sisa ${rb(surplus)} sebulan. Gabungin sama saran di bawah.`]);
   }
-  else items.push(['piggy-bank', '#D9447E', 'Cari celah nambah cadangan', 'Sekarang pemasukan sama pengeluaran wajibmu hampir pas. Mulai dari pengeluaran yang paling gampang dikurangin.']);
-  if (R.lo && isFinite(R.m1)) items.push(['handshake', '#0F8BA0', isVar() ? 'Kunci satu klien rutin' : 'Cari klien pertama dulu', `Kalau ${isVar() ? '' : 'sebelum resign '}udah ada klien yang bayar ${rb(R.lo)} sebulan, tabunganmu tahan ${fmtBln(R.m1)} bulan, bukan ${fmtBln(R.m0)}.`]);
-  else if (!R.lo) items.push(['handshake', '#0F8BA0', 'Cari klien pertama dulu', 'Ambil proyek kecil sambil masih kerja. Begitu ada angkanya, isi di kolom Paling sepi buat liat bedanya.']);
-  if (subs && R.w > subs && R.tab / (R.w - subs) - R.m0 >= .2 && items.length < 3) items.push(['scissors', '#E8590C', 'Pause langganan dulu', `Langgananmu ${rb(subs)} sebulan. Kalau dipause, tabungan tahan ${fmtBln(R.tab / (R.w - subs))} bulan tanpa proyek.`]);
+  else items.push(['piggy-bank', '#D9447E', 'Cari celah nambah cadangan', 'Pemasukan sama pengeluaran wajibmu hampir pas. Kurangin yang gampang dulu.']);
+  if (R.lo && isFinite(R.m1)) items.push(['handshake', '#0F8BA0', isVar() ? 'Kunci satu klien rutin' : 'Cari klien pertama dulu', `Klien ${rb(R.lo)} sebulan bikin tabunganmu tahan ${fmtBln(R.m1)} bulan, bukan ${fmtBln(R.m0)}.`]);
+  else if (!R.lo) items.push(['handshake', '#0F8BA0', 'Cari klien pertama dulu', 'Ambil proyek kecil sambil masih kerja, terus isi kolom Paling sepi.']);
+  if (subs && R.w > subs && R.tab / (R.w - subs) - R.m0 >= .2 && items.length < 3) items.push(['scissors', '#E8590C', 'Pause langganan dulu', `Langganan ${rb(subs)} dipause, tabungan tahan ${fmtBln(R.tab / (R.w - subs))} bulan.`]);
   const sg = card(ct('Biar lebih tenang') + `<div style="display:grid;gap:10px">${items.slice(0, 3).map(([i, c, t, s]) => `<div class="ck-sgi">${itile(i, c, 36)}<div><b>${t}</b><p class="cap">${s}</p></div></div>`).join('')}</div>`
-    + '<p class="cap">Cara ngitung: tabungan dibagi selisih pengeluaran wajib sama pemasukan. Belum termasuk biaya dadakan.</p>', 'cek-in' + st, 'animation-delay:160ms');
+    + '<p class="cap">Belum termasuk biaya dadakan.</p>', 'cek-in' + st, 'animation-delay:160ms');
   return chart + sg;
 }
 
@@ -364,8 +364,7 @@ function ckkPage() {
     + `<span class="ck-vl">Harga kos sebulan</span>${moneyIn('ko.h1', '0', false, 'Harga kos sekarang')}${moneyIn('ko.h2', '0', false, 'Harga kos baru')}`
     + `<span class="ck-vl">Ongkos ke kantor per hari, pulang-pergi</span>${moneyIn('ko.o1', '0', false, 'Ongkos per hari sekarang')}${moneyIn('ko.o2', '0', false, 'Ongkos per hari dari kos baru')}`
     + `<span class="ck-vl">Waktu di jalan per hari, pulang-pergi</span>${unit('ko.t1', 'menit', '0', 'Waktu di jalan sekarang')}${unit('ko.t2', 'menit', '0', 'Waktu di jalan dari kos baru')}</div>`;
-  const note = [P.kos ? `harga kos sekarang dari kewajiban ${esc(P.kos.name)}` : '', P.o ? 'ongkosnya dari catatan transport 30 hari terakhir' : ''].filter(Boolean).join(', ');
-  const form = card(ckFormHead('kos') + grid + `<p class="cap">${note ? cap1(note) + '. ' : ''}Ongkos: KRL, ojol, bensin, parkir.</p>`
+    const form = card(ckFormHead('kos') + grid + '<p class="cap">Ongkos: KRL, ojol, bensin, parkir.</p>'
     + `<div class="g2 ck-g2">${fld('Hari kerja sebulan', `<label class="inp ck-unit"><input class="fi num" inputmode="numeric" autocomplete="off" data-in="ko.d" value="${esc(val('ko.d', '22'))}" placeholder="22" aria-label="Hari kerja sebulan"><span>hari</span></label>`)}${fld('Biaya pindahan, sekali', moneyIn('ko.pin', '0', false, 'Biaya pindahan'))}</div>`
     + '<p class="cap">Biaya pindahan boleh kosong: deposit, angkut barang, perabot.</p>', 'c5');
   return `<div class="g12">${form}${live('ckr', () => ckOut('kos', ckkCalc()), 'div', ' class="c7 ck-col"')}</div>`;
@@ -399,12 +398,12 @@ function ckkDetails(R, st) {
     + `<div class="ck-fxrow">${ic('wallet', 16, 2)}<span>Efek ke jatah harian: ${jd === 0 ? 'hampir nggak berubah' : `${jd > 0 ? 'naik' : 'turun'} sekitar <b>${rb(Math.abs(jd))}</b> sehari`}.</span></div>`, 'cek-in' + st, 'animation-delay:80ms');
   const ph = (S.profile && S.profile.jam !== false) ? avgIncome() / ((S.profile && S.profile.jamBulan) || 173) : 0, h = Math.abs(R.hrs);
   let line;
-  if (R.same) line = `Bedanya cuma ${rb(Math.abs(R.diff))} sebulan.${R.hasT && R.hrs > 0 ? ` Plus hemat ${fmtJam(h)} jam di jalan, lumayan buat istirahat.` : ' Pilih yang lingkungannya bikin kamu betah.'}`;
-  else if (R.diff < 0 && R.hrs >= 0) line = R.pin ? `Biaya pindahan ${rb(R.pin)} balik modal dalam ${Math.ceil(R.pin / -R.diff)} bulan, abis itu hematnya kerasa tiap bulan.` : 'Lebih hemat dan nggak nambah waktu di jalan. Tinggal cek biaya pindahannya.';
-  else if (R.diff < 0) line = `Hemat ${rb(-R.diff)} sebulan, tapi ${fmtJam(h)} jam lebih lama di jalan. Coba bayangin capeknya juga, itu setara ${rb(-R.diff / h)} per jam.`;
-  else if (R.hrs > 0) line = `Kamu bayar sekitar ${rb(R.diff / h)} buat tiap jam yang kebeli${ph ? `, ${R.diff / h < ph ? 'lebih murah' : 'lebih mahal'} dari penghasilanmu per jam (${rb(ph)})` : ''}. Kalau waktunya kepake buat istirahat atau proyekan, bisa jadi sepadan.`;
-  else if (R.hrs < 0 && R.h2 < R.h1) line = `Harga kosnya lebih murah, tapi ongkos bikin totalnya nambah ${rb(R.diff)} sebulan, plus ${fmtJam(h)} jam lebih lama di jalan. Coba cari yang lebih deket kantor.`;
-  else line = `${R.hrs < 0 ? `Lebih mahal ${rb(R.diff)} dan ${fmtJam(h)} jam lebih lama di jalan.` : `Lebih mahal ${rb(R.diff)} sebulan.`} Kalau alasannya lebih nyaman atau lebih aman, tetap masuk akal, tinggal disiapin.`;
+  if (R.same) line = `Bedanya cuma ${rb(Math.abs(R.diff))} sebulan${R.hasT && R.hrs > 0 ? `, plus hemat ${fmtJam(h)} jam di jalan.` : '. Pilih yang bikin kamu betah.'}`;
+  else if (R.diff < 0 && R.hrs >= 0) line = R.pin ? `Biaya pindahan ${rb(R.pin)} balik modal dalam ${Math.ceil(R.pin / -R.diff)} bulan.` : 'Lebih hemat, dan waktu di jalan nggak nambah.';
+  else if (R.diff < 0) line = `Hemat ${rb(-R.diff)} sebulan, tapi nambah ${fmtJam(h)} jam di jalan (${rb(-R.diff / h)} per jam).`;
+  else if (R.hrs > 0) line = `Tiap jam yang kebeli ${rb(R.diff / h)}${ph ? `, ${R.diff / h < ph ? 'lebih murah' : 'lebih mahal'} dari bayaranmu per jam (${rb(ph)})` : '. Sepadan kalau buat istirahat'}.`;
+  else if (R.hrs < 0 && R.h2 < R.h1) line = `Kena ongkos, total nambah ${rb(R.diff)} sebulan dan ${fmtJam(h)} jam lebih di jalan.`;
+  else line = `${R.hrs < 0 ? `Lebih mahal dan ${fmtJam(h)} jam lebih lama di jalan.` : `Lebih mahal ${rb(R.diff)} sebulan.`} Oke kalau emang lebih nyaman.`;
   const sg = card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('lightbulb', '#E8590C', 38)}<div style="display:grid;gap:2px"><b>Saran</b><p class="ck-ex">${line}</p></div></div>`, 'cek-in' + st, 'animation-delay:160ms');
   return cmp + sg;
 }
@@ -453,22 +452,22 @@ function cklDetails(R, st) {
   if (!plans.length) body = '<p class="cap">Belum ada target yang jalan.</p>';
   else if (!gap) body = `<p class="ck-ex">Target aman. Malah ada sisa <b class="in">${rb(-R.net)}</b> sebulan kalau mau ditambahin ke target.</p>`;
   else {
-    body = `<p class="ck-ex">Kalau jatah harian mau tetap <b>${rb(R.J.daily)}</b>, setoran target perlu dikurangin <b>${rb(gap)}</b> sebulan. Kira-kira jadinya:</p>`
+    body = `<p class="ck-ex">Setoran target turun <b>${rb(gap)}</b> sebulan biar jatah harian tetap <b>${rb(R.J.daily)}</b>:</p>`
       + lst(plans.map(({ t, P }) => {
         const np = Math.max(0, Math.round((P.per - (sumPer ? Math.min(P.per, gap * P.per / sumPer) : 0)) / 1000) * 1000), nm = np > 0 ? Math.ceil(P.need / np) : 0;
         return li(itile(t.icon, t.color, 36), esc(t.name), `Setoran ${rb(P.per)} jadi ${rb(np)}`, `<span class="v num" style="font-size:14px">${nm ? `${my(t.due)} → ${my(addM(today(), nm))}` : 'Berhenti dulu'}</span>`);
       }).join(''))
-      + (gap > sumPer ? `<p class="cap">Masih kurang ${rb(gap - sumPer)} sebulan walau setoran target distop. Sisanya kepotong dari jatah harian.</p>` : '');
+      + (gap > sumPer ? `<p class="cap">Walau setoran distop, masih kurang ${rb(gap - sumPer)} sebulan. Sisanya motong jatah harian.</p>` : '');
   }
   const tc = card(ct('Efek ke target', `<span class="cap">${plans.length} target jalan</span>`) + body, 'cek-in' + st, 'animation-delay:80ms');
   const B = ckBase(), spendM = B.bills + B.spend + R.C, dd = S.targets.find((t) => /darurat|cadangan/i.test(t.name)), saved = dd ? dd.saved : 0;
   const m = +val('kl.dd', 3), cov = spendM ? saved / spendM : 0, goal = Math.round(m * spendM / 1e5) * 1e5, need = Math.max(0, goal - saved);
   const ddc = card(ct('Dana darurat', dd ? `<span class="cap">${esc(dd.name)}</span>` : '')
-    + `<p class="ck-ex">Sekarang ${rb(saved)}, tahan sekitar <b>${fmtBln(cov)} bulan</b> pengeluaran ${R.who} nanti (${rb(spendM)} sebulan).</p>`
+    + `<p class="ck-ex">Sekarang ${rb(saved)}, tahan <b>${fmtBln(cov)} bulan</b>.</p><p class="cap" style="margin-top:-8px">Pengeluaran ${R.who} nanti ${rb(spendM)} sebulan.</p>`
     + `<div class="row" style="gap:8px;flex-wrap:wrap"><span class="cap" style="font-weight:600">Mau tahan berapa bulan?</span>${[3, 6, 9, 12].map((k) => `<button type="button" class="pill${m === k ? ' on' : ''}" data-act="pick" data-k="kl.dd" data-v="${k}" aria-pressed="${m === k}">${k} bulan</button>`).join('')}</div>`
-    + (need ? `<div class="ck-sgi">${itile('shield', '#0F8BA0', 36)}<div style="flex:1;min-width:0"><b>Butuh ${rb(need)} lagi</b><p class="cap">Kalau dikejar setahun, sekitar ${rb(Math.ceil(need / 12 / 1e4) * 1e4)} sebulan.</p></div>${btn(dd ? `Ubah target jadi ${rb(goal)}` : 'Bikin targetnya', 's sm', { act: 'cklDD', data: { m } })}</div>`
+    + (need ? `<div class="ck-sgi">${itile('shield', '#0F8BA0', 36)}<div><b>Butuh ${rb(need)} lagi</b><p class="cap">${rb(Math.ceil(need / 12 / 1e4) * 1e4)} sebulan kalau dikejar setahun.</p></div>${btn(dd ? `Ubah target jadi ${rb(goal)}` : 'Bikin targetnya', 's sm', { act: 'cklDD', data: { m } })}</div>`
       : `<div class="ck-sgi">${itile('circle-check', '#1a7a3a', 36)}<div><b>Udah cukup buat ${m} bulan</b><p class="cap">Sisanya bisa buat target lain.</p></div></div>`)
-    + '<p class="cap">Angka bulannya kamu yang nentuin, sesuai rasa aman masing-masing.</p>', 'cek-in' + st, 'animation-delay:160ms');
+    , 'cek-in' + st, 'animation-delay:160ms');
   return tc + ddc;
 }
 ACT.cklDD = (el) => {
@@ -512,7 +511,7 @@ function nyasarCard(cls = '') {
   const L = nyasarPending(), F = S.fun;
   if (L.length) {
     const x = L[0], tot = L.reduce((a, y) => a + y.a, 0);
-    return `<section class="card nys-card ${cls}"><span class="nys-bg" aria-hidden="true">${ic('hand-coins', 120, 1.4)}</span><div class="nys-cr">${stile('hand-coins', '#0F766E', 44)}<div class="nys-cm"><b class="nys-ct">${L.length > 1 ? `Ada ${L.length} uang nyasar ${rb(tot)} belum dibagi` : `Ada uang nyasar ${rb(x.a)} belum dibagi`}</b><p class="cap">${esc(x.n)} · ${relDay(x.t)}. Mau dibagi buat utang, cadangan, sama seneng-seneng?</p></div>`
+    return `<section class="card nys-card ${cls}"><span class="nys-bg" aria-hidden="true">${ic('hand-coins', 120, 1.4)}</span><div class="nys-cr">${stile('hand-coins', '#0F766E', 44)}<div class="nys-cm"><b class="nys-ct">${L.length > 1 ? `Ada ${L.length} uang nyasar ${rb(tot)} belum dibagi` : `Ada uang nyasar ${rb(x.a)} belum dibagi`}</b><p class="cap">${esc(x.n)} · ${relDay(x.t)}. Bagi buat utang, cadangan, sama seneng-seneng?</p></div>`
       + `<div class="nys-ca">${btn('Bagi sekarang', 'p sm', { href: '#nyasar-' + x.id, icon: 'split', is: 15 })}</div></div><button type="button" class="x nys-x" data-act="nysSkip" data-id="${x.id}" aria-label="Tutup, nggak usah dibagi">${ic('x', 16, 2.2)}</button></section>`;
   }
   if (F && F.left > 0) {
@@ -548,9 +547,9 @@ function nysNoteL() {
   if (!l) return `<p class="cap">Isi 0 kalau nggak mau lunasin apa-apa. Sisa utangnya ${rb(max)}.</p>`;
   if (l > max) return `<div class="nys-n"><p class="cap">Sisa utang ${esc(b.name)} cuma ${rb(max)}.</p>${nysFix('ny.l', max, `Pasin ke ${rb(max)}`)}</div>`;
   const k = Math.floor(l / b.amt), r = l - k * b.amt;
-  const main = k ? (k === rem ? `<b>Lunas!</b> ${esc(b.name)} beres, ${rb(b.amt)} sebulan balik ke jatahmu.` : `Nutup <b>${k} cicilan</b> terdekat. Sisa ${rem}x jadi <b>${rem - k}x</b>, berikutnya ${myLong(addM(new Date(b.next), k))}.`) : `Belum nutup 1 cicilan penuh (${rb(b.amt)}).`;
-  const soon = k && k < rem && new Date(b.next) < period().next ? ` Tagihan yang jatuh tempo ${inDays(b.next)} ikut ketutup, jatah harianmu naik.` : '';
-  return `<div class="nys-n">${pbar(((b.paid || 0) + k) / b.total, '#6741D9')}<p class="cap">${main}${soon}${r > 0 ? ` Sisa ${rb(r)} kecatat bayar sebagian, tenornya belum kepotong.` : ''}</p>${r > 0 && (k ? k * b.amt : b.amt) <= max ? nysFix('ny.l', k ? k * b.amt : b.amt, `Bulatin ke ${k || 1} cicilan`) : ''}</div>`;
+  const main = k ? (k === rem ? `<b>Lunas!</b> ${esc(b.name)} beres, ${rb(b.amt)} sebulan balik ke jatahmu.` : `Sisa ${rem}x jadi <b>${rem - k}x</b>, berikutnya ${myLong(addM(new Date(b.next), k))}.`) : `Belum nutup 1 cicilan penuh (${rb(b.amt)}).`;
+  const soon = k && k < rem && new Date(b.next) < period().next ? ` Tagihan ${inDays(b.next)} ikut ketutup, jatah naik.` : '';
+  return `<div class="nys-n">${pbar(((b.paid || 0) + k) / b.total, '#6741D9')}<p class="cap">${main}${soon}${r > 0 ? ` Lebihnya ${rb(r)} jadi bayar sebagian.` : ''}</p>${r > 0 && (k ? k * b.amt : b.amt) <= max ? nysFix('ny.l', k ? k * b.amt : b.amt, `Bulatin ke ${k || 1} cicilan`) : ''}</div>`;
 }
 function nysNoteC() {
   const t = S.targets.find((y) => y.id === val('ny.t')), c = numIn(val('ny.c'));
@@ -560,7 +559,7 @@ function nysNoteC() {
 }
 function nysNoteF(x) {
   const { f } = nysVals(x);
-  return `<p class="nys-f num${f < 0 ? ' out' : ''}">${f < 0 ? '-' : ''}${rp(Math.abs(f))}</p><p class="cap">${f < 0 ? `Kelebihan ${rb(-f)}. Kurangin bagian lunasin atau cadangan.` : 'Otomatis sisa dari dua bagian lain. Dipisah dari jatah harian, jadi jajan dari sini nggak bikin jatahmu turun.'}</p>${f > 0 ? `<p class="ck-note">${ic('pencil-line', 16, 2)}<span>Abis dibagi, catat jajannya dari halaman ini. Sisanya bisa digabung ke jatah harian kapan aja.</span></p>` : ''}`;
+  return `<p class="nys-f num${f < 0 ? ' out' : ''}">${f < 0 ? '-' : ''}${rp(Math.abs(f))}</p><p class="cap">${f < 0 ? `Kelebihan ${rb(-f)}. Kurangin bagian lunasin atau cadangan.` : 'Otomatis sisa dari dua bagian lain.'}</p>${f > 0 ? `<p class="ck-note">${ic('pencil-line', 16, 2)}<span>Abis dibagi, catat jajannya dari halaman ini.</span></p>` : ''}`;
 }
 function nysFoot(x) {
   const v = nysVals(x), w = W(x.w), out = v.l + v.c, low = !!w && out > w.bal, bad = v.f < 0 || low;
@@ -583,7 +582,7 @@ function nysForm(x) {
   const cat = CAT[x.cat] || ['Uang masuk', 'banknote'];
   const hero = nysHero(x, `<span class="nys-tag">${ic(cat[1], 14, 2.2)}${esc(cat[0])}</span><p class="nys-lb">Uang nyasar masuk</p><p class="nys-big num">+${rp(x.a)}</p><p class="nys-sub">${esc(x.n)} · ${esc(w ? w.name : '')} · ${relDay(x.t)}</p>`, live('nyb', () => nysBar(nysVals(x), x.a)));
   const pre = `<div class="nys-pre c12"><span class="cap" style="font-weight:600">Pembagian</span>${[['saran', 'Saran kami'], ['rata', 'Bagi rata'], ['cadangan', 'Semua ke cadangan']].map(([k, t]) => `<button type="button" class="pill${m === k ? ' on' : ''}" data-act="nysPreset" data-id="${x.id}" data-m="${k}" aria-pressed="${m === k}">${t}</button>`).join('')}`
-    + `<span class="cap nys-pc">${D.length ? 'Saran kami: setengah buat utang, 30% cadangan, sisanya bebas.' : 'Saran kami: 60% cadangan, sisanya bebas.'} Nominalnya bebas kamu ubah.</span></div>`;
+    + `<span class="cap nys-pc">${D.length ? 'Saran kami: 50% utang, 30% cadangan, sisanya bebas.' : 'Saran kami: 60% cadangan, sisanya bebas.'}</span></div>`;
   const bk = (i, c, t, s, body, cls = '') => card(`<div class="row" style="gap:12px">${stile(i, c, 42)}<div style="flex:1;min-width:0"><p class="h3">${t}</p><p class="cap">${s}</p></div></div>${body}`, 'c4 nys-bk ' + cls);
   const sel = (k, opts, lbl) => `<label class="inp fsel-w">${selectBox(k, opts, val(k), lbl)}</label>`;
   const b1 = bk('receipt-text', '#6741D9', 'Lunasin utang', 'Paylater atau cicilan', D.length
@@ -614,11 +613,11 @@ function nysFunCard() {
   return card(ct('Uang bebas', badge('Jatah harian aman', 'ok', 'shield-check'))
     + `<div><p class="nys-f num">${rp(F.left)}</p><p class="cap">tinggal dari ${rb(F.a)}${used ? `, udah kepake ${rb(used)}` : ''}</p></div>${pbar(F.a ? F.left / F.a : 0, '#E8590C')}`
     + (F.left > 0 ? fld('Abis beli apa pakai uang ini?', inp) + live('nyu', nysUse, 'div', ' style="display:grid;gap:10px"') + `<button type="button" class="ck-lnk" data-act="nysRelease" style="justify-self:start">Gabungin sisanya ke jatah harian</button>` : '<p class="cap">Uang bebasnya udah kepake semua.</p>')
-    + `<p class="cap">Jatah harianmu sekarang ${rb(J.daily)}. Uang bebas dipisah, jadi jajan dari sini nggak bikin jatahmu turun.</p>`, 'c5');
+    + `<p class="cap">Jatah harianmu tetap ${rb(J.daily)}.</p>`, 'c5');
 }
 function nysUse() {
   const F = S.fun, s = val('ny.u', '').trim();
-  if (!s) return '<p class="cap">Ketik kayak di Catat. Nanti dikurangin dari uang bebas, bukan dari jatah harian.</p>';
+  if (!s) return '<p class="cap">Ketik kayak di Catat. Dipotong dari uang bebas, bukan jatah harian.</p>';
   const r = parseOne(s); if (!r.a) return '<p class="cap">Nominalnya belum kebaca. Misal: <b>sepatu 450rb</b></p>';
   const cat = r.k === 'out' ? r.cat : 'hobi', over = r.a > F.left;
   return `<div class="row" style="gap:10px">${tile(cat, 32)}<div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n || CAT[cat][0])}</b><span class="cap">${esc(CAT[cat][0])} · ${esc(W(r.w)?.name || '')}</span></div><b class="num out">-${rp(r.a)}</b></div>`

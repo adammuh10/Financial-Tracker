@@ -222,15 +222,15 @@ function sgStrip(D, a) {
 function sgHero(D, a) {
   const R = sgRun(D, a), p = D.p, left = p.left, gw = gjWord();
   const st = R.neg ? ['Udah lewat', 'bad'] : !R.enough ? [`Kurang ${R.before} hari`, 'w'] : ['Aman', 'ok'];
-  const sub = R.neg ? 'Tagihan yang belum jatuh tempo masih bisa digeser atau dicicil. Cek daftarnya di bawah.'
-    : !R.enough ? (a > D.J.daily && D.J.daily > 0 ? `Biar cukup sampai ${gw}, jajan maksimal ${rb(D.J.daily)} sehari.` : `Itu ${R.before} hari sebelum ${gw}.`)
-    : R.pas && sgMode(D, a) === 'jatah' ? `Jatah harianmu memang dihitung biar pas sampai ${sgEnd()}.` : `Sisa sekitar ${rb(R.sisa)} pas ${gw}.`;
+  const sub = R.neg ? 'Tagihan yang belum jatuh tempo bisa digeser.'
+    : !R.enough ? (a > D.J.daily && D.J.daily > 0 ? `Jajan maks ${rb(D.J.daily)} sehari biar cukup.` : `Itu ${R.before} hari sebelum ${gw}.`)
+    : R.pas && sgMode(D, a) === 'jatah' ? `Jatahmu emang dibikin pas sampai ${sgEnd()}.` : `Sisa sekitar ${rb(R.sisa)} pas ${gw}.`;
   const cov = R.neg ? 0 : Math.min(left, R.n);
   const days = Array.from({ length: left }, (_, k) => `<i class="${k < cov ? 'p7-dk' : R.neg ? 'p7-dx bad' : 'p7-dx'}" title="${dm(addD(D.T, k))}${k < cov ? ': masih ketutup' : ': uangnya udah habis'}"></i>`).join('');
   const chip = (i, l, v) => `<div class="p7-chip" style="${GLASS}"><span class="p7-ci">${ic(i, 15, 2.2)}</span><span><small>${l}</small><b class="num">${v}</b></span></div>`;
   return `${orn.dots('right:0;top:0', 260, 200)}${orn.rings('right:-64px;top:-60px', 210)}<span class="p7-coin" aria-hidden="true">${orn.coin('right:22px;top:58px', 46, -14, true)}</span>${orn.spark('right:98px;top:78px', 12, '#f6ddd2')}`
     + `<div class="p7-hl"><span class="p7-lb"><span class="p7-ci">${ic('calendar-range', 15, 2.2)}</span>${isVar() ? `Sampai akhir ${BULAN[addD(p.next, -1).getMonth()]}` : `Sampai gajian ${dm(p.next)}`}</span><span class="p7-st ${st[1]}"><i></i>${st[0]}</span></div>`
-    + `<div class="p7-ht">${R.neg ? '' : `<p class="p7-lead">${sgLead(D, a)}</p>`}<p class="p7-big">${sgBig(R)}</p><p class="p7-sub">${sub}${D.enough ? '' : ' Perkiraan makin pas setelah 2 minggu nyatet.'}</p></div>`
+    + `<div class="p7-ht">${R.neg ? '' : `<p class="p7-lead">${sgLead(D, a)}</p>`}<p class="p7-big">${sgBig(R)}</p><p class="p7-sub">${sub}${D.enough ? '' : ' Makin tepat setelah 2 minggu nyatet.'}</p></div>`
     + `<div class="p7-trip"><div class="p7-days" style="grid-template-columns:repeat(${left},minmax(0,1fr))" role="img" aria-label="${cov} dari ${left} hari masih ketutup uang bebas">${days}</div><div class="p7-tf"><span>Hari ini</span><span>${R.neg ? 'Udah habis' : `Cukup ${cov} hari`}</span><span>${cap1(gw)} ${dm(p.next)}</span></div></div>`
     + `<div class="p7-chips">${chip('hand-coins', 'Bisa dipakai', rb(D.raw))}${chip('lock', 'Buat tagihan', rb(D.J.locked + D.J.reserved))}</div>`;
 }
@@ -296,7 +296,7 @@ function sgMaybe(D) { // belum pasti: talangan di temen + pemasukan rutin yang b
   return card(ct('Mungkin masuk', `<span class="cap num">+${rb(tot)}</span>`)
     + lst(tal.map((t) => li(`<span class="p7-av">${esc(t.who.trim()[0] || '?')}</span>`, esc(t.who), `Talangan ${esc(t.n || 'patungan')}`, `<span class="v num" style="color:var(--ink-2)">+${rp(talSisa(t))}</span>`)).join('')
       + rin.map((x) => li(tile(x.r.cat || 'proyek', 36), esc(x.r.n), `Biasanya ${dm(x.d)}${x.d >= D.p.next ? `, abis ${gjWord()}` : ''}`, `<span class="v num" style="color:var(--ink-2)">+${rp(rutinMid(x.r))}</span>`)).join(''))
-    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>Nggak dihitung ke uang bebas sampai beneran masuk${tal.length ? '. Tagihnya dari halaman Patungan' : ''}.</span></p>`);
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>Belum dihitung sampai beneran masuk${tal.length ? '. Tagih dari Patungan' : ''}.</span></p>`);
 }
 function sgGeser(D) { // uang bebas minus: kewajiban yang belum jatuh tempo, masih bisa digeser atau dicicil
   const bs = billsDue(D.p).filter((b) => !b.stmt && diffD(b.next, D.T) > 0);
@@ -309,8 +309,8 @@ PAGES.sampai = () => {
   const pers = sgPers(D, long && isPro()), end = pers[pers.length - 1].next;
   const hero = live('sgh', () => sgHero(D, A()), 'section', ` class="c7 p7-hero" style="background:${BLUE_CARD}"`);
   const warn = live('sgw', () => sgWarnHtml(D, A()), 'div', ' class="g12 p7-wrow"');
-  const btn3 = isPro() ? btn(long ? 'Sampai gajian aja' : 'Lihat 3 bulan ke depan', 's sm', { act: 'setr', data: { k: 'sg.m', v: long ? '' : '3' }, icon: 'calendar-range', is: 16 })
-    : `<button type="button" class="btn s sm" data-act="setr" data-k="sg.m" data-v="${long ? '' : '3'}" aria-pressed="${long}">${ic('calendar-range', 16, 2)}Lihat 3 bulan ke depan ${proBadge()}</button>`;
+  const btn3 = isPro() ? btn(long ? 'Sampai gajian aja' : 'Lihat 3 bulan ke depan', 's sm', { act: 'setr', data: { k: 'sg.m', v: long ? '' : '3' }, icon: 'calendar-range', is: 16, style: 'margin-left:auto' })
+    : `<button type="button" class="btn s sm" style="margin-left:auto" data-act="setr" data-k="sg.m" data-v="${long ? '' : '3'}" aria-pressed="${long}">${ic('calendar-range', 16, 2)}Lihat 3 bulan ke depan ${proBadge()}</button>`;
   const lg = keys([['var(--chart-1)', live('sgk', () => `Kalau jajan ${rb(A())} sehari`, 'span')], ...(D.raw > 0 && !(long && isPro()) ? [['cmp', `Ikut jatah ${rb(J.daily)}`]] : [])], 'gap:6px 16px');
   const sum3 = long && isPro() ? live('sg3', () => { const R_ = sgSeries(D, A(), pers); return `<div class="p7-s3w"><p class="cap"><b>${isVar() ? 'Sisa uang tiap akhir bulan' : 'Sisa uang pas gajian'}</b></p><div class="p7-s3">${pers.map((P) => { const k = diffD(P.next, D.T), v = R_.pts.find((x) => x[0] === k)[1]; return `<div><span class="cap">${isVar() ? BULAN[addD(P.next, -1).getMonth()] : dm(P.next)}</span><b class="num${v < 0 ? ' out' : ''}">${v < 0 ? '-' : ''}${rb(Math.abs(v))}</b></div>`; }).join('')}</div></div>`; }) : '';
   const note3 = long && isPro() ? `<p class="cap">${isVar() ? 'Pemasukan belum dihitung. Kewajiban bulan depan udah ikut.' : `Gaji ${rb(S.user.income)} masuk tiap tanggal ${S.user.payday}. Tagihan bulan depan udah ikut.`}</p>` : '';
@@ -394,7 +394,7 @@ function pwaBerandaCard(cls) {
   if (!pwaShow()) return '';
   const how = pwaIos() || val('pwa.how') === '1', dev = pwaWide() ? 'laptop' : 'layar HP';
   const phone = `<span class="p7-phone" aria-hidden="true"><i class="p7-notch"></i>${G(30)}<i class="p7-l1"></i><i class="p7-l2"></i></span>`;
-  return card(`<div class="p7-pwa">${phone}<div style="display:grid;gap:6px"><b style="font-size:17px;line-height:22px">Pasang Gaboncosplis di ${dev}</b><p class="cap" style="font-size:14px;line-height:19px">Kebuka kayak app, tetap bisa nyatet walau sinyal jelek.${pwaWide() ? '' : ' Tekan lama ikonnya buat langsung ke Catat.'}</p>${how ? pwaSteps() : ''}</div>`
+  return card(`<div class="p7-pwa">${phone}<div style="display:grid;gap:6px"><b style="font-size:17px;line-height:22px">Pasang Gaboncosplis di ${dev}</b><p class="cap" style="font-size:14px;line-height:19px">Kebuka kayak app, bisa nyatet walau sinyal jelek.</p>${how ? pwaSteps() : ''}</div>`
     + `<div class="p7-pwab">${btn('Nanti', 's sm', { act: 'pwaNanti' })}${how ? btn('Udah kepasang', 'p sm', { act: 'pwaUdah', icon: 'check', is: 16 }) : btn('Pasang', 'p sm', { act: 'pwaPasang', icon: 'download', is: 16 })}</div></div>`, `${cls} p7-pwac`);
 }
 ACT.pwaPasang = async () => {
@@ -403,7 +403,7 @@ ACT.pwaPasang = async () => {
 };
 ACT.pwaNanti = () => {
   const old = { ...S.pwa }; S.pwa.shown = (S.pwa.shown || 0) + 1; S.pwa.nanti = iso(today()); save();
-  toast(S.pwa.shown >= 3 ? 'Oke, nggak ditawarin lagi. Bisa dipasang kapan aja dari Akun' : 'Oke, ditawarin lagi 14 hari lagi', () => { S.pwa = old; }, 'clock'); return 'render';
+  toast(S.pwa.shown >= 3 ? 'Oke, nggak ditawarin lagi. Pasangnya dari Akun' : 'Oke, ditawarin lagi 14 hari lagi', () => { S.pwa = old; }, 'clock'); return 'render';
 };
 ACT.pwaUdah = () => { S.pwa.installed = true; save(); toast('Sip, Gaboncosplis udah ada di layar HP-mu', null, 'smartphone'); return 'render'; };
 // pengingat Ekspor tiap bulan: data fase 1 cuma ada di browser ini
@@ -415,7 +415,7 @@ function eksporDue() {
 function eksporBerandaCard(cls) {
   if (!eksporDue()) return '';
   const last = S.eksporAt ? `Terakhir ekspor ${dm(S.eksporAt)}.` : 'Belum pernah ekspor.';
-  return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('download', '#0F8BA0', 40)}<div style="flex:1;min-width:0"><b style="font-size:16px;line-height:21px">Simpen cadangan bulan ini</b><p class="cap" style="margin-top:2px">Datamu cuma ada di browser ini. ${last} Ekspor sebulan sekali biar aman kalau ganti HP.</p></div></div>`
+  return card(`<div class="row" style="gap:12px;align-items:flex-start">${stile('download', '#0F8BA0', 40)}<div style="flex:1;min-width:0"><b style="font-size:16px;line-height:21px">Simpen cadangan bulan ini</b><p class="cap" style="margin-top:2px">Datamu cuma di browser ini, ilang kalau ganti HP. ${last}</p></div></div>`
     + `<div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap">${btn('Nanti', 's sm', { act: 'eksporNanti' })}${btn('Ekspor', 'p sm', { href: '#data', icon: 'download', is: 16 })}</div>`, cls);
 }
 ACT.eksporNanti = () => { const o = S.eksporNanti; S.eksporNanti = iso(today()); save(); toast('Oke, diingetin lagi bulan depan', () => { S.eksporNanti = o; }, 'clock'); return 'render'; };
@@ -435,14 +435,15 @@ function berandaExtra() {
 // ---------- Akun: Pasang di HP ----------
 function pwaAkun() {
   const on = !!S.pwa?.installed || pwaSolo();
-  const st = on ? row5('circle-check', '#2B8A3E', 'Udah kepasang di HP ini', 'Buka dari ikon Gaboncosplis. Tekan lama ikonnya buat langsung ke Catat.', '')
-    : row5('smartphone', '#257de0', 'Pasang Gaboncosplis di HP', 'Kebuka kayak app, tetap bisa nyatet walau sinyal jelek', diClaude() ? '' : btn('Pasang', 's sm', { act: 'pwaPasang' }));
+  const st = on ? row5('circle-check', '#2B8A3E', 'Udah kepasang di HP ini', 'Tekan lama ikonnya buat langsung ke Catat.', '')
+    : row5('smartphone', '#257de0', 'Pasang Gaboncosplis di HP', 'Kebuka kayak app, bisa nyatet walau sinyal jelek', diClaude() ? '' : btn('Pasang', 's sm', { act: 'pwaPasang' }));
   const os = (i, t, s1, s2) => `<div class="p7-os"><b class="row" style="gap:8px;font-size:15px">${ic(i, 17, 2)}${t}</b><ol class="p7-steps">${s1}${s2}</ol></div>`;
   const st1 = (n, t) => `<li><span class="p7-sn">${n}</span><span>${t}</span></li>`;
   return grp5('Pasang di HP', lst(st)
-    + `<div class="p7-oss">${os('smartphone', 'Android', st1(1, 'Buka Gaboncosplis di Chrome'), st1(2, 'Pencet <b>Pasang</b>, atau menu titik tiga, lalu <b>Pasang aplikasi</b>'))}${os('smartphone', 'iPhone', st1(1, `Buka di Safari, pencet <b>Bagikan</b> ${ic('share', 14, 2, ' style="vertical-align:-2px"')}`), st1(2, 'Pilih <b>Tambah ke Layar Utama</b>'))}</div>`
-    + `<p class="cap row" style="gap:8px;align-items:flex-start;padding:0 0 8px">${ic('share-2', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Udah kepasang di Android? Teks notifikasi atau SMS pembayaran bisa langsung dibagiin ke Gaboncosplis, masuknya ke <a class="brand" href="#perlu-dicek" style="font-weight:600">Perlu dicek</a>.</span></p>`
-    + `<p class="cap" style="padding:0 0 14px">${diClaude() ? 'Pemasangan cuma bisa dari websitenya langsung, bukan dari halaman Claude. ' : ''}Data fase 1 kesimpen di browser HP itu. Kalau mau ganti HP, <a class="brand" href="#data" style="font-weight:600">ekspor dulu</a> biar nggak ilang.</p>`);
+    + `<div class="p7-oss">${os('smartphone', 'Android', st1(1, 'Buka Gaboncosplis di Chrome'), st1(2, 'Menu titik tiga, lalu <b>Pasang aplikasi</b>'))}${os('smartphone', 'iPhone', st1(1, `Buka di Safari, pencet <b>Bagikan</b> ${ic('share', 14, 2, ' style="vertical-align:-2px"')}`), st1(2, 'Pilih <b>Tambah ke Layar Utama</b>'))}</div>`
+    + `<p class="cap row" style="gap:8px;align-items:flex-start;padding:0 0 8px">${ic('share-2', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Di Android, notif atau SMS bayar bisa dibagiin ke sini, masuk ke <a class="brand" href="#perlu-dicek" style="font-weight:600">Perlu dicek</a>.</span></p>`
+    + (diClaude() ? '<p class="cap" style="padding:0 0 8px">Pasangnya dari websitenya langsung, bukan dari halaman Claude.</p>' : '')
+    + `<p class="cap" style="padding:0 0 14px">Datamu cuma di browser HP itu. Mau ganti HP? <a class="brand" href="#data" style="font-weight:600">Ekspor dulu</a>.</p>`);
 }
 
 // ---------- Menu HP: keterangan kecil ----------
@@ -464,7 +465,7 @@ function acaraLaporan() {
     const p = a.budget ? used / a.budget : 0, to = new Date(a.to), from = new Date(a.from), k = diffD(to, T);
     const when = T < from ? `mulai ${inDays(from)}` : k >= 0 ? `selesai ${k} hari lagi` : 'udah selesai';
     return `<a href="#acara-${a.id}" style="display:grid;gap:8px"><div class="row" style="gap:10px">${itile(a.icon || 'tag', a.color || 'var(--brand-mark)', 36)}<div style="flex:1;min-width:0"><b style="font-size:15px">${esc(a.name)}</b><p class="cap">#${esc(a.tag)} · ${dm(from)} sampai ${dm(to)} · ${when}</p></div><span class="cap num" style="text-align:right;white-space:nowrap"><b style="color:var(--ink);font-size:15px">${rb(used)}</b><br>dari ${rb(a.budget || 0)}</span></div>${pbar(p, p > 1 ? 'var(--warning)' : '')}<span class="cap">${n} transaksi${p > 1 ? `, lewat ${rb(used - a.budget)}` : a.budget ? `, sisa ${rb(a.budget - used)}` : ''}. ${a.src === 'target' ? 'Dananya dari target.' : 'Dananya dari jatah.'}</span></a>`;
-  }).join('<span style="height:1px;background:var(--separator)"></span>') + '<p class="cap">Yang masuk acara ditentuin tag-nya, bukan tanggalnya. Belanja acara tetap keitung di kategorinya masing-masing.</p>');
+  }).join('<span style="height:1px;background:var(--separator)"></span>') + '<p class="cap">Dihitung dari tag, bukan tanggal. Tetap keitung di kategorinya juga.</p>');
 }
 
 // ---------- Aset: talangan di temen = piutang, tagihan kartu berjalan + utang kartu lama + utang ke temen = utang ----------
