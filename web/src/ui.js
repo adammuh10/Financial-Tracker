@@ -162,5 +162,11 @@ function proCard(title, desc, o = {}) {
     + `<div style="flex:1;min-width:0"><span class="badge pro">Pro</span><b style="display:block;font-size:17px;line-height:22px;margin-top:6px">${title}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${desc}</p></div></div>${o.mid || ''}`
     + `<div class="row pc-cta" style="gap:10px 16px;position:relative;flex-wrap:wrap;justify-content:space-between"><span style="font-size:13px;line-height:18px;color:var(--on-hero-2);flex:1 1 150px;min-width:0">${rb(PRICE.bulan)} sebulan, atau ${rb(PRICE.tahun)} setahun</span><a class="btn sm" href="${o.href || '#pro'}" style="background:#fff;color:var(--brand-ink);min-height:38px;margin-left:auto;flex:none">${o.cta || (trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari')}</a></div></div>`;
 }
+// ajakan Pro versi ringkas: satu baris (ikon, judul, satu kalimat, tombol). Di HP tombolnya turun penuh selebar kartu
+function proSlim(title, desc, o = {}) {
+  return `<div class="card pro-card pro-slim" style="position:relative;overflow:hidden;background:${BLUE_CARD};color:var(--on-brand);box-shadow:0 12px 26px rgba(var(--hero-rgb),.22)">${orn.dots('right:0;top:0', 180, 110)}`
+    + `<div class="ps-in">${o.icon ? `<span class="ps-ic" style="${GLASS}">${ic(o.icon, 19, 2)}</span>` : ''}<div class="ps-tx"><b>${title}<span class="badge pro">Pro</span></b><p>${desc}</p></div>`
+    + `<a class="btn sm ps-cta" href="${o.href || '#pro'}">${o.cta || (trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari')}</a></div></div>`;
+}
 // baris kecil buat item yang lewat batas Gratis
 const lockNote = (t = 'Baca-saja di paket gratis') => `<span class="badge" style="background:var(--fill);color:var(--ink-2)">${ic('lock', 12, 2.4)}${t}</span>`;

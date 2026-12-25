@@ -109,3 +109,13 @@
 /* legenda grafik uang bebas: rata penuh selebar kartu */
 .p7-lgw{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
 @media (max-width:1279px){.p7-lgw>*{flex:1 1 100%;justify-content:space-between}}
+
+/* ajakan Pro ringkas: satu baris */
+.pro-slim{padding:14px 16px!important}
+.ps-in{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px 14px}
+.ps-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.ps-tx{min-width:0}
+.ps-tx b{display:flex;align-items:center;gap:8px;font-size:16px;line-height:21px}
+.ps-tx p{font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:1px}
+.pro-slim .ps-cta{background:#fff;color:var(--brand-ink)!important;min-height:38px;flex:none}
+@media (max-width:600px){.ps-in{grid-template-columns:38px minmax(0,1fr)}.pro-slim .ps-cta{grid-column:1/-1;width:100%;justify-content:center}}
