@@ -86,7 +86,8 @@ function paintToast() {
   }
   const tone = TONE[TOAST.icon] || 'ok', [t, d] = toastParts(TOAST.msg);
   const acts = (TOAST.link ? `<a class="ptoast-a" href="${esc(TOAST.link.href)}" data-act="toastGo">${esc(TOAST.link.label)}</a>` : '') + (TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : '');
-  el.innerHTML = `<div class="ptoast pt-${tone} m-tin" data-id="${TOAST.id}" role="status"><span class="pt-ic">${ic(TOAST.icon === 'circle-check' ? 'check' : TOAST.icon, 18, tone === 'ok' ? 2.6 : 2.2)}</span><div class="pt-tx"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div>${acts ? `<div class="pt-act">${acts}</div>` : ''}</div>`;
+  const dur = TOAST.link ? 9000 : TOAST.undo ? 6500 : 3600; // garis bawah = sisa waktu buat urungkan
+  el.innerHTML = `<div class="ptoast pt-${tone} m-tin" data-id="${TOAST.id}" role="status"><span class="pt-ic">${ic(TOAST.icon === 'circle-check' ? 'check' : TOAST.icon, 20, tone === 'ok' ? 3 : 2.4)}</span><div class="pt-tx"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div>${acts ? `<div class="pt-act">${acts}</div>` : ''}${acts ? `<i class="pt-bar" style="animation-duration:${dur}ms"></i>` : ''}</div>`;
   const tt = el.firstElementChild; if (tt) tt.addEventListener('animationend', () => tt.classList.remove('m-tin'), { once: true });
 }
 ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null; paintToast(); rerender(); } };
