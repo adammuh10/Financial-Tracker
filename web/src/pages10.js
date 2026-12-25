@@ -346,18 +346,18 @@ function p10Scan1(t) {
   const g = p10groups(on), when = p10scanWhen(t);
   const lead = t.img ? `<span class="p10-th"><img src="${esc(t.img)}" alt="Foto struk"></span>` : tile(g[0] ? g[0].cat : 'belanja', 44);
   const head = `<div class="p10-rh">${lead}<div style="flex:1;min-width:0"><b class="p10-t1">${esc(R.toko)}</b><p class="cap p10-t1">${R.when ? `${relDay(R.when)}, ${hm(R.when)} · ` : ''}${R.items.length} item</p></div><div class="p10-rt"><span class="cap">Total struk</span><b class="num">${rp(R.total)}</b></div></div>`;
-  const ed = !!t.edit; // edit manual: nama sama harga tiap item bisa diubah, item bisa ditambah
-  const rows = R.items.map((x, i) => `<div class="p10-row${x.on ? '' : ' off'}${ed ? ' ed' : ''}"><button type="button" class="p10-ck" role="checkbox" aria-checked="${x.on}" data-act="p10Item" data-i="${i}" aria-label="${esc(x.n || 'Item ' + (i + 1))}">${ic('check', 14, 3)}</button>`
-    + `<div class="p10-rb">${ed ? `<input class="p10-ein" data-p10n="${i}" value="${esc(x.n)}" placeholder="Nama item" aria-label="Nama item ${i + 1}" autocomplete="off" maxlength="40">` : `<b class="p10-n2">${esc(x.n)}</b>`}<label class="p10-cc">${tile(x.cat, 20)}${esc(CAT[x.cat][0])}${selectBox(`p10.cat.${i}`, catOpts('out'), x.cat, 'Kategori ' + (x.n || 'item'), 'p10Cat')}${ic('chevron-down', 13, 2.2)}</label></div>`
-    + (ed ? `<label class="p8-shi p10-eam"><span>Rp</span><input class="num" inputmode="numeric" data-p10a="${i}" value="${esc(fmtIn(x.a))}" placeholder="0" aria-label="Harga item ${i + 1}" autocomplete="off"></label>` : `<b class="num p10-ra">${rp(x.a)}</b>`) + `</div>`).join('')
-    + (ed ? `<button type="button" class="brand p10-add" data-act="p10AddItem">${ic('plus', 15, 2.4)}Tambah item</button>` : '');
+  // nama sama harga tiap item langsung bisa diubah di barisnya (siapa tau salah baca), item bisa ditambah
+  const rows = R.items.map((x, i) => `<div class="p10-row${x.on ? '' : ' off'}"><button type="button" class="p10-ck" role="checkbox" aria-checked="${x.on}" data-act="p10Item" data-i="${i}" aria-label="${esc(x.n || 'Item ' + (i + 1))}">${ic('check', 14, 3)}</button>`
+    + `<div class="p10-rb"><textarea class="p10-in p10-inn" data-p10n="${i}" rows="${x.n.length > 18 ? 2 : 1}" placeholder="Nama item" aria-label="Nama item ${i + 1}" autocomplete="off" maxlength="32">${esc(x.n)}</textarea><label class="p10-cc">${tile(x.cat, 20)}${esc(CAT[x.cat][0])}${selectBox(`p10.cat.${i}`, catOpts('out'), x.cat, 'Kategori ' + (x.n || 'item'), 'p10Cat')}${ic('chevron-down', 13, 2.2)}</label></div>`
+    + `<label class="p10-in p10-ina"><span>Rp</span><input class="num" inputmode="numeric" data-p10a="${i}" value="${esc(fmtIn(x.a))}" placeholder="0" aria-label="Harga item ${i + 1}" autocomplete="off"></label></div>`).join('')
+    + `<button type="button" class="brand p10-add" data-act="p10AddItem">${ic('plus', 15, 2.4)}Tambah item</button>`;
   const dOpts = [...(R.when ? [['s', `${relDay(R.when)}, sesuai struk`]] : []), ['0', 'Hari ini'], ['-1', 'Kemarin'], ['-2', '2 hari lalu']];
   const chip = (inner, sel) => `<label class="pill chip">${inner}${sel}${ic('chevron-down', 14, 2.2)}</label>`;
   const opts = `<div class="p10-opt">${chip(`${wlogo(t.w, 22, 7)}${esc(W(t.w)?.name || '?')}`, selectBox('p10.w', S.wallets.map((w) => [w.id, w.name]), t.w, 'Bayar pakai', 'p10W'))}${chip(`${ic('calendar', 15, 2)}${relDay(when)}`, selectBox('p10.d', dOpts, t.d, 'Tanggal', 'p10D'))}</div>`;
   const diff = R.total - R.items.reduce((s, x) => s + x.a, 0);
   const split = g.length > 1 ? `<div class="p10-split"><div class="p10-gs">${g.map((l) => `<span class="p10-g">${tile(l.cat, 22)}<span class="p10-t1">${esc(CAT[l.cat][0])}</span><b class="num">${rb(l.a)}</b></span>`).join('')}</div></div>` : '';
   const imp = on.length ? ctImpact([{ k: 'out', a: sum, cat: g[0].cat, w: t.w, n: R.toko, split: g }]) : '';
-  return `<div class="p10-ph">${stile('scan-line', '#0B8A80', 34)}<div style="flex:1;min-width:0"><b>Struk kebaca</b><p class="cap">Cek dulu sebelum dicatat</p></div><span class="p10-hd-a"><button type="button" class="p10-ed p10-eds${ed ? ' on' : ''}" data-act="p10EdScan" aria-label="${ed ? 'Selesai edit' : 'Edit item'}" title="${ed ? 'Selesai' : 'Edit'}">${ic(ed ? 'check' : 'pencil', 17, 2.2)}</button><label class="btn g sm p10-file">${ic('camera', 15, 2)}Foto ulang<input type="file" accept="image/*" capture="environment" data-act="p10File" aria-label="Foto ulang"></label></span></div>`
+  return `<div class="p10-ph">${stile('scan-line', '#0B8A80', 34)}<div style="flex:1;min-width:0"><b>Struk kebaca</b><p class="cap">Cek dulu sebelum dicatat</p></div><span class="p10-hd-a"><label class="btn g sm p10-file">${ic('camera', 15, 2)}Foto ulang<input type="file" accept="image/*" capture="environment" data-act="p10File" aria-label="Foto ulang"></label></span></div>`
     + `<div class="p10-res">${head}<div class="p10-lh"><span class="lbl" style="margin:0">Centang yang mau dicatat</span><button type="button" class="brand p10-all" data-act="p10All">${all ? 'Kosongin' : 'Pilih semua'}</button></div><div class="p10-rows">${rows}</div>`
     + (diff ? `<p class="cap p10-diff">${ic('info', 14, 2)}<span>Ada selisih ${rb(Math.abs(diff))} dari total struk (${diff > 0 ? 'biasanya pajak atau ongkos' : 'biasanya diskon'}). Yang dicatat jumlah item yang dicentang.</span></p>` : '')
     + `<div class="p10-tot"><span>Dicentang ${on.length} dari ${R.items.length} item</span><b class="num out">${on.length ? '-' + rp(sum) : rp(0)}</b></div>${split}${opts}`
@@ -382,14 +382,15 @@ ACT.p10File = (el) => {
     p10Set(p10Struk(r, r.contoh), '[data-act="catatSave"]');
   }).catch(() => { if (tok === P10.tok && CT.open) p10Set({ k: 'scan', st: 'gagal' }, '.p10-back'); });
 };
-ACT.p10EdScan = () => { if (!CT.tool) return; CT.tool.edit = !CT.tool.edit; if (!CT.tool.edit) CT.tool.r.items = CT.tool.r.items.filter((x) => x.n.trim() || x.a > 0); paintCatat('.p10-eds'); };
 ACT.p10AddItem = () => { const t = CT.tool; if (!t) return; t.r.items.push({ n: '', a: 0, cat: t.r.items[0]?.cat || 'belanja', on: true }); paintCatat(`[data-p10n="${t.r.items.length - 1}"]`); };
 document.addEventListener('input', (e) => {
   const d = e.target.dataset || {}, it = CT.tool?.r?.items; if (!it) return;
-  if (d.p10n != null && it[+d.p10n]) it[+d.p10n].n = e.target.value;
+  if (d.p10n != null && it[+d.p10n]) { it[+d.p10n].n = e.target.value.replace(/\n/g, ' '); if (!CSS.supports('field-sizing', 'content')) { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; } }
   if (d.p10a != null && it[+d.p10a]) { const v = numIn(e.target.value); it[+d.p10a].a = v; e.target.value = v ? fmtIn(v) : ''; }
 });
-document.addEventListener('change', (e) => { const d = e.target.dataset || {}; if (d.p10a != null && CT.tool?.r) paintCatat(`[data-p10a="${d.p10a}"]`); });
+document.addEventListener('change', (e) => { const d = e.target.dataset || {}; if ((d.p10a != null || d.p10n != null) && CT.tool?.r) paintCatat(d.p10a != null ? `[data-p10a="${d.p10a}"]` : `[data-p10n="${d.p10n}"]`); });
+// Enter di kolom nama/harga = selesai ngubah baris itu
+document.addEventListener('keydown', (e) => { const d = e.target.dataset || {}; if (e.key === 'Enter' && (d.p10a != null || d.p10n != null)) { e.preventDefault(); e.target.blur(); } });
 ACT.p10Item = (el) => { const x = CT.tool?.r?.items[+el.dataset.i]; if (!x) return; x.on = !x.on; paintCatat(`[data-act="p10Item"][data-i="${el.dataset.i}"]`); };
 ACT.p10All = (el) => {
   if (CT.open && CT.tool && CT.tool.st === 'hasil') { const it = CT.tool.r.items, all = it.every((x) => x.on); it.forEach((x) => { x.on = !all; }); return paintCatat('.p10-all'); }
@@ -399,7 +400,7 @@ ACT.p10Cat = (el) => { const i = el.dataset.k.split('.')[2], x = CT.tool?.r?.ite
 ACT.p10W = (el) => { if (!CT.tool) return; CT.tool.w = el.value; paintCatat('[data-k="p10.w"]'); };
 ACT.p10D = (el) => { if (!CT.tool) return; CT.tool.d = el.value; paintCatat('[data-k="p10.d"]'); };
 function p10ScanSave() {
-  const t = CT.tool, on = t.r.items.filter((x) => x.on); if (!on.length) return;
+  const t = CT.tool, on = t.r.items.filter((x) => x.on && x.a > 0).map((x) => ({ ...x, n: x.n.trim() || 'Item' })); if (!on.length) return;
   const sum = on.reduce((s, x) => s + x.a, 0), g = p10groups(on), main = g[0].cat;
   const x = addTx({ k: 'out', a: sum, cat: main, w: t.w, n: t.r.toko, t: iso(p10scanWhen(t)) });
   if (g.length > 1) x.split = g.map((l) => ({ cat: l.cat, a: l.a, n: l.n }));

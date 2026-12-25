@@ -207,12 +207,21 @@
 /* edit manual hasil scan */
 .p10-lha{display:inline-flex;align-items:center;gap:16px}
 .p10-edit{display:inline-flex!important;align-items:center;gap:5px}
-.p10-ein{width:100%;min-width:0;height:36px;padding:0 10px;border:0;border-radius:10px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--separator);font:inherit;font-size:15px;font-weight:600;color:var(--ink)}
-.p10-ein:focus{outline:none;box-shadow:inset 0 0 0 2px var(--brand-text)}
-.p10-row.ed{align-items:start}
-.p10-row.ed .p10-ck{margin-top:6px}
-.p10-row.ed .p10-rb{gap:6px;justify-items:stretch}
-.p10-eam{width:118px;height:36px}
+/* nama + harga item hasil scan: langsung bisa diubah di barisnya */
+.p10-in{border:0;border-radius:8px;background:var(--fill);font:inherit;font-size:15px;font-weight:600;line-height:20px;color:var(--ink);transition:background .15s,box-shadow .15s}
+.p10-in:hover{box-shadow:inset 0 0 0 1px var(--separator)}
+.p10-in:focus,.p10-in:focus-within{outline:none;background:var(--surface);box-shadow:inset 0 0 0 2px var(--brand-text)}
+.p10-inn{display:block;width:100%;min-width:0;min-height:32px;max-height:52px;padding:6px 8px;resize:none;overflow:hidden;field-sizing:content;word-break:break-word}
+.p10-inn::placeholder,.p10-ina input::placeholder{color:var(--ink-3);font-weight:500}
+.p10-rb{gap:4px;justify-items:stretch}
+.p10-rb>.p10-cc{margin-left:8px;justify-self:start}
+.p10-ina{display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 8px;cursor:text;align-self:start;max-width:132px}
+.p10-ina span{color:var(--ink-3);font-weight:600}
+.p10-ina input{width:58px;min-width:44px;max-width:96px;field-sizing:content;border:0;background:none;font:inherit;color:inherit;text-align:right;outline:none;padding:0}
+.p10-row{align-items:start;column-gap:10px}
+.p10-row>.p10-ck{margin-top:4px}
+.p10-row.off .p10-in{color:var(--ink-3)}
+.p10-row.off .p10-ina input{text-decoration:line-through}
 .ct-pop .p10-add{display:flex;align-items:center;gap:6px;width:max-content;margin:4px 0 0 auto;border:0;background:none;font:inherit;font-weight:600;font-size:14px!important;cursor:pointer;padding:6px 0;min-height:0}
 /* ajakan Pro di Catat: kartu ramping, tombol tutup cuma ikon */
 .p10-pro-s .pro-slim .ps-in{padding-right:28px}
@@ -226,5 +235,3 @@
 .p10-ed:hover{background:var(--fill);color:var(--ink)}
 .p10-n1{display:block;overflow-wrap:anywhere}
 .p10-hd-a{display:inline-flex;align-items:center;gap:4px}
-.p10-eds{position:static}
-.p10-eds.on{background:var(--brand-tint);color:var(--brand-text)}
