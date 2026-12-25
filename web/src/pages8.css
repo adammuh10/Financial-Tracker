@@ -109,7 +109,7 @@ a.p8-it:hover b.p8-t1,a.p8-pph:hover>div>b{color:var(--brand-text)}
 .p8-ask>div:nth-child(2){flex:1 1 200px}
 .p8-askb{flex:none;margin-left:auto}
 
-@media (min-width:1280px){.p8-stick{position:sticky;top:96px}}
+@media (min-width:768px){.p8-stick{position:sticky;top:96px}}
 @media (max-width:760px){
   .p8-hero{padding:20px}
   .p8-hb{font-size:40px;line-height:44px}
@@ -128,7 +128,7 @@ a.p8-it:hover b.p8-t1,a.p8-pph:hover>div>b{color:var(--brand-text)}
 /* form + hasil di samping (nggak ikut disamain tinggi: kolom hasil nempel pas digulir) */
 .p8-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:start}
 .p8-g>.c7{grid-column:span 7}.p8-g>.c5{grid-column:span 5}
-@media (max-width:1279px){.p8-g{gap:14px}.p8-g>*{grid-column:1/-1!important}.p8-stick{position:static}}
+@media (max-width:767px){.p8-g{gap:14px}.p8-g>*{grid-column:1/-1!important}.p8-stick{position:static}}
 .p8-ru .v{display:grid;justify-items:end;gap:2px;text-align:right;max-width:46%}
 .p8-ask>.p8-askt{flex:1 1 210px;min-width:0}
 .p8-ask>.lg,.p8-ask>.t{align-self:flex-start}

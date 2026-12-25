@@ -26,8 +26,8 @@
 .p9-2c.r{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .g12+.p9-2c{margin-top:20px}
 .g12:empty+.p9-2c{margin-top:0}
-@media (min-width:1280px){.p9-stk{position:sticky;top:20px}}
-@media (max-width:1279px){.p9-2c,.p9-2c.r{grid-template-columns:minmax(0,1fr);gap:14px}.g12+.p9-2c{margin-top:14px}.g12:empty+.p9-2c{margin-top:0}}
+@media (min-width:768px){.p9-stk{position:sticky;top:20px}}
+@media (max-width:767px){.p9-2c,.p9-2c.r{grid-template-columns:minmax(0,1fr);gap:14px}.g12+.p9-2c{margin-top:14px}.g12:empty+.p9-2c{margin-top:0}}
 
 /* ---------- kotak info ---------- */
 .p9-box{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:14px;font-size:14px;line-height:19px;background:var(--surface-2);color:var(--ink)}
@@ -153,7 +153,7 @@ a.p9-acc:hover{background:color-mix(in srgb,var(--surface-2) 70%,var(--fill))}
 .p9-chk{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;color:var(--ink-2)}
 .p9-chk input{width:18px;height:18px;accent-color:var(--brand);flex:none;margin:0}
 
-@media (max-width:1279px){
+@media (max-width:767px){
   .dk-h .acts>.btn.p9-half{flex:1 1 0}
   .g12>.p9-kart{order:1}
   .g12>.p9-pd{order:2}

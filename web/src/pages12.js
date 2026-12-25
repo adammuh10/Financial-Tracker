@@ -78,7 +78,7 @@ function p12beranda() {
     const top = good && B.down ? `Paling turun: ${esc(p12catN(B.down[0]))} ${rb(-B.down[1])}` : !good && B.up ? `Paling naik: ${esc(p12catN(B.up[0]))} +${rb(B.up[1])}` : '';
     b = card(nh(I2[0], I2[1], 'Dibanding bulan lalu') + `<div><p class="p12-nv num${good ? ' ok' : ''}">${A2.v}</p><p class="cap">di tanggal yang sama</p></div>`
       + `<div class="p12-cbs">${bar('Periode ini', B.cur, 'var(--chart-1)')}${bar('Bulan lalu', B.prev, 'var(--chart-muted)')}</div>`
-      + `<p class="cap">Jajan &amp; kebutuhan sampai hari ke-${B.day}, di luar kewajiban.${top ? ' ' + top + '.' : ''}</p>`, 'c4 only-l p12-n');
+      + `<p class="cap">Sampai hari ke-${B.day}, tanpa kewajiban.${top ? ' ' + top + '.' : ''}</p>`, 'c4 only-l p12-n');
   } else b = card(nh(I2[0], I2[1], 'Dibanding bulan lalu') + `<div><p class="p12-nv p12-nv0">${A2.v}</p><p class="cap">${A2.s}</p></div>${imp}`, 'c4 only-l p12-n');
   // HP: dua angka di satu kartu, dua baris
   const hr = (i, c, l, A) => `<div class="p12-hr">${stile(i, c, 34)}<div class="p12-hrt"><span class="cap">${l}</span><b class="${A.e ? 'p12-hv0' : 'num'}${A.ok ? ' ok' : ''}">${A.v}</b><span class="cap">${A.s}</span></div></div>`;

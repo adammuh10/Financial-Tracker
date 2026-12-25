@@ -739,7 +739,7 @@ function musimCard(cls = '') {
   const L = musimList(); if (!L.length) return '';
   const x = L.find((m) => m.big && m.days >= 21) || L.find((m) => m.days >= 21) || L[0];
   const est = x.est.v, P = p5per(x, est);
-  const t2 = est ? (P.n ? `Sisihin ${rp(P.per)} sebulan dari sekarang biar nggak minus.` : `Siapin ${rp(est)} dari jatah periode ini biar nggak minus.`) : 'Isi perkiraannya, kebaca perlu nyisihin berapa sebulan.';
+  const t2 = est ? (P.n ? `Sisihin ${rp(P.per)} sebulan dari sekarang biar nggak minus.` : `Siapin ${rp(est)} dari jatah periode ini biar nggak minus.`) : 'Isi perkiraan biar tau sisihin berapa sebulan.';
   return `<a href="#musim" class="card p5-mc ${cls}"><div class="row" style="gap:12px;align-items:flex-start">${p5dt(x, 50)}<div style="flex:1;min-width:0"><p class="cap" style="font-weight:600">Kalender musiman</p><b class="p5-lgc-t">${x.n} ${p5when(x.days)}.</b><p class="cap">${t2}</p></div>${chev5()}</div></a>`;
 }
 function p5timeline(L, W_, H_ = 132, lanes = 3, labels = true) {

@@ -119,7 +119,7 @@
 @media (prefers-reduced-transparency:reduce){
   .dk-side,.wh.dk-mh,.dk-cmd,.dk-ib,.wn-in,.ln-fl,.dk-pop{background:var(--surface);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
-@media (max-width:1279px){
+@media (max-width:767px){
   .dk-pop{border-radius:26px}
   .wn{padding-top:8px}
   .wn-in{height:60px;padding:0 8px 0 14px;margin:0 10px;width:auto}

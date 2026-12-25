@@ -150,16 +150,16 @@ const NAV_PARENT = { lunas: 'kewajiban', rutin: 'transaksi', acara: 'budget', ba
 function sidebar() {
   const on = NAV_PARENT[ROUTE.path.split('-')[0]] || ROUTE.path.split('-')[0];
   const nBill = billsDue().filter((b) => diffD(b.next, today()) <= 7).length;
-  let h = `<a class="dk-logo" href="#beranda">${G(36)}<b>Gaboncosplis</b></a>`;
+  let h = `<a class="dk-logo" href="#beranda" title="Gaboncosplis">${G(36)}<b>Gaboncosplis</b></a>`;
   for (const [sec, items] of NAV) {
     h += `<p class="dk-sec">${sec}</p>`;
     for (const [i, t, r] of items) {
       const n = r === 'kewajiban' && nBill ? `<span class="badge w">${nBill}</span>` : r === 'aset' && !isPro() ? '<span class="badge pro">Pro</span>' : '';
-      h += `<a class="dk-nav${on === r ? ' on' : ''}" href="#${r}"${on === r ? ' aria-current="page"' : ''}>${ic(i, 19, 2)}${t}${n ? `<span class="n">${n}</span>` : ''}</a>`;
+      h += `<a class="dk-nav${on === r ? ' on' : ''}" href="#${r}"${on === r ? ' aria-current="page"' : ''} title="${t}">${ic(i, 19, 2)}<span class="dk-t">${t}</span>${n ? `<span class="n">${n}</span>` : ''}</a>`;
     }
   }
   if (!isPro()) h += `<a class="dk-pro" href="#pro" style="background:${BLUE_CARD};color:var(--on-hero)">${orn.dots('right:0;top:0', 170, 130)}<span class="row" style="gap:10px"><span style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;${GLASS}">${ic('sparkles', 18, 2)}</span><b style="font-size:16px;line-height:21px">Gaboncosplis Pro</b></span><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">${trialOver() ? 'Masa coba habis. Datamu tetap aman.' : 'Cek dulu, target tanpa batas, mode berdua.'}</p><span class="btn sm" style="background:#fff;color:var(--brand-ink);min-height:38px;width:100%">${trialOver() ? 'Lanjut Pro' : 'Coba 7 hari gratis'}</span></a>`;
-  h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><span class="dk-av">${esc(S.user.name[0] || '?')}</span><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${planName()}</p></div><a class="x" href="#akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
+  h += `<div class="dk-me"${isPro() ? ' style="margin-top:auto"' : ''}><a class="dk-av" href="#akun" aria-label="Akun">${esc(S.user.name[0] || '?')}</a><div style="flex:1"><b style="font-size:14px">${esc(S.user.name)}</b><p class="cap">${planName()}</p></div><a class="x" href="#akun" aria-label="Akun dan pengaturan" style="width:34px;height:34px;background:none">${ic('settings', 18, 2)}</a></div>`;
   return h;
 }
 const unread = () => reminders().filter((r) => !S.read.includes(r.id)).length;
@@ -266,7 +266,7 @@ const BAL = { st: new WeakMap(), moved: [] };
 function keep(e) { if (!BAL.st.has(e)) BAL.st.set(e, e.getAttribute('style')); }
 // balikin susunan asli sebelum disusun ulang (dipakai pas isi kartu berubah tanpa render ulang)
 function rebalance() {
-  if (innerWidth < 1280 || !document.querySelector('#main .g12.bal')) return balance();
+  if (innerWidth < 768 || !document.querySelector('#main .g12.bal')) return balance();
   const act = document.activeElement, sel = act && 'selectionStart' in act ? [act.selectionStart, act.selectionEnd] : null;
   unbalance();
   [...document.querySelectorAll('#main .g12')].forEach((g) => { try { bal1(g); } catch (e) { g.classList.remove('bal-m'); } });
@@ -282,7 +282,7 @@ function unbalance() {
 }
 function balance() {
   BAL.moved = [];
-  if (innerWidth < 1280) return;
+  if (innerWidth < 768) return;
   document.querySelectorAll('#main .g12').forEach((g) => { try { bal1(g); } catch (e) { g.classList.remove('bal-m'); } });
   // gambar/font yang belum kebuka bikin ukuran meleset: begitu semuanya siap, susun ulang sekali lagi
   const late = [...document.querySelectorAll('#main img')].filter((i) => !i.complete);
@@ -294,7 +294,31 @@ function balance() {
     if (fontWait) document.fonts.ready.then(again);
   }
 }
+// tablet 768-1279: kolom laptop dibaca per baris, terus disusun ulang jadi 2 kolom (t6) atau lebar penuh (t12)
+function tabSpans(g) {
+  const kids = [...g.children];
+  kids.forEach((k) => k.classList.remove('t6', 't12'));
+  if (innerWidth < 768 || innerWidth >= 1280) return;
+  const narrow = innerWidth < 900, sp = (e) => { const m = /(?:^|\s)c(\d+)(?:\s|$)/.exec(e.className); return m ? +m[1] : 12; };
+  const rows = []; let row = [], sum = 0;
+  for (const k of kids) {
+    if (getComputedStyle(k).display === 'none') continue;
+    const n = sp(k); if (row.length && sum + n > 12) { rows.push(row); row = []; sum = 0; }
+    row.push(k); sum += n;
+  }
+  if (row.length) rows.push(row);
+  for (const r of rows) {
+    const n = r.map(sp);
+    // berdua cuma kalau dua-duanya kartu kecil (c3/c4/c6) dan kolomnya cukup lebar; sisanya lebar penuh
+    // kartu angka ringkas (kpi-s / isinya cuma satu stat) tetap sejajar bertiga kayak di laptop
+    if (r.length === 3 && r.every((k) => k.classList.contains('kpi-s') || (k.children.length === 1 && k.firstElementChild.classList.contains('stat')))) continue;
+    if (r.length >= 4) r.forEach((k) => k.classList.add('t6'));
+    else if (narrow || r.length === 1 || Math.max(...n) > 6) r.forEach((k) => k.classList.add('t12'));
+    else r.forEach((k, i) => k.classList.add(i < 2 ? 't6' : 't12'));
+  }
+}
 function bal1(g) {
+  tabSpans(g);
   if (g.closest('.p6-blur')) return;
   const H = (e) => e.getBoundingClientRect().height;
   const vis = (e) => e.getBoundingClientRect().height > 0 && getComputedStyle(e).position !== 'absolute';
@@ -307,7 +331,7 @@ function bal1(g) {
   const asCol = (e) => {
     if (!isCard(e)) { if (!e.classList.contains('bal-col')) { const cs = getComputedStyle(e); keep(e); e.style.gap = (parseFloat(cs.rowGap) || gap) + 'px'; e.classList.add('bal-col'); } return e; }
     const w = document.createElement('div');
-    w.className = [...e.classList].filter((c) => /^c\d+$/.test(c) || c === 'hide-s').join(' ') + ' bal-col bal-wrap';
+    w.className = [...e.classList].filter((c) => /^[ct]\d+$/.test(c) || c === 'hide-s').join(' ') + ' bal-col bal-wrap';
     w.style.gap = gap + 'px'; e.before(w); w.appendChild(e); return w;
   };
   const unwrap = (w) => { if (w.classList.contains('bal-wrap') && w.children.length === 1) { w.before(w.firstElementChild); w.remove(); } };
@@ -334,7 +358,7 @@ function bal1(g) {
     }
     // masih timpang: kolom yang lebih tinggi dikasih lebih lebar (tulisannya jadi lebih pendek), cari selisih paling kecil
     const span = (e) => { const m = [...e.classList].map((c) => /^c(\d+)$/.exec(c)).find(Boolean); return m ? +m[1] : 0; };
-    if (Math.abs(H(a) - H(b)) > 40 && span(a) && span(b) && span(a) + span(b) === 12) {
+    if (innerWidth >= 1280 && Math.abs(H(a) - H(b)) > 40 && span(a) && span(b) && span(a) + span(b) === 12) {
       const sa = span(a); let best = [Math.abs(H(a) - H(b)), sa];
       const dir = H(a) > H(b) ? 1 : -1;
       for (let k = 1; k <= 2; k++) {

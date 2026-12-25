@@ -87,7 +87,7 @@ span.p11-mc.is{padding-right:12px}
 .p11-link small{display:block;font-size:12px;line-height:15px;font-weight:600}
 .p11-link b{display:block;font-size:17px;line-height:22px;color:var(--ink);letter-spacing:.02em}
 .p11-gm .p8-stack .p8-av+.p8-av,.p11-pv .p8-stack .p8-av+.p8-av{margin-left:-6px}
-@media (max-width:1279px){.p11-dg>.p8-col{display:contents}.p11-dg>.p8-col>*{grid-column:1/-1;min-width:0}}
+@media (max-width:767px){.p11-dg>.p8-col{display:contents}.p11-dg>.p8-col>*{grid-column:1/-1;min-width:0}}
 @media (max-width:479px){.p11-trp svg{display:none}.p11-trp{gap:0}.p11-trp .p8-av+.p8-av{margin-left:-8px;box-shadow:0 0 0 2px var(--surface-2)}.p11-tr.me .p11-trp .p8-av+.p8-av{box-shadow:0 0 0 2px var(--brand-tint)}}
 .p11-st .p8-av+.p8-av{margin-left:-6px;box-shadow:0 0 0 2px var(--surface)}
 @media (max-width:599px){.p11-wd{display:none}}

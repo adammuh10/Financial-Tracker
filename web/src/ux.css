@@ -15,7 +15,7 @@ a.more{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
 /* chip "lewat jatah" di hero: hangat, bukan merah */
 .badge.lw{background:var(--warning-tint);color:var(--ink);margin-right:4px;vertical-align:1px}
 
-@media (max-width:1279px){
+@media (max-width:767px){
   /* tombol kecil, chip, segmented: tampilan tetap ramping, area sentuhnya 44px */
   .btn.sm,.dk .btn.sm{min-height:40px}
   .pill{min-height:38px}
@@ -136,7 +136,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 
 /* ===== HP = website mobile, bukan app =====
    Header nempel di atas selebar layar, kotak isi berbingkai tipis tanpa bayangan, jarak rapat, ada footer. */
-@media (max-width:1279px){
+@media (max-width:767px){
   .wh.dk-mh{margin:0!important;top:0!important;height:56px;border-radius:0!important;padding:0 6px 0 14px;background:var(--surface)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:1px solid var(--separator)!important;box-shadow:none!important}
   .wh.dk-mh::after{display:none!important}
   .dk-body{padding:12px 12px 0;gap:12px}
@@ -169,20 +169,20 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .wm-m{margin-left:auto;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .wm-c{color:var(--ink-3);flex:none}
 .wm-a b{flex:none}
-@media (max-width:1279px){
+@media (max-width:767px){
   .gb-heat__grid>*{aspect-ratio:auto!important;height:34px;max-height:none}
 }
-@media (max-width:1279px){.g12>.kpi-s{grid-column:span 6}.g12>.kpi-s:last-child{grid-column:1/-1}}
+@media (max-width:767px){.g12>.kpi-s{grid-column:span 6}.g12>.kpi-s:last-child{grid-column:1/-1}}
 /* navbar HP: menu kiri + logo; kolom catat di atas isi */
 .wh-l{display:flex;align-items:center;gap:2px;min-width:0}
 .m-cmd{display:none}
-@media (max-width:1279px){
+@media (max-width:767px){
   .wh.dk-mh{padding:0 14px 0 4px}
   .m-cmd{display:flex;max-width:none;height:46px;font-size:15px}
 }
-@media (max-width:1279px){
+@media (max-width:767px){
 }
-@media (max-width:1279px){.pro-page{margin:-12px -12px 0}}
+@media (max-width:767px){.pro-page{margin:-12px -12px 0}}
 
 /* ===== Latar wallpaper per palet =====
    Wallpaper fluid yang dulu (gelombang warna palet di atas + garis cahaya putih), dibikin buat tiap palet, terang & gelap.
@@ -194,9 +194,9 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 [data-pal="citrus"]{--wall-l:url(wall-app-citrus.webp);--wall-d:url(wall-dark-citrus.webp)}
 .dk,.onb,.au{background:var(--wall-l) center top/max(100%,1800px) auto repeat-y,var(--lq-base)!important}
 [data-theme="dark"] .dk,[data-theme="dark"] .onb,[data-theme="dark"] .au,[data-theme="dark"].dk{background-image:var(--wall-d)!important}
-@media (max-width:1279px){.dk,.onb,.au{background-size:auto 760px!important}}
+@media (max-width:767px){.dk,.onb,.au{background-size:auto 760px!important}}
 /* header & kolom catat HP balik jadi kaca, sekarang ada latar yang dibiasin */
-@media (max-width:1279px){
+@media (max-width:767px){
   .wh.dk-mh{background:var(--lq-light)!important;-webkit-backdrop-filter:var(--lq-fx)!important;backdrop-filter:var(--lq-fx)!important;border-bottom:0!important;box-shadow:var(--lq-rim-l),0 8px 24px -18px rgba(16,16,24,.35)!important}
   .wh.dk-mh::after{display:block!important;border-radius:0}
 }
@@ -212,7 +212,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .pnav-t b{display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;color:var(--ink)}
 .pnav-t b svg{color:var(--brand-text)}
 .pnav-t .cap{font-size:13px;line-height:17px}
-@media (max-width:1279px){
+@media (max-width:767px){
   .dk-h .acts{width:100%;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
   .dk-h .acts>.btn,.dk-h .acts>.pnav{flex:1 1 100%;width:100%;min-width:0}
   .dk-h .acts>.btn{min-height:44px;justify-content:center}
@@ -310,8 +310,8 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .jt-hr{display:flex;align-items:center;gap:6px;flex:none}
 .jt-ib{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;color:var(--on-brand);background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 .jt-ib:hover{background:rgba(255,255,255,.3)}
-@media (min-width:1280px){.hero.jt{gap:13px;padding:20px!important}.jt-trip{padding:10px 12px 9px}.jt-days{margin:8px 0 6px}}
-@media (max-width:1279px){.hero.jt{padding:18px!important;gap:14px!important}}
+@media (min-width:768px){.hero.jt{gap:13px;padding:20px!important}.jt-trip{padding:10px 12px 9px}.jt-days{margin:8px 0 6px}}
+@media (max-width:767px){.hero.jt{padding:18px!important;gap:14px!important}}
 
 /* ===== Latar tema terang tanpa abu-abu (selain Biru) =====
    Abu-abu kebiruan diganti putih yang di-tint warna palet; Biru tetap. Tema gelap nggak diubah. */
@@ -354,7 +354,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .gb-lb__x .up,.gb-lb__x .dn{display:inline-flex;align-items:center;gap:2px;font-weight:600}
 .gb-lb__x .up{color:var(--warning)}
 .gb-lb__x .dn{color:var(--positive)}
-@media (max-width:1279px){
+@media (max-width:767px){
   .gb-dn>.gb-donut .gb-donut__c b{font-size:34px!important;line-height:40px!important}
   .gb-dn>.gb-donut .gb-donut__c span{font-size:14px!important;line-height:18px!important}
   .gb-dn>.gb-donut .gb-donut__d{font-size:13px}
@@ -439,7 +439,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .wl-col h4{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(var(--ft-on),.6)}
 .wl-bot{display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap;font-size:13px;color:rgba(var(--ft-on),.75)}
 .wl .wf-mail{padding:0;color:inherit;font-size:13px}
-@media (max-width:1279px){.wf.wl,.ln .wf.wl{padding:24px 0 24px;border-radius:24px 24px 0 0}.wl-in{gap:16px}.wl-main{grid-template-columns:minmax(0,1fr);gap:12px}
+@media (max-width:767px){.wf.wl,.ln .wf.wl{padding:24px 0 24px;border-radius:24px 24px 0 0}.wl-in{gap:16px}.wl-main{grid-template-columns:minmax(0,1fr);gap:12px}
   .wl-brand p{display:none}.wl-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px}.wl-col{display:contents}.wl-col h4{display:none}}
 /* Laporan: chip pendek di kotak ringkasan */
 .kp-c{justify-self:start;display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 8px;border-radius:999px;font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;
@@ -447,7 +447,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .kp-c.down{background:var(--positive-tint);color:var(--positive)}
 .kp-c.up{background:var(--warning-tint);color:var(--warning)}
 .ln .ln-end{padding-bottom:56px}
-@media (max-width:1279px){.ln .ln-end{padding-bottom:32px}}
+@media (max-width:767px){.ln .ln-end{padding-bottom:32px}}
 /* Lewat jatah = merah (critical) di semua palet; mepet tetep kuning */
 :root{--lw-2:#EE7B72}
 [data-theme="dark"]{--lw-2:#FFA39A}
@@ -467,28 +467,28 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .gb-keys i.gb-keys__dot{width:16px;height:3px;border-radius:0;background:radial-gradient(circle,color-mix(in srgb,var(--ink) 55%,transparent) 1.15px,transparent 1.5px) 0 50%/5.33px 3px repeat-x}
 /* landing: catatan di bawah kartu harga dikasih jarak */
 .ln .ln-price+.ln-note{margin-top:40px}
-@media (max-width:1279px){.ln .ln-price+.ln-note{margin-top:28px}}
+@media (max-width:767px){.ln .ln-price+.ln-note{margin-top:28px}}
 /* contoh nulis: font biasa (bukan monospace), dibikin chip */
 .ex code{font:600 14px/20px Inter,system-ui,sans-serif;letter-spacing:-.005em;padding:4px 10px;border-radius:8px;background:var(--brand-tint);color:var(--brand-text)}
 .lp-type code{font:600 14px/20px Inter,system-ui,sans-serif}
 /* rasio cicilan: langkahnya ngisi penuh kiri-kanan */
 .p6-steps>div{flex:1 1 auto}
-@media (min-width:1280px){.p6-steps{flex-wrap:nowrap}}
+@media (min-width:768px){.p6-steps{flex-wrap:nowrap}}
 /* baris bawah Beranda: kolom tumpuk ditarik setinggi baris, kartu terakhirnya ngisi sisanya */
 .g12>.p6-col{align-self:stretch}
 .p6-col>:last-child{flex:1 1 auto}
 .p6-col>.card:last-child{align-content:space-between!important}
 /* pratinjau Catat: tiap keterangan satu baris, di laptop semuanya sebaris */
 .ct-imp>span{white-space:nowrap}
-@media (min-width:1280px){.ct-imps{flex-wrap:nowrap!important}}
+@media (min-width:768px){.ct-imps{flex-wrap:nowrap!important}}
 /* Paling banyak kepake (laptop): tingginya ngikut kartu sebelah, barisnya diisi sebanyak yang muat (maks 8), sisanya disembunyiin utuh */
-@media (min-width:1280px){
+@media (min-width:768px){
   .p6-fillc{contain:size;min-height:380px}
   .p6-fillc>.p6-fl{min-height:0;overflow:hidden;display:flex!important;flex-direction:column;flex-wrap:wrap;column-gap:60px;justify-content:space-between}
   .p6-fl>*{width:100%}
 }
 /* Aturan: kartu yang sebaris di laptop tingginya sama. Pembungkus kolom nerusin tingginya ke kartu terakhir di dalamnya */
-@media (min-width:1280px){
+@media (min-width:768px){
   .g12{align-items:stretch}
   .g12:has(>:not(.card):not(.c-fill):not(.p6-col)){align-items:start}
   .g12>.c-fill{display:flex;flex-direction:column}
@@ -496,7 +496,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
   .g12 .pro-card{align-content:space-between}
 }
 /* Kartu sebaris disamain tingginya: sisa tingginya diisi, bukan dibiarin kosong di bawah */
-@media (min-width:1280px){
+@media (min-width:768px){
   .g12>.c-end{display:flex!important;flex-direction:column}
   .g12>.c-end>:last-child{margin-top:auto}
   .g12 .p5-lgc{align-content:space-between}
@@ -535,7 +535,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .p5-mli{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--fill)}
 .p5-mli b{font-size:15px;line-height:20px}
 .p5-mli .cap,.p5-mli b{white-space:nowrap}
-@media (max-width:1279px){.p5-ml{grid-template-columns:1fr}}
+@media (max-width:767px){.p5-ml{grid-template-columns:1fr}}
 
 /* kartu Pro dengan isi tengah + Paling boros 3 baris */
 .pro-card.pc-m{grid-template-rows:auto 1fr auto}
@@ -546,7 +546,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .pc-bar>i{display:block;width:min(44px,100%);border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--on-hero) 78%,transparent)}
 .pc-lb{font-size:12px;line-height:16px;color:var(--on-hero-2);white-space:nowrap}
 .bo-l{display:grid;gap:14px;align-content:space-between}
-@media (min-width:1280px){
+@media (min-width:768px){
   .g12>.c-fill{align-self:stretch}
   .g12>.bo-c{grid-template-rows:auto 1fr}
   .g12>.c-fill>.nt-l{grid-template-rows:auto 1fr}
@@ -575,7 +575,7 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .dk-pro>*{position:relative}
 .dk-pro>[aria-hidden="true"]{position:absolute}
 /* ===== kartu sebelahan SELALU sama tinggi (diatur balance() di app.js) ===== */
-@media (min-width:1280px){
+@media (min-width:768px){
   .g12.bal-m{align-items:start!important}
   .g12.bal-m>*{align-self:start!important}
   .g12.bal{align-items:stretch!important}
@@ -602,19 +602,17 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 #app [style*="text-overflow:ellipsis"], #catat [style*="text-overflow:ellipsis"] {
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
 }
-/* Tablet & laptop kecil (sampai 1279px) pakai tampilan HP, kolomnya dikunci 720px di tengah biar grafik sama teks nggak melar */
-@media (min-width:761px) and (max-width:1279px){.dk-main{max-width:720px;margin-inline:auto}}
-/* laptop 1280-1439: kolom lebih sempit dari mockup 1440. Sparkline aset diganti angka naik/turun di baris kedua,
+/* tablet & laptop 768-1439: kolom lebih sempit dari mockup 1440. Sparkline aset diganti angka naik/turun di baris kedua,
    kotak angka Pengeluaran numpuk dapet ruang lebih */
 .spk-alt{display:none}
-@media (min-width:1280px) and (max-width:1439px){
+@media (min-width:768px) and (max-width:1439px){
   #main .as-li>.spk{display:none!important}
   #main .as-li .spk-alt{display:inline}
   #main .p2-cum{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:20px!important}
 }
 
 /* HP: tanggal panjang di daftar musim turun baris, nggak nabrak chip */
-@media (max-width:1279px){.p5-mli .cap{white-space:normal}}
+@media (max-width:767px){.p5-mli .cap{white-space:normal}}
 /* Cek barang: chip vonis di kartu biru pakai warna status solid (DS: danger merah teks putih, warning kuning teks gelap) */
 .ck-v .badge.bad{background:var(--critical-tint)}
 .ck-v .badge.w{background:var(--warning-tint)}
@@ -643,3 +641,78 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 .bw-a .btn{background:var(--surface);color:var(--ink);gap:6px;width:auto;padding:0 16px}
 @media (min-width:900px){.bw{grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:20px}.bw-h{grid-column:1/-1}.bw-f{grid-column:1}.bw-a{grid-column:2}}
 .lewat{color:var(--bar-lewat)}
+
+/* ===== Tablet 768-1279: tampilan laptop (sidebar + bar atas), bukan versi HP yang dibesarin ===== */
+@media (min-width:768px) and (max-width:1279px){
+  .dk{grid-template-columns:224px minmax(0,1fr)}
+  .dk-top{padding:0 24px;gap:12px}
+  .dk-body{padding:24px 24px 48px;gap:18px}
+  .g12{gap:16px}
+  .dk .card{padding:20px}
+}
+/* tablet tegak 768-1023: sidebar cuma ikon biar isinya tetap lega */
+@media (min-width:768px) and (max-width:1023px){
+  .dk{grid-template-columns:84px minmax(0,1fr)}
+  .dk-side{padding:14px 10px 12px;align-items:center;overflow-y:auto;scrollbar-width:none}
+  .dk-side::-webkit-scrollbar{display:none}
+  .dk-logo{padding:4px 0 10px}
+  .dk-logo b,.dk-t,.dk-pro,.dk-me>div,.dk-me>a:not(.dk-av){display:none!important}
+  .dk-sec{font-size:0;padding:6px 0;width:28px;border-top:1px solid var(--separator);margin:6px auto 4px}
+  .dk-nav{width:48px;min-height:44px;padding:0;justify-content:center;position:relative;flex:none}
+  .dk-nav .n{position:absolute;top:2px;right:0;margin:0}
+  .dk-nav .n .badge{min-width:18px;height:18px;padding:0 5px;font-size:11px;line-height:18px}
+  .dk-nav .n .badge.pro{width:10px;min-width:0;height:10px;padding:0;font-size:0;border-radius:50%}
+  .dk-me{margin-top:auto;padding:12px 0 0;justify-content:center;border-top:0}
+  .dk-top .cap{display:none}
+  .dk-body{padding:20px 20px 44px}
+}
+/* kolom grid di tablet diatur tabSpans() (app.js) */
+@media (min-width:768px) and (max-width:1279px){.g12>.t6{grid-column:span 6!important}.g12>.t12{grid-column:1/-1!important}}
+/* tablet: hero & kartu yang di laptop dua kolom ditumpuk biar tulisannya nggak kejepit */
+@media (min-width:768px) and (max-width:1279px){
+  .pro-g{grid-template-columns:1fr}
+  .ck-hero{grid-template-columns:minmax(0,1fr) 220px}
+  .ck-art{transform:scale(.8)}
+  .ck-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .p5-mh,.p5-dh{grid-template-columns:1fr}
+  .p8-chips{flex-wrap:wrap}
+  .p8-chip{flex:1 1 150px}
+  .au-pitch h2{font-size:32px;line-height:38px}
+}
+@media (min-width:768px) and (max-width:1023px){
+  .p8-g>*{grid-column:1/-1!important}
+  .p8-stick{position:static}
+  .ck-hero{grid-template-columns:1fr}
+  .ck-art{display:none}
+}
+@media (min-width:768px) and (max-width:899px){
+  .tx-tbl th:nth-child(3),.tx-tbl td:nth-child(3){display:none}
+}
+/* tablet tegak: panel biru halaman daftar/masuk jadi spanduk di atas form */
+@media (min-width:768px) and (max-width:1023px){
+  .au{grid-template-columns:1fr}
+  .au-side{position:relative;height:auto;padding:28px 40px 32px;gap:22px}
+  .au-pitch{margin:0;max-width:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px}
+  .au-pitch h2{font-size:30px;line-height:36px}
+  .au-pitch ul,.au-foot{display:none}
+  .au-mini{padding:14px 18px}
+  .au-mini b{font-size:30px;line-height:36px}
+  .au-main{padding:24px 40px 48px}
+}
+/* landing di tablet: fitur jadi 2 kolom, langkah & tanya jawab ditumpuk di tablet tegak */
+@media (min-width:768px) and (max-width:1279px){
+  .ln-tile.w2{grid-column:span 3}
+  .ln-tile.w4{grid-column:span 6}
+  .ln-faq-in{grid-template-columns:1fr;gap:24px}
+  .p8-ex{flex-wrap:wrap}
+  /* 3 langkah: ditumpuk, tiap kartu teks di kiri + contohnya di kanan */
+  .ln-steps{grid-template-columns:1fr;gap:16px}
+  .ln-step{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr;column-gap:28px;align-items:start}
+  .ln-step>*{grid-column:1}
+  .ln-step>.ln-well{grid-column:2;grid-row:1/span 3;margin-top:0;align-self:center}
+}
+/* angka KPI jangan pisah dari tanda minus/plusnya */
+.stat .v{white-space:nowrap}
+@media (min-width:768px) and (max-width:1279px){.stat .v{font-size:24px;line-height:30px}}
+@media (min-width:768px) and (max-width:1023px){.stat .v{font-size:22px;line-height:28px}}
+@media (min-width:1280px) and (max-width:1439px){.p5-ft{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}

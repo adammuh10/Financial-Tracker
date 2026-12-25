@@ -37,9 +37,9 @@
 .p10-back{min-height:36px;padding:0 10px}
 .p10-h{display:block;font-size:20px;line-height:25px;letter-spacing:-.01em}
 .p10-t1{display:block;overflow-wrap:anywhere}
-@media (max-width:1279px){.dk-pop.ct-pop:has(.p10-pane){display:flex;flex-direction:column}.ct-pop:has(.p10-pane)>*{flex:none}}
+@media (max-width:767px){.dk-pop.ct-pop:has(.p10-pane){display:flex;flex-direction:column}.ct-pop:has(.p10-pane)>*{flex:none}}
 .ct-pop:has(.p10-pane)>[data-live="ctf"]{position:sticky;bottom:-24px;z-index:2;margin:auto -16px -24px;padding:12px 20px 18px!important;background:var(--surface);border-top:1px solid var(--separator)}
-@media (min-width:1280px){.ct-pop:has(.p10-pane)>[data-live="ctf"]{bottom:-10px;margin:0 -10px -10px;padding:12px 14px 12px!important;border-radius:0 0 22px 22px}}
+@media (min-width:768px){.ct-pop:has(.p10-pane)>[data-live="ctf"]{bottom:-10px;margin:0 -10px -10px;padding:12px 14px 12px!important;border-radius:0 0 22px 22px}}
 .p10-ft{opacity:.8;font-weight:600;margin-left:2px}
 
 /* struk kertas (ilustrasi) + bingkai kamera */
@@ -70,7 +70,7 @@
 .p10-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .p10-file:focus-within{outline:2px solid var(--brand-text);outline-offset:2px}
 .p10-lp{display:none!important}
-@media (min-width:1280px){.p10-hp{display:none!important}.p10-lp{display:flex!important}}
+@media (min-width:768px){.p10-hp{display:none!important}.p10-lp{display:flex!important}}
 .p10-sk{display:grid;gap:10px;margin-top:6px}
 .p10-sk span{display:flex;justify-content:space-between;gap:12px}
 .p10-sk i{display:block;height:12px;border-radius:6px}
@@ -182,7 +182,7 @@
 .p10-bct b{display:block;font-size:17px;line-height:22px}
 .p10-bc .btn{flex:none}
 
-@media (max-width:1279px){
+@media (max-width:767px){
   .p10-shot,.p10-read{grid-template-columns:118px minmax(0,1fr);gap:14px}
   .p10-vf{min-height:160px;padding:12px}
   .p10-h{font-size:17px;line-height:23px}
@@ -202,7 +202,7 @@
   .p10-scan,.p10-orb i,.p10-eq i{animation:none!important}
   .p10-tb,.p10-ck{transition:none!important}
 }
-@media (max-width:1279px){.p10-bc>.btn{margin-left:auto}}
+@media (max-width:767px){.p10-bc>.btn{margin-left:auto}}
 
 /* edit manual hasil scan */
 .p10-lha{display:inline-flex;align-items:center;gap:16px}
