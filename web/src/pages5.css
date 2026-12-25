@@ -252,9 +252,9 @@
   .p5-cmp .hd{padding:10px 8px;font-size:12px}
   .p5-cmp .sec{padding:12px 8px 4px}
   .p5-cmp .f small{font-size:12px;line-height:15px}
-  .p5-sub{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"lead nm tg" "lead am am" "lead off off";row-gap:8px}
+  .p5-sub{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"lead nm" "lead am" "lead tg" "lead off";row-gap:10px}
   .p5-sub .am{max-width:300px}
-  .p5-sub .tg .cap{display:none}
+  .p5-sub .tg{justify-content:space-between;gap:12px;padding-top:10px;border-top:1px dashed var(--separator)}
   .p5-lh{grid-template-columns:1fr}
   .p5-lgo{grid-template-columns:repeat(6,40px);gap:8px}
 }
