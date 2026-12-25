@@ -113,7 +113,7 @@ PAGES.beranda = () => {
   const wkC = wkD.map((d) => spentBy(d, addD(d, 1))), wkP = wkD.map((d) => spentBy(addD(d, -7), addD(d, -6)));
   const sC = wkC.reduce((a, v) => a + v, 0), sP = wkP.reduce((a, v) => a + v, 0), dW = sC - sP;
   const week = (c) => card(ct('7 hari terakhir', sP ? badge(`${dW > 0 ? 'Naik' : 'Turun'} ${rb(Math.abs(dW))}`, dW > 0 ? 'w' : 'ok', dW > 0 ? 'trending-up' : 'trending-down') : '')
-    + `<div><p class="num" style="font-weight:700;font-size:26px;line-height:32px;letter-spacing:-.02em">${rp(sC)}</p><p class="cap">Minggu lalu di hari yang sama ${rp(sP)}</p></div>`
+    + `<div><p class="num" style="font-weight:700;font-size:28px;line-height:32px;letter-spacing:-.02em">${rp(sC)}</p><p class="cap">Minggu lalu di hari yang sama ${rp(sP)}</p></div>`
     + (c === 'c5' ? `<div class="fit only-l">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily, 420, 170)}</div><div class="fit only-s">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>` : `<div class="fit">${weekBars(wkC, wkP, wkD.map((d) => HR[d.getDay()]), J.daily)}</div>`)
     + keys([['linear-gradient(var(--dn-2),var(--dn-1))', 'Minggu ini'], ['color-mix(in srgb,var(--chart-muted) 55%,transparent)', 'Minggu lalu']]), `${c} wk-c`);
   const csB = {}; txIn(p.start, p.next).filter(isSpend).forEach((x) => { csB[x.cat] = (csB[x.cat] || 0) + x.a; });
@@ -249,7 +249,7 @@ PAGES.dompet = () => {
   const stack = ws.map((w, i) => wcard(w, { h: 196, href: `#dompet-${w.id}`, pct: wpct(w), overlap: i ? 66 : 0, front: i === ws.length - 1 })).join('');
   const grid = `<div><div class="wstack">${stack}</div><div style="margin-top:14px;display:grid;gap:14px">${wadd(110, '#dompet-tambah')}${dompetLockedList()}</div></div>`;
   return head('Dompet', 'Saldo dihitung dari catatanmu', btn('Tambah dompet', 'p sm p9-half', { icon: 'plus', is: 16, href: '#dompet-tambah' }) + (typeof p9AddKartu === 'function' ? p9AddKartu('s sm p9-half') : ''))
-    + `<div class="g12">` + card(`<div class="between" style="align-items:flex-end;flex-wrap:wrap"><div><p class="sub">Total di dompet</p><p class="num" style="font-weight:700;font-size:38px;line-height:44px;letter-spacing:-.03em">${rp(ws.reduce((a, w) => a + w.bal, 0))}</p>${kb ? `<p class="cap">Belum dipotong tagihan kartu ${rb(kb)}. Jatahmu udah ngitung itu.</p>` : ''}</div>`
+    + `<div class="g12">` + card(`<div class="between" style="align-items:flex-end;flex-wrap:wrap"><div><p class="sub">Total di dompet</p><p class="num" style="font-weight:700;font-size:40px;line-height:44px;letter-spacing:-.03em">${rp(ws.reduce((a, w) => a + w.bal, 0))}</p>${kb ? `<p class="cap">Belum dipotong tagihan kartu ${rb(kb)}. Jatahmu udah ngitung itu.</p>` : ''}</div>`
       + `<p class="cap" style="max-width:260px">Beda sama di aplikasi bank? Klik dompetnya, terus sesuaiin saldonya.</p></div>` + grid, 'c7')
     + card(pindahForm(), 'c5 c-end p9-pd', '', 'section') + (typeof p9KartuDompet === 'function' ? p9KartuDompet() : '') + '</div>';
 };
@@ -354,7 +354,7 @@ PAGES.dompetTambah = () => {
     + `<a class="card" href="#dompet-baru" style="display:flex;align-items:center;gap:14px">${ccardMini()}<div style="flex:1"><b style="font-size:16px">Bank kamu nggak ada di sini?</b><p class="cap">Bikin kartu sendiri, warnanya bebas.</p></div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a></div>`
     + `<div class="c5">${card(live('wtr', right, 'div', ' style="display:grid;gap:14px"'))}</div></div>`;
 };
-const ccardMini = () => `<span aria-hidden="true" style="width:64px;height:42px;border-radius:9px;flex:none;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--hero-2),var(--hero));box-shadow:0 4px 10px rgba(var(--hero-rgb),.3)"><svg viewBox="0 0 358 214" preserveAspectRatio="xMaxYMid slice" style="position:absolute;inset:0;width:100%;height:100%">${MOTIF.umum()}</svg><span style="position:absolute;left:7px;top:6px;color:var(--on-hero);font-weight:800;font-size:11px">AB</span></span>`;
+const ccardMini = () => `<span aria-hidden="true" style="width:64px;height:42px;border-radius:9px;flex:none;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--hero-2),var(--hero));box-shadow:0 4px 10px rgba(var(--hero-rgb),.3)"><svg viewBox="0 0 358 214" preserveAspectRatio="xMaxYMid slice" style="position:absolute;inset:0;width:100%;height:100%">${MOTIF.umum()}</svg><span style="position:absolute;left:7px;top:6px;color:var(--on-hero);font-weight:800;font-size:12px">AB</span></span>`;
 ACT.wtSel = (el) => { UI['wt.sel'] = el.dataset.k; refreshLive(); };
 ACT.wtAdd = () => {
   if (!canAdd('dompet')) return 'render';
@@ -398,7 +398,7 @@ function kstrip(p) {
       : pay ? `<span style="width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--positive-tint);color:var(--positive)">${ic('banknote', 14, 2.2)}</span>`
       : `<i style="width:5px;height:5px;border-radius:50%;background:${past ? 'color-mix(in srgb,var(--ink) 22%,transparent)' : 'transparent'};box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) ${past ? 0 : 25}%,transparent)"></i>`;
     const dc = now ? 'background:var(--ink);color:var(--bg)' : pay ? 'background:var(--positive);color:#fff' : past ? 'color:var(--ink-3)' : '';
-    return `<div style="display:grid;justify-items:center;gap:4px;flex:1;min-width:0;padding:6px 0;border-radius:12px;${now ? 'background:color-mix(in srgb,var(--ink) 6%,transparent)' : ''}"><span style="font-size:10px;color:var(--ink-3)">${now ? 'Ini' : pay ? 'Gaji' : HR[d.getDay()]}</span>`
+    return `<div style="display:grid;justify-items:center;gap:4px;flex:1;min-width:0;padding:6px 0;border-radius:12px;${now ? 'background:color-mix(in srgb,var(--ink) 6%,transparent)' : ''}"><span style="font-size:12px;color:var(--ink-3)">${now ? 'Ini' : pay ? 'Gaji' : HR[d.getDay()]}</span>`
       + `<span style="width:100%;max-width:26px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;${dc}">${d.getDate()}</span>`
       + `<span style="height:22px;display:grid;place-items:center">${mark}</span></div>`;
   }).join('');
@@ -423,7 +423,7 @@ PAGES.kewajiban = (id) => {
       + `<details class="lunas"><summary class="row" style="gap:12px;border-top:1px solid var(--separator);padding-top:12px">${itile('circle-check', '#1a7a3a', 40)}<div style="flex:1"><b>Udah lunas bulan ini</b><p class="cap">${paid.length} kewajiban · ${rp(paidSum)}</p></div>${ic('chevron-down', 18, 2, ' style="color:var(--ink-3)"')}</summary>${lst(paid.map((x) => txRow(x, true)).join(''))}</details>`, 'wrap');
   const detail = b ? kdetail(b) : card(`<p class="h3">Kewajibannya udah nggak ada</p><a class="brand" href="#kewajiban">Balik ke daftar</a>`);
   const phoneDetail = !!id, rasio = rasioCard();
-  return head('Kewajiban', 'Cicilan, tagihan, langganan. Dikunci duluan biar jatahmu aman.', btn('Rencana lunas', 's sm p9-half', { icon: 'flag', is: 16, href: '#lunas' }) + btn('Tambah kewajiban', 'p sm p9-half', { icon: 'plus', is: 16, href: '#kewajiban-tambah' }), phoneDetail ? ['Kewajiban', '#kewajiban', 1] : null)
+  return head('Kewajiban', 'Cicilan, tagihan, langganan. Dikunci duluan biar jatahmu aman.', btn('Rencana lunas', 's sm p9-half', { icon: 'flag', is: 16, href: '#lunas' }) + btn('Tambah kewajiban', (b && !b.done ? 's' : 'p') + ' sm p9-half', { icon: 'plus', is: 16, href: '#kewajiban-tambah' }), phoneDetail ? ['Kewajiban', '#kewajiban', 1] : null)
     + `<div class="g12"><div class="c5${phoneDetail ? ' hide-s' : ''}" style="display:grid;gap:20px">${list}${kwLimitNote()}${rasio ? `<div class="only-s">${rasio}</div>` : ''}</div><div class="c7${phoneDetail ? '' : ' hide-s'}" style="display:grid;gap:20px">${detail}${rasio ? `<div class="hide-s">${rasio}</div>` : ''}</div></div>`;
 };
 function kdetail(b) {
@@ -444,7 +444,7 @@ function kdetail(b) {
   if (b.vary && UI['k.a'] == null) UI['k.a'] = String(b.amt);
   const paysel = `<label class="row" style="position:relative;gap:12px;padding:10px 12px;border-radius:14px;background:var(--surface-2);cursor:pointer"><span class="cap">Bayar pakai</span><span class="row" style="gap:8px;flex:1">${wlogo(wid, 28)}<b>${esc(w.name)}</b><span class="cap num">saldo ${rp(w.bal)}</span></span>${ic('chevron-down', 18, 2, ' style="color:var(--ink-3)"')}<select class="cover" data-act="setr" data-k="k.w" aria-label="Bayar pakai dompet">${S.wallets.map((x) => `<option value="${x.id}"${x.id === wid ? ' selected' : ''}>${esc(x.name)} · ${rp(x.bal)}</option>`).join('')}</select></label>`;
   return card(`<div class="row" style="gap:14px">${billLogo(b, 56)}<div style="flex:1"><p class="h2">${esc(b.name)}</p><p class="sub">${esc(b.note || '')}${b.total ? ` · ${b.total} bulan` : ''}</p></div>${lk ? lockNote('Baca-saja') : btn('Ubah', 's sm', { icon: 'pencil', is: 15, act: 'setr', data: { k: 'k.edit', v: '1' } })}</div>`
-    + `<div class="between" style="align-items:flex-end;flex-wrap:wrap"><p class="num" style="font-weight:700;font-size:36px;line-height:42px;letter-spacing:-.03em">${b.vary ? '±' : ''}${rp(b.amt)}<span class="sub" style="font-weight:500">/bulan${b.vary ? ', kira-kira' : ''}</span></p>`
+    + `<div class="between" style="align-items:flex-end;flex-wrap:wrap"><p class="num" style="font-weight:700;font-size:34px;line-height:42px;letter-spacing:-.03em">${b.vary ? '±' : ''}${rp(b.amt)}<span class="sub" style="font-weight:500">/bulan${b.vary ? ', kira-kira' : ''}</span></p>`
     + (b.done ? badge('Lunas', 'ok', 'check') : badge(`Jatuh tempo ${k === 0 ? 'hari ini, ' : k === 1 ? 'besok, ' : k > 1 && k < 7 ? HARI[new Date(b.next).getDay()] + ', ' : ''}${dm(b.next)}`, k <= 1 ? 'w' : 'n', 'clock')) + '</div>'
     + paidBox + dots + stats + kwSimLink(b)
     + (hist.length ? `<p class="sec-t" style="padding:4px 0 0">Riwayat</p>${lst(hist.map((x) => lia(`#transaksi-${x.id}`, itile('circle-check', '#1a7a3a', 36), esc(cap1(x.n.replace(b.name, '').replace(/[()]/g, '').trim()) || 'Dibayar'), `${dm(x.t)} · dari ${esc(W(x.w)?.name || '?')}`, `<span class="v num">${rp(x.a)}</span>`)).join(''))}` : '')

@@ -90,7 +90,7 @@ const txRow = (x, withDay) => `<a class="li" href="#transaksi-${x.id}">${txLead(
 function ring(p, top, bot, s = 76, light = true) {
   const r = s * .41, c = 2 * Math.PI * r, sw = s * .092;
   const tr = light ? 'var(--on-hero-2)' : 'var(--fill)', fg = light ? 'var(--on-brand)' : 'var(--brand-bar,var(--brand-mark))';
-  return `<div${p >= 1 ? ' class="m-ring-full"' : ''} style="position:relative;width:${s}px;height:${s}px;flex:none;display:grid;place-items:center"><svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="position:absolute;inset:0;transform:rotate(-90deg)" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${tr}" stroke-width="${sw}"/><circle class="m-ring" cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${fg}" stroke-width="${sw}" stroke-linecap="round" style="--c:${c.toFixed(1)}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - Math.min(1, Math.max(0, p)))).toFixed(1)}"/></svg><b style="font-size:15px;line-height:16px;text-align:center;position:relative">${top}<small style="display:block;font-weight:500;font-size:11px;opacity:.8">${bot}</small></b></div>`;
+  return `<div${p >= 1 ? ' class="m-ring-full"' : ''} style="position:relative;width:${s}px;height:${s}px;flex:none;display:grid;place-items:center"><svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="position:absolute;inset:0;transform:rotate(-90deg)" aria-hidden="true"><circle cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${tr}" stroke-width="${sw}"/><circle class="m-ring" cx="${s / 2}" cy="${s / 2}" r="${r}" fill="none" stroke="${fg}" stroke-width="${sw}" stroke-linecap="round" style="--c:${c.toFixed(1)}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - Math.min(1, Math.max(0, p)))).toFixed(1)}"/></svg><b style="font-size:15px;line-height:16px;text-align:center;position:relative">${top}<small style="display:block;font-weight:500;font-size:12px;opacity:.8">${bot}</small></b></div>`;
 }
 const shortAmt = (v) => v >= 1e6 ? String(+(v / 1e6).toFixed(1)).replace('.', ',') + 'jt' : v ? Math.round(v / 1e3) + 'rb' : '0';
 const sq = (c) => `<i style="width:10px;height:10px;border-radius:3px;background:${c};display:inline-block"></i>`;
@@ -99,7 +99,7 @@ function spark(vals, goodUp = true, delta = '') {
   const pts = vals.map((v, i) => [2 + i * (W_ - 4) / (vals.length - 1), H - 3 - (v - mn) / rg * (H - 6)]);
   const up = vals[vals.length - 1] >= vals[0], good = up === goodUp, c = good ? 'var(--positive)' : 'var(--warning)';
   const p = pts.map((q) => q.map((n) => n.toFixed(1)).join(',')).join(' '), [lx, ly] = pts[pts.length - 1];
-  return `<span class="spk" style="display:grid;justify-items:center;gap:1px;flex:none"><svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" aria-hidden="true"><polygon points="2,${H} ${p} ${lx.toFixed(1)},${H}" fill="${c}" opacity=".12"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.4" fill="${c}"/></svg>${delta ? `<span style="font-size:10.5px;font-weight:600;color:${c}">${up ? '▲' : '▼'} ${delta}</span>` : ''}</span>`;
+  return `<span class="spk" style="display:grid;justify-items:center;gap:1px;flex:none"><svg width="${W_}" height="${H}" viewBox="0 0 ${W_} ${H}" aria-hidden="true"><polygon points="2,${H} ${p} ${lx.toFixed(1)},${H}" fill="${c}" opacity=".12"/><polyline points="${p}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.4" fill="${c}"/></svg>${delta ? `<span style="font-size:12px;font-weight:600;color:${c}">${up ? '▲' : '▼'} ${delta}</span>` : ''}</span>`;
 }
 
 // ---------- kartu dompet ----------
@@ -121,7 +121,7 @@ function wcard(w, o = {}) {
   const [bg0, mot] = w.custom ? [`linear-gradient(135deg,${w.c1} 0%,${w.c2} 100%)`, 'umum'] : (WC[w.brand] || ['linear-gradient(135deg,#4a4a52,#1f1f24)', 'umum']);
   const [bg, ink, chipBg] = inkOn(bg0);
   const pct = o.pct ?? '';
-  const top = `<div style="position:relative;display:flex;align-items:center;gap:12px;padding:15px 16px 0">${logoInv(w, 38)}<div style="flex:1;min-width:0;display:grid"><b style="font-size:17px;line-height:22px">${esc(w.name)}</b><span style="font-size:12.5px;line-height:17px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.sub ?? w.sub ?? '')}</span></div><b class="num" style="font-size:18px;letter-spacing:-.01em;text-shadow:0 1px 3px rgba(0,0,0,.18)">${o.hide ? 'Rp•••••' : rp(w.bal)}</b></div>`;
+  const top = `<div style="position:relative;display:flex;align-items:center;gap:12px;padding:15px 16px 0">${logoInv(w, 38)}<div style="flex:1;min-width:0;display:grid"><b style="font-size:17px;line-height:22px">${esc(w.name)}</b><span style="font-size:12px;line-height:17px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.sub ?? w.sub ?? '')}</span></div><b class="num" style="font-size:17px;letter-spacing:-.01em;text-shadow:0 1px 3px rgba(0,0,0,.18)">${o.hide ? 'Rp•••••' : rp(w.bal)}</b></div>`;
   let bot = '';
   if (front) {
     let mid = '';
@@ -129,7 +129,7 @@ function wcard(w, o = {}) {
     if (!w.custom && IMPRINT[w.brand]) { const [v, ww, y] = IMPRINT[w.brand]; mid += `<span aria-hidden="true" style="position:absolute;right:18px;top:${y}px;opacity:.92;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))">${lgsvg(v, ww)}</span>`; }
     if (w.custom) mid += `<span aria-hidden="true" style="position:absolute;right:16px;top:62px;font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em;opacity:.16">${esc(w.init)}</span>`;
     const orn = w.brand === 'kmt' ? ic('nfc', 22, 2, ' style="opacity:.85"') : '';
-    bot = `${mid}<div style="position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:8px"><span style="font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:var(--radius-sm);background:${chipBg}">${w.custom ? 'Kartu buatanmu' : WTYPE[w.type] || ''}</span><span style="flex:1"></span>${orn}<span style="font-size:13px;font-weight:600;opacity:.92">${pct}</span></div>`;
+    bot = `${mid}<div style="position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:8px"><span style="font-size:12px;font-weight:600;padding:4px 10px;border-radius:var(--radius-sm);background:${chipBg}">${w.custom ? 'Kartu buatanmu' : WTYPE[w.type] || ''}</span><span style="flex:1"></span>${orn}<span style="font-size:13px;font-weight:600;opacity:.92">${pct}</span></div>`;
   }
   const mt = o.overlap ? `margin-top:-${h - o.overlap}px;` : '';
   const tag = o.href ? 'a' : 'div';

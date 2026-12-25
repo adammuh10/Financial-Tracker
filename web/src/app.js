@@ -23,7 +23,7 @@ function numIn(s) {
 }
 const fmtIn = (n) => n ? nf.format(n) : '';
 function moneyIn(key, ph = '0', big = true, extra = '') {
-  return `<label class="inp f" style="${big ? 'font-size:24px;font-weight:700;min-height:56px' : 'font-size:17px;font-weight:600'}"><span style="color:var(--ink-3)">Rp</span><input class="fi num" inputmode="numeric" autocomplete="off" data-in="${key}" data-money="1" value="${esc(fmtIn(numIn(val(key))))}" placeholder="${ph}" aria-label="${esc(extra || 'Nominal')}"></label>`;
+  return `<label class="inp f" style="${big ? 'font-size:22px;font-weight:700;min-height:56px' : 'font-size:17px;font-weight:600'}"><span style="color:var(--ink-3)">Rp</span><input class="fi num" inputmode="numeric" autocomplete="off" data-in="${key}" data-money="1" value="${esc(fmtIn(numIn(val(key))))}" placeholder="${ph}" aria-label="${esc(extra || 'Nominal')}"></label>`;
 }
 function textIn(key, ph = '', label = '', o = {}) {
   return `<label class="inp${o.f ? ' f' : ''}" style="font-size:17px;font-weight:600">${o.icon ? ic(o.icon, 18, 2, ' style="color:var(--ink-3)"') : ''}<input class="fi" data-in="${key}" value="${esc(val(key, o.def ?? ''))}" placeholder="${esc(ph)}" aria-label="${esc(label || ph)}" autocomplete="off"${o.max ? ` maxlength="${o.max}"` : ''}></label>`;
@@ -62,7 +62,7 @@ const unduhNa = () => toast('Unduhan belum bisa di sini. Buka websitenya langsun
 
 // ---------- popup sukses (toast) ----------
 // Judul = kalimat pertama (tebal), detail = sisanya. Ikon centang hijau = berhasil, kuning = peringatan, abu = dihapus.
-const TONE = { 'circle-alert': 'warn', 'trash-2': 'del', 'log-out': 'del', 'bell-off': 'del', info: 'info', lock: 'info', mail: 'info', fingerprint: 'info' };
+const TONE = { flame: 'streak', 'circle-alert': 'warn', 'trash-2': 'del', 'log-out': 'del', 'bell-off': 'del', info: 'info', lock: 'info', mail: 'info', fingerprint: 'info' };
 function toast(msg, undo, icon = 'circle-check', link) { // link opsional: { label, href } jadi tombol aksi
   if (icon === 'circle-check' && /\bdihapus\b/.test(msg)) icon = 'trash-2';
   TOAST = { msg, undo, icon, link, id: uid() }; MO.toastN++;
@@ -467,16 +467,27 @@ function cfForm() {
       : fld('Kategori', sel('cf.cat', catOpts(f.k), f.cat, 'Kategori', tile(f.cat, 26))) + fld(f.k === 'in' ? 'Masuk ke' : 'Dompet', sel('cf.w', wo, f.w, 'Dompet', wlogo(f.w, 26, 8)))) + '</div>'
     + `<div class="g2" style="gap:14px">${fld('Tanggal', `<label class="inp"><input class="fi" type="date" data-in="cf.d" value="${esc(f.d)}" max="${ymd(today())}" aria-label="Tanggal"></label>`)}${fld('Catatan (boleh kosong)', textIn('cf.n', move ? 'misal: Top up' : f.k === 'in' ? 'misal: Gaji Desember' : 'misal: Makan siang', 'Catatan', { max: 40 }))}</div></div>`;
 }
+// Hadiah kecil (aturan 53, 56, 57): hari ke-3, 7, 14, 30... nyatet beruntun. Cuma muncul di catatan pertama hari itu.
+const STREAK_AT = [3, 7, 14, 30, 60, 100, 200, 365];
+const dayKey = (d) => new Date(d).toDateString();
+function nyatetHari() { const set = new Set(S.tx.filter((x) => !x.imp && !x.rutin).map((x) => dayKey(x.t))); let n = 0; const d = new Date(); while (set.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+function streakToast(msg, firstToday) { // msg "Judul. Detail" -> "Hari ke-7 nyatet beruntun!. Judul, detail"
+  if (!firstToday) return null; const n = nyatetHari(); if (!STREAK_AT.includes(n)) return null;
+  return `Hari ke-${n} nyatet beruntun! ${String(msg).replace(/\. (\S)/, (m, c) => ', ' + c.toLowerCase())}`;
+}
+const firstCatatToday = () => !S.tx.some((x) => !x.imp && !x.rutin && dayKey(x.t) === dayKey(new Date()));
 function cfSave() {
   const f = cfVals(); if (!f.a) { toast('Nominalnya diisi dulu ya', null, 'circle-alert'); return; }
   if (f.k === 'move' && !f.to) { toast('Butuh dua dompet buat pindah saldo', null, 'circle-alert'); return; }
   const now = new Date(); let d = new Date(f.d + 'T00:00'); if (isNaN(d) || sameD(d, now)) d = now; else d.setHours(now.getHours(), now.getMinutes());
   const n = f.n || (f.k === 'move' ? 'Top up ' + W(f.to).name : CAT[f.cat][0]);
+  const first = firstCatatToday();
   const x = addTx(f.k === 'move' ? { k: 'move', a: f.a, cat: 'move', w: f.w, to: f.to, n, t: iso(d) } : { k: f.k, a: f.a, cat: f.cat, w: f.w, n, t: iso(d) });
   if (f.k !== 'move') S.lastWallet[f.cat] = f.w;
   save(); closeCatat();
   const J = jatah();
-  toast(f.k === 'out' ? `${rp(f.a)} kecatat. Aman hari ini ${rb(Math.max(0, J.left))}` : `${esc(n)} ${rp(f.a)} kecatat`, () => removeTx(x.id), undefined, typeof nyasarLink === 'function' ? nyasarLink([x.id]) : null);
+  const m = f.k === 'out' ? `${rp(f.a)} kecatat. Aman hari ini ${rb(Math.max(0, J.left))}` : `${esc(n)} ${rp(f.a)} kecatat`, sk = streakToast(m, first);
+  toast(sk || m, () => removeTx(x.id), sk ? 'flame' : undefined, typeof nyasarLink === 'function' ? nyasarLink([x.id]) : null);
   rerender();
 }
 function ctFoot() {
@@ -553,6 +564,7 @@ ACT.quick = (el) => { const [c, n, a, w] = QUICK.filter(([, , , w]) => W(w))[+el
 ACT.catatSave = () => {
   if (CT.form) return cfSave();
   const ok = ctRows().filter((r) => r.a); if (!ok.length) return;
+  const first = firstCatatToday();
   const ids = ok.map((r) => {
     const t = r.when ? iso(r.when) : iso(new Date());
     const x = r.bill ? payBill(r.bill, r.w, r.a).x : addTx(r.k === 'move' ? { k: 'move', a: r.a, cat: 'move', w: r.w, to: r.to || (S.wallets.find((w) => w.id !== r.w) || {}).id, n: r.n, t } : { k: r.k, a: r.a, cat: r.cat, w: r.w, n: r.n || CAT[r.cat][0], t });
@@ -562,7 +574,8 @@ ACT.catatSave = () => {
   });
   save(); closeCatat();
   const J = jatah(), t8 = typeof ctToastX === 'function' ? ctToastX(ok) : null;
-  toast(t8 ? t8.msg : ok.length > 1 ? `${ok.length} catatan kesimpen. Aman hari ini ${rb(Math.max(0, J.left))}` : ok[0].k === 'out' ? `${rp(ok[0].a)} kecatat. Aman hari ini ${rb(Math.max(0, J.left))}` : `${esc(ok[0].n || CAT[ok[0].cat][0])} ${rp(ok[0].a)} kecatat`, () => { ids.forEach(removeTx); if (typeof ctUndoX === 'function') ctUndoX(ids); }, undefined, t8 ? t8.link : typeof nyasarLink === 'function' ? nyasarLink(ids) : null);
+  const m = t8 ? t8.msg : ok.length > 1 ? `${ok.length} catatan kesimpen. Aman hari ini ${rb(Math.max(0, J.left))}` : ok[0].k === 'out' ? `${rp(ok[0].a)} kecatat. Aman hari ini ${rb(Math.max(0, J.left))}` : `${esc(ok[0].n || CAT[ok[0].cat][0])} ${rp(ok[0].a)} kecatat`, sk = t8 ? null : streakToast(m, first);
+  toast(sk || m, () => { ids.forEach(removeTx); if (typeof ctUndoX === 'function') ctUndoX(ids); }, sk ? 'flame' : undefined, t8 ? t8.link : typeof nyasarLink === 'function' ? nyasarLink(ids) : null);
   rerender();
 };
 

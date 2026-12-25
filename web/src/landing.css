@@ -48,12 +48,12 @@
 .ln-ph-ht{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ln-ph-ht p{margin:0;font-size:12px;opacity:.85}.ln-ph-ht b{font-size:28px;letter-spacing:-.03em}
 .ln-ph-hs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.22)}
-.ln-ph-hs span{display:grid;gap:1px}.ln-ph-hs em{font-style:normal;font-size:10.5px;opacity:.8}.ln-ph-hs b{font-size:13px}
+.ln-ph-hs span{display:grid;gap:1px}.ln-ph-hs em{font-style:normal;font-size:12px;opacity:.8}.ln-ph-hs b{font-size:13px}
 .ln-ph-sec{margin:4px 4px -2px;font-weight:700;font-size:13px}
 .ln-ph-list{border-radius:20px;padding:4px 12px;background:rgba(255,255,255,.78);box-shadow:inset 0 1px 0 #fff,0 10px 24px -16px rgba(16,16,24,.3)}
 .ln-ph-row{display:flex;align-items:center;gap:10px;padding:9px 0}
 .ln-ph-row+.ln-ph-row{border-top:1px solid var(--separator)}
-.ln-ph-row>div{flex:1;min-width:0}.ln-ph-row b{font-size:13.5px}.ln-ph-row p{margin:0;font-size:11px;color:var(--ink-2)}
+.ln-ph-row>div{flex:1;min-width:0}.ln-ph-row b{font-size:13px}.ln-ph-row p{margin:0;font-size:12px;color:var(--ink-2)}
 .ln-ph-row>b{font-size:13px}
 
 /* kartu kaca yang ngambang di sekitar HP */
@@ -73,8 +73,8 @@
 #lp-fitur{padding-top:40px}
 .ln-head{display:grid;justify-items:center;text-align:center;gap:14px;max-width:760px;margin:0 auto 52px}
 .ln-kick{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.02em;color:var(--brand-text);background:var(--brand-tint);box-shadow:none}
-.ln-head h2{margin:0;font-weight:800;font-size:52px;line-height:56px;letter-spacing:-.04em;text-wrap:balance}
-.ln-head p{margin:0;font-size:19px;line-height:28px;color:var(--ink-2);max-width:620px}
+.ln-head h2{margin:0;font-weight:800;font-size:48px;line-height:56px;letter-spacing:-.04em;text-wrap:balance}
+.ln-head p{margin:0;font-size:20px;line-height:28px;color:var(--ink-2);max-width:620px}
 .ln-head.on-blue .ln-kick{color:var(--on-hero);background:transparent;box-shadow:inset 0 0 0 1px var(--on-hero-2)}
 .ln-head.on-blue p{color:var(--on-hero-2)}
 
@@ -89,8 +89,8 @@
 .ln-step-h{display:flex;align-items:center;justify-content:space-between}
 .ln-num{font-weight:800;font-size:48px;line-height:1;letter-spacing:-.05em;color:var(--brand-text)}
 .ln-step-i{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--brand-ink);background:linear-gradient(180deg,rgba(var(--hero-rgb),.14),rgba(var(--hero-rgb),.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-.ln-step h3{margin:0;font-weight:700;font-size:23px;letter-spacing:-.02em}
-.ln-step>p{margin:0;font-size:15.5px;line-height:23px;color:var(--ink-2)}
+.ln-step h3{margin:0;font-weight:700;font-size:22px;letter-spacing:-.02em}
+.ln-step>p{margin:0;font-size:15px;line-height:23px;color:var(--ink-2)}
 .ln-step .ln-well{margin-top:6px}
 
 /* bento fitur */
@@ -102,8 +102,8 @@
 .ln-tile.w4,.ln-tile.w6{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;align-content:center;gap:28px}
 .ln-tile.w6{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
 .ln-tile-t{display:grid;gap:10px}
-.ln-tile h3{margin:6px 0 0;font-weight:700;font-size:23px;line-height:28px;letter-spacing:-.02em}
-.ln-tile-t>p{margin:0;font-size:15.5px;line-height:23px;color:var(--ink-2)}
+.ln-tile h3{margin:6px 0 0;font-weight:700;font-size:22px;line-height:28px;letter-spacing:-.02em}
+.ln-tile-t>p{margin:0;font-size:15px;line-height:23px;color:var(--ink-2)}
 .ln-tile .badge.pro{margin-left:auto}
 
 /* buat siapa */
@@ -113,7 +113,7 @@
 .ln-p{display:grid;gap:14px;align-content:start;padding:22px;border-radius:30px;color:var(--on-brand)}
 .ln-p b{font-size:17px}.ln-p .row p{margin:0;font-size:13px;color:var(--on-hero-2)}
 .ln-p .lp-av{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
-.ln-p-t{margin:0;font-size:15.5px;line-height:23px;color:var(--on-hero-2)}
+.ln-p-t{margin:0;font-size:15px;line-height:23px;color:var(--on-hero-2)}
 .ln-p-a{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px;color:var(--brand-ink);background:linear-gradient(180deg,#fff,#eef3fb);box-shadow:inset 0 1px 0 #fff,0 8px 18px -10px rgba(16,16,24,.6)}
 
 /* harga */
@@ -121,11 +121,11 @@
 .ln-plan{display:grid;gap:20px;align-content:start;padding:32px;border-radius:36px}
 .ln-plan.pro{box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.16),0 34px 60px -30px rgba(var(--hero-rgb),.75)}
 .ln-pn{margin:0;display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
-.ln-amt{margin:6px 0 2px;font-weight:800;font-size:52px;line-height:56px;letter-spacing:-.04em}
+.ln-amt{margin:6px 0 2px;font-weight:800;font-size:48px;line-height:56px;letter-spacing:-.04em}
 .ln-amt small{font-size:17px;font-weight:600;letter-spacing:0;opacity:.8;margin-left:4px}
 .ln-pro-s{margin:0;font-size:14px;color:var(--on-hero-2)}
 .ln-plan .btn{min-height:54px;border-radius:999px}
-.ln-list{list-style:none;margin:0;padding:0;display:grid;gap:11px;font-size:15.5px}
+.ln-list{list-style:none;margin:0;padding:0;display:grid;gap:11px;font-size:15px}
 .ln-list li{display:flex;align-items:flex-start;gap:10px}
 .ln-list li svg{flex:none;margin-top:2px;color:var(--positive)}
 .ln-plan.pro .ln-list li svg{color:var(--on-hero-2)}
@@ -138,7 +138,7 @@
 .ln-faq-h .ln-head{justify-items:start;text-align:left;margin:0}
 .ln-faq{display:grid;gap:12px}
 .ln-q{border-radius:26px}
-.ln-q summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.ln-q summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px;font-weight:700;font-size:17px;letter-spacing:-.01em}
 .ln-q summary::-webkit-details-marker{display:none}
 .ln-q-i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--brand-ink);background:linear-gradient(180deg,rgba(var(--hero-rgb),.14),rgba(var(--hero-rgb),.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.8);transition:transform .25s}
 .ln-q[open] .ln-q-i{transform:rotate(45deg)}
@@ -150,8 +150,8 @@
 .ln-band-in{position:relative;display:grid;justify-items:center;text-align:center;gap:20px;max-width:760px;margin:0 auto}
 .ln-band-icon{position:relative;border-radius:26px;box-shadow:0 0 0 1px rgba(255,255,255,.45),0 24px 44px -16px rgba(0,8,36,.8)}
 .ln-band-icon::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 70% at 30% -20%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-.ln-band h2{margin:0;font-weight:800;font-size:52px;line-height:56px;letter-spacing:-.04em;text-wrap:balance}
-.ln-band p{margin:0;font-size:19px;line-height:28px;color:var(--on-hero-2)}
+.ln-band h2{margin:0;font-weight:800;font-size:48px;line-height:56px;letter-spacing:-.04em;text-wrap:balance}
+.ln-band p{margin:0;font-size:20px;line-height:28px;color:var(--on-hero-2)}
 
 .ln .wf{background:transparent}
 
@@ -166,7 +166,7 @@
   .ln-hero-in{padding-top:40px}
   .ln-copy{gap:18px}
   .ln-pill{font-size:13px;height:36px}
-  .ln-hero h1{font-size:44px;line-height:46px;letter-spacing:-.045em}
+  .ln-hero h1{font-size:40px;line-height:46px;letter-spacing:-.045em}
   .ln-lead{font-size:17px;line-height:25px}
   .ln .ln-cta{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:10px}
   .ln .ln-cta .btn{width:100%}
@@ -190,12 +190,12 @@
   .ln-tile.w2,.ln-tile.w4,.ln-tile.w6{grid-column:auto;grid-template-columns:1fr;gap:16px}
   .ln-step,.ln-tile{padding:22px;border-radius:28px}
   .ln-plan{padding:24px;border-radius:30px}
-  .ln-amt{font-size:42px;line-height:46px}
+  .ln-amt{font-size:40px;line-height:46px}
   .ln-faq-in{gap:24px}
   .ln-q summary{font-size:16px;padding:16px 18px}
   .ln-q>div{padding:0 18px 18px;font-size:15px}
   .ln-band{padding:56px 20px;border-radius:32px}
-  .ln-band h2{font-size:32px;line-height:36px}
+  .ln-band h2{font-size:34px;line-height:36px}
   .ln-band p{font-size:16px}
 }
 

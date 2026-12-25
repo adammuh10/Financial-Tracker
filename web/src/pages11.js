@@ -84,7 +84,7 @@ function p11card(g) {
   return `<a class="p11-gc" href="#patungan-grup-${g.id}">${p11gic(g, 46)}<div class="p11-gm"><b class="p8-t1">${esc(g.name)}</b>`
     + `<p class="cap p8-t1">${g.members.length} anggota<span class="p11-wd"> · ${last ? `terakhir ${dm(last.t)}` : 'belum ada catatan'}</span></p>`
     + `<span class="p8-stack">${others.slice(0, 5).map((m) => pav(m.name, 24)).join('')}</span></div>`
-    + `<div class="p8-r"><b class="num" style="font-size:18px">${rb(Math.abs(Math.round(pos)))}</b>${st}</div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none"')}</a>`;
+    + `<div class="p8-r"><b class="num" style="font-size:17px">${rb(Math.abs(Math.round(pos)))}</b>${st}</div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none"')}</a>`;
 }
 function p11eff(g) {
   const row = (i, c, t, s) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 34)}<div style="flex:1"><b style="font-size:15px">${t}</b><p class="cap">${s}</p></div></div>`;
@@ -150,7 +150,7 @@ PAGES.grupBaru = () => {
   const prev = () => {
     const n = String(val('gb.n', '')).trim(), ok = n && p11mem().length;
     const g = { id: 'x', name: n || 'Nama grup', icon, color, members: [{ id: 'me', name: S.user.name, me: true }, ...p11mem().map((m, i) => ({ id: 'm' + i, name: m }))], items: [], lunas: [] };
-    return `<div class="p11-pv">${p11gic(g, 52)}<div style="flex:1;min-width:0"><b class="p8-t1" style="font-size:18px">${esc(g.name)}</b><p class="cap">${g.members.length} anggota, termasuk kamu</p><span class="p8-stack" style="margin-top:6px">${g.members.map((m) => pav(m.me ? S.user.name : m.name, 26)).join('')}</span></div></div>`
+    return `<div class="p11-pv">${p11gic(g, 52)}<div style="flex:1;min-width:0"><b class="p8-t1" style="font-size:17px">${esc(g.name)}</b><p class="cap">${g.members.length} anggota, termasuk kamu</p><span class="p8-stack" style="margin-top:6px">${g.members.map((m) => pav(m.me ? S.user.name : m.name, 26)).join('')}</span></div></div>`
       + `<div class="p8-res"><p class="cap">Anggota nggak perlu punya akun. Saldo tiap orang dihitung otomatis.</p></div>`
       + (ok ? '' : `<p class="cap row" style="gap:6px">${ic('info', 15, 2)}<span>${n ? 'Tambahin minimal satu anggota lagi.' : 'Kasih nama grupnya dulu.'}</span></p>`)
       + `<div class="row" style="gap:10px;justify-content:flex-end">${btn('Batal', 's', { href: '#patungan-grup', style: 'width:auto;padding:0 22px' })}${btn('Simpan grup', 'p', { act: 'p11Save', style: 'width:auto;padding:0 22px', disabled: !ok })}</div>`;

@@ -42,7 +42,7 @@ PAGES.cek = () => {
     : `<p class="ck-q">${ic('ticket', 16, 2)}<span><b>Gratis 1 cek sebulan, vonis aja.</b> Pro: tanpa batas, plus rinciannya.</span></p>`
       + `<div class="row" style="gap:10px;flex-wrap:wrap;position:relative"><span class="ck-qs">${used ? `${ic('circle-check', 14, 2.4)}Cek gratis bulan ini udah kepake. Ada lagi ${dm(ckNextFree())}` : `${ic('ticket', 14, 2.4)}Sisa 1 cek gratis bulan ini`}</span><a class="btn sm" href="#pro" style="background:#fff;color:var(--brand-ink);margin-left:auto">${trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</a></div>`;
   const hero = `<section class="ck-hero c12" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 320, 230)}${orn.rings('right:-80px;top:-90px', 280, .2)}${orn.spark('right:26px;top:24px', 14, '#eac6b8')}<span class="ck-abs only-l">${orn.spark('right:300px;bottom:22px', 10, '#faf6ed', .8)}</span>`
-    + `<div class="ck-hl"><p class="ck-ht">Mau mutusin hal gede? Liat dulu efeknya ke uangmu.</p><p class="ck-hs">Dihitung dari catatanmu sendiri. Keputusannya tetap di kamu.</p>${quota}</div>${art}</section>`;
+    + `<div class="ck-hl"><p class="ck-ht">Mau mutusin hal gede? Cek dulu efeknya.</p><p class="ck-hs">Dihitung dari catatanmu sendiri. Keputusannya tetap di kamu.</p>${quota}</div>${art}</section>`;
   const tiles = ckOrder().map((j) => {
     const [t, i, c] = CKJ[j], r = L.find((x) => x.jenis === j);
     return `<a href="#cek-${j}" class="ck-tile" style="--c:${c}"><span class="ck-tbg" aria-hidden="true">${ic(i, 104, 1.5)}</span>${stile(i, c, 44)}<div class="ck-tm"><b>${t}</b><p class="cap">${ckSub(j)}</p></div>`

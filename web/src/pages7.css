@@ -12,20 +12,20 @@
 .p7-st.w i{background:#2b2000}
 .p7-ht{display:grid;gap:4px;max-width:560px}
 .p7-lead{font-size:17px;line-height:23px;font-weight:500;color:var(--on-hero-2)}
-.p7-big{font-weight:800;font-size:44px;line-height:50px;letter-spacing:-.03em}
+.p7-big{font-weight:800;font-size:40px;line-height:50px;letter-spacing:-.03em}
 .p7-sub{font-size:15px;line-height:21px;color:var(--on-hero-2);margin-top:4px}
 .p7-trip{padding:12px 14px 10px;border-radius:18px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .p7-days{display:grid;gap:3px;height:22px}
 .p7-days i{border-radius:5px}
 .p7-dk{background:linear-gradient(180deg,#fff,rgba(255,255,255,.78))}
 .p7-dx{background:repeating-linear-gradient(135deg,#ffd60a 0 4px,#f5b800 4px 7px);opacity:.95}
-.p7-tf{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12.5px;line-height:16px;color:var(--on-hero-2)}
+.p7-tf{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;line-height:16px;color:var(--on-hero-2)}
 .p7-tf span:nth-child(2){font-weight:600;color:var(--on-brand)}
 .p7-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .p7-chip{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;min-width:0}
 .p7-chip>span:last-child{display:grid;min-width:0}
 .p7-chip small{font-size:12px;line-height:16px;color:var(--on-hero-2)}
-.p7-chip b{font-size:18px;line-height:23px;white-space:nowrap}
+.p7-chip b{font-size:17px;line-height:23px;white-space:nowrap}
 .p7-how{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator);font-size:13px;line-height:18px;color:var(--ink-2)}
 /* peringatan per dompet: kuning, teks gelap */
 .p7-wrow:empty{display:none}
@@ -54,7 +54,7 @@
 
 /* Beranda: kartu Sampai gajian */
 .p7-sgb{display:grid;gap:12px}
-.p7-sgt{font-weight:800;font-size:24px;line-height:29px;letter-spacing:-.02em}
+.p7-sgt{font-weight:800;font-size:22px;line-height:29px;letter-spacing:-.02em}
 .p7-amt{font-weight:700;font-size:28px;line-height:34px;letter-spacing:-.02em}
 @media (min-width:1280px){.card.c12 .p7-sgb{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center}}
 /* ajakan Tutup periode */
@@ -75,7 +75,7 @@
 .p7-oss{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:2px 0 12px}
 .p7-os{display:grid;gap:8px;align-content:start;padding:12px 14px;border-radius:16px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--separator)}
 @media (max-width:1279px){.p7-hero{padding:18px}.p7-big{font-size:34px;line-height:40px}}
-@media (max-width:560px){.p7-big{font-size:30px;line-height:36px}.p7-lead{font-size:15px;line-height:21px}.p7-sub{font-size:14px;line-height:19px}.p7-oss{grid-template-columns:1fr}.p7-chip b{font-size:16px;line-height:21px}.p7-tutup .btn{width:100%}}
+@media (max-width:560px){.p7-big{font-size:28px;line-height:36px}.p7-lead{font-size:15px;line-height:21px}.p7-sub{font-size:14px;line-height:19px}.p7-oss{grid-template-columns:1fr}.p7-chip b{font-size:16px;line-height:21px}.p7-tutup .btn{width:100%}}
 .p7-coin{display:none;position:absolute;inset:0;pointer-events:none}
 @media (min-width:1280px){.p7-coin{display:block}}
 .p7-cards{display:grid;gap:14px}
@@ -131,7 +131,7 @@
 .p7-kc-mh{display:flex;justify-content:space-between;gap:8px}
 .p7-kc-hi{color:var(--warning-ink,#8a6d00);font-weight:600}
 .p7-kc-mv{display:flex;align-items:baseline;gap:6px;margin-bottom:8px}
-.p7-kc-mv b{font-size:24px;line-height:30px;letter-spacing:-.02em}
+.p7-kc-mv b{font-size:22px;line-height:30px;letter-spacing:-.02em}
 .p7-kc-d{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .p7-kc-d>div{display:grid;gap:1px;padding:9px 12px;border-radius:12px;background:var(--fill)}
 .p7-kc-d b{font-size:15px;line-height:20px}

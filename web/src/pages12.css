@@ -3,28 +3,28 @@
 /* ---------- umum ---------- */
 .p12-note{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:18px;color:var(--ink-2)}
 .p12-note>svg{flex:none;margin-top:1px}
-.p12-soon{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;line-height:16px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--ink-2);background:var(--fill)}
+.p12-soon{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:16px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--ink-2);background:var(--fill)}
 
 /* ---------- Beranda: saldo cukup, banding bulan lalu, jalan masuk Tanya ---------- */
 .p12-row>.p12-n{display:grid;gap:10px;align-content:start}
 .p12-nh{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;line-height:19px;color:var(--ink-2);min-width:0}
 .p12-nh>span:not([style]){min-width:0;flex:0 1 auto}
 .p12-nh .badge{margin-left:auto}
-.p12-nv{font-weight:800;font-size:26px;line-height:32px;letter-spacing:-.02em;color:var(--ink)}
+.p12-nv{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.02em;color:var(--ink)}
 .p12-nv.ok{color:var(--positive)}
-.p12-nv0{font-size:19px;line-height:25px;font-weight:700}
+.p12-nv0{font-size:20px;line-height:25px;font-weight:700}
 .p12-nl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;justify-self:start}
 .p12-trk{display:grid;gap:6px;padding:4px 0 2px}
 .p12-trk-b{position:relative;height:10px;border-radius:999px;background:var(--fill)}
 .p12-trk-b>b{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,#0F8BA0 70%,#fff),#0F8BA0);min-width:10px}
 .p12-trk-b>i{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:2px;background:var(--surface);box-shadow:0 0 0 .5px var(--separator)}
-.p12-trk-l{position:relative;height:16px;font-size:11.5px;line-height:16px;color:var(--ink-3)}
+.p12-trk-l{position:relative;height:16px;font-size:12px;line-height:16px;color:var(--ink-3)}
 .p12-trk-l>span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .p12-trk-l>span:first-child{transform:none}
 .p12-trk-l>span:last-child{transform:translateX(-100%)}
 .p12-cbs{display:grid;gap:8px}
 .p12-cb{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:10px}
-.p12-cb>b{font-size:13.5px;min-width:64px;text-align:right}
+.p12-cb>b{font-size:13px;min-width:64px;text-align:right}
 .p12-cb-t{height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
 .p12-cb-t>b{display:block;height:100%;border-radius:999px}
 .p12-ask{color:inherit;text-decoration:none;transition:box-shadow .15s}
@@ -49,7 +49,7 @@
 .p12-src:hover{background:var(--surface-2)}
 .p12-src.on{box-shadow:inset 0 0 0 2px var(--brand-text);background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
 .p12-src-t{display:grid;min-width:0;flex:1}
-.p12-src-t b{font-size:14.5px;line-height:19px}
+.p12-src-t b{font-size:14px;line-height:19px}
 .p12-src-t small{font-size:12px;line-height:16px;color:var(--ink-3)}
 .p12-src-c{color:var(--brand-text);flex:none}
 .p12-ini{color:#fff;font-weight:800;letter-spacing:-.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.12)}
@@ -73,7 +73,7 @@
 .p12-zero{display:grid;gap:6px;justify-items:center;text-align:center;padding-top:4px;border-top:1px solid var(--separator)}
 .p12-zero .btn{width:100%;margin-top:12px}
 .p12-obc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--separator);color:var(--ink);text-decoration:none}
-.p12-obc b{display:block;font-size:15.5px;line-height:20px}
+.p12-obc b{display:block;font-size:15px;line-height:20px}
 .p12-obc .cap{display:block;margin-top:1px}
 .p12-obc:hover{background:var(--surface-2)}
 
@@ -83,7 +83,7 @@
 .p12-bk .lst .li{padding-left:0;padding-right:0}
 .p12-bks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .p12-bks>div{display:grid;gap:1px;padding:10px 12px;border-radius:14px;background:var(--surface-2);min-width:0}
-.p12-bks b{font-size:14.5px;line-height:19px}
+.p12-bks b{font-size:14px;line-height:19px}
 .p12-rest{display:grid;gap:8px}
 .p12-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .p12-steps li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:19px}
@@ -99,8 +99,8 @@
 .p12-hero{position:relative;overflow:hidden;border-radius:26px;padding:22px;color:var(--on-brand);box-shadow:0 14px 30px rgba(var(--hero-rgb),.26)}
 .p12-hero-in{position:relative;display:grid;gap:14px;align-content:start}
 .p12-hl{font-size:14px;font-weight:600;color:var(--on-hero-2);line-height:19px}
-.p12-hbig{font-weight:800;font-size:30px;line-height:36px;letter-spacing:-.02em;max-width:560px}
-.p12-hs{font-size:14.5px;line-height:20px;color:var(--on-hero-2);max-width:560px}
+.p12-hbig{font-weight:800;font-size:28px;line-height:36px;letter-spacing:-.02em;max-width:560px}
+.p12-hs{font-size:14px;line-height:20px;color:var(--on-hero-2);max-width:560px}
 .p12-chips{display:flex;flex-wrap:wrap;gap:8px}
 .p12-chip{border:0;font:inherit;font-size:14px;line-height:18px;font-weight:600;color:#fff;padding:9px 13px;border-radius:14px 14px 14px 5px;cursor:pointer;text-align:left}
 .p12-chip:disabled{cursor:default;opacity:1}
@@ -142,9 +142,9 @@
 .p12-soonbox b{color:var(--ink)}
 @media (max-width:1279px){
   .p12-hero{padding:18px;border-radius:22px}
-  .p12-hbig{font-size:25px;line-height:31px}
+  .p12-hbig{font-size:28px;line-height:31px}
   .p12-g3 .p12-gs b{font-size:15px;line-height:20px}
-  .p12-ab{font-size:19px;line-height:25px}
+  .p12-ab{font-size:20px;line-height:25px}
   .p12-ask-in .btn{padding:0 14px}
 }
 @media (max-width:430px){.p12-ask-in .btn{font-size:0;gap:0;width:50px;padding:0;justify-content:center}.p12-ask-in .btn svg{margin:0}}
@@ -154,7 +154,7 @@
 .p12-hr{display:flex;align-items:center;gap:12px;padding:10px 0}
 .p12-hr+.p12-hr{border-top:1px solid var(--separator)}
 .p12-hrt{display:grid;min-width:0;flex:1}
-.p12-hrt b{font-weight:800;font-size:21px;line-height:27px;letter-spacing:-.02em}
+.p12-hrt b{font-weight:800;font-size:20px;line-height:27px;letter-spacing:-.02em}
 .p12-hrt b.ok{color:var(--positive)}
 .p12-hrt .p12-hv0{font-size:16px;line-height:21px}
 .p12-duo>.p12-nl{padding:2px 0 10px}

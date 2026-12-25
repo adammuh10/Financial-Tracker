@@ -77,7 +77,7 @@ function ppCard(p) {
     ? `${onApp(p.who) ? btn('Tagih', 's sm', { icon: 'bell', is: 16, act: 'p8Tagih', data: { k: p.key } }) : ''}${btn('Udah dibayar', 's sm', { icon: 'circle-check', is: 16, act: 'p8PoGo', data: { k: p.key, m: 'bayar' } })}`
     : btn('Lunasin', 's sm', { icon: 'hand-coins', is: 16, act: 'p8PoGo', data: { k: p.key, m: 'bayar' } });
   return `<div class="p8-pp"><a class="p8-pph" href="#patungan-${p.key}">${pav(p.who, 44)}<div style="flex:1;min-width:0"><b class="p8-t1" style="font-size:17px">${esc(p.who)}</b><p class="cap">${ppSub(p)}</p></div>`
-    + `<div class="p8-r"><b class="num" style="font-size:18px">${rb(Math.abs(p.net))}</b>${stBadge(st)}</div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none"')}</a>`
+    + `<div class="p8-r"><b class="num" style="font-size:17px">${rb(Math.abs(p.net))}</b>${stBadge(st)}</div>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none"')}</a>`
     + `<div class="p8-its">${shown.map(talLine).join('')}</div><div class="p8-acts">${acts}</div></div>`;
 }
 function ptEmpty() {
@@ -171,7 +171,7 @@ function poTagih(p) {
   const first = esc(p8first(p.who)), at = (S.tagihAt || {})[p.key];
   return card(`<div><h2 class="h3">Tagih ${first}</h2><p class="cap" style="margin-top:2px">${first} juga pakai Gaboncosplis, pengingatnya masuk ke app dia.</p></div>`
     + `<div class="p8-msg">${esc(tagihMsg(p))}</div>`
-    + `<div class="p8-acts">${btn(at ? 'Ingetin lagi' : 'Kirim pengingat', 'p sm', { icon: 'bell', is: 16, act: 'p8Tagih', data: { k: p.key } })}${at ? `<span class="cap">Terakhir ${relDay(at)}</span>` : ''}</div>`);
+    + `<div class="p8-acts">${btn(at ? 'Ingetin lagi' : 'Kirim pengingat', 's sm', { icon: 'bell', is: 16, act: 'p8Tagih', data: { k: p.key } })}${at ? `<span class="cap">Terakhir ${relDay(at)}</span>` : ''}</div>`);
 }
 function poBayar(p, hi) {
   const first = esc(p8first(p.who)), inn = p.net > 0, max = Math.abs(p.net), off = Math.min(p.din, p.dout);
@@ -492,7 +492,7 @@ function ctRowX(r, i) {
     const bar = `<div class="p8-sbar" aria-hidden="true">${r.split.map((l, j) => `<i style="flex:${l.a};background:${CAT[r['lc' + j] || l.cat][2]}"></i>`).join('')}</div>`;
     const lines = r.split.map((l, j) => {
       const c = r['lc' + j] || l.cat;
-      return `<div class="p8-sl">${tile(c, 28)}<div style="flex:1;min-width:0;display:grid;gap:3px"><b class="p8-t1" style="font-size:14.5px">${esc(l.n)}</b><span class="row" style="gap:6px;flex-wrap:wrap"><label class="pill chip p8-lc">${esc(CAT[c][0])}${selectBox(`ct.lc.${i}.${j}`, catOpts('out'), c, 'Kategori rincian', 'p8Lc')}${ic('chevron-down', 13, 2.2)}</label>${l.tag ? `<span class="p8-tc tag">#${esc(tagOf(l.tag))}</span>` : ''}</span></div><div class="p8-r"><b class="num">${rp(l.a)}</b><small class="cap">${Math.round(l.a / tot * 100)}%</small></div></div>`;
+      return `<div class="p8-sl">${tile(c, 28)}<div style="flex:1;min-width:0;display:grid;gap:3px"><b class="p8-t1" style="font-size:14px">${esc(l.n)}</b><span class="row" style="gap:6px;flex-wrap:wrap"><label class="pill chip p8-lc">${esc(CAT[c][0])}${selectBox(`ct.lc.${i}.${j}`, catOpts('out'), c, 'Kategori rincian', 'p8Lc')}${ic('chevron-down', 13, 2.2)}</label>${l.tag ? `<span class="p8-tc tag">#${esc(tagOf(l.tag))}</span>` : ''}</span></div><div class="p8-r"><b class="num">${rp(l.a)}</b><small class="cap">${Math.round(l.a / tot * 100)}%</small></div></div>`;
     }).join('');
     parts.push(box('split', '#0B8A80', `Dipecah ${r.split.length} kategori`, '', `${bar}<div class="p8-sls">${lines}</div>${r.splitOver ? `<div class="p8-warn">${ic('triangle-alert', 15, 2)}<span>Lewat ${rb(r.splitOver)} dari total</span></div>` : ''}`));
   }
@@ -588,7 +588,7 @@ function txTagChips() {
   const tags = Object.entries(m).sort((a, b) => b[1] - a[1]); if (!tags.length) return '';
   const cur = val('t.tag');
   return `<div class="row p8-tags" style="gap:8px;flex-wrap:wrap"><span class="cap row" style="gap:5px;font-weight:600">${ic('tag', 15, 2)}Tag</span>${pill('Semua', !cur, 'setr', { k: 't.tag', v: '' })}`
-    + tags.map(([t, a]) => pill(`#${esc(t)} <span class="num" style="opacity:.7">${rb(a)}</span>`, cur === t, 'setr', { k: 't.tag', v: t })).join('')
+    + tags.map(([t, a]) => pill(`#${esc(t)} <span class="num">${rb(a)}</span>`, cur === t, 'setr', { k: 't.tag', v: t })).join('')
     + (cur ? `<span class="cap">Semua tanggal, termasuk baris rincian</span>` : '') + '</div>';
 }
 function txChips(x) {
@@ -832,7 +832,7 @@ function rutinBerandaCard(cls = '') {
     else if (q.kind === 'pct') { t = `Sisihin ${rb(ruPctAmt(r, q.x))}${r.k === 'move' ? ` ke ${esc(W(r.to)?.name || '?')}` : ''} ${esc(ruFor(r))}?`; s = `${r.pct ? `${String(r.pct).replace('.', ',')}% dari ` : 'Dari '}${esc(q.x.n)} ${rb(q.x.a)}`; yes = r.k === 'move' ? 'Udah dipindah' : 'Udah'; no = 'Nanti'; }
     else { t = `${esc(r.n)} ${r.lo ? '' : rb(rutinMid(r)) + ' '}udah ${r.k === 'move' ? 'dipindah' : ['belanja', 'makan', 'jajan', 'pribadi'].includes(r.cat) ? 'dibeli' : 'dibayar'}?`; s = `Jadwal hari ini · ${r.k === 'move' ? `${esc(W(r.w)?.name || '?')} ke ${esc(W(r.to)?.name || '?')}` : `dari ${esc(W(r.w)?.name || '?')}`}`; yes = 'Udah'; no = 'Lewatin'; }
     const amt = q.kind === 'today' && r.lo ? `<div style="width:150px">${moneyIn('ask.' + r.id, shortAmt(rutinMid(r)), false, 'Nominal asli')}</div>` : '';
-    return `<div class="p8-ask">${q.kind === 'pct' && W(r.to) ? wlogo(r.to, 40) : ruLead(r, 40)}<div class="p8-askt"><b style="font-size:15.5px;line-height:20px;display:block">${t}</b><p class="cap">${s}</p></div>${amt}<div class="p8-acts p8-askb">${btn(yes, 'p sm', { act: 'p8AskYes', data })}${btn(no, 's sm', { act: 'p8AskNo', data })}</div></div>`;
+    return `<div class="p8-ask">${q.kind === 'pct' && W(r.to) ? wlogo(r.to, 40) : ruLead(r, 40)}<div class="p8-askt"><b style="font-size:15px;line-height:20px;display:block">${t}</b><p class="cap">${s}</p></div>${amt}<div class="p8-acts p8-askb">${btn(no, 'g sm', { act: 'p8AskNo', data })}${btn(yes, 's sm', { act: 'p8AskYes', data })}</div></div>`;
   }).join('');
   return card(ct('Rutin hari ini', more('Semua rutin', '#transaksi-rutin')) + `<div class="p8-asks">${rows}</div>`, cls);
 }

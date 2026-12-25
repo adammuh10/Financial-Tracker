@@ -242,7 +242,7 @@ function sgCtl(D) {
   LIVE.sgc = chips;
   const diff = () => { const d = A() - J.daily; return J.daily <= 0 ? `Jatahmu udah habis sampai ${sgEnd()}.` : Math.abs(d) < 500 ? 'Pas sama jatahmu sehari.' : d > 0 ? `Jatahmu cuma ${rb(J.daily)} sehari, jadi ini kelebihan ${rb(d)}.` : `Jatahmu ${rb(J.daily)} sehari, jadi ini hemat ${rb(-d)}.`; };
   return card(`<div><h2 class="h3">Ubah asumsi jajan</h2><p class="cap" style="margin-top:2px">Geser buat liat kapan uangnya habis.</p></div>`
-    + live('sgv', () => `<div class="between" style="align-items:flex-end;flex-wrap:wrap;gap:4px 12px"><span class="sub">Jajan per hari</span><b class="num" style="font-size:26px;line-height:32px;letter-spacing:-.02em">${rp(A())}</b></div><p class="cap">${diff()}</p>`, 'div', ' style="display:grid;gap:2px"')
+    + live('sgv', () => `<div class="between" style="align-items:flex-end;flex-wrap:wrap;gap:4px 12px"><span class="sub">Jajan per hari</span><b class="num" style="font-size:28px;line-height:32px;letter-spacing:-.02em">${rp(A())}</b></div><p class="cap">${diff()}</p>`, 'div', ' style="display:grid;gap:2px"')
     + `<input type="range" class="p6-range" min="${lo}" max="${hi}" step="500" value="${Math.min(hi, Math.max(lo, A()))}" data-in="sg.a" aria-label="Asumsi jajan per hari">`
     + `<div class="p7-pick" data-live="sgc">${chips()}</div>`
     + `<div class="p7-how">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${D.enough ? `Rata-rata jajan ${SG_N} hari terakhir.` : `Baru ${D.dataDays + 1} hari nyatet, jadi pakai jatah dulu.`} Tagihan, cicilan, sama rutin nggak ikut.</span></div>`, 'c5');
@@ -395,7 +395,7 @@ function pwaBerandaCard(cls) {
   const how = pwaIos() || val('pwa.how') === '1', dev = pwaWide() ? 'laptop' : 'layar HP';
   const phone = `<span class="p7-phone" aria-hidden="true"><i class="p7-notch"></i>${G(30)}<i class="p7-l1"></i><i class="p7-l2"></i></span>`;
   return card(`<div class="p7-pwa">${phone}<div style="display:grid;gap:6px"><b style="font-size:17px;line-height:22px">Pasang Gaboncosplis di ${dev}</b><p class="cap" style="font-size:14px;line-height:19px">Kebuka kayak app, bisa nyatet walau sinyal jelek.</p>${how ? pwaSteps() : ''}</div>`
-    + `<div class="p7-pwab">${btn('Nanti', 's sm', { act: 'pwaNanti' })}${how ? btn('Udah kepasang', 'p sm', { act: 'pwaUdah', icon: 'check', is: 16 }) : btn('Pasang', 'p sm', { act: 'pwaPasang', icon: 'download', is: 16 })}</div></div>`, `${cls} p7-pwac`);
+    + `<div class="p7-pwab">${btn('Nanti', 'g sm', { act: 'pwaNanti' })}${how ? btn('Udah kepasang', 's sm', { act: 'pwaUdah', icon: 'check', is: 16 }) : btn('Pasang', 's sm', { act: 'pwaPasang', icon: 'download', is: 16 })}</div></div>`, `${cls} p7-pwac`);
 }
 ACT.pwaPasang = async () => {
   if (PWA_EV) { PWA_EV.prompt(); const r = await PWA_EV.userChoice.catch(() => null); PWA_EV = null; if (r && r.outcome === 'accepted') { S.pwa.installed = true; save(); toast('Gaboncosplis udah kepasang', null, 'smartphone'); } return 'render'; }

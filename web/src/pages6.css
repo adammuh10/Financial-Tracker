@@ -15,5 +15,5 @@
 .p6-blur{filter:blur(7px);opacity:.6;pointer-events:none;user-select:none;-webkit-user-select:none;max-height:720px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 @media (max-width:1279px){.p6-col{gap:14px}}
 
-@media (max-width:560px){.p6-kwb{grid-template-columns:1fr}.p6-lhero{padding:20px}.p6-lhero p[style*="40px"]{font-size:32px!important;line-height:38px!important}}
+@media (max-width:560px){.p6-kwb{grid-template-columns:1fr}.p6-lhero{padding:20px}.p6-lhero p[style*="40px"]{font-size:34px!important;line-height:38px!important}}
 @media (max-width:1279px){.p6-lside{order:-1}}
