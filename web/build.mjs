@@ -7,7 +7,9 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SRC = 'src', OUT = 'dist';
+// --contoh: versi buat dicoba, langsung masuk pakai data contoh (hasilnya di dist-contoh/)
+const CONTOH = process.argv.includes('--contoh');
+const SRC = 'src', OUT = CONTOH ? 'dist-contoh' : 'dist';
 const html = readFileSync(join(SRC, 'index.html'), 'utf8');
 const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
 const js = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
@@ -39,7 +41,7 @@ await build({ entryPoints: [join(SRC, 'vendor/html-to-image.js')], outfile: join
 // index.html: daftar <link>/<script> diganti satu file hasil build
 let out = html
   .replace(/(<link rel="stylesheet" href="[^"]+">\n)+/, `<link rel="stylesheet" href="${cssName}">\n`)
-  .replace(/(<script src="[^"]+"><\/script>\n)+/, `<script src="${jsName}"></script>\n`);
+  .replace(/(<script src="[^"]+"><\/script>\n)+/, `${CONTOH ? '<script>window.GB_CONTOH = 1</script>\n' : ''}<script src="${jsName}"></script>\n`);
 writeFileSync(join(OUT, 'index.html'), out);
 // 404: hosting statis yang nggak kenal hash route tetap balik ke aplikasi
 writeFileSync(join(OUT, '404.html'), out);

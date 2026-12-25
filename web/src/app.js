@@ -626,8 +626,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { 
 
 function boot() {
   load();
-  // localhost: langsung masuk pakai data contoh biar bisa dicek tanpa daftar dulu. Buka ?kosong buat liat versi akun baru
-  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !SESI && !/[?&]kosong\b/.test(location.search)) {
+  // localhost + versi coba (build --contoh): langsung masuk pakai data contoh tanpa daftar. Buka ?kosong buat liat versi akun baru
+  if ((window.GB_CONTOH || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !SESI && !/[?&]kosong\b/.test(location.search)) {
     demoMulai('raka'); if (!location.hash || /^#(landing|masuk|daftar)?$/.test(location.hash)) location.replace('#beranda');
   }
   if (diClaude()) setTimeout(dlNs, 0); // siapin unduhan duluan biar klik pertama nggak nunggu
