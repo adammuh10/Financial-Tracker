@@ -291,7 +291,7 @@ PAGES.laporan = () => {
   const dav = dw.map((v, i) => dn[i] ? Math.round(v / dn[i]) : 0), hi = dav.indexOf(Math.max(...dav)), lo = dav.indexOf(Math.min(...dav));
   const DN = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
   const dowC = card(ct('Rata-rata per hari') + `<div class="only-l fit">${dowBars(dav, J.daily, 320, 182)}</div><div class="only-s fit">${dowBars(dav, J.daily, 320, 170)}</div>`
-    + `<p class="cap">Paling boros hari ${DN[hi]} (${rb(dav[hi])}), paling hemat ${DN[lo]} (${rb(dav[lo])}). Garis titik-titik = jatah harian.</p>`, 'c4');
+    + `<p class="cap">Paling boros hari ${DN[hi]} (${rb(dav[hi])}), paling hemat ${DN[lo]} (${rb(dav[lo])}). Merah = lewat jatah harian.</p>`, 'c4');
   const wsp = {}; txIn(P.start, P.next).filter(isSpend).forEach((x) => { wsp[x.w] = (wsp[x.w] || 0) + own(x); });
   const wl = Object.entries(wsp).sort((a, b) => b[1] - a[1]);
   const wsC = card(ct('Kepake dari dompet mana') + (wl.length ? `<div style="display:grid;gap:14px">${wl.map(([id, v]) => hbar(wlogo(id, 32), esc(W(id)?.name || 'Dompet dihapus'), v, wl[0][1], 'var(--brand-bar,var(--brand-mark))', `${rb(v)} · ${Math.round(v / (spendT || 1) * 100)}%`)).join('')}</div>` : '<p class="cap">Belum ada.</p>'), '', 'flex:1');

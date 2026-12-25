@@ -624,6 +624,8 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 
 /* ===== grafik mepet oranye, lewat merah (semua palet). Palet oranye: mepet merah biar beda dari batang biasa ===== */
 :root,[data-theme="light"]{--bar-mepet:#ea580c;--bar-lewat:#dc2626}
+:root,[data-theme="light"]{--dw-b:#c9c9d1}
+[data-theme="dark"]{--dw-b:#5a5a63}
 [data-theme="dark"]{--bar-mepet:#fb923c;--bar-lewat:#f87171}
 [data-pal="oranye"]:not([data-theme="dark"]){--bar-mepet:#dc2626;--bar-lewat:#991b1b}
 [data-pal="oranye"][data-theme="dark"]{--bar-mepet:#f87171;--bar-lewat:#e11d48}

@@ -196,11 +196,12 @@ function dowBars(vals, J, W_ = 330, H = 170, fs = 11) {
   const L = 2, R = 2, T = 30, B = 20, pw = W_ - L - R, ph = H - T - B, n = vals.length, step = pw / n, bw = Math.min(26, step * .6), id = 'gdw' + W_ + 'x' + H;
   const max = Math.max(J * 1.12, ...vals, 1000) * 1.02, Y = (v) => T + ph - v / max * ph, top = vals.indexOf(Math.max(...vals));
   const DN = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-  let s = capDefs(id);
+  // abu = bagian yang masih di dalam jatah, merah = kelebihannya. Solid, tanpa gradasi/garis, biar nggak nabrak warna palet
+  let s = '';
   vals.forEach((v, i) => {
-    const x = L + i * step + (step - bw) / 2, over = v > J, h = Y(0) - Y(v);
+    const x = L + i * step + (step - bw) / 2, base = Math.max(0, Math.min(v, J)), over = v > J;
     s += cap(x, T, bw, ph, 'var(--fill)', ' fill-opacity=".7"')
-      + `<g><title>${DN[i]}: rata-rata ${rp(v)}</title>${cap(x, Y(v), bw, h, `url(#${id}${over ? 'w' : 'a'})`)}${over ? cap(x, Y(v), bw, h, `url(#${id}h)`) : ''}</g>`
+      + `<g><title>${DN[i]}: rata-rata ${rp(v)}${over ? `, lewat ${rp(v - J)} dari jatah` : ''}</title>${cap(x, Y(base) + (over ? 1.5 : 0), bw, Y(0) - Y(base) - (over ? 1.5 : 0), 'var(--dw-b)')}${over ? cap(x, Y(v), bw, Y(J) - Y(v) - 1.5, 'var(--bar-lewat)') : ''}</g>`
       + gt(x + bw / 2, H - 5, DN[i], { a: 'middle', fs, b: i === top });
   });
   s += gdots(L, W_ - R, Y(J), step / 6);
