@@ -133,8 +133,8 @@ function cumLine(cur, prev, len, cap, W_ = 640, H = 220, fs = 11, nm = ['Ini', '
   let s = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--dn-2);stop-opacity:.42"/><stop offset=".7" style="stop-color:var(--dn-1);stop-opacity:.08"/><stop offset="1" style="stop-color:var(--dn-1);stop-opacity:0"/></linearGradient>`
     + `<linearGradient id="${gid}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--dn-2)"/><stop offset="1" style="stop-color:var(--dn-1)"/></linearGradient></defs>`;
   // zona di atas budget diwarnain tipis warning, garis budget titik-titik + pil label
-  if (cap) s += `<rect x="${L}" y="${f1(Y(cap) - fs - 14)}" width="${f1(pw)}" height="${f1(fs + 14)}" rx="8" fill="var(--warning)" fill-opacity=".07"/>`
-    + `<line x1="${L}" x2="${f1(X(len - 1))}" y1="${f1(Y(cap))}" y2="${f1(Y(cap))}" stroke="var(--warning)" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="2 5" stroke-linecap="round"/>`
+  if (cap) s += `<rect x="${L}" y="${f1(Y(cap) - fs - 14)}" width="${f1(pw)}" height="${f1(fs + 14)}" rx="8" fill="var(--bar-lewat)" fill-opacity=".07"/>`
+    + `<line x1="${L}" x2="${f1(X(len - 1))}" y1="${f1(Y(cap))}" y2="${f1(Y(cap))}" stroke="var(--bar-lewat)" stroke-opacity=".7" stroke-width="1.4" stroke-dasharray="2 5" stroke-linecap="round"/>`
     + gpill(L + 2, Y(cap) - fs - 2, `Budget ${rb(cap)}`, { fs: fs - 1 });
   const ends = [];
   const pv = prev.slice(0, len);
@@ -165,7 +165,7 @@ function budGauge(spent, prev, base, W_ = 320, o = {}) {
   let s = '';
   for (let i = 0; i < N; i++) {
     const f = (i + .5) / N, [x1, y1] = at(f, ri + tw / 2), [x2, y2] = at(f, ro - tw / 2), on = i < fillN, t = Math.round(i / Math.max(1, N - 1) * 100);
-    const col = on ? (over ? `color-mix(in srgb,var(--warning) ${t}%,var(--db-w2))` : `color-mix(in srgb,var(--dn-1) ${t}%,var(--dn-2))`) : 'color-mix(in srgb,var(--ink) 9%,transparent)';
+    const col = on ? (over ? `color-mix(in srgb,var(--bar-lewat) ${t}%,var(--db-w2))` : `color-mix(in srgb,var(--dn-1) ${t}%,var(--dn-2))`) : 'color-mix(in srgb,var(--ink) 9%,transparent)';
     s += `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke-width="${f1(tw)}" stroke-linecap="round" style="stroke:${col}"/>`;
   }
   // penanda periode lalu: jarum merah lancip kayak speedometer, pangkalnya bulat di dalam pita, ujungnya nembus keluar
@@ -209,7 +209,7 @@ function dowBars(vals, J, W_ = 330, H = 170, fs = 11) {
 }
 
 // ---------- bar progres (DS BudgetBar): isi brand-mark, lewat / mepet warning ----------
-const fillOf = (c, p) => (c === 'var(--warning)' || p > 1 ? 'var(--warning)' : 'var(--brand-bar,var(--brand-mark))');
+const fillOf = (c, p) => (c === 'lewat' || p > 1 ? 'var(--bar-lewat)' : c === 'mepet' || c === 'var(--warning)' ? 'var(--bar-mepet)' : 'var(--brand-bar,var(--brand-mark))');
 function pbar(p, c, plan) {
   const mk = plan != null ? `<i style="position:absolute;left:${(Math.min(1, plan) * 100).toFixed(1)}%;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink);opacity:.55"></i>` : '';
   return `<div style="position:relative;height:8px;border-radius:999px;background:var(--fill)"><i class="m-fill" style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100, Math.max(0, p * 100)).toFixed(1)}%;border-radius:999px;background:${fillOf(c, p)}"></i>${mk}</div>`;

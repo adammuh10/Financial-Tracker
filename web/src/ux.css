@@ -621,3 +621,23 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 /* jarum speedometer muter dari 0% ke posisinya */
 .cek-ndl{transform-box:view-box;transform-origin:110px 110px;animation:cekNdl 1s cubic-bezier(.3,.8,.2,1) .15s both}
 @keyframes cekNdl{from{transform:rotate(0deg)}}
+
+/* ===== grafik mepet oranye, lewat merah (semua palet). Palet oranye: mepet merah biar beda dari batang biasa ===== */
+:root,[data-theme="light"]{--bar-mepet:#ea580c;--bar-lewat:#dc2626}
+[data-theme="dark"]{--bar-mepet:#fb923c;--bar-lewat:#f87171}
+[data-pal="oranye"]:not([data-theme="dark"]){--bar-mepet:#dc2626;--bar-lewat:#991b1b}
+[data-pal="oranye"][data-theme="dark"]{--bar-mepet:#f87171;--bar-lewat:#e11d48}
+/* kartu kategori lewat di Budget: alur sisa ke lewat, tombol di kanan bawah */
+.bw{display:grid;gap:12px;padding:14px 16px 16px;border-radius:18px;background:var(--warning-tint);color:var(--on-warning);box-shadow:0 6px 18px -8px rgba(255,190,0,.55)}
+.bw-h{display:flex;align-items:center;gap:10px;font-size:16px;line-height:21px}
+.bw-i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(43,32,0,.1);flex:none}
+.bw-f{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px;max-width:560px}
+.bw-c{display:grid;gap:4px;align-content:start;justify-items:start;padding:12px;border-radius:14px;background:var(--surface);color:var(--ink);min-width:0}
+.bw-c .t{margin-bottom:2px}
+.bw-n{font-size:14px;line-height:19px;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bw-v{font-size:13px;line-height:17px;font-weight:700;white-space:nowrap}
+.bw-ar{align-self:center;display:grid;place-items:center;width:30px;height:30px;border-radius:999px;background:var(--surface);color:var(--ink)}
+.bw-a{display:flex;justify-content:flex-end}
+.bw-a .btn{background:var(--surface);color:var(--ink);gap:6px;width:auto;padding:0 16px}
+@media (min-width:900px){.bw{grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:20px}.bw-h{grid-column:1/-1}.bw-f{grid-column:1}.bw-a{grid-column:2}}
+.lewat{color:var(--bar-lewat)}

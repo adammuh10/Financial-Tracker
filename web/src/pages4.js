@@ -181,7 +181,7 @@ function ckbFx(R) {
 function ckbGauge(R) {
   // speedometer: pita 0 sampai 100% gaji, jarum (warna teks kartu) nunjuk posisinya (lewat 100% mentok di ujung kanan)
   const cx = 110, cy = 110, r = 90, a = Math.min(1, Math.max(0, R.pct)), f1 = (n) => n.toFixed(1);
-  const gc = `var(--${R.lv === 'ok' ? 'positive' : R.lv === 'w' ? 'warning' : 'critical'})`;
+  const gc = `var(--${R.lv === 'ok' ? 'positive' : R.lv === 'w' ? 'bar-mepet' : 'bar-lewat'})`; // mepet oranye, lewat merah
   const at = (t, rr) => { const g = Math.PI * (1 - t); return [cx + rr * Math.cos(g), cy - rr * Math.sin(g)]; };
   const tk = (t) => { const [x1, y1] = at(t, 70), [x2, y2] = at(t, 77); return `<line x1="${f1(x1)}" y1="${f1(y1)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke="color-mix(in srgb,var(--ink) 55%,transparent)" stroke-width="2" stroke-linecap="round"/>`; };
   const arc = `M20 ${cy} A${r} ${r} 0 0 1 200 ${cy}`;
@@ -195,7 +195,7 @@ function ckbGauge(R) {
 }
 function ckbDetails(R, st) {
   const X = R.X, D = R.J.daily;
-  const jc = (v) => (v >= D * .8 ? 'var(--positive)' : 'var(--warning)'); // nggak menghakimi: paling keras warning
+  const jc = (v) => (v >= D * .8 ? 'var(--positive)' : 'var(--bar-mepet)'); // jatah mepet: oranye
   const jrows = [['Belum beli', D, 'var(--brand)'], ['Nabung dulu', R.sav], [`Cicilan ${R.n}x`, R.cicJ], ['Beli sekarang', R.nowJ]];
   const jmax = Math.max(1, ...jrows.map((r) => r[1]));
   // jatah harian = uang aman buat jajan per hari sampai gajian; tiap pilihan motong jatah ini dengan cara beda

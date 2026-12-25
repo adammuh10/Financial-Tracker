@@ -435,7 +435,7 @@ function p9AcCard(a) {
   const spent = acaraSpent(a), sisa = a.budget - spent, [st, sc] = p9AcSt(a), [src, si] = p9AcSrc(a);
   return `<a class="p9-acc" href="#acara-${a.id}"><div class="row" style="gap:12px">${p9AcIcon(a)}<div style="flex:1;min-width:0;display:grid"><b>${esc(a.name)}</b><span class="cap">#${esc(a.tag)} · ${p9rng(a.from, a.to)}</span></div>${badge(st, sc)}</div>`
     + `<div class="between" style="align-items:baseline;flex-wrap:wrap;gap:4px 10px"><span><b class="num" style="font-size:20px">${rb(spent)}</b> <span class="cap">kepake dari ${rb(a.budget)}</span></span><span class="cap num">${sisa >= 0 ? 'sisa ' + rb(sisa) : 'lewat ' + rb(-sisa)}</span></div>`
-    + `${pbar(a.budget ? spent / a.budget : 0, sisa < 0 ? 'var(--warning)' : '')}<span class="p9-src">${ic(si, 14, 2.2)}${esc(src)}</span></a>`;
+    + `${pbar(a.budget ? spent / a.budget : 0, sisa < 0 ? 'lewat' : '')}<span class="p9-src">${ic(si, 14, 2.2)}${esc(src)}</span></a>`;
 }
 function p9AcaraBudget() {
   const L = S.acara || [], act = L.filter((a) => a.st !== 'selesai'), done = L.filter((a) => a.st === 'selesai');

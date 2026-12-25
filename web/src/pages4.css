@@ -49,7 +49,7 @@
 .ck-fx svg{margin-top:3px;color:var(--ink-3)}
 .ck-pill{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border-radius:999px;font-weight:600;font-size:14px;background:var(--fill);color:var(--ink)}
 .ck-pill.ok{background:var(--positive-tint);color:var(--positive)}
-.ck-gauge{flex:none}
+.ck-gauge{flex:none;width:260px;height:auto}
 .ck-empty,.ck-gate{display:grid;gap:14px;justify-items:center;text-align:center;padding:40px 22px!important}
 .ck-lock{position:relative;min-height:380px;border-radius:20px}
 .ck-blur{display:grid;gap:12px;filter:blur(7px) saturate(.85);opacity:.55;pointer-events:none;user-select:none;max-height:560px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
@@ -124,7 +124,7 @@
 .ck-tile{min-height:0;padding:14px;gap:10px;border-radius:20px}
 .ck-tm b{font-size:16px;line-height:21px}
 .ck-big{font-size:34px;line-height:42px}
-.ck-gauge{width:180px;height:auto}
+.ck-gauge{flex:1 1 100%;width:100%;max-width:520px;height:auto;margin:0 auto}
 .nys-hero{grid-template-columns:1fr;gap:18px;padding:22px 20px}
 .nys-big{font-size:40px;line-height:46px}
 .nys-leg{gap:6px}.nys-leg>div{padding:8px 10px}.nys-leg b{font-size:15px}

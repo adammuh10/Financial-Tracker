@@ -285,7 +285,7 @@ function sgCardCard() {
     return `<div class="p7-kc">`
     + `<div class="p7-kc-t">${wlogo(w.id, 36)}<div class="p7-kc-n"><b>${esc(w.name)}</b><span class="cap">Tagihan berjalan${c.cicilan ? `, cicilan ${rb(c.cicilan)}` : ''}</span></div><b class="num p7-kc-a">${rb(c.tagihan)}</b></div>`
     + `<div class="p7-kc-m"><div class="p7-kc-mh"><span class="cap">Sisa limit</span><span class="cap num${hi ? ' p7-kc-hi' : ''}">${Math.round(c.pct * 100)}% kepake</span></div>`
-    + `<div class="p7-kc-mv"><b class="num">${rb(c.sisa)}</b><span class="cap num">dari ${rb(w.limit || 0)}</span></div>${pbar(c.pct, hi ? 'var(--warning)' : '')}</div>`
+    + `<div class="p7-kc-mv"><b class="num">${rb(c.sisa)}</b><span class="cap num">dari ${rb(w.limit || 0)}</span></div>${pbar(c.pct, hi ? 'mepet' : '')}</div>`
     + `<div class="p7-kc-d"><div><span class="cap">Cetak</span><b class="num">${dm(c.cetak)}</b></div><div><span class="cap">Jatuh tempo</span><b class="num">${dm(c.tempo)}</b></div></div></div>`; }).join('')}</div>`);
 }
 function sgMaybe(D) { // belum pasti: talangan di temen + pemasukan rutin yang belum masuk
