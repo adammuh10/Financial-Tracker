@@ -106,7 +106,10 @@
 /* pro */
 .p5-proh{font-weight:800;font-size:34px;line-height:40px;letter-spacing:-.02em;margin-top:8px;max-width:520px}
 .p5-pro .pro-in{gap:20px}
-.p5-feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.p5-ft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.p5-ft-i{display:grid;gap:10px;align-content:start;padding:14px;border-radius:16px;min-width:0}
+.p5-ft-i b{font-size:15px;line-height:20px;font-weight:700}
+.p5-ft-c{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px -6px rgba(0,0,0,.35)}
 .p5-panel{display:grid;gap:10px;align-content:start}
 .p5-plan{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;color:var(--on-brand);border:0;font:inherit;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
 .p5-plan.on{background:rgba(255,255,255,.26);box-shadow:inset 0 0 0 2px #fff}
@@ -245,7 +248,7 @@
   .p5-sticky{position:static}
   .p5-dh,.p5-mh{grid-template-columns:1fr}
   .p5-big{font-size:28px;line-height:32px}
-  .p5-feat{grid-template-columns:1fr}
+  .p5-ft{grid-template-columns:repeat(2,minmax(0,1fr))}
   .p5-proh{font-size:28px;line-height:36px}
   .p5-cmp{grid-template-columns:minmax(0,1fr) 84px 100px}
   .p5-cmp>div,.p5-cmp>.p5-r>div{padding:10px 8px;font-size:13px;line-height:17px}

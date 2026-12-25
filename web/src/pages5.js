@@ -358,18 +358,16 @@ ACT.p5hapus = () => {
 ACT.p5hapusDone = () => { load(); go('landing'); };
 
 // ---------- Pro ----------
+// Gratis vs Pro: cuma yang beda, fitur harian digabung satu baris
 const P5_TBL = [
-  ['Harian', [['Catat sekalimat', 1, 1], ['Jatah aman harian', 1, 1], ['Dompet', 'Sampai 5', 'Tanpa batas'], ['Kewajiban', 'Sampai 5', 'Tanpa batas'], ['Budget', 1, 1], ['Pengingat', 1, 1], ['Tanpa iklan', 1, 1]]],
-  ['Rencana', [['Target', '1 target', 'Tanpa batas'], ['Cek keputusan besar', '1x sebulan, vonis aja', 'Tanpa batas, lengkap', 'Nyicil, resign, pindah kos, nikah, anak'], ['Biaya asli paylater & cicilan 0%', 0, 1], ['Simulasi pelunasan', 0, 1],
-    ['Budget naik-turun buat freelancer', 0, 1], ['Bagi-bagi uang nyasar', 1, 1], ['Pengingat musiman', 1, 1], ['Tabungan musiman otomatis', 0, 1], ['Setara jam kerja', 1, 1], ['Detektor langganan bocor', 1, 1]]],
-  ['Laporan & data', [['Laporan periode ini & lalu', 1, 1], ['Tren 12 bulan & unduh PDF', 0, 1], ['Ekspor CSV', 1, 1], ['Aset & kekayaan bersih', 0, 1]]],
-  ['Berdua', [['Mode berdua', 0, 1, 'Budget bareng, dompet sendiri privat']]],
+  ['', [['Fitur harian', 1, 1], ['Dompet', 'Sampai 5', 'Tanpa batas'], ['Kewajiban', 'Sampai 5', 'Tanpa batas'], ['Target', '1 target', 'Tanpa batas'], ['Cek keputusan besar', '1x sebulan', 'Tanpa batas'],
+    ['Biaya asli paylater', 0, 1], ['Simulasi pelunasan', 0, 1], ['Budget naik-turun', 0, 1], ['Tabungan musiman', 0, 1], ['Tren 12 bulan & PDF', 0, 1], ['Kekayaan bersih', 0, 1], ['Mode berdua', 0, 1]]],
 ];
 function p5cmp() {
   const cell = (v, pro) => v === 1 ? `<span class="p5-ok${pro ? ' p' : ''}" role="img" aria-label="Ada">${ic('check', 14, 3)}</span>` : v === 0 ? `<span class="p5-no" role="img" aria-label="Nggak ada">${ic('minus', 14, 2.4)}</span>` : `<span>${v}</span>`;
   let h = `<div class="p5-cmp" role="table" aria-label="Perbandingan Gratis dan Pro"><div role="row" class="p5-r"><div class="hd" role="columnheader">Fitur</div><div class="hd g" role="columnheader">Gratis</div><div class="hd p" role="columnheader"><span class="row" style="gap:5px">${ic('sparkles', 14, 2.2)}Pro</span></div></div>`;
   for (const [sec, rows] of P5_TBL) {
-    h += `<div role="row" class="p5-r"><div class="sec" role="rowheader">${sec}</div><div class="sec g" role="cell"></div><div class="sec p" role="cell"></div></div>`;
+    if (sec) h += `<div role="row" class="p5-r"><div class="sec" role="rowheader">${sec}</div><div class="sec g" role="cell"></div><div class="sec p" role="cell"></div></div>`;
     for (const [t, g, p, s] of rows) h += `<div role="row" class="p5-r"><div class="f" role="rowheader"><span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span></div><div class="g" role="cell">${cell(g)}</div><div class="p" role="cell">${cell(p, true)}</div></div>`;
   }
   return h + '<div class="ft" aria-hidden="true"></div><div class="ft g" aria-hidden="true"></div><div class="ft p" aria-hidden="true"></div></div>';
@@ -396,26 +394,26 @@ PAGES.pro = () => {
     panel = p5glass(`<b style="font-size:16px">Masa coba udah habis</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2)">Datamu aman, yang lewat batas jadi baca-saja.</p>${lk.length || S.assets.length ? `<div class="p5-lk">${lk.map(([n, t]) => `<span style="${GLASS}">${ic('lock', 12, 2.4)}${n} ${t}</span>`).join('')}${S.assets.length ? `<span style="${GLASS}">${ic('lock', 12, 2.4)}Aset</span>` : ''}</div>` : ''}`)
       + picker + wbtn(`Lanjut Pro, ${rp(price)}`, 'p5buy') + note('Begitu lanjut, semuanya kebuka lagi kayak semula.');
   } else {
-    panel = picker + wbtn('Coba Pro 7 hari, tanpa kartu', 'proOn') + note('Abis 7 hari, nggak lanjut? Balik ke Gratis, datamu tetap aman.');
+    panel = picker + wbtn('Coba Pro 7 hari, tanpa kartu', 'proOn') + note('Nggak lanjut? Balik ke Gratis, datamu aman.');
   }
-  const feat = [['scale', 'Semua Cek keputusan besar', 'Nyicil, resign, pindah kos, nikah, punya anak'], ['credit-card', 'Biaya asli paylater & cicilan 0%', 'Skema checkout diubah jadi biaya per tahun'], ['calculator', 'Simulasi pelunasan', 'Kapan bebas cicilan kalau dilunasin lebih cepet'],
-    ['target', 'Target tanpa batas', 'Plus tabungan musiman otomatis tiap gajian'], ['gem', 'Aset & kekayaan bersih', 'Tabungan, investasi, barang, dikurangi utang'], ['chart-line', 'Tren 12 bulan & PDF', 'Liat polanya setahun, unduh laporannya'],
-    ['sliders-horizontal', 'Budget naik-turun', 'Buat freelancer, ngikutin bulan sepi sama ramai'], ['users', 'Mode berdua', 'Budget bareng pasangan, dompet pribadi tetap privat']];
-  const fl = `<div class="p5-feat">${feat.map(([i, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start"><span class="p5-ico" style="${GLASS}">${ic(i, 19, 2)}</span><div style="min-width:0"><b style="font-size:16px">${t}</b><p style="font-size:13px;line-height:18px;color:var(--on-hero-2)">${s}</p></div></div>`).join('')}</div>`;
+  // fitur Pro: kotak ikon warna-warni + label pendek, tanpa kalimat penjelas
+  const feat = [['scale', '#F59F00', 'Cek keputusan'], ['credit-card', '#E8590C', 'Biaya asli paylater'], ['calculator', '#12B886', 'Simulasi lunas'], ['target', '#E64980', 'Target tanpa batas'],
+    ['gem', '#7950F2', 'Kekayaan bersih'], ['chart-line', '#15AABF', 'Tren 12 bulan'], ['sliders-horizontal', '#FA5252', 'Budget naik-turun'], ['users', '#40C057', 'Mode berdua']];
+  const fl = `<div class="p5-ft">${feat.map(([i, c, t]) => `<div class="p5-ft-i" style="${GLASS}"><span class="p5-ft-c" style="background:${c}">${ic(i, 20, 2.2)}</span><b>${t}</b></div>`).join('')}</div>`;
   const ORN = orn.dots('right:0;top:20px', 300, 320) + orn.rings('right:-84px;top:236px', 236) + `<span class="only-l">${orn.coin('right:42px;top:58px', 64, -14) + orn.coin('right:126px;top:40px', 32, 12, true)}</span>`
     + `<span class="only-s">${orn.coin('right:20px;top:10px', 38, -14) + orn.coin('right:66px;top:14px', 22, 12, true)}</span>` + orn.spark('right:40px;top:160px', 18, BLUSH) + orn.spark('right:170px;top:92px', 11, CREAM, .85);
-  const hTitle = st === 'pro' ? 'Makasih udah Pro.' : st === 'trial' ? 'Lagi nyobain Pro.' : 'Atur uang tanpa nebak-nebak.';
-  const hSub = 'Gratis cukup buat harian. Pro buat keputusan besar sama rencana panjang.';
+  const hTitle = st === 'pro' ? 'Makasih udah Pro.' : st === 'trial' ? 'Lagi nyobain Pro.' : 'Rencana besar, tanpa nebak.';
+  const hSub = 'Gratis buat harian. Pro buat keputusan besar.';
   const top = `<section class="pro-page p5-pro" style="background:${BLUE}">${ORN}<div class="pro-in"><div><a class="back" href="#beranda" style="color:var(--on-brand)">${ic('chevron-left', 18, 2.4)}Beranda</a></div>`
     + `<div><span class="badge pro">Pro</span><h1 class="p5-proh">${hTitle}</h1><p class="p5-mute" style="font-size:16px;line-height:22px;max-width:520px;margin-top:6px">${hSub}</p></div>`
     + `<div class="pro-g"><div>${fl}</div><div class="p5-panel">${panel}</div></div></div></section>`;
   const code = S.user.code;
   const bayar = card(ct('Cara bayar') + `<div class="p5-pay">${[['qr-code', 'QRIS'], ['wallet', 'E-wallet'], ['landmark', 'Virtual account']].map(([i, t]) => `<span>${ic(i, 18, 2)}${t}</span>`).join('')}</div>`
-    + `<div class="p5-what">${[['calendar-check', 'Bayar per periode, bulanan atau tahunan'], ['bell-ring', 'Diingetin H-3 sebelum masa aktifnya habis'], ['shield-check', 'Kalau berhenti, datamu tetap aman. Yang lewat batas Gratis cuma jadi baca-saja']].map(([i, t]) => `<div class="row" style="gap:10px;align-items:flex-start">${ic(i, 18, 2, ' style="flex:none;color:var(--brand-text);margin-top:1px"')}<span class="cap" style="color:var(--ink)">${t}</span></div>`).join('')}</div>`);
+    + `<div class="p5-what">${[['calendar-check', 'Bulanan atau tahunan'], ['bell-ring', 'Diingetin H-3 sebelum habis'], ['shield-check', 'Berhenti? Datamu tetap aman']].map(([i, t]) => `<div class="row" style="gap:10px;align-items:flex-start">${ic(i, 18, 2, ' style="flex:none;color:var(--brand-text);margin-top:1px"')}<span class="cap" style="color:var(--ink)">${t}</span></div>`).join('')}</div>`);
   const kode = card(`<div class="row" style="gap:12px;align-items:flex-start">${itile('ticket', '#E8590C', 40)}<div style="min-width:0"><b style="font-size:17px">Punya kode dari template gamagerplis?</b><p class="cap">Pembeli template dapet [BONUS PEMBELI TEMPLATE]. Kodenya ada di email pembelian.</p></div></div>`
     + (code ? `<div class="p5-note">${ic('circle-check', 20, 2.2, ' style="color:var(--positive);flex:none"')}<p class="cap" style="color:var(--ink);flex:1">Kode <b>${esc(code)}</b> udah kepakai.</p></div>`
       : `<div class="p5-btns"><label class="inp" style="min-width:0;font-weight:600;letter-spacing:.04em"><input class="fi" data-in="pro.code" data-enter="p5code" value="${esc(val('pro.code', ''))}" placeholder="misal: GMGR-XXXX" autocomplete="off" autocapitalize="characters" aria-label="Kode bonus" maxlength="20"></label>${btn('Pakai', 's', { act: 'p5code', style: 'min-height:52px' })}</div>`));
-  return top + `<div class="g12"><section class="card c8" style="display:grid;gap:14px">${ct('Gratis vs Pro', '<span class="cap">Gratis tetap utuh buat harian</span>')}${p5cmp()}</section><div class="c4 p5-col p5-sticky">${bayar}${kode}</div></div>`;
+  return top + `<div class="g12"><section class="card c8" style="display:grid;gap:14px">${ct('Gratis vs Pro')}${p5cmp()}</section><div class="c4 p5-col p5-sticky">${bayar}${kode}</div></div>`;
 };
 ACT.proOn = () => {
   if (S.user.trialUsed && !isDemo()) { toast('Masa coba Pro cuma sekali per akun. Pakai kode bonus dulu ya', null, 'info'); return; }
