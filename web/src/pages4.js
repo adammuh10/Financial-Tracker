@@ -37,7 +37,7 @@ PAGES.cek = () => {
   const pro = isPro(), used = ckUsed(), L = S.cek || [];
   const chip = (pos, i, rot) => `<span class="ck-chip" style="${pos};--r:${rot}deg">${ic(i, 22, 2)}</span>`;
   // maskot pegang kaca pembesar + barang yang biasa dicek dulu (gadget, motor, hobi), ngambang di sekelilingnya
-  const art = `<div class="ck-art ck-art3 only-l" aria-hidden="true">${ilu('i-hobi', 58, { cls: 'ck-f f1' })}${ilu('i-motor', 64, { cls: 'ck-f f2' })}${ilu('i-pribadi', 50, { cls: 'ck-f f3' })}${ilu('d-koin', 38, { cls: 'ck-f f4' })}${ilu('k-cari', 160, { cls: 'ck-k', eager: 1 })}</div>`;
+  const art = `<div class="ck-art ck-art3 only-l" aria-hidden="true">${ilu('i-hobi', 58, { cls: 'ck-f f1' })}${ilu('i-motor', 64, { cls: 'ck-f f2' })}${ilu('i-pribadi', 50, { cls: 'ck-f f3' })}${ilu('i-dompet', 44, { cls: 'ck-f f4' })}${ilu('k-cari', 160, { cls: 'ck-k', eager: 1 })}</div>`;
   const quota = pro ? `<p class="ck-q">${ic('sparkles', 16, 2)}<span>Pro: semua cek tanpa batas, lengkap sama rinciannya.</span></p>`
     : `<p class="ck-q">${ic('ticket', 16, 2)}<span><b>Gratis 1 cek sebulan, vonis aja.</b> Pro: tanpa batas, plus rinciannya.</span></p>`
       + `<div class="row" style="gap:10px;flex-wrap:wrap;position:relative"><span class="ck-qs">${used ? `${ic('circle-check', 14, 2.4)}Cek gratis bulan ini udah kepake. Ada lagi ${dm(ckNextFree())}` : `${ic('ticket', 14, 2.4)}Sisa 1 cek gratis bulan ini`}</span><a class="btn sm" href="#pro" style="background:#fff;color:var(--brand-ink);margin-left:auto">${trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</a></div>`;
