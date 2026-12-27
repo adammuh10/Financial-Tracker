@@ -175,7 +175,7 @@ function p9KartuDetail(w) {
     + `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Pas tanggal cetak, cocokin sama e-statement, abis itu masuk Kewajiban.</span></p>`);
   const cic = card(ct('Cicilan di kartu ini', I.cic.length ? `<span class="cap num">${rb(I.cicilan)} sisa</span>` : '')
     + (I.cic.length ? lst(I.cic.map(p9cic).join('')) + `<p class="cap">Sisa cicilan ikut makan limit. Yang motong jatah cuma cicilan periode ini.</p>`
-      : `<p class="cap">Belum ada. Catat misal <b style="color:var(--ink)">hp 6jt ${esc(w.name.toLowerCase())} cicil 12x</b>.</p>`));
+      : `<div class="empty">${ic('pencil-line', 18, 2)}<span>Belum ada. Catat misal <b>hp 6jt ${esc(w.name.toLowerCase())} cicil 12x</b></span></div>`));
   const tsum = (L) => L.filter((x) => x.w === w.id && x.k === 'out' && !x.cicil).reduce((a, x) => a + x.a, 0);
   const txc = card(ct('Belum kecetak', `<span class="cap">sejak ${dm(s.last)}</span>`) + (since.length ? lst(since.slice(0, 10).map((x) => txRow(x, true)).join('')) : '<p class="cap">Belum ada belanja di siklus ini.</p>')
     + `<div class="between" style="border-top:1px solid var(--separator);padding-top:10px"><span class="sub">Masuk tagihan ${dm(I.cetak)}</span><b class="num">${rp(run)}</b></div>`
@@ -630,8 +630,8 @@ function p9TutupBanner() {
 PAGES.tutup = () => {
   const I = p9TpInfo(), back = ['Budget', '#budget'];
   const hd = head('Tutup periode', isVar() ? `Bulan ${I.label}` : `Periode ${I.label}`, '', back);
-  if (!I.gaji && !isVar()) return hd + `<div class="g12"><div class="c7">${card(`${itile('hourglass', '#6B7280', 48)}<p class="h3">Nunggu gaji kecatat dulu</p><p class="cap">Begitu gaji ${dm(I.p.start)} dicatat, sisa periode lalu bisa dipilih di sini.</p>${btn('Balik ke Budget', 's', { href: '#budget' })}`)}</div></div>`;
-  if (!I.edit && !I.rec) return hd + `<div class="g12"><div class="c7">${card(`${itile('calendar-check', '#6B7280', 48)}<p class="h3">Belum ada periode yang perlu ditutup</p><p class="cap">Muncul sehari setelah ${gjWord()}. Sisa periode lalu udah balik ke jatah.</p>${btn('Balik ke Budget', 's', { href: '#budget' })}`)}</div></div>`;
+  if (!I.gaji && !isVar()) return hd + `<div class="g12"><div class="c7">${card(emp({ ilu: 'k-tidur', t: 'Nunggu gaji kecatat dulu', s: `Begitu gaji ${dm(I.p.start)} dicatat, sisa periode lalu bisa dipilih di sini.`, act: [btn('Balik ke Budget', 's sm', { href: '#budget' })], flat: true, h: 88 }))}</div></div>`;
+  if (!I.edit && !I.rec) return hd + `<div class="g12"><div class="c7">${card(emp({ ilu: 'i-kalender', t: 'Belum ada periode yang perlu ditutup', s: `Muncul sehari setelah ${gjWord()}. Sisa periode lalu udah balik ke jatah.`, act: [btn('Balik ke Budget', 's sm', { href: '#budget' })], flat: true, h: 88 }))}</div></div>`;
   const T = p9TpRows(I), G = T.groups;
   const overC = T.over.length ? card(ct(G.length ? 'Yang lewat' : 'Rinciannya') + lst(T.over.map((r) => li(tile(r.cat, 36), esc(CAT[r.cat][0]), `Kepake ${rb(r.used)} dari ${rb(r.b)}`, `<span class="v num" style="color:var(--ink-2)">lewat ${rb(-r.sisa)}</span>`)).join(''))
     + `<p class="cap">Udah kebayar dari jatah periode lalu, nggak perlu diapa-apain.</p>`) : '';

@@ -49,6 +49,12 @@ function ilu(n, w, o = {}) {
   const h = o.box ? w : Math.round(w * z[1] / z[0]);
   return `<img class="ilu${o.cls ? ' ' + o.cls : ''}" src="ilus/${f}.webp" width="${w}" height="${h}" alt="${o.alt || ''}"${o.alt ? '' : ' aria-hidden="true"'}${o.st || o.box ? ` style="${o.box ? 'object-fit:contain;' : ''}${o.st || ''}"` : ''} loading="${o.eager ? 'eager' : 'lazy'}" decoding="async" draggable="false">`;
 }
+// empty state satu pola buat semua halaman: judul + satu kalimat di kiri, ilustrasi 3D di kanan sejajar judul, tombol rata kanan (maks 2).
+// flat = di dalam kartu yang udah ada (tanpa latar sendiri). h = tinggi ilustrasi.
+function emp({ ilu: n, t, s = '', act = [], h = 84, flat = false, cls = '' }) {
+  const z = ILS[n], w = z ? Math.round(h * z[0] / z[1]) : 0;
+  return `<div class="emp${flat ? ' flat' : ''}${act.length ? '' : ' no-act'}${cls ? ' ' + cls : ''}"><div class="emp-tx"><p class="emp-t">${t}</p>${s ? `<p class="emp-s">${s}</p>` : ''}</div>${z ? ilu(n, w, { cls: 'emp-il' }) : ''}${act.length ? `<div class="emp-act">${act.slice(0, 2).join('')}</div>` : ''}</div>`;
+}
 // maskot hero: ngambang di kanan teks (bungkus teksnya pakai .hk-flow), tinggi h di laptop, mengecil di HP
 const hkat = (n, h = 124) => ilu(n, Math.round(h * ILS[n][0] / ILS[n][1]), { cls: 'hk', eager: 1, st: `--hk:${h}px;--ar:${(ILS[n][0] / ILS[n][1]).toFixed(3)}` });
 // ikon 3D per kategori bawaan. Kategori bikinan sendiri tetap pakai ikon garis.

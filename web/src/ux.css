@@ -728,3 +728,19 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 [data-pal="oranye"]{--ilu-sh:112,44,4}
 [data-pal="citrus"]{--ilu-sh:62,64,4}
 :root[data-theme="dark"]{--ilu-sh:0,0,0}
+
+/* ===== empty state satu pola (emp di ui.js): teks kiri, ilustrasi kanan sejajar judul, tombol rata kanan ===== */
+.emp{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tx il" "ac ac";column-gap:16px;row-gap:12px;align-items:start;padding:16px 18px;border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--brand) 9%,var(--surface)) 0%,var(--surface-2) 72%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 14%,var(--separator));text-align:left}
+.emp.flat{padding:0;background:none;box-shadow:none}
+.emp-tx{grid-area:tx;display:grid;gap:4px;align-content:start;min-width:0;padding-top:2px}
+.emp-t{font-size:17px;line-height:22px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.emp-s{font-size:14px;line-height:19px;color:var(--ink-2)}
+.emp-s b{color:var(--ink);font-weight:600}
+.emp-il{grid-area:il;align-self:start;max-width:none;filter:drop-shadow(0 10px 12px rgba(var(--ilu-sh),.22))}
+.emp-act{grid-area:ac;align-self:end;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:520px){.emp{column-gap:12px}.emp-il{height:72px!important;width:auto!important}}
+.emp.no-act{grid-template-areas:"tx il";row-gap:0}
+/* Beranda: kewajiban dekat kosong ngisi tinggi kartu (sejajar hero), ilustrasinya ikut gede di ruang yang emang kosong */
+.p6-kwe{display:grid;grid-template-rows:1fr auto;gap:12px;min-height:0}
+.p6-kwe>.emp{align-content:center;align-items:center}
+@media (min-width:768px){.p6-kwe>.emp .emp-il{height:112px;width:auto}}

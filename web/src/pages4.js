@@ -54,7 +54,7 @@ PAGES.cek = () => {
       + `<button type="button" class="x" data-act="ckDel" data-id="${r.id}" aria-label="Hapus ${esc(r.title)}">${ic('x', 15, 2.2)}</button></div>`;
   }).join('');
   const last = card(ct('Cek terakhir', L.length ? `<span class="cap">${L.length} kesimpen</span>` : '')
-    + (rows ? `<div>${rows}</div>` : `<div class="ck-none">${itile('bookmark', '#6741D9', 52)}<b>Belum ada cek yang disimpen</b><p class="cap">Abis ngecek, pencet Simpan hasil biar gampang dibandingin.</p></div>`), 'c7');
+    + (rows ? `<div>${rows}</div>` : emp({ ilu: 'k-mikir', t: 'Belum ada cek yang disimpen', s: 'Abis ngecek, pencet Simpan hasil biar bisa dibandingin.', h: 80 })), 'c7');
   const pr = [['notebook-pen', '#0F8BA0', 'Dari catatanmu sendiri', 'Saldo, kewajiban, target, sama jajanmu. Bukan rata-rata orang lain.'],
     ['ban', '#C2255C', 'Nggak nawarin pinjaman', 'Gaboncosplis nggak jualan utang, cuma bantu kamu ngitung.'],
     ['scale', '#6741D9', 'Kamu yang mutusin', 'Hasilnya gambaran, bukan perintah. Angkanya bebas kamu ubah.']];
@@ -449,7 +449,7 @@ function cklCalc() {
 function cklDetails(R, st) {
   const plans = S.targets.filter((t) => t.saved < t.price).map((t) => ({ t, P: targetPlan(t) })), sumPer = plans.reduce((a, x) => a + x.P.per, 0), gap = Math.max(0, R.net);
   let body;
-  if (!plans.length) body = '<p class="cap">Belum ada target yang jalan.</p>';
+  if (!plans.length) body = emp({ ilu: 'i-celengan', t: 'Belum ada target yang jalan', s: 'Bikin target, nanti kebaca di sini.', act: [btn('Bikin target', 's sm', { href: '#target-baru' })], flat: true, h: 72 });
   else if (!gap) body = `<p class="ck-ex">Target aman. Malah ada sisa <b class="in">${rb(-R.net)}</b> sebulan kalau mau ditambahin ke target.</p>`;
   else {
     body = `<p class="ck-ex">Setoran target turun <b>${rb(gap)}</b> sebulan biar jatah harian tetap <b>${rb(R.J.daily)}</b>:</p>`
@@ -590,7 +590,7 @@ function nysForm(x) {
     : `<div class="nys-none">${itile('circle-check', '#2B8A3E', 44)}<b>Nggak ada utang yang jalan</b><p class="cap">Bagian ini dilewat. Uangnya dibagi ke dua bagian lain.</p></div>`, D.length ? '' : 'nys-e');
   const b2 = bk('shield', '#0F8BA0', 'Cadangan', 'Disetor ke target', T.length
     ? fld('Masuk ke target', sel('ny.t', T.map((t) => [t.id, `${t.name} · ${Math.round(t.saved / t.price * 100)}%`]), 'Target')) + fld('Nominal', moneyIn('ny.c', '0', false, 'Buat cadangan')) + live('nyc', nysNoteC)
-    : `<div class="nys-none">${itile('target', '#0F8BA0', 44)}<b>Belum ada target</b><p class="cap"><a class="brand" href="#target-baru" style="font-weight:600">Bikin target</a> dulu, atau biarin bagian ini kosong.</p></div>`, T.length ? '' : 'nys-e');
+    : emp({ ilu: 'i-celengan', t: 'Belum ada target', s: 'Bikin dulu, atau biarin bagian ini kosong.', act: [btn('Bikin target', 's sm', { href: '#target-baru' })], h: 72 }), T.length ? '' : 'nys-e');
   const b3 = bk('party-popper', '#E8590C', 'Bebas dipakai', 'Nggak ngurangin jatah harian', live('nyf', () => nysNoteF(x), 'div', ' style="display:grid;gap:8px"'), 'nys-fb');
   return head('Bagi-bagi uang nyasar', 'Biar uang yang nggak rutin ini kerasa manfaatnya', '', ['Beranda', '#beranda'])
     + `<div class="g12">${hero}${pre}${b1}${b2}${b3}${live('nyft', () => nysFoot(x), 'div', ' class="c12"')}</div>`;

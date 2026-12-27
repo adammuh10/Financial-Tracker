@@ -502,7 +502,7 @@ PAGES.perluDicek = () => {
     n ? `${n} pembayaran. Jatahmu belum ngitung ini.` : 'Nggak ada yang nunggu dicek.',
     ok.length > 1 ? `<div class="p8-acts">${btn(`Catat semua (${ok.length})`, 'sm', { icon: 'check-check', is: 16, act: 'p10All', style: 'background:#fff;color:var(--brand-ink)' })}</div>` : '', { orn: stack, k: 'k-cari' });
   const list = n ? card(ct('Nunggu dicek', `<span class="cap">${n} pembayaran</span>`) + L.map(p10Card).join(''))
-    : card(`<div class="p10-empty">${p10nf()}<p class="h3">Belum ada yang perlu dicek</p><p class="cap">Notifikasi yang kamu tempel bakal nunggu di sini.</p></div>`);
+    : card(emp({ ilu: 'k-hp', t: 'Belum ada yang perlu dicek', s: 'Notifikasi yang kamu tempel bakal nunggu di sini.', flat: true, h: 96 }));
   const paste = card(`<div><h2 class="h3">Tempel notifikasi</h2><p class="cap" style="margin-top:2px">Salin notifikasi atau SMS pembayaran, tempel di sini.</p></div>`
     + `<label class="p10-ta-w"><textarea class="p10-ta" data-in="pd.raw" rows="4" placeholder="Misal: Pembayaran berhasil. Kamu bayar Rp35.000 ke ..." aria-label="Teks notifikasi atau SMS">${esc(val('pd.raw'))}</textarea></label>`
     + `<div class="p10-acts">${btn('Pakai contoh', 's sm', { act: 'p10Ex' })}${btn('Masukin ke daftar', 's sm', { act: 'p10Add', icon: 'plus', is: 16 })}</div>`

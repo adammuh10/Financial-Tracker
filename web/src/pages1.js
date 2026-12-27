@@ -77,14 +77,14 @@ PAGES.beranda = () => {
   const due = billsDue(p);
   const kwList = (n = 3) => (due.length ? lst(due.slice(0, n).map((b) => lia(`#kewajiban-${b.id}`, billLogo(b, 36), esc(b.name), diffD(b.next, today()) <= 1 ? `<span style="color:var(--warning);font-weight:600">${relDay(b.next)}</span>` : relDay(b.next), `<span class="v num">${rp(b.amt)}</span>`)).join(''))
       + `<div class="between" style="border-top:1px solid var(--separator);padding-top:12px;flex-wrap:wrap;gap:6px 12px"><span class="cap" style="min-width:0">Total sampai ${dm(addD(p.next, -1))}</span><span class="row" style="gap:8px;margin-left:auto;white-space:nowrap;flex:none"><b class="num">${rp(J.locked)}</b>${badge('Dikunci', 'ok', 'lock')}</span></div>`
-    : `<div style="display:grid;justify-items:center;text-align:center;gap:6px;padding:6px 0 2px"><svg width="132" height="112" viewBox="0 0 132 112" aria-hidden="true"><circle cx="66" cy="60" r="48" fill="var(--brand-tint)"/><path d="M92 98q20-2 15-24" fill="none" style="stroke:var(--hero-hi)" stroke-width="7" stroke-linecap="round"/><ellipse cx="66" cy="93" rx="29" ry="17" style="fill:var(--hero-hi)"/><ellipse cx="66" cy="96" rx="14" ry="10" fill="#fff" opacity=".9"/><path d="M38 46L42 16L63 33Z" style="fill:var(--hero);stroke:var(--hero)" stroke-width="4" stroke-linejoin="round"/><path d="M94 46L90 16L69 33Z" style="fill:var(--hero);stroke:var(--hero)" stroke-width="4" stroke-linejoin="round"/><path d="M44 38L46 25L55 33Z" fill="#ee7fac"/><path d="M88 38L86 25L77 33Z" fill="#ee7fac"/><ellipse cx="66" cy="54" rx="31" ry="26" style="fill:var(--hero-hi)"/><path d="M58 30q8 6 16 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="66" cy="65" rx="14" ry="10" fill="#fff"/><path d="M49 53q5.5-7 11 0M72 53q5.5-7 11 0" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M62.5 60h7l-3.5 4z" fill="#ee7fac" stroke="#ee7fac" stroke-width="1.5" stroke-linejoin="round"/><path d="M59 66q3.5 4.5 7 0q3.5 4.5 7 0" fill="none" stroke="#1f1f24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="45" cy="63" r="4.5" fill="#ee7fac" opacity=".75"/><circle cx="87" cy="63" r="4.5" fill="#ee7fac" opacity=".75"/><path d="M36 60l-12-3M36 65l-12 2M96 60l12-3M96 65l12 2" style="stroke:var(--hero-hi)" stroke-width="1.8" stroke-linecap="round" opacity=".7"/><ellipse cx="54" cy="104" rx="7" ry="4.5" fill="#fff"/><ellipse cx="78" cy="104" rx="7" ry="4.5" fill="#fff"/><g transform="rotate(-12 102 84)"><circle cx="102" cy="84" r="12" fill="#f6ddd2" stroke="#d9a993" stroke-width="2"/><text x="102" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#7a4a37">Rp</text></g><path d="M112 14c.6 5 2.9 7.4 8 8-5.1.6-7.4 2.9-8 8-.6-5.1-2.9-7.4-8-8 5.1-.6 7.4-3 8-8z" fill="var(--brand)"/><path d="M20 34c.4 3.4 2 5 5.4 5.4-3.4.4-5 2-5.4 5.4-.4-3.4-2-5-5.4-5.4 3.4-.4 5-2 5.4-5.4z" fill="#f47230"/><circle cx="24" cy="84" r="3" fill="var(--brand)" opacity=".5"/></svg><b style="font-size:16px">Bebas tagihan sampai ${gjWord()}</b><p class="cap" style="max-width:240px">Nggak ada kewajiban lagi sebelum ${dm(p.next)}. Lega, jatahmu aman.</p></div>`);
+    : emp({ ilu: 'k-santai', t: `Bebas tagihan sampai ${gjWord()}`, s: `Jatahmu aman sampai ${dm(p.next)}.`, h: 76 }));
   // nanggung ortu: kiriman ortu tetap keliatan walau udah dikirim
   const kirim = prof().pusing === 'ortu' ? S.bills.filter((b) => b.kind === 'kirim' && !b.done && !due.includes(b)) : [];
   const kw = (c) => card(ct(isVar() ? 'Kewajiban bulan ini' : 'Kewajiban sebelum gajian', more('Semua', '#kewajiban')) + kwList()
     + (kirim.length ? `<p class="sec-t" style="padding:2px 0 0">Kiriman ortu</p>${lst(kirim.map((b) => krow(b)).join(''))}` : '') + bebasRow(), c);
   const nextB = S.bills.filter((b) => !b.done && b.next && !due.includes(b) && new Date(b.next) >= p.next).sort((a, b) => a.next.localeCompare(b.next)).slice(0, Math.max(0, 4 - due.length));
   const kwNext = nextB.length ? `<div class="only-l" style="display:grid;gap:4px"><p class="sec-t" style="padding:4px 0 0">Abis ${gjWord()}</p>${lst(nextB.map((b) => lia(`#kewajiban-${b.id}`, billLogo(b, 32), esc(b.name), relDay(b.next), `<span class="v num">${rp(b.amt)}</span>`)).join(''))}</div>` : '';
-  const kwb = (c) => card(ct('Kewajiban dekat', more('Semua', '#kewajiban')) + `<div class="p6-kwb"><div style="display:grid;gap:12px;align-content:start;min-width:0">${kwList(4)}${kwNext}</div>${bebasPanel()}</div>`, c);
+  const kwb = (c) => card(ct('Kewajiban dekat', more('Semua', '#kewajiban')) + (due.length ? `<div class="p6-kwb"><div style="display:grid;gap:12px;align-content:start;min-width:0">${kwList(4)}${kwNext}</div>${bebasPanel()}</div>` : `<div class="p6-kwe">${kwList(4)}${kwNext}${bebasPanel()}</div>`), c, due.length ? '' : 'grid-template-rows:auto 1fr');
   const T0 = today(), todays = txIn(T0, addD(T0, 1)), yest = txIn(addD(T0, -1), T0);
   const sumT = todays.filter(isSpend).reduce((a, x) => a + x.a, 0);
   const hari = (c) => card(ct('Hari ini', sumT ? `<span class="cap num out" style="font-weight:600">-${rp(sumT)}</span>` : '')
@@ -107,8 +107,8 @@ PAGES.beranda = () => {
   const budget = (c) => card(ct('Budget periode ini', more('Atur budget', '#budget')) + warn + bud, c);
   const tlk = lockedIds('target');
   const tg = S.targets.map((t) => { const P = targetPlan(t); return `<a href="#target-${t.id}" style="display:grid;gap:8px"><div class="row" style="gap:4px 10px;flex-wrap:wrap">${itile(t.icon, t.color, 28)}<b style="flex:1 1 150px;min-width:0;font-size:15px">${esc(t.name)}${tlk.has(t.id) ? ' ' + ic('lock', 13, 2.4, ' style="color:var(--ink-3);vertical-align:-1px" aria-label="Baca-saja"') : ''}</b><span class="cap num" style="margin-left:auto"><b style="color:var(--ink)">${rb(t.saved)}</b> dari ${rb(t.price)} · ${my(t.due)}</span></div>${pbar(P.p, t.color, t.saved ? P.frac : null)}</a>`; }).join('');
-  const target = (c) => card(ct('Target', more('Semua target', '#target')) + (tg || `<p class="cap">Belum ada target. <a class="brand" href="#target-baru" style="font-weight:600">Bikin satu</a></p>`)
-    + `<p class="cap row" style="gap:6px">${ic('info', 14, 2)}Garis kecil = posisi seharusnya hari ini.</p>`, c);
+  const target = (c) => card(ct('Target', more('Semua target', '#target')) + (tg || emp({ ilu: 'i-celengan', t: 'Belum ada target', s: 'Mau nabung buat apa? Kita itungin per bulannya.', act: [btn('Bikin target', 's sm', { href: '#target-baru' })], h: 76, flat: true }))
+    + (tg ? `<p class="cap row" style="gap:6px">${ic('info', 14, 2)}Garis kecil = posisi seharusnya hari ini.</p>` : ''), c);
   const wkD = Array.from({ length: 7 }, (_, i) => addD(T0, i - 6));
   const wkC = wkD.map((d) => spentBy(d, addD(d, 1))), wkP = wkD.map((d) => spentBy(addD(d, -7), addD(d, -6)));
   const sC = wkC.reduce((a, v) => a + v, 0), sP = wkP.reduce((a, v) => a + v, 0), dW = sC - sP;
@@ -164,7 +164,8 @@ function txFilter() {
 function txTable() {
   const { list } = txFilter(); const n = +val('t.n', 30);
   if (!list.length) { const cari = ['t.q', 't.cat', 't.w', 't.k', 't.tag'].some((k) => val(k)) || +val('t.per', 0);
-    return `<div class="card kosong">${illu(cari ? 'kosong-pencarian' : 'kosong-transaksi', 200)}<p class="h3">${cari ? 'Nggak ketemu' : 'Belum ada catatan'}</p><p class="cap">${cari ? 'Coba kata lain, atau ganti filternya.' : 'Catat jajan pertamamu di periode ini.'}</p>${cari ? '' : btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' })}</div>`; }
+    return card(cari ? emp({ ilu: 'k-cari', t: 'Nggak ketemu', s: 'Coba kata lain, atau ganti filternya.', flat: true, h: 96 })
+      : emp({ ilu: 'k-hp', t: 'Belum ada catatan', s: 'Ketik aja, misal <b>kopi 25rb gopay</b>.', act: [btn('Catat', 'p sm', { icon: 'plus', is: 16, act: 'catat' })], flat: true, h: 96 })); }
   const trs = list.slice(0, n).map((x) => { const w = W(x.w), t = W(x.to);
     return `<tr data-act="open" data-href="#transaksi-${x.id}" tabindex="0"><td class="hide-s"><b style="font-weight:600">${dm(x.t)}</b><br><span class="cap">${hm(x.t)}</span></td><td><div class="cell">${txLead(x, 28)}<span class="p8-nm"><a href="#transaksi-${x.id}" style="font-weight:600">${esc(x.n)}</a><span class="cap only-s">${dm(x.t)} · ${hm(x.t)}</span>${typeof txChips === 'function' ? txChips(x) : ''}</span></div></td>`
       + `<td class="hide-s"><span class="row" style="gap:8px"><span class="dot" style="--c:${CAT[x.cat]?.[2] || '#999'}"></span>${esc(CAT[x.cat]?.[0] || '')}</span></td>`
@@ -312,7 +313,7 @@ PAGES.dompetDetail = (id) => {
     + (lockedIds('dompet').has(id) ? dompetLockedDetail(w) + '</div>' : card(`<h2 class="h3">Sesuaiin saldo</h2>${fld('Saldo sekarang', moneyIn('dw.bal', nf.format(w.bal), true, 'Saldo sekarang'))}${adj}`)
     + card(`<h2 class="h3">Pengaturan</h2>${fld('Nama', textIn('dw.name', w.name, 'Nama dompet', { def: w.name, max: 18 }))}${fld('Keterangan', textIn('dw.sub', 'misal: Gaji masuk ke sini', 'Keterangan', { def: w.sub || '', max: 30 }))}`
       + `<div class="grid2" style="gap:8px">${btn('Simpan', 's', { act: 'wSave', data: { id } })}${btn('Hapus dompet', 's', { act: 'wDel', data: { id }, style: 'color:var(--critical)' })}</div>`) + '</div>')
-    + `<div class="c7">${card(ct('Transaksi terakhir', more('Semua', '#transaksi')) + (txs.length ? lst(txs.map((x) => txRow(x, true)).join('')) : '<p class="cap">Belum ada transaksi di dompet ini.</p>')
+    + `<div class="c7">${card(ct('Transaksi terakhir', more('Semua', '#transaksi')) + (txs.length ? lst(txs.map((x) => txRow(x, true)).join('')) : emp({ ilu: 'i-dompet', t: 'Belum ada transaksi', s: 'Yang dibayar pakai dompet ini muncul di sini.', flat: true, h: 72 }))
       + `<a class="btn s sm" href="#pindah" style="justify-self:end">${ic('arrow-left-right', 16, 2)}Pindahin saldo</a>`)}</div></div>`;
 };
 ACT.wAdjust = (el) => {
@@ -416,13 +417,13 @@ function krow(b, sel) {
 }
 PAGES.kewajiban = (id) => {
   const p = period(), due = billsDue(p), later = billsLater(p);
-  const b = S.bills.find((x) => x.id === id) || (id ? null : due[0] || later[0]);
+  const b = S.bills.find((x) => x.id === id) || (id ? null : due[0] || later[0]), none = !S.bills.some((x) => !x.done);
   const paid = txIn(p.start, p.next).filter((x) => x.bill), paidSum = paid.reduce((a, x) => a + x.a, 0), J = jatah();
   const list = kwHero(p, J)
-    + card(`<p class="sec-t" style="padding:0">${isVar() ? 'Sampai akhir bulan' : 'Sebelum gajian'}</p>` + (due.length ? lst(due.map((x) => krow(x, b && x.id === b.id)).join('')) : '<p class="cap">Udah beres semua. Mantap.</p>')
+    + card(`<p class="sec-t" style="padding:0">${isVar() ? 'Sampai akhir bulan' : 'Sebelum gajian'}</p>` + (due.length ? lst(due.map((x) => krow(x, b && x.id === b.id)).join('')) : none ? emp({ ilu: 'i-struk', t: 'Belum ada kewajiban', s: 'Kos, cicilan, langganan masuk sini.', flat: true, h: 72 }) : emp({ ilu: 'k-jempol', t: 'Udah beres semua', s: `Nggak ada yang perlu dibayar ${isVar() ? 'sampai akhir bulan' : 'sebelum gajian'}.`, flat: true, h: 72 }))
       + (later.length ? `<p class="sec-t" style="padding:4px 0 0">${isVar() ? 'Bulan depan' : 'Abis gajian'}</p>` + lst(later.map((x) => krow(x, b && x.id === b.id)).join('')) : '')
       + `<details class="lunas"><summary class="row" style="gap:12px;border-top:1px solid var(--separator);padding-top:12px">${itile('circle-check', '#1a7a3a', 40)}<div style="flex:1"><b>Udah lunas bulan ini</b><p class="cap">${paid.length} kewajiban · ${rp(paidSum)}</p></div>${ic('chevron-down', 18, 2, ' style="color:var(--ink-3)"')}</summary>${lst(paid.map((x) => txRow(x, true)).join(''))}</details>`, 'wrap');
-  const detail = b ? kdetail(b) : card(`<p class="h3">Kewajibannya udah nggak ada</p><a class="brand" href="#kewajiban">Balik ke daftar</a>`);
+  const detail = b ? kdetail(b) : none && !id ? card(emp({ ilu: 'k-santai', t: 'Jatahmu belum kepotong apa-apa', s: 'Tambah kewajiban, jatah harianmu langsung nyesuain.', flat: true, h: 88 })) : card(emp({ ilu: 'k-cari', t: 'Kewajibannya udah nggak ada', s: 'Mungkin udah dihapus atau lunas.', act: [btn('Balik ke daftar', 's sm', { href: '#kewajiban' })], flat: true }));
   const phoneDetail = !!id, rasio = rasioCard();
   return head('Kewajiban', 'Cicilan, tagihan, langganan. Dikunci duluan biar jatahmu aman.', btn('Rencana lunas', 's sm p9-half', { icon: 'flag', is: 16, href: '#lunas' }) + btn('Tambah kewajiban', (b && !b.done ? 's' : 'p') + ' sm p9-half', { icon: 'plus', is: 16, href: '#kewajiban-tambah' }), phoneDetail ? ['Kewajiban', '#kewajiban', 1] : null)
     + `<div class="g12"><div class="c5${phoneDetail ? ' hide-s' : ''}" style="display:grid;gap:20px">${list}${kwLimitNote()}${rasio ? `<div class="only-s">${rasio}</div>` : ''}</div><div class="c7${phoneDetail ? '' : ' hide-s'}" style="display:grid;gap:20px">${detail}${rasio ? `<div class="hide-s">${rasio}</div>` : ''}</div></div>`;
@@ -518,7 +519,7 @@ PAGES.pengingat = () => {
   setTimeout(() => { if (fresh.length) { S.read = [...new Set([...S.read, ...fresh.map((r) => r.id)])].slice(-80); save(); } }, 0);
   return head('Pengingat', fresh.length ? `${fresh.length} baru` : 'Udah kebaca semua', '', ['Beranda', '#beranda'])
     + `<div class="g12"><div class="c7">${card(rs.length ? lst(rs.map((r) => `<a class="li" href="${r.href}">${r.lead}<div class="m"><b style="white-space:normal">${esc(r.t)}</b><span style="white-space:normal">${esc(r.s)}</span></div>${fresh.includes(r) ? '<span class="dot" style="--c:var(--critical)"></span>' : ''}${ic('chevron-right', 18, 2, ' style="color:var(--ink-3)"')}</a>`).join(''))
-      : `<p class="cap">Belum ada yang perlu diingetin. Santai dulu.</p>`)}</div>`
+      : emp({ ilu: 'k-santai', t: 'Belum ada yang perlu diingetin', s: 'Santai dulu. Nanti muncul di sini.', h: 72 }))}</div>`
     + `<div class="c5">${card(`<h2 class="h3">Kapan diingetin</h2>${lst(li(stile('calendar-clock', '#C2255C', 32), 'Kewajiban', 'H-3 sama H-1 sebelum jatuh tempo', sw(true, 'noop', 'Pengingat kewajiban')) + li(stile('chart-pie', '#E8590C', 32), 'Budget kelewat', 'Pas ada kategori yang lewat', sw(true, 'noop', 'Pengingat budget')) + li(stile('pencil-line', '#257de0', 32), 'Nyatet tiap malem', 'Jam 21.00 kalau hari itu belum nyatet', sw(false, 'noop', 'Pengingat nyatet')))}`)}</div></div>`;
 };
 ACT.noop = () => {};

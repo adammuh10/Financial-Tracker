@@ -656,7 +656,7 @@ PAGES.langganan = () => {
   const how = card(ct('Gimana bacanya') + [['calendar-clock', '#6741D9', 'Dari kewajiban', 'Tagihan yang jenisnya langganan'], ['repeat', '#9C36B5', 'Dari catatanmu', 'Pembayaran kategori Langganan yang berulang tiap bulan'], ['lock', '#2B8A3E', 'Cuma buat kamu', 'Dibaca dari yang kamu catat aja. Hasilnya nggak dipakai buat nawarin apa pun']]
     .map(([i, c, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 34)}<div style="min-width:0"><b>${t}</b><p class="cap">${s}</p></div></div>`).join(''), 'c5');
   if (!L.length) {
-    return hd + `<div class="g12">${card(`<div class="p5-empty">${stile('repeat', '#9C36B5', 56)}<b style="font-size:20px">Belum ada langganan yang kebaca</b><p class="cap">Catat pakai kategori Langganan, atau tambahin di Kewajiban.</p>${btn('Tambah ke Kewajiban', 's sm', { href: '#kewajiban-tambah' })}</div>`, 'c7')}${how}</div>`;
+    return hd + `<div class="g12">${card(emp({ ilu: 'i-langganan', t: 'Belum ada langganan kebaca', s: 'Catat pakai kategori Langganan, nanti kebaca sendiri.', act: [btn('Tambah ke Kewajiban', 's sm', { href: '#kewajiban-tambah' })], flat: true, h: 96 }), 'c7')}${how}</div>`;
   }
   const jk = jamKerja(yr);
   const hero = p5blue(`<div class="p5-lh"><div style="display:grid;gap:6px;align-content:start;min-width:0"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Detektor langganan bocor</p><span class="badge" style="background:transparent;color:var(--on-hero);box-shadow:inset 0 0 0 1px var(--on-hero-2)">Gratis</span></div>`
@@ -760,7 +760,7 @@ PAGES.musim = () => {
   p5init();
   const L = musimList(), N = S.notif;
   const hd = head('Kalender musiman', 'Pengeluaran yang datang setahun sekali, biar nggak bikin minus', '', ['Beranda', '#beranda']);
-  if (!L.length) return hd + card('<p class="cap">Belum ada musim yang kebaca ke depan.</p>');
+  if (!L.length) return hd + card(emp({ ilu: 'i-kalender', t: 'Belum ada musim kebaca', s: 'Nanti muncul di sini kalau udah deket.', flat: true }));
   const x0 = L.find((m) => m.big && m.days >= 21) || L[0], P0 = p5per(x0, x0.est.v);
   const heroSub = x0.est.v ? (P0.n ? `Sisihin <b style="color:var(--on-brand)">${rp(P0.per)}</b> sebulan mulai sekarang, ${P0.n}x gajian lagi.` : `Siapin <b style="color:var(--on-brand)">${rp(x0.est.v)}</b> dari jatah periode ini.`) : 'Isi perkiraan biayanya, kebaca perlu nyisihin berapa sebulan.';
   const hero = p5blue(`<div class="p5-mh"><div class="hk-flow p5-mk">${hkat({ lebaran: 'k-lebaran', ramadan: 'k-lebaran', iduladha: 'k-lebaran', syawal: 'k-pasangan', besar: 'k-pasangan', natal: 'k-natal', sekolah: 'k-sekolah', libur: 'k-belanja' }[x0.id] || 'k-kalkulator', 124)}<p class="p5-mute" style="font-weight:600">Musim besar berikutnya</p><p class="p5-big">${x0.n} ${p5when(x0.days)}</p><p class="p5-mute">${heroSub}</p></div>`

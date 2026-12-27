@@ -135,7 +135,7 @@ ACT.famAnak = () => { go('budget'); setTimeout(() => { UI['b.edit'] = '1'; reren
 // nanggung ortu: target paling gede ditaruh di depan
 function targetBigCard(cls) {
   const ts = S.targets, lk = lockedIds('target');
-  if (!ts.length) return card(ct('Target') + `<p class="cap">Belum ada target. <a class="brand" href="#target-baru" style="font-weight:600">Bikin satu</a></p>`, cls);
+  if (!ts.length) return card(ct('Target') + emp({ ilu: 'i-celengan', t: 'Belum ada target', s: 'Mau nabung buat apa? Kita itungin per bulannya.', act: [btn('Bikin target', 's sm', { href: '#target-baru' })], flat: true, h: 76 }), cls);
   const t = ts.filter((x) => !lk.has(x.id) && x.saved < x.price).sort((a, b) => b.price - a.price)[0] || ts[0], P = targetPlan(t);
   const rest = ts.filter((x) => x !== t).map((x) => `<a href="#target-${x.id}" class="row" style="gap:10px">${itile(x.icon, x.color, 28)}<b style="flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</b>${lk.has(x.id) ? lockNote('Baca-saja') : `<span class="cap num">${rb(x.saved)} dari ${rb(x.price)}</span>`}</a>`).join('');
   return card(ct('Target paling gede', more('Semua target', '#target'))
@@ -201,7 +201,7 @@ const lnRate = (b) => (UI['ln.r'] != null && UI['ln.r'] !== '' ? parseFloat(Stri
 PAGES.lunas = (id) => {
   const b = S.bills.find((x) => x.id === id);
   const back = ['Kewajiban', b ? '#kewajiban-' + b.id : '#kewajiban'];
-  if (!b) return head('Simulasi pelunasan', '', '', back) + `<div class="g12"><div class="c6">${card('<p class="h3">Kewajibannya udah nggak ada</p><a class="brand" href="#kewajiban">Balik ke daftar</a>')}</div></div>`;
+  if (!b) return head('Simulasi pelunasan', '', '', back) + `<div class="g12"><div class="c6">${card(emp({ ilu: 'k-cari', t: 'Kewajibannya udah nggak ada', s: 'Mungkin udah dihapus atau lunas.', act: [btn('Balik ke daftar', 's sm', { href: '#kewajiban' })], flat: true }))}</div></div>`;
   if (!b.total || b.done) return head('Simulasi pelunasan', esc(b.name), '', back) + `<div class="g12"><div class="c6">${card(`${b.done ? illu('sukses-lunas', 220) : ''}<p class="h3">${b.done ? 'Udah lunas, mantap' : 'Simulasi ini buat cicilan'}</p><p class="cap">${b.done ? `${esc(b.name)} udah nggak ada sisanya.` : `${esc(b.name)} bukan cicilan, jadi nggak ada tenor yang bisa dipercepat.`}</p>`)}</div></div>`;
   const C0 = lunasCalc(b, 0, b.rate);
   const info = card(`<div class="row" style="gap:12px">${billLogo(b, 48)}<div style="flex:1;min-width:0"><p class="h3">${esc(b.name)}</p><p class="cap">${esc(b.note || '')} · ${rp(b.amt)} sebulan</p></div></div>`
