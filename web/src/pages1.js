@@ -28,8 +28,8 @@ function reminders() {
   const p = period(); if (p.left <= 3) out.push({ id: `g-${iso(p.next).slice(0, 10)}`, lead: itile('banknote', '#2B8A3E', 40), t: `${cap1(gjWord())} ${inDays(p.next)}`, s: isVar() ? 'Catat bayaran yang masuk, terus sisihin buat bulan sepi.' : 'Jangan lupa catat gajinya, terus sisihin buat target.', href: '#target' });
   if (typeof duoOn === 'function' && duoOn()) { // mode berdua: kabar dari pasangan
     const D = S.duo; duoInit(D); const pn = esc(D.name);
-    if (D.since && diffD(T, new Date(D.since)) <= 3) out.push({ id: `duo-in-${D.since.slice(0, 10)}`, lead: duoPair(40), t: `${pn} udah gabung Mode berdua`, s: 'Yang kamu bagi sekarang keliatan berdua.', href: '#berdua' });
-    const tb = D.tagihan.find((x) => x.paid === 'dia'); if (tb) out.push({ id: `duo-pay-${tb.id}-${iso(T).slice(0, 7)}`, lead: duoPair(40), t: `${pn} bayar ${esc(tb.n)} ${rb(tb.a)}`, s: `Bagianmu ${rb(tb.a * duoPct(D) / 100)}. Lunasin dari Mode berdua.`, href: '#berdua' });
+    if (D.since && diffD(T, new Date(D.since)) <= 3) out.push({ id: `duo-in-${D.since.slice(0, 10)}`, lead: duoPair(40), t: `${pn} udah gabung`, s: 'Mode berdua udah nyala.', href: '#berdua' });
+    const tb = D.tagihan.find((x) => x.paid === 'dia'); if (tb) out.push({ id: `duo-pay-${tb.id}-${iso(T).slice(0, 7)}`, lead: duoPair(40), t: `${pn} bayar ${esc(tb.n)}`, s: `${rb(tb.a)} · bagianmu ${rb(tb.a * duoPct(D) / 100)}`, href: '#berdua' });
   }
   return out;
 }
