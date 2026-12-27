@@ -173,6 +173,8 @@
 .p5-lgo{display:grid;grid-template-columns:repeat(3,44px);gap:10px}
 .p5-lgo-i{display:grid;place-items:center;border-radius:14px;box-shadow:0 8px 18px rgba(3,30,80,.25)}
 .p5-lgo-i>*{border-radius:13px!important}
+/* hero langganan ditarik setinggi kartu sebelahnya: sisa ruang ditaruh di tengah, bukan di bawah kotak ajakan */
+.p5-lgh>.p5-blue-in{flex:1;align-content:space-between}
 .p5-subs{display:grid}
 .p5-sub{display:grid;grid-template-columns:44px minmax(0,1fr) 240px 120px auto;grid-template-areas:"lead nm am bar tg" "lead off off off off";column-gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--separator)}
 .p5-sub:first-child{border-top:0}
@@ -218,6 +220,7 @@
 .p5-res.w{background:var(--warning-tint);color:var(--warning)}
 .p5-mrow{padding-top:10px;border-top:1px solid var(--separator)}
 .p5-mk{justify-self:end}
+.p5-mh>.p5-mk{justify-self:stretch}
 /* tombol kartu musim (tabungan otomatis + budget acara): rata kanan, maks 2 */
 .p5-macts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .p5-macts>.p5-tgt{flex:1 1 100%}

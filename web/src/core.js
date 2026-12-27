@@ -146,9 +146,10 @@ function sample(who = 'raka') {
   tx(sd, '16.30', 'belanja', 'Belanja bulanan', 'bca', sc(280000)); tx(sp, '16.30', 'belanja', 'Belanja bulanan', 'bca', sc(310000));
   tx(sd, '20.10', 'move', 'Top up GoPay', 'bca', 300000, 'move', { to: 'gopay' });
   // langganan kecil yang dibayar sendiri tiap bulan (bahan detektor langganan bocor)
-  const subs = { raka: [['YouTube Premium', 59000, 'shopee'], ['iCloud 50GB', 15000, 'gopay'], ['Gym', 299000, 'bca']], dinda: [['iCloud 50GB', 15000, 'gopay'], ['Disney+ Hotstar', 54000, 'gopay']],
+  const subs = { raka: [['YouTube Premium', 59000, 'shopee'], ['iCloud 50GB', 15000, 'gopay'], ['Gym', 299000, 'bca'], ['Spotify', 54990, 'gopay'], ['Google One', 26900, 'bca']], dinda: [['iCloud 50GB', 15000, 'gopay'], ['Disney+ Hotstar', 54000, 'gopay']],
     sekar: [['Figma', 230000, 'bca'], ['ChatGPT Plus', 330000, 'bca'], ['iCloud 200GB', 45000, 'gopay']], fajar: [['YouTube Premium Family', 99000, 'shopee'], ['iCloud 200GB', 45000, 'gopay']] }[who] || [];
-  subs.forEach(([n, a, w], i) => { tx(Math.max(sd - 2 - i * 4, 1), '07.05', 'langganan', n, w, a); tx(sp - 2 - i * 4, '07.05', 'langganan', n, w, a); });
+  // tanggal bayar sama tiap bulan: yang bulan lalu pakai tanggal yang sama, biar detektornya kebaca pola bulanan
+  subs.forEach(([n, a, w], i) => { const d1 = 1 + i * 3; tx(d1, '07.05', 'langganan', n, w, a); tx(diffD(T, addM(addD(T, -d1), -1)), '07.05', 'langganan', n, w, a); });
   // kewajiban
   const nx = (n) => iso(addD(T, n));
   const nextPay = (() => { let n = payOn(T.getFullYear(), T.getMonth(), P); if (n <= T) n = payOn(T.getFullYear(), T.getMonth() + 1, P); return n; })();

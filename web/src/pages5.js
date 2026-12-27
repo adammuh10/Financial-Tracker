@@ -663,7 +663,7 @@ PAGES.langganan = () => {
     + `<p class="p5-big">Langgananmu ${rb(yr)} setahun</p><p class="p5-mute">${L.length} langganan, ${rp(mon)} sebulan.${jk ? ` Setara ${jk.replace('≈ ', '')}.` : ''}</p></div>`
     + `<div class="p5-lgo">${L.slice(0, 6).map((x) => `<span class="p5-lgo-i">${p5subLogo(x.name, 44, x.brand)}</span>`).join('')}</div></div>`
     + (off.length ? p5glass(`<div class="row" style="gap:10px">${ic('piggy-bank', 22, 2)}<p style="font-size:15px;line-height:20px;flex:1">Kalau ${off.length} yang nggak kepake distop, kamu hemat <b>${rp(hemat)}</b> setahun.</p></div>`) : p5glass(`<div class="row" style="gap:10px">${ic('hand-pointer', 20, 2)}<p style="font-size:14px;line-height:19px;flex:1">Tandain yang jarang dipakai, biar keliatan hematnya.</p></div>`)),
-  { cls: 'c7', orn: orn.dots('right:0;top:0', 260, 200) + orn.rings('right:-60px;top:-60px', 200) + orn.spark('right:80px;top:20px', 12, BLUSH) });
+  { cls: 'c7 p5-lgh', orn: orn.dots('right:0;top:0', 260, 200) + orn.rings('right:-60px;top:-60px', 200) + orn.spark('right:80px;top:20px', 12, BLUSH) });
   const max = Math.max(...L.map((x) => x.amt));
   const rows = L.map((x) => {
     const on = !S.subsOff.includes(x.key);

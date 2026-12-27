@@ -125,7 +125,8 @@
   .wn-in{height:60px;padding:0 8px 0 14px;margin:0 10px;width:auto}
 }
 /* tanggal di bar atas laptop duduk di atas wallpaper biru, jadi warnanya ditebelin */
-.dk-tr .cap{color:var(--ink);font-weight:600}
+.dk-tr .cap{color:var(--ink);font-weight:600;transition:opacity .2s ease,visibility .2s}
+.scd .dk-tr .cap{opacity:0;visibility:hidden}
 
 /* mode gelap: ubin di dalam kartu naik satu tingkat (abu tua), bukan hitam; latar halaman tetap gelap */
 html[data-theme="dark"],html[data-theme="dark"] body{background:var(--bg)}

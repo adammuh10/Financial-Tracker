@@ -646,6 +646,9 @@ document.addEventListener('keydown', (e) => {
   if (e.key === '/' && !typing && !BARE.has(ROUTE.name)) { e.preventDefault(); openCatat(); }
   if (e.key === 'Enter' && t.dataset && t.dataset.enter) { const f = ACT[t.dataset.enter]; if (f) { e.preventDefault(); if (f(t, e) === 'render') rerender(); } }
 });
+// tanggal di bar atas laptop nggak punya latar, jadi pas discroll konten lewat di belakangnya: sembunyiin begitu halaman kegeser
+const scd = () => document.documentElement.classList.toggle('scd', window.scrollY > 6);
+window.addEventListener('scroll', scd, { passive: true });
 window.addEventListener('hashchange', () => { closeCatat(); render(); const m = document.getElementById('main'); if (m) m.focus({ preventScroll: true }); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (S.theme === 'auto') rerender(); });
 
