@@ -99,7 +99,7 @@ function p11empty() {
   return `<div class="g12">`
     + p8hero(`${ic('users', 15, 2.2)}Grup patungan`, `Rp0<span> belum ada grup</span>`, 'Siapa aja bayar duluan, nanti dihitungin siapa transfer ke siapa.',
       `<div class="p8-acts" style="position:relative">${btn('Bikin grup', 'sm', { icon: 'plus', is: 16, href: '#patungan-grup-baru', style: 'background:#fff;color:var(--brand-ink)' })}</div>`,
-      { cls: 'c7', orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${['Bayu', 'Gilang', 'Teddy', 'Sasa'].map((n) => pav(n, 38)).join('')}</span>` })
+      { cls: 'c7', orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${['Bayu', 'Gilang', 'Teddy', 'Sasa'].map((n) => pav(n, 38)).join('')}</span>`, k: 'k-patungan' })
     + card(`<h2 class="h3">Cara kerjanya</h2>`
       + step(1, 'users', '#6741D9', 'Bikin grup', 'Ketik nama anggotanya. Mereka nggak harus punya akun.')
       + step(2, 'receipt', '#0E8F6E', 'Catat tiap ada yang bayar', 'Bagi rata ke yang ikut, atau atur nominal per orang.')
@@ -120,7 +120,7 @@ PAGES.grup = () => {
   else if (ut) { big = `${rb(ut)}<span> kamu kurang di grup</span>`; sub = `Di ${esc(p11list(nOut.map((g) => g.name)))}. Udah dikunci dari jatahmu sampai lunas.`; }
   else { big = `Rp0<span> semua grup lunas</span>`; sub = 'Nggak ada yang perlu kamu tagih atau transfer.'; }
   const hero = p8hero(`${ic('users', 15, 2.2)}Grup patungan`, big, sub, `<div class="p8-chips">${pi && ut ? p8chip('arrow-up-right', 'Kamu kurang', rb(ut)) : ''}${p8chip('users', 'Grup', `${gs.length}`)}${p8chip('receipt', 'Pengeluaran grup', rb(p8sum(gs, p11total)))}</div>`,
-    { orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${gs.slice(0, 3).map((g) => `<span class="p11-hg">${p11gic(g, 38)}</span>`).join('')}</span>` });
+    { orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${gs.slice(0, 3).map((g) => `<span class="p11-hg">${p11gic(g, 38)}</span>`).join('')}</span>`, k: 'k-patungan' });
   const list = card(ct('Grup kamu', `<span class="cap">${gs.length} grup</span>`) + `<div class="p11-gl">${gs.map(p11card).join('')}</div>`
     + btn('Grup baru', 's', { icon: 'plus', is: 18, href: '#patungan-grup-baru' }));
   const tip = card(`<h2 class="h3">Grup atau per orang?</h2>`
@@ -452,7 +452,7 @@ PAGES.grupUndang = (id) => {
   const others = g.members.filter((m) => !m.me), code = p11undang(g).code;
   const hero = p8hero(`${ic('link', 15, 2.2)}Sinkron grup`, `${others.length}<span> anggota belum gabung</span>`, 'Begitu gabung, tiap orang bisa nyatet sendiri dan saldonya kebaru bareng.',
     `<div class="p8-chips">${p8chip('key-round', 'Kata kunci', '4 kata')}${p8chip('users', 'Anggota', `${g.members.length} orang`)}</div>`,
-    { orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${others.slice(0, 4).map((m) => pav(m.name, 38)).join('')}</span>` });
+    { orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${others.slice(0, 4).map((m) => pav(m.name, 38)).join('')}</span>`, k: 'k-hp' });
   const link = card(`<div class="row" style="gap:12px;align-items:flex-start"><span class="p11-step">1</span><div style="flex:1;min-width:0"><h2 class="h3">Kirim link undangan</h2><p class="cap">Kirim ke chat grup. Yang buka link ini bisa gabung ke ${esc(g.name)}.</p></div></div>`
     + `<div class="p11-link">${ic('link', 18, 2)}<span class="p8-t1"><small>Link undangan</small><b class="num">/gabung/${code}</b></span></div>`
     + `<div class="p8-acts">${btn('Salin link', 'p sm', { icon: 'copy', is: 16, act: 'p11LCopy', data: { g: g.id } })}${btn('Bikin link baru', 'g sm', { icon: 'refresh-cw', is: 16, act: 'p11LNew', data: { g: g.id } })}</div>`);

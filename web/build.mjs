@@ -34,6 +34,7 @@ writeFileSync(join(OUT, jsName), jsMin);
 // file lain yang dipanggil langsung: font, gambar latar, logo, pustaka yang dimuat pas butuh
 for (const f of readdirSync(SRC)) if (/\.(webp|svg|png|ico|txt|webmanifest)$/.test(f)) cpSync(join(SRC, f), join(OUT, f));
 cpSync(join(SRC, 'fonts'), join(OUT, 'fonts'), { recursive: true });
+cpSync(join(SRC, 'ilus'), join(OUT, 'ilus'), { recursive: true }); // ilustrasi 3D
 mkdirSync(join(OUT, 'vendor'), { recursive: true });
 cpSync(join(SRC, 'vendor/LICENSES.txt'), join(OUT, 'vendor/LICENSES.txt'));
 await build({ entryPoints: [join(SRC, 'vendor/html-to-image.js')], outfile: join(OUT, 'vendor/html-to-image.js'), minify: true, bundle: false, logLevel: 'silent' });

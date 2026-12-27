@@ -23,9 +23,13 @@ function pav(name, s = 36, st = '') { // bulatan inisial temen, warnanya tetap p
   const n = String(name || '?').trim() || '?'; let h = 0; for (const c of n.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return `<span class="p8-av" style="--c:${P8C[h % P8C.length]};width:${s}px;height:${s}px;font-size:${Math.round(s * .42)}px${st ? ';' + st : ''}" aria-hidden="true">${esc(n[0].toUpperCase())}</span>`;
 }
+// o.k = nama maskot 3D (ilus/), ngambang di kanan; teksnya ngalir di sampingnya
 function p8hero(label, big, sub = '', extra = '', o = {}) {
-  return `<section class="p8-hero${o.cls ? ' ' + o.cls : ''}" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 260, 180)}${o.orn ?? orn.coin('right:22px;top:20px', 52, -14, true)}`
-    + `<div class="p8-hl">${label}</div><p class="p8-hb${o.small ? ' s' : ''}">${big}</p>${sub ? `<p class="p8-hs">${sub}</p>` : ''}${extra}</section>`;
+  const k = o.k ? hkat(o.k, o.kh) : '';
+  // tumpukan avatar yang tadinya nempel di pojok pindah ke baris judul, biar nggak ketiban maskot
+  if (k && !o.stack && o.orn && /p8-stack/.test(o.orn)) o = { ...o, stack: o.orn.replace(/^<span class="[^"]*"[^>]*>|<\/span>$/g, '') };
+  return `<section class="p8-hero${o.cls ? ' ' + o.cls : ''}${k ? ' p8k' : ''}" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 260, 180)}${k ? '' : o.orn ?? orn.coin('right:22px;top:20px', 52, -14, true)}`
+    + `${k ? `<div class="hk-flow">${k}` : ''}<div class="p8-hl">${label}${o.stack ? `<span class="p8-stack p8-hstack p8-ist">${o.stack}</span>` : ''}</div><p class="p8-hb${o.small ? ' s' : ''}">${big}</p>${sub ? `<p class="p8-hs">${sub}</p>` : ''}${k ? '</div>' : ''}${extra}</section>`;
 }
 const p8chip = (i, l, v) => `<div class="p8-chip" style="${GLASS}"><span class="p8-ci">${ic(i, 15, 2.2)}</span><span><small>${l}</small><b class="num">${v}</b></span></div>`;
 ACT.p8Ex = (el) => { openCatat(el.dataset.t); };
@@ -84,7 +88,7 @@ function ptEmpty() {
   const step = (n, i, c, t, s) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 36)}<div style="flex:1"><b style="font-size:15px">${n}. ${t}</b><p class="cap">${s}</p></div></div>`;
   return `<div class="g12">`
     + p8hero(`${ic('users', 15, 2.2)}Patungan`, `Rp0<span> belum ada yang ditalangin</span>`, 'Bayarin temen dulu? Catat di sini, biar tau siapa yang belum bayar.',
-      '', { cls: 'c7', orn: `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${['Bima', 'Tika', 'Yoga'].map((n) => pav(n, 38)).join('')}</span>` })
+      '', { cls: 'c7', k: 'k-patungan' })
     + card(`<h2 class="h3">Cara kerjanya</h2>`
       + step(1, 'users', '#6741D9', 'Catat patungannya', 'Isi total sama siapa aja yang ikut.')
       + step(2, 'bell', '#0E8F6E', 'Tagih', 'Temen yang pakai Gaboncosplis dapet pengingat.')
@@ -110,8 +114,8 @@ PAGES.patungan = () => {
     sub = off ? `Udah dipotong utangmu ${rb(off)} ke ${esc(offP.map((p) => p8first(p.who)).join(', '))}. Jatahmu naik lagi pas mereka bayar.` : 'Jatahmu naik lagi pas mereka bayar.';
   } else if (totOut > 0) { big = `${rb(totOut)}<span> kamu utang ke ${dout.length} temen</span>`; sub = 'Udah dipotong dari jatahmu, jadi nggak kepake jajan.'; }
   else { big = `Rp0<span> semua udah beres</span>`; sub = 'Nggak ada yang perlu ditagih.'; }
-  const stack = din.length ? `<span class="p8-stack p8-hstack" style="position:absolute;right:22px;top:22px">${din.slice(0, 4).map((p) => pav(p.who, 38)).join('')}</span>` : null;
-  const hero = p8hero(`${ic('users', 15, 2.2)}Di temen`, big, sub, `<div class="p8-chips">${p8chip('hand-coins', 'Udah balik', rb(back))}${p8chip('arrow-up-right', 'Kamu utang', rb(totOut))}${typeof p11chip === 'function' ? p11chip() : ''}</div>`, { orn: stack ?? undefined });
+  const stack = din.length ? din.slice(0, 4).map((p) => pav(p.who, 30)).join('') : '';
+  const hero = p8hero(`${ic('users', 15, 2.2)}Di temen`, big, sub, `<div class="p8-chips">${p8chip('hand-coins', 'Udah balik', rb(back))}${p8chip('arrow-up-right', 'Kamu utang', rb(totOut))}${typeof p11chip === 'function' ? p11chip() : ''}</div>`, { k: 'k-patungan', stack });
   const inCard = card(ct('Di temen', `<span class="cap num">${rb(totIn)}</span>`) + `<p class="cap" style="margin-top:-6px">Temen yang belum bayar ke kamu.</p>`
     + (din.length ? din.map(ppCard).join('') : `<div class="empty">${ic('circle-check', 20, 2, ' style="color:var(--positive)"')}<span>Nggak ada temen yang utang ke kamu.</span></div>`));
   const offNote = offP.filter((p) => p.net > 0).map((p) => { const o = talOf(p, 'out'); return `<p class="cap row" style="gap:8px;align-items:flex-start">${ic('arrow-left-right', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(o.map((t) => t.n).join(', '))} ${rb(p.dout)} udah dipotong dari utang ${esc(p8first(p.who))}.</span></p>`; }).join('');
@@ -660,7 +664,7 @@ PAGES.rutin = () => {
   const nx = L.map((r) => [r, ruNext(r)]).filter(([, d]) => d).sort((a, b) => a[1] - b[1])[0];
   const hero = p8hero(`${ic('repeat', 15, 2.2)}Dikunci buat rutin sampai ${gjW()}`, `${rb(lock)}<span> dari jatahmu</span>`,
     lock ? esc(ruList(outs.map((r) => `${r.n} ${rutinDates(r, today(), J.p.next).filter((d) => !rutinDone(r, d)).length} kali`))) : 'Belum ada pengeluaran rutin yang dikunci periode ini.',
-    `<div class="p8-chips">${p8chip('list', 'Rutin jalan', isPro() ? `${L.length}` : `${n} dari 5`)}${nx ? p8chip('calendar-clock', esc(nx[0].n), ruWhen(nx[1])) : ''}</div>`);
+    `<div class="p8-chips">${p8chip('list', 'Rutin jalan', isPro() ? `${L.length}` : `${n} dari 5`)}${nx ? p8chip('calendar-clock', esc(nx[0].n), ruWhen(nx[1])) : ''}</div>`, { k: 'k-kalkulator' });
   const grp = (k) => { const rs = L.filter((r) => r.k === k); return rs.length ? `<div class="p8-grp"><p class="lbl p8-gl">${ic(RU_K[k][1], 14, 2.2)}${RU_K[k][0]}</p>${lst(rs.map((r) => ruRow(r)).join(''))}</div>` : ''; };
   const list = L.length ? card(ct('Semua rutin', `<span class="cap">${L.length} rutin</span>`) + grp('in') + grp('move') + grp('out'))
     : card(`<div style="display:grid;gap:6px;justify-items:center;text-align:center;padding:10px 0">${itile('repeat', '#257de0', 52)}<p class="h3">Belum ada transaksi rutin</p><p class="cap" style="max-width:380px">Mulai dari contoh, nanti bisa diubah.</p></div>`

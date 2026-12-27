@@ -36,8 +36,8 @@ function ckBase() {
 PAGES.cek = () => {
   const pro = isPro(), used = ckUsed(), L = S.cek || [];
   const chip = (pos, i, rot) => `<span class="ck-chip" style="${pos};--r:${rot}deg">${ic(i, 22, 2)}</span>`;
-  const art = `<div class="ck-art only-l" aria-hidden="true">${orn.coin('left:6px;top:96px', 40, -16)}${orn.coin('right:4px;top:118px', 30, 14, true)}<span class="ck-core">${ic('scale', 56, 1.7)}</span>`
-    + `${chip('left:36px;top:4px', 'shopping-bag', -10)}${chip('right:30px;top:0', 'briefcase', 8)}${chip('left:62px;bottom:0', 'key-round', 6)}${chip('right:52px;bottom:8px', 'heart-handshake', -8)}</div>`;
+  // maskot pegang kaca pembesar + barang yang biasa dicek dulu (gadget, motor, hobi), ngambang di sekelilingnya
+  const art = `<div class="ck-art ck-art3 only-l" aria-hidden="true">${ilu('i-hobi', 58, { cls: 'ck-f f1' })}${ilu('i-motor', 64, { cls: 'ck-f f2' })}${ilu('i-pribadi', 50, { cls: 'ck-f f3' })}${ilu('d-koin', 38, { cls: 'ck-f f4' })}${ilu('k-cari', 160, { cls: 'ck-k', eager: 1 })}</div>`;
   const quota = pro ? `<p class="ck-q">${ic('sparkles', 16, 2)}<span>Pro: semua cek tanpa batas, lengkap sama rinciannya.</span></p>`
     : `<p class="ck-q">${ic('ticket', 16, 2)}<span><b>Gratis 1 cek sebulan, vonis aja.</b> Pro: tanpa batas, plus rinciannya.</span></p>`
       + `<div class="row" style="gap:10px;flex-wrap:wrap;position:relative"><span class="ck-qs">${used ? `${ic('circle-check', 14, 2.4)}Cek gratis bulan ini udah kepake. Ada lagi ${dm(ckNextFree())}` : `${ic('ticket', 14, 2.4)}Sisa 1 cek gratis bulan ini`}</span><a class="btn sm" href="#pro" style="background:#fff;color:var(--brand-ink);margin-left:auto">${trialOver() ? 'Lanjut Pro' : 'Coba Pro 7 hari'}</a></div>`;
@@ -567,7 +567,7 @@ function nysFoot(x) {
   return `<div class="card nys-ft"><div class="row" style="gap:10px;flex:1 1 260px;min-width:0">${ic(bad ? 'circle-alert' : 'circle-check', 22, 2, ` style="color:var(--${bad ? 'warning' : 'positive'});flex:none"`)}<div style="min-width:0"><b style="font-size:15px">${bad ? 'Belum pas' : 'Udah pas, totalnya ' + rb(x.a)}</b><p class="cap">${msg}</p></div></div>`
     + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto">${btn('Nggak usah dibagi', 'g sm', { act: 'nysSkip', data: { id: x.id } })}${btn(`Bagi ${rb(x.a)}`, 'p', { act: 'nysSave', data: { id: x.id }, disabled: bad, icon: 'split', is: 18, style: 'width:auto;padding:0 24px' })}</div></div>`;
 }
-const nysHero = (x, inner, right, cls = '') => `<section class="nys-hero c12 ${cls}" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 320, 230)}${orn.rings('left:-90px;bottom:-130px', 280, .16)}<span class="ck-abs only-l">${orn.coin('left:40%;top:20px', 46, -14)}${orn.coin('left:calc(40% + 48px);top:62px', 28, 12, true)}</span>${orn.spark('right:24px;top:18px', 14, '#eac6b8')}`
+const nysHero = (x, inner, right, cls = '') => `<section class="nys-hero c12 ${cls}" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 320, 230)}${orn.rings('left:-90px;bottom:-130px', 280, .16)}<span class="ck-abs only-l nys-k">${ilu('k-santai', 150, { eager: 1 })}</span>${orn.spark('right:24px;top:18px', 14, '#eac6b8')}`
   + `<div class="nys-hl">${inner}</div><div class="nys-hr">${right}</div></section>`;
 PAGES.nyasar = (id) => {
   const x = S.tx.find((t) => t.id === id);

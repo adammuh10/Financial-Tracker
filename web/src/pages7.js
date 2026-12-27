@@ -230,9 +230,9 @@ function sgHero(D, a) {
   const bar = R.neg ? seg('bad', left) : seg('ok', cov) + seg('kr', short);
   const lg = R.neg ? `<span class="bad"><i></i>Udah lewat ${rb(R.over)}</span>` : `<span class="ok"><i></i>Cukup ${cov} hari</span>${short ? `<span class="kr"><i></i>Kurang ${short} hari</span>` : ''}`;
   const chip = (i, l, v) => `<div class="p7-chip" style="${GLASS}"><span class="p7-ci">${ic(i, 15, 2.2)}</span><span><small>${l}</small><b class="num">${v}</b></span></div>`;
-  return `${orn.dots('right:0;top:0', 260, 200)}${orn.rings('right:-64px;top:-60px', 210)}<span class="p7-coin" aria-hidden="true">${orn.coin('right:22px;top:58px', 46, -14, true)}</span>${orn.spark('right:98px;top:78px', 12, '#f6ddd2')}`
+  return `${orn.dots('right:0;top:0', 260, 200)}${orn.rings('right:-64px;top:-60px', 210)}${orn.spark('right:24px;top:18px', 12, '#f6ddd2')}`
     + `<div class="p7-hl"><span class="p7-lb"><span class="p7-ci">${ic('calendar-range', 15, 2.2)}</span>${isVar() ? `Sampai akhir ${BULAN[addD(p.next, -1).getMonth()]}` : `Sampai gajian ${dm(p.next)}`}</span><span class="p7-st ${st[1]}"><i></i>${st[0]}</span></div>`
-    + `<div class="p7-ht">${R.neg ? '' : `<p class="p7-lead">${sgLead(D, a)}</p>`}<p class="p7-big">${sgBig(R)}</p><p class="p7-sub">${sub}${D.enough ? '' : ' Makin tepat setelah 2 minggu nyatet.'}</p></div>`
+    + `<div class="p7-ht hk-flow">${hkat(R.neg ? 'k-payung' : short ? 'k-mikir' : 'k-kalkulator', 124)}${R.neg ? '' : `<p class="p7-lead">${sgLead(D, a)}</p>`}<p class="p7-big">${sgBig(R)}</p><p class="p7-sub">${sub}${D.enough ? '' : ' Makin tepat setelah 2 minggu nyatet.'}</p></div>`
     + `<div class="p7-trip" role="img" aria-label="${cov} dari ${left} hari masih ketutup uang bebas"><div class="p7-tl">${lg}</div><div class="p7-bar">${bar}</div><div class="p7-tf"><span>Hari ini</span><span>${cap1(gw)} ${dm(p.next)}</span></div></div>`
     + `<div class="p7-chips">${chip('hand-coins', 'Bisa dipakai', rb(D.raw))}${chip('lock', 'Buat tagihan', rb(D.J.locked + D.J.reserved))}</div>`;
 }
@@ -340,9 +340,9 @@ ACT.sgPindah = (el) => {
 function sgBerandaCard(cls) {
   const D = sgData(), a = D.avg, R = sgRun(D, a), gw = gjWord();
   const tag = R.neg ? badge('Udah lewat', 'bad') : !R.enough ? badge(`${R.before} hari sebelum ${gw}`, 'w') : badge('Aman', 'ok', 'check');
-  return card(ct(isVar() ? 'Sampai akhir bulan' : 'Sampai gajian', more('Liat perkiraan', '#sampai'))
+  return card(scn('jalan', { tone: 'terang', band: 1, d: 'i-kalender', dp: 'bl', dw: 48 }) + ct(isVar() ? 'Sampai akhir bulan' : 'Sampai gajian', more('Liat perkiraan', '#sampai'))
     + `<div class="p7-sgb"><div style="display:grid;gap:6px;align-content:center;min-width:0">${R.neg ? '' : `<p class="cap" style="font-size:14px">${sgLead(D, a)}</p>`}<p class="p7-sgt">${sgBig(R)}</p><div>${tag}</div></div>${sgStrip(D, a)}</div>`
-    + `<p class="cap">${D.raw <= 0 ? 'Liat kewajiban yang masih bisa digeser.' : D.enough ? `Rata-rata jajanmu ${rb(D.avg)} sehari, jatahmu ${rb(D.J.daily)}.` : 'Perkiraan makin pas setelah 2 minggu nyatet.'}</p>`, `${cls} p7-sgc`);
+    + `<p class="cap">${D.raw <= 0 ? 'Liat kewajiban yang masih bisa digeser.' : D.enough ? `Rata-rata jajanmu ${rb(D.avg)} sehari, jatahmu ${rb(D.J.daily)}.` : 'Perkiraan makin pas setelah 2 minggu nyatet.'}</p>`, `${cls} p7-sgc has-scn scn-band`);
 }
 function temenBerandaCard(cls) {
   const open = talOpen('in'); if (!open.length) return '';
@@ -352,9 +352,9 @@ function temenBerandaCard(cls) {
   const net = talByPerson().filter((x) => x.din > 0 && x.dout > 0)[0];
   const rows = ppl.slice(0, 3).map((x) => li(`<span class="p7-av">${esc(x.who[0] || '?')}</span>`, esc(x.who), `${x.items.some((t) => t.paid) ? 'Udah bayar sebagian' : 'Belum bayar'} · ${inDays(x.old)}`,
     `<span class="row p7-tg"><span class="v num">${rp(x.a)}</span>${onApp(x.who) ? btn('Tagih', 's sm', { act: 'p8Tagih', data: { k: talKey(x.who) }, icon: 'bell', is: 15 }) : ''}</span>`)).join('');
-  return card(ct('Di temen', more('Patungan', '#patungan'))
+  return card(scn('orang', { tone: 'terang', band: 1 }) + ct('Di temen', more('Patungan', '#patungan'))
     + `<div><p class="num p7-amt">${rp(sum)}</p><p class="cap">Masih di ${ppl.length} temen. Jatahmu naik lagi pas mereka bayar.</p></div>` + lst(rows)
-    + (net ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(net.who)} juga nalangin kamu ${rb(net.dout)}, jadi bersihnya ${net.net >= 0 ? `${esc(net.who)} kurang ${rb(net.net)} ke kamu` : `kamu kurang ${rb(-net.net)} ke ${esc(net.who)}`}.</span></p>` : ''), cls);
+    + (net ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(net.who)} juga nalangin kamu ${rb(net.dout)}, jadi bersihnya ${net.net >= 0 ? `${esc(net.who)} kurang ${rb(net.net)} ke kamu` : `kamu kurang ${rb(-net.net)} ke ${esc(net.who)}`}.</span></p>` : ''), `${cls || ''} has-scn scn-band`);
 }
 // ajakan Tutup periode: cuma 3 hari pertama setelah gajian, dan gajinya udah kecatat
 function tutupDone(pp) { return Object.keys(S.periode?.done || {}).some((k) => ymd(new Date(k)) === ymd(pp.start) || k === ymdK(pp.start)); }
@@ -365,7 +365,7 @@ function tutupInvite() {
   if (!isVar() && !txIn(addD(p.start, -3), addD(T, 1)).some((x) => isIncome(x) && x.cat === 'gaji')) return '';
   const rows = sisaPeriode(pp).filter((r) => r.sisa > 0), sum = rows.reduce((a, r) => a + r.sisa, 0);
   const t = `Periode ${dm(pp.start)} sampai ${dm(addD(pp.next, -1))} udah selesai.${rows.length ? ` Ada sisa ${rb(sum)} di ${rows.length} kategori.` : ''}`;
-  return `<section class="p7-tutup" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 240, 120)}${orn.spark('right:30px;top:14px', 14, '#f6ddd2')}<span class="p7-ti" style="${GLASS}">${ic('calendar-check', 22, 2)}</span>`
+  return `<section class="p7-tutup" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 240, 120)}${orn.spark('right:30px;top:14px', 14, '#f6ddd2')}${ilu('i-kalender', 60, { cls: 'p7-tk', eager: 1 })}`
     + `<div style="flex:1 1 300px;min-width:0;position:relative"><b style="font-size:17px;line-height:23px;display:block">${t}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${rows.length ? `Pilih sisanya mau kebawa atau masuk target. Lewat ${dm(addD(p.start, 2))}, balik ke jatah sendiri.` : 'Liat ringkasannya, cuma semenit.'}</p></div>`
     + `<a class="btn sm" href="#budget-tutup" style="background:#fff;color:var(--brand-ink);flex:none;position:relative">Tutup periode</a></section>`;
 }
@@ -395,7 +395,7 @@ function pwaBerandaCard(cls) {
   if (P.last !== k) { P.last = k; P.visits = (P.visits || 0) + 1; save(); } // satu kunjungan per hari
   if (!pwaShow()) return '';
   const how = pwaIos() || val('pwa.how') === '1', dev = pwaWide() ? 'laptop' : 'layar HP';
-  const phone = `<span class="p7-phone" aria-hidden="true"><i class="p7-notch"></i>${G(30)}<i class="p7-l1"></i><i class="p7-l2"></i></span>`;
+  const phone = ilu(pwaWide() ? 'k-laptop' : 'k-hp', 120, { cls: 'p7-pk', eager: 1 });
   return card(`<div class="p7-pwa">${phone}<div style="display:grid;gap:6px"><b style="font-size:17px;line-height:22px">Pasang Gaboncosplis di ${dev}</b><p class="cap" style="font-size:14px;line-height:19px">Kebuka kayak app, bisa nyatet walau sinyal jelek.</p>${how ? pwaSteps() : ''}</div>`
     + `<div class="p7-pwab">${btn('Nanti', 'g sm', { act: 'pwaNanti' })}${how ? btn('Udah kepasang', 's sm', { act: 'pwaUdah', icon: 'check', is: 16 }) : btn('Pasang', 's sm', { act: 'pwaPasang', icon: 'download', is: 16 })}</div></div>`, `${cls} p7-pwac`);
 }

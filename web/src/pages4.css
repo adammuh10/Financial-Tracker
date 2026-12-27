@@ -139,3 +139,12 @@
 /* kartu uang nyasar: tutup pakai X di pojok, isinya dikasih ruang biar nggak ketiban */
 .nys-card>button.nys-x{position:absolute;top:10px;right:10px;z-index:1}
 .nys-card:has(.nys-x) .nys-cr{padding-right:46px}
+/* Cek dulu: maskot 3D */
+.ck-art3 .ck-k{position:absolute;left:50%;bottom:-6px;height:206px;width:auto;transform:translateX(-50%);filter:drop-shadow(0 16px 18px rgba(0,0,0,.3));animation:ilu-float 5s ease-in-out infinite}
+.ck-art3 .ck-f{position:absolute;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));animation:ilu-float 4.2s ease-in-out infinite}
+.ck-art3 .f1{left:0;top:18px;transform:rotate(-12deg);animation-delay:-.8s}
+.ck-art3 .f2{right:-4px;top:4px;transform:rotate(8deg);animation-delay:-2s}
+.ck-art3 .f3{right:10px;bottom:22px;transform:rotate(-6deg);animation-delay:-1.4s}
+.ck-art3 .f4{left:22px;bottom:30px;animation-delay:-3s}
+@media (prefers-reduced-motion:reduce){.ck-art3 .ck-k,.ck-art3 .ck-f{animation:none}}
+.nys-k{left:calc(40% - 30px);top:12px;width:150px;height:auto;filter:drop-shadow(0 12px 14px rgba(0,0,0,.28));animation:ilu-float 5s ease-in-out infinite}.nys-k .ilu{width:150px}

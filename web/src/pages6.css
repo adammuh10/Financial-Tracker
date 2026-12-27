@@ -17,3 +17,4 @@
 
 @media (max-width:560px){.p6-kwb{grid-template-columns:1fr}.p6-lhero{padding:20px}.p6-lhero p[style*="40px"]{font-size:34px!important;line-height:38px!important}}
 @media (max-width:767px){.p6-lside{order:-1}}
+.p6-lk{position:relative}.p6-lk>*+*{margin-top:12px}.p6-lk>.hk+*{margin-top:0}

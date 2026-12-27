@@ -63,6 +63,7 @@ const unduhNa = () => toast('Unduhan belum bisa di sini. Buka websitenya langsun
 // ---------- popup sukses (toast) ----------
 // Judul = kalimat pertama (tebal), detail = sisanya. Ikon centang hijau = berhasil, kuning = peringatan, abu = dihapus.
 const TONE = { flame: 'streak', 'circle-alert': 'warn', 'trash-2': 'del', 'log-out': 'del', 'bell-off': 'del', info: 'info', lock: 'info', mail: 'info', fingerprint: 'info' };
+const TKUC = { ok: 'k-jempol', del: 'k-buang', warn: 'k-mikir' }; // maskot di popup: berhasil, dihapus, peringatan
 function toast(msg, undo, icon = 'circle-check', link) { // link opsional: { label, href } jadi tombol aksi
   if (icon === 'circle-check' && /\bdihapus\b/.test(msg)) icon = 'trash-2';
   TOAST = { msg, undo, icon, link, id: uid() }; MO.toastN++;
@@ -87,7 +88,7 @@ function paintToast() {
   const tone = TONE[TOAST.icon] || 'ok', [t, d] = toastParts(TOAST.msg);
   const acts = (TOAST.link ? `<a class="ptoast-a" href="${esc(TOAST.link.href)}" data-act="toastGo">${esc(TOAST.link.label)}</a>` : '') + (TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : '');
   const dur = TOAST.link ? 9000 : TOAST.undo ? 6500 : 3600; // garis bawah = sisa waktu buat urungkan
-  el.innerHTML = `<div class="ptoast pt-${tone} m-tin" data-id="${TOAST.id}" role="status"><span class="pt-ic">${ic(TOAST.icon === 'circle-check' ? 'check' : TOAST.icon, 20, tone === 'ok' ? 3 : 2.4)}</span><div class="pt-tx"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div>${acts ? `<div class="pt-act">${acts}</div>` : ''}${acts ? `<i class="pt-bar" style="animation-duration:${dur}ms"></i>` : ''}</div>`;
+  el.innerHTML = `<div class="ptoast pt-${tone} m-tin" data-id="${TOAST.id}" role="status">${TKUC[tone] ? `<span class="pt-k">${ilu(TKUC[tone], 60, { box: 1, eager: 1 })}</span>` : `<span class="pt-ic">${ic(TOAST.icon === 'circle-check' ? 'check' : TOAST.icon, 20, tone === 'ok' ? 3 : 2.4)}</span>`}<div class="pt-tx"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div>${acts ? `<div class="pt-act">${acts}</div>` : ''}${acts ? `<i class="pt-bar" style="animation-duration:${dur}ms"></i>` : ''}</div>`;
   const tt = el.firstElementChild; if (tt) tt.addEventListener('animationend', () => tt.classList.remove('m-tin'), { once: true });
 }
 ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null; paintToast(); rerender(); } };
@@ -101,7 +102,7 @@ function paintAsk() {
   if (!ASK) { el.innerHTML = ''; return; }
   // kepala merah + ikon gede (jelas ini bahaya), judul di tengah, dua tombol sama lebar: Batal kiri, Hapus merah kanan
   el.innerHTML = `<div class="ask-scrim" data-act="askNo"></div><div class="ask-box" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-d">`
-    + `<div class="ask-hd"><i class="ask-dot" style="left:18%;top:28%"></i><i class="ask-dot" style="right:16%;top:22%"></i><i class="ask-dot sm" style="right:28%;bottom:20%"></i><span class="ask-ic">${ic(ASK.icon || 'trash-2', 28, 2.2)}</span></div>`
+    + `<div class="ask-hd"><i class="ask-dot" style="left:18%;top:28%"></i><i class="ask-dot" style="right:16%;top:22%"></i><i class="ask-dot sm" style="right:28%;bottom:20%"></i>${!ASK.icon || ASK.icon === 'trash-2' ? `<span class="ask-k">${ilu('k-buang', 112, { eager: 1 })}</span>` : `<span class="ask-ic">${ic(ASK.icon, 28, 2.2)}</span>`}</div>`
     + `<div class="ask-bd"><b id="ask-t">${ASK.t}</b>${ASK.d ? `<p id="ask-d">${ASK.d}</p>` : ''}</div>`
     + `<div class="ask-act"><button type="button" class="ask-no" data-act="askNo">Batal</button><button type="button" class="ask-yes" data-act="askYes">${ic(ASK.icon || 'trash-2', 18, 2.2)}${ASK.yes || 'Hapus'}</button></div></div>`;
 }

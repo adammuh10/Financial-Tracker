@@ -294,3 +294,9 @@
   .p5-ml .p5-mli>.p5-dt{grid-row:span 2}
   .p5-ml .p5-mli>.badge{grid-column:2;justify-self:start}
 }
+.p5-mk>*+*{margin-top:6px}.p5-mk>.hk+*{margin-top:0}
+/* Pro: peti harta + kucing bermahkota */
+.p5-prok{position:absolute;right:56px;top:22px;z-index:0;pointer-events:none;filter:drop-shadow(0 14px 18px rgba(0,0,0,.3));animation:ilu-float 5s ease-in-out infinite}
+.p5-prok .ilu{width:auto;height:150px}
+.p5-prok.s{right:14px;top:10px}.p5-prok.s .ilu{height:76px}
+@media (prefers-reduced-motion:reduce){.p5-prok{animation:none}}

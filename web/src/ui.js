@@ -37,10 +37,25 @@ function logoInv(w, s = 38) {
   const inner = b.vo ? lgfit(b.vo, s) : b.si ? si(b.si, Math.round(s * .6)) : b.i ? ic(b.i, Math.round(s * .55), 2.2) : b.t;
   return `<span class="lg" style="width:${s}px;height:${s}px;border-radius:${Math.round(s * .3)}px;background:#fff;color:${b.bg};font-size:${fs}px;box-shadow:0 2px 6px rgba(0,0,0,.14)">${inner}</span>`;
 }
+// ---------- ilustrasi 3D (folder ilus/) ----------
+// k- = maskot kucing, i- = ikon, d- = hiasan, s- = adegan. Ukuran aslinya dicatat biar halaman nggak loncat pas gambar dimuat.
+const ILS = {"d-awan":[200,160],"d-bintang":[200,198],"d-cemara":[200,188],"d-hati":[200,174],"d-kadosalju":[200,174],"d-kilau":[184,200],"d-koin":[181,200],"d-salju":[200,73],"d-tumpuk":[200,194],"i-anak":[139,200],"i-bank":[188,200],"i-belanja":[194,200],"i-bonus":[191,200],"i-cari":[188,200],"i-celengan":[212,240],"i-cincin":[200,188],"i-dompet":[188,200],"i-emas":[200,145],"i-grafik":[167,200],"i-hitung":[182,200],"i-hobi":[200,167],"i-hp":[160,200],"i-jajan":[130,200],"i-jam":[158,200],"i-jampasir":[137,200],"i-kado":[188,200],"i-kalender":[198,200],"i-kardus":[194,200],"i-kartu":[200,168],"i-kirim":[200,169],"i-koper":[197,200],"i-kunci":[176,200],"i-lampu":[200,189],"i-langganan":[161,200],"i-laptop":[200,181],"i-lonceng":[181,200],"i-makan":[200,193],"i-motor":[200,179],"i-piala":[184,200],"i-pie":[200,185],"i-pindah":[189,200],"i-pribadi":[178,200],"i-rawat":[163,200],"i-roket":[169,200],"i-rumah":[200,190],"i-sehat":[163,200],"i-stroller":[188,200],"i-struk":[200,179],"i-talangan":[200,166],"i-target":[200,189],"i-timbangan":[198,200],"i-transport":[200,184],"i-uang":[200,175],"i-usaha":[200,196],"k-anak":[290,370],"k-belanja":[401,388],"k-bendera":[317,399],"k-buang":[358,401],"k-cari":[281,396],"k-halo":[310,398],"k-hore":[390,416],"k-hp":[282,413],"k-jempol":[359,385],"k-kalkulator":[290,387],"k-koin":[263,451],"k-laptop":[363,366],"k-lebaran":[284,416],"k-mahkota":[375,397],"k-mikir":[276,452],"k-natal":[313,421],"k-ngintip":[307,270],"k-nyasar":[326,392],"k-pasangan":[413,346],"k-patungan":[446,378],"k-payung":[372,403],"k-perisai":[290,405],"k-pindahan":[311,380],"k-santai":[431,373],"k-sekolah":[271,403],"k-surat":[262,393],"k-tahunbaru":[385,432],"k-tidur":[365,383],"s-harta":[482,683],"s-kota":[810,905],"s-natal":[910,862],"s-siram":[567,554]};
+// ilu(nama, lebar, { box: kotak persegi, cls, st, alt, eager })
+function ilu(n, w, o = {}) {
+  const z = ILS[n]; if (!z) return '';
+  const h = o.box ? w : Math.round(w * z[1] / z[0]);
+  return `<img class="ilu${o.cls ? ' ' + o.cls : ''}" src="ilus/${n}.webp" width="${w}" height="${h}" alt="${o.alt || ''}"${o.alt ? '' : ' aria-hidden="true"'}${o.st || o.box ? ` style="${o.box ? 'object-fit:contain;' : ''}${o.st || ''}"` : ''} loading="${o.eager ? 'eager' : 'lazy'}" decoding="async" draggable="false">`;
+}
+// maskot hero: ngambang di kanan teks (bungkus teksnya pakai .hk-flow), tinggi h di laptop, mengecil di HP
+const hkat = (n, h = 124) => ilu(n, Math.round(h * ILS[n][0] / ILS[n][1]), { cls: 'hk', eager: 1, st: `--hk:${h}px;--ar:${(ILS[n][0] / ILS[n][1]).toFixed(3)}` });
+// ikon 3D per kategori bawaan. Kategori bikinan sendiri tetap pakai ikon garis.
+const CAT3 = { makan: 'makan', belanja: 'belanja', transport: 'transport', tinggal: 'rumah', sehat: 'sehat', tagihan: 'struk', pulsa: 'hp', langganan: 'langganan', cicilan: 'kartu', asuransi: 'kunci', jajan: 'jajan', rawat: 'rawat', pribadi: 'pribadi', hobi: 'hobi', kirim: 'kirim', anak: 'anak', hadiah: 'kado', gaji: 'uang', proyek: 'koper', bonus: 'bonus', usaha: 'usaha', save: 'celengan', move: 'pindah', talangan: 'talangan', penyesuaian: 'timbangan' };
 function tile(cat, s = 36, icon, color, solid) {
   const [, i, c] = CAT[cat] || ['', 'circle', '#6B7280'];
   const cls = { 28: ' t28', 40: ' t40', 44: ' t44', 48: ' t48', 56: ' t56', 64: ' t64' }[s] || '';
   const st = cls ? '' : `;width:${s}px;height:${s}px;border-radius:${Math.round(s * .3)}px`;
+  const i3 = !icon && CAT3[cat];
+  if (i3) return `<span class="t t3${cls}${solid ? ' s' : ''}" style="--c:${color || c}${st}">${ilu('i-' + i3, Math.round(s * .78), { box: 1 })}</span>`;
   return `<span class="t${cls}${solid ? ' s' : ''}" style="--c:${color || c}${st}">${ic(icon || i, Math.round(s * .52), 2)}</span>`;
 }
 const itile = (icon, color, s = 36) => tile(null, s, icon, color);

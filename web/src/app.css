@@ -767,3 +767,53 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 
 /* Transaksi di HP: kolom jumlah selebar isinya, sisanya buat nama (tanggal pindah ke bawah nama) */
 @media (max-width:767px){.tx-tbl th:last-child,.tx-tbl td:last-child{width:1%!important;white-space:nowrap}}
+/* ilustrasi 3D */
+.ilu{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.t.t3{background:color-mix(in srgb,var(--c) 11%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 14%,transparent)}
+.t.t3.s{background:color-mix(in srgb,var(--c) 22%,var(--surface))}
+.t.t3 .ilu{filter:drop-shadow(0 2px 2px rgba(0,0,0,.14))}
+.gb-ill3{display:grid;place-items:center;position:relative;padding:8px 0 4px}
+.gb-ill3::before{content:"";position:absolute;left:50%;bottom:6px;width:58%;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand-mark,var(--brand)) 26%,transparent),transparent)}
+.gb-ill3 .ill-k{position:relative;animation:ilu-float 4.8s ease-in-out infinite}
+@keyframes ilu-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.gb-ill3 .ill-k{animation:none}}
+/* maskot di popup sukses + dialog hapus */
+.pt-k{flex:none;width:60px;height:60px;margin:-6px -2px -8px -4px;display:grid;place-items:center}
+.pt-k .ilu{width:60px;height:60px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
+.ask-hd{height:132px;overflow:hidden}
+.ask-k{position:relative;display:block;margin-top:8px;filter:drop-shadow(0 12px 16px rgba(80,0,0,.45))}
+.ask-k .ilu{width:104px;height:auto}
+/* maskot 3D di hero halaman */
+.hk-flow{display:flow-root;min-width:0}
+.hk-flow>.hk{float:right;height:min(var(--hk),27vw);width:calc(min(var(--hk),27vw) * var(--ar));max-width:none;margin:-10px -8px 2px 12px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.28));animation:ilu-float 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.hk-flow>.hk{animation:none}}
+/* adegan latar kartu (scene.js): siluet satu warna, di belakang isi kartu */
+.has-scn{position:relative;isolation:isolate}
+.scn{position:absolute!important;inset:0;z-index:0;pointer-events:none;border-radius:inherit;overflow:hidden;color:var(--pn)}
+.has-scn>.scn{z-index:-1}
+.scn svg{position:absolute;display:block;fill:currentColor;height:var(--sh,92px);width:auto;max-width:none}
+.scn .s-br{right:var(--sx,3%);bottom:var(--sy,0px)}
+.scn .s-bl{left:var(--sx,3%);bottom:var(--sy,0px)}
+.scn .s-tr{right:var(--sx,3%);top:var(--sy,12px)}
+.scn.gelap{--pn:color-mix(in srgb,var(--on-brand,#fff) 14%,transparent)}
+.scn.terang{--pn:color-mix(in srgb,var(--brand-mark,var(--brand)) 13%,transparent)}
+[data-theme="dark"] .scn.terang{--pn:color-mix(in srgb,var(--brand-mark,var(--brand)) 18%,transparent)}
+.scn-d{position:absolute;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.22))}
+.scn-d.br{right:14px;bottom:12px}.scn-d.tr{right:14px;top:12px}.scn-d.bl{left:14px;bottom:12px}
+/* dialog hapus: merahnya dikalemin, ikut token --critical biar nyambung sama palet */
+.ask-hd{background:radial-gradient(130% 110% at 50% 0%,color-mix(in srgb,var(--critical) 20%,var(--surface)) 0%,color-mix(in srgb,var(--critical) 8%,var(--surface)) 72%)}
+[data-theme="dark"] .ask-hd{background:radial-gradient(130% 110% at 50% 0%,color-mix(in srgb,var(--critical) 26%,var(--surface)) 0%,color-mix(in srgb,var(--critical) 9%,var(--surface)) 72%)}
+.ask-dot{background:color-mix(in srgb,var(--critical) 34%,transparent)}
+.ask-dot.sm{background:color-mix(in srgb,var(--critical) 22%,transparent)}
+.ask-k{filter:drop-shadow(0 12px 14px color-mix(in srgb,var(--critical) 30%,transparent))}
+.ask-yes{background:var(--critical);box-shadow:0 10px 22px -12px color-mix(in srgb,var(--critical) 85%,transparent)}
+.ask-yes:hover{background:color-mix(in srgb,var(--critical) 86%,#000)}
+[data-theme="dark"] .ask-yes{background:color-mix(in srgb,var(--critical) 80%,#000)}
+/* pita bawah: kartu dikasih ruang sendiri biar teks nggak pernah numpuk sama hiasan */
+.scn-band{--band:58px;padding-bottom:calc(var(--band) + 14px)!important}
+@media (max-width:767px){.scn-band{--band:50px}}
+.scn .scn-g{left:0;right:0;bottom:0;width:100%;height:20px;opacity:.6}
+.scn.band svg:not(.scn-g){--sh:calc(var(--band,58px) + 4px);bottom:0}
+.scn.band .scn-d.bl{left:16px;bottom:8px}
+.scn.only-s{display:none}
+@media (max-width:767px){.scn.only-l{display:none!important}.scn.only-s{display:block}}

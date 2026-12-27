@@ -500,7 +500,7 @@ PAGES.perluDicek = () => {
   const stack = apps.length ? `<span class="p10-lst p10-hst" style="position:absolute;right:22px;top:22px">${apps.slice(0, 4).map((a) => logo(a, 38, 12)).join('')}</span>` : undefined;
   const hero = p8hero(`${ic('bell-dot', 15, 2.2)}Perlu dicek`, n ? `${rb(sum)}<span> belum kecatat</span>` : `Rp0<span> semua udah beres</span>`,
     n ? `${n} pembayaran. Jatahmu belum ngitung ini.` : 'Nggak ada yang nunggu dicek.',
-    ok.length > 1 ? `<div class="p8-acts">${btn(`Catat semua (${ok.length})`, 'sm', { icon: 'check-check', is: 16, act: 'p10All', style: 'background:#fff;color:var(--brand-ink)' })}</div>` : '', { orn: stack });
+    ok.length > 1 ? `<div class="p8-acts">${btn(`Catat semua (${ok.length})`, 'sm', { icon: 'check-check', is: 16, act: 'p10All', style: 'background:#fff;color:var(--brand-ink)' })}</div>` : '', { orn: stack, k: 'k-cari' });
   const list = n ? card(ct('Nunggu dicek', `<span class="cap">${n} pembayaran</span>`) + L.map(p10Card).join(''))
     : card(`<div class="p10-empty">${p10nf()}<p class="h3">Belum ada yang perlu dicek</p><p class="cap">Notifikasi yang kamu tempel bakal nunggu di sini.</p></div>`);
   const paste = card(`<div><h2 class="h3">Tempel notifikasi</h2><p class="cap" style="margin-top:2px">Salin notifikasi atau SMS pembayaran, tempel di sini.</p></div>`

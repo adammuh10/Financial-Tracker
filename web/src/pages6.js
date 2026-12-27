@@ -34,7 +34,7 @@ function bebasPanel() {
   const per = c.reduce((a, x) => a + x.b.amt, 0);
   const rows = c.map((x) => `<div style="display:grid;gap:6px"><div class="row" style="gap:8px">${billLogo(x.b, 26)}<b style="flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.b.name)}</b><span style="font-size:12px;font-weight:600;white-space:nowrap;opacity:.75">lunas ${my(x.end)}</span></div>`
     + `<div style="height:6px;border-radius:999px;background:rgba(17,17,19,.1)"><i style="display:block;height:100%;width:${(x.b.paid / x.b.total * 100).toFixed(0)}%;border-radius:999px;background:var(--brand)"></i></div><span style="font-size:12px;opacity:.7">${x.b.paid} dari ${x.b.total} kali udah dibayar</span></div>`).join('');
-  return `<div class="p6-bebas">${orn.spark('right:16px;top:14px', 22, 'var(--brand)', .9)}${orn.spark('right:44px;top:40px', 11, '#f47230', .9)}`
+  return `<div class="p6-bebas has-scn scn-band">${scn('gunung', { tone: 'terang', band: 1, d: 'i-roket', dp: 'tr', dw: 46 })}`
     + `<div><p style="font-size:13px;font-weight:600;opacity:.7">Kapan bebas cicilan</p><p style="font-weight:800;font-size:28px;line-height:36px;letter-spacing:-.03em">${myLong(last.end)}</p><p style="font-size:13px;line-height:18px;opacity:.78;white-space:nowrap">${cap1(blnLagi(monthsTo(last.end)))} · jatah +${rb(per)}/bln</p></div>`
     + `<div style="display:grid;gap:12px">${rows}</div><a href="#lunas-${last.b.id}" class="row more" style="gap:6px;font-weight:600;font-size:14px;color:var(--brand-text);justify-self:start">${ic('calculator', 15, 2.2)}Simulasi pelunasan${isPro() ? '' : ' ' + proBadge()}</a></div>`;
 }
@@ -242,9 +242,9 @@ function lunasResult(b, C, peek) {
   const rate = peek ? b.rate : lnRate(b), all = C.m2 === 1 && C.X > 0;
   const bars = [['Normal', C.left, C.end0, 'rgba(255,255,255,.35)'], [C.X ? 'Bayar lebih' : 'Sama', C.m2, C.end2, '#fff']]
     .map(([l, m, e, c]) => `<div style="display:grid;gap:5px"><div class="between" style="font-size:13px"><span style="opacity:.85">${l}</span><b>${m} bulan · ${my(e)}</b></div><div style="height:10px;border-radius:999px;background:rgba(255,255,255,.14)"><i style="display:block;height:100%;width:${(m / C.left * 100).toFixed(1)}%;border-radius:999px;background:${c}"></i></div></div>`).join('');
-  const heroL = `<section class="p6-lhero" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 220, 160)}${orn.coin('right:22px;top:20px', 54, -14, true)}`
+  const heroL = `<section class="p6-lhero" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 220, 160)}<div class="hk-flow p6-lk">${hkat(C.faster > 0 || all ? 'k-bendera' : 'k-kalkulator', 124)}`
     + `<p style="font-size:14px;font-weight:500;opacity:.85;position:relative">${C.faster > 0 ? `Lunas ${C.faster} bulan lebih cepet` : C.X ? 'Lunasnya masih di bulan yang sama' : 'Kalau bayar normal'}</p><p style="font-weight:800;font-size:40px;line-height:46px;letter-spacing:-.03em;position:relative">${myLong(C.end2)}</p>`
-    + `<p style="font-size:14px;line-height:19px;color:var(--on-hero-2);position:relative;max-width:420px">${all ? `Bayar sekitar ${rb(C.prem + C.I)} bulan ini, abis itu ${esc(b.name)} beres.` : C.X ? `Tiap bulan bayar ${rb(b.amt + C.X)}, ${C.m2} kali lagi.` : `Tiap bulan ${rb(b.amt)}, ${C.left} kali lagi.`}</p>`
+    + `<p style="font-size:14px;line-height:19px;color:var(--on-hero-2);position:relative;max-width:420px">${all ? `Bayar sekitar ${rb(C.prem + C.I)} bulan ini, abis itu ${esc(b.name)} beres.` : C.X ? `Tiap bulan bayar ${rb(b.amt + C.X)}, ${C.m2} kali lagi.` : `Tiap bulan ${rb(b.amt)}, ${C.left} kali lagi.`}</p></div>`
     + `<div style="display:grid;gap:10px;position:relative">${bars}</div></section>`;
   const hemat = rate ? `<b class="num in">${rb(C.save)}</b>` : '<b style="font-size:15px">Isi bunganya dulu</b>';
   const dJ = Math.round(C.X / Math.max(1, J.p.len) / 500) * 500;

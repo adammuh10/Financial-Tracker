@@ -400,8 +400,8 @@ PAGES.pro = () => {
   const feat = [['scale', '#F59F00', 'Cek keputusan'], ['credit-card', '#E8590C', 'Biaya asli paylater'], ['calculator', '#12B886', 'Simulasi lunas'], ['target', '#E64980', 'Target tanpa batas'],
     ['gem', '#7950F2', 'Kekayaan bersih'], ['chart-line', '#15AABF', 'Tren 12 bulan'], ['sliders-horizontal', '#FA5252', 'Budget naik-turun'], ['users', '#40C057', 'Mode berdua']];
   const fl = `<div class="p5-ft">${feat.map(([i, c, t]) => `<div class="p5-ft-i" style="${GLASS}"><span class="p5-ft-c" style="background:${c}">${ic(i, 20, 2.2)}</span><b>${t}</b></div>`).join('')}</div>`;
-  const ORN = orn.dots('right:0;top:20px', 300, 320) + orn.rings('right:-84px;top:236px', 236) + `<span class="only-l">${orn.coin('right:42px;top:58px', 64, -14) + orn.coin('right:126px;top:40px', 32, 12, true)}</span>`
-    + `<span class="only-s">${orn.coin('right:20px;top:10px', 38, -14) + orn.coin('right:66px;top:14px', 22, 12, true)}</span>` + orn.spark('right:40px;top:160px', 18, BLUSH) + orn.spark('right:170px;top:92px', 11, CREAM, .85);
+  const ORN = orn.dots('right:0;top:20px', 300, 320) + orn.rings('right:-84px;top:236px', 236) + `<span class="only-l p5-prok" aria-hidden="true">${ilu('s-harta', 120, { eager: 1 })}</span>`
+    + `<span class="only-s p5-prok s" aria-hidden="true">${ilu('k-mahkota', 80, { eager: 1 })}</span>` + orn.spark('right:40px;top:160px', 18, BLUSH) + orn.spark('right:170px;top:92px', 11, CREAM, .85);
   const hTitle = st === 'pro' ? 'Makasih udah Pro.' : st === 'trial' ? 'Lagi nyobain Pro.' : 'Rencana besar, tanpa nebak.';
   const hSub = 'Gratis buat harian. Pro buat keputusan besar.';
   const top = `<section class="pro-page p5-pro" style="background:${BLUE}">${ORN}<div class="pro-in"><div><a class="back" href="#beranda" style="color:var(--on-brand)">${ic('chevron-left', 18, 2.4)}Beranda</a></div>`
@@ -763,7 +763,7 @@ PAGES.musim = () => {
   if (!L.length) return hd + card('<p class="cap">Belum ada musim yang kebaca ke depan.</p>');
   const x0 = L.find((m) => m.big && m.days >= 21) || L[0], P0 = p5per(x0, x0.est.v);
   const heroSub = x0.est.v ? (P0.n ? `Sisihin <b style="color:var(--on-brand)">${rp(P0.per)}</b> sebulan mulai sekarang, ${P0.n}x gajian lagi.` : `Siapin <b style="color:var(--on-brand)">${rp(x0.est.v)}</b> dari jatah periode ini.`) : 'Isi perkiraan biayanya, kebaca perlu nyisihin berapa sebulan.';
-  const hero = p5blue(`<div class="p5-mh"><div style="display:grid;gap:6px;align-content:start;min-width:0"><p class="p5-mute" style="font-weight:600">Musim besar berikutnya</p><p class="p5-big">${x0.n} ${p5when(x0.days)}</p><p class="p5-mute">${heroSub}</p></div>`
+  const hero = p5blue(`<div class="p5-mh"><div class="hk-flow p5-mk">${hkat({ lebaran: 'k-lebaran', ramadan: 'k-lebaran', iduladha: 'k-lebaran', syawal: 'k-pasangan', besar: 'k-pasangan', natal: 'k-natal', sekolah: 'k-sekolah', libur: 'k-belanja' }[x0.id] || 'k-kalkulator', 124)}<p class="p5-mute" style="font-weight:600">Musim besar berikutnya</p><p class="p5-big">${x0.n} ${p5when(x0.days)}</p><p class="p5-mute">${heroSub}</p></div>`
     + `<div class="p5-tl"><div class="only-l fit">${p5timeline(L, 560)}</div><div class="only-s fit">${p5timeline(L, 330, 124, 3, false)}</div></div></div>`,
   { cls: 'c12', orn: orn.dots('right:0;top:0', 280, 200) + orn.spark('right:30px;top:20px', 12, BLUSH) + orn.spark('left:40%;top:16px', 9, CREAM, .7) });
   const cards = L.slice(0, 6).map((x) => {
@@ -815,7 +815,7 @@ PAGES.berdua = () => {
   const title = D.status === 'on' && pro ? `${esc(me)} & ${esc(D.name)}, ngatur bareng` : D.status === 'pending' && pro ? `Nunggu ${esc(D.name || 'pasanganmu')} gabung` : 'Atur uang bareng, tetap punya ruang sendiri';
   const hero = p5blue(`<div class="p5-dh"><div style="display:grid;gap:8px;align-content:start;min-width:0"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Mode berdua</p><span class="badge pro">Pro</span></div><p class="p5-big">${title}</p><p class="p5-mute">Yang bareng keliatan berdua, dompet pribadi tetap privat.</p></div>`
     + `<div class="p5-duoill"><span class="p5-pair big">${av(esc(me[0] || '?'), false, 72)}${av(D.status === 'on' && pro ? esc(D.name[0] || '?') : ic('plus', 26, 2.4), true, 72)}</span><span class="p5-shared" style="${GLASS}">${ic('wallet', 18, 2)}Dompet bareng</span></div></div>`,
-  { cls: 'c12', orn: orn.dots('right:0;top:0', 300, 220) + orn.rings('right:-50px;top:-60px', 220) + orn.spark('right:84px;top:10px', 12, BLUSH) + orn.spark('right:40px;bottom:30px', 10, CREAM, .8) });
+  { cls: 'c12 has-scn scn-band', orn: scn('orang', { band: 1, d: 'i-dompet', dp: 'bl', dw: 48 }) + orn.dots('right:0;top:0', 300, 220) + orn.rings('right:-50px;top:-60px', 220) + orn.spark('right:84px;top:10px', 12, BLUSH) });
   const feats = [['wallet', '#0B8A80', 'Dompet bareng', 'Saldo sama catatannya kelihatan berdua. Yang nyatet keliatan namanya'], ['chart-pie', '#E8590C', 'Budget keluarga', 'Makan, belanja bulanan, tagihan rumah, anak. Satu budget buat berdua'], ['target', '#D9447E', 'Target bareng', 'Setoran dari kalian berdua masuk ke satu target'], ['lock', '#2B8A3E', 'Dompet pribadi tetap privat', 'Jajan sama saldo pribadi nggak kelihatan sama pasangan']];
   const featC = card(ct('Yang kebuka berdua') + feats.map(([i, c, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 36)}<div style="min-width:0"><b>${t}</b><p class="cap">${s}</p></div></div>`).join(''), pro ? '' : 'c7');
   if (!pro) return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}${featC}<div class="c5 p5-col">${proCard('Mode berdua', 'Undang pasangan, pilih apa aja yang dibagi.', { icon: 'users' })}</div>${sim}</div>`;

@@ -162,3 +162,6 @@ a.p8-it:hover b.p8-t1,a.p8-pph:hover>div>b{color:var(--brand-text)}
 .p8-ex .cap{white-space:nowrap;flex:none}
 @media (max-width:600px){.p8-chip{padding:8px 10px}.p8-chip .p8-ci{display:none}.p8-chip b{font-size:15px}}
 .p8-sh>b.num{flex:none}
+.p8k .hk-flow>*+*{margin-top:10px}.p8k .hk-flow>.hk+*{margin-top:0}
+.p8k .p8-hl{padding-right:0}
+.p8-ist{margin-left:auto;flex:none}.p8-ist .p8-av+.p8-av{margin-left:-8px}
