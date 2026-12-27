@@ -110,9 +110,10 @@ const MOTIF = {
     return s + '<circle cx="176" cy="10" r="3" fill="#fff" opacity=".5"/><circle cx="130" cy="64" r="2.5" fill="#fff" opacity=".6"/>';
   },
   kmt() {
+    // rel paling atas di y 96: kartu di-slice dari tengah, jadi di kartu lebar (laptop) masih di bawah baris judul
     const ln = (d, c, op, w = 6) => `<path d="${d}" fill="none" stroke="${c}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    let s = ln('M-10 68 H176 Q198 68 198 90 V240', '#fff', .28) + ln('M236 240 V152 Q236 130 258 130 H380', '#FFD0D3', .36) + ln('M110 240 L160 172 Q170 158 188 158 H380', '#fff', .14);
-    for (const [x, y] of [[54, 68], [122, 68], [198, 120], [236, 176], [300, 130], [350, 130], [290, 160]])
+    let s = ln('M-10 96 H176 Q198 96 198 118 V240', '#fff', .28) + ln('M236 240 V152 Q236 130 258 130 H380', '#FFD0D3', .36) + ln('M110 240 L160 172 Q170 158 188 158 H380', '#fff', .14);
+    for (const [x, y] of [[54, 96], [122, 96], [198, 146], [236, 176], [300, 130], [350, 130], [290, 160]])
       s += `<circle cx="${x}" cy="${y}" r="5.5" fill="#C42129" stroke="#fff" stroke-width="2.4" opacity=".9"/>`;
     return s;
   },
