@@ -88,7 +88,8 @@ function paintToast() {
   const tone = TONE[TOAST.icon] || 'ok', [t, d] = toastParts(TOAST.msg);
   const acts = (TOAST.link ? `<a class="ptoast-a" href="${esc(TOAST.link.href)}" data-act="toastGo">${esc(TOAST.link.label)}</a>` : '') + (TOAST.undo ? '<button type="button" data-act="undo">Urungkan</button>' : '');
   const dur = TOAST.link ? 9000 : TOAST.undo ? 6500 : 3600; // garis bawah = sisa waktu buat urungkan
-  el.innerHTML = `<div class="ptoast pt-${tone} m-tin" data-id="${TOAST.id}" role="status">${TKUC[tone] ? `<span class="pt-k">${ilu(TKUC[tone], 60, { box: 1, eager: 1 })}</span>` : `<span class="pt-ic">${ic(TOAST.icon === 'circle-check' ? 'check' : TOAST.icon, 20, tone === 'ok' ? 3 : 2.4)}</span>`}<div class="pt-tx"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div>${acts ? `<div class="pt-act">${acts}</div>` : ''}${acts ? `<i class="pt-bar" style="animation-duration:${dur}ms"></i>` : ''}</div>`;
+  const kuc = TOAST.icon === 'users' ? 'k-pasangan' : TKUC[tone]; // pasangan gabung: maskot berdua
+  el.innerHTML = `<div class="ptoast pt-${tone} m-tin" data-id="${TOAST.id}" role="status">${kuc ? `<span class="pt-k">${ilu(kuc, 60, { box: 1, eager: 1 })}</span>` : `<span class="pt-ic">${ic(TOAST.icon === 'circle-check' ? 'check' : TOAST.icon, 20, tone === 'ok' ? 3 : 2.4)}</span>`}<div class="pt-tx"><b>${t}</b>${d ? `<span>${d}</span>` : ''}</div>${acts ? `<div class="pt-act">${acts}</div>` : ''}${acts ? `<i class="pt-bar" style="animation-duration:${dur}ms"></i>` : ''}</div>`;
   const tt = el.firstElementChild; if (tt) tt.addEventListener('animationend', () => tt.classList.remove('m-tin'), { once: true });
 }
 ACT.undo = () => { if (TOAST && TOAST.undo) { TOAST.undo(); save(); TOAST = null; paintToast(); rerender(); } };
@@ -201,7 +202,7 @@ const ROUTES = [
   [/^target$/, 'target'], [/^target-baru$/, 'targetBaru'], [/^musim$/, 'musim'], [/^target-(\w+)$/, 'target'],
   [/^budget$/, 'budget'], [/^budget-tutup$/, 'tutup'], [/^acara-baru$/, 'acaraBaru'], [/^acara-(\w+)$/, 'acara'], [/^laporan$/, 'laporan'], [/^langganan$/, 'langganan'], [/^aset$/, 'aset'], [/^aset-tambah$/, 'asetTambah'],
   [/^cek$/, 'cek'], [/^cek-(barang|resign|kos|keluarga)$/, 'cekJenis'], [/^nyasar-(\w+)$/, 'nyasar'],
-  [/^data$/, 'data'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^situasi$/, 'situasi'], [/^berdua$/, 'berdua'], [/^berdua-(\w+)$/, 'berduaSub'], [/^privasi-data$/, 'privasiData'], [/^hapus-akun$/, 'hapusAkun'],
+  [/^data$/, 'data'], [/^menu$/, 'menu'], [/^akun$/, 'akun'], [/^situasi$/, 'situasi'], [/^berdua$/, 'berdua'], [/^berdua-(\w+)$/, 'berduaSub'], [/^undangan$/, 'undangan'], [/^privasi-data$/, 'privasiData'], [/^hapus-akun$/, 'hapusAkun'],
   [/^pro$/, 'pro'], [/^pengingat$/, 'pengingat'], [/^perlu-dicek$/, 'perluDicek'], [/^bagikan(?:\?.*)?$/, 'bagikan'], [/^mulai-(\d)$/, 'mulai'], [/^mulai-(pindahan)$/, 'mulai'], [/^tanya$/, 'tanya'],
   [/^landing$/, 'landing'], [/^masuk$/, 'masuk'], [/^privasi$/, 'privasi'], [/^syarat$/, 'syarat'],
 ];

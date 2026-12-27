@@ -827,7 +827,7 @@ PAGES.berdua = () => {
   } else if (D.status === 'pending') {
     main = card(ct(`Undangan kekirim ${badge('Nunggu', 'w')}`, '<button type="button" class="p5-lnk" data-act="p5leave">Batalin</button>') + `<div class="row" style="gap:12px">${av(ic('mail', 22, 2), true, 48)}<div style="min-width:0;flex:1"><b>${esc(D.email || 'Lewat link undangan')}</b><p class="cap">Dikirim ${relDay(D.sent || iso(today())).toLowerCase()}. Begitu nerima, langsung kelihatan di sini.</p></div></div>`
       + `<div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-end">${btn('Salin link', 's sm', { act: 'p5link', icon: 'link', is: 16 })}${btn('Kirim ulang', 's sm', { act: 'p5resend', icon: 'send', is: 16 })}</div>`
-      + (isDemo() ? `<div class="p5-note">${ic('flask-conical', 18, 2, ' style="flex:none"')}<div style="flex:1;min-width:0;display:grid"><p class="cap" style="color:var(--ink)">Data contoh, undangannya nggak kekirim ke siapa-siapa.</p>${btn(`Coba: ${esc(pn)} nerima`, 'p sm', { act: 'p5acc', style: 'margin-top:8px;justify-self:end' })}</div></div>` : ''), 'p5-inv');
+      + (isDemo() ? `<div class="p5-note">${ic('flask-conical', 18, 2, ' style="flex:none"')}<div style="flex:1;min-width:0;display:grid"><p class="cap" style="color:var(--ink)">Data contoh, undangannya nggak kekirim ke siapa-siapa.</p><div class="row" style="gap:8px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap">${btn(`Liat dari sisi ${esc(pn)}`, 's sm', { href: '#undangan' })}${btn(`Coba: ${esc(pn)} nerima`, 'p sm', { act: 'p5acc' })}</div></div></div>` : ''), 'p5-inv');
   } else {
     const mem = (a, b, n, r, s) => `<div class="li">${av(a, b, 44)}<div class="m"><b>${n}</b><span>${s}</span></div>${badge(r, b ? 'n' : 'ok')}</div>`;
     main = card(ct('Anggota', `<span class="cap">Sejak ${dm(D.since || today())}</span>`) + lst(mem(esc(me[0] || '?'), false, esc(me) + ' (kamu)', 'Pemilik', 'Bisa ngatur yang dibagi') + mem(esc(D.name[0] || '?'), true, esc(D.name), 'Anggota', `${esc(D.email || '')}${D.email ? ' · ' : ''}Bisa nyatet ke yang dibagi`))
@@ -850,7 +850,7 @@ PAGES.berdua = () => {
   }
   const ex = D.status === 'on' ? duoExtra(D) : null; // fase 2: tagihan bareng, cara bagi, selisih
   const kunci = D.status !== 'on' && typeof kunciCard === 'function' ? kunciCard('duo', { cls: '' }) : ''; // langkah kata kunci bareng (pages11.js)
-  return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}<div class="c7 p5-col">${main}${kunci}${ex ? ex.sel + ex.tag : ''}${feed}</div><div class="c5 p5-col">${ex ? ex.bagi : ''}${share}${ex ? ex.priv : featC}</div>${sim}</div>`;
+  return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}<div class="c7 p5-col">${main}${kunci}${ex ? ex.sel + ex.tag : ''}${feed}</div><div class="c5 p5-col">${ex ? ex.bagi : ''}${share}${ex ? ex.priv : featC}</div>${D.status === 'on' ? '' : sim}</div>`;
 };
 // ---------- Mode berdua fase 2: tagihan bareng, cara bagi, selisih antar kalian ----------
 function duoInit(D) {
@@ -890,6 +890,40 @@ function duoExtra(D) {
     + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>${pn} ikut kebuka pakai Pro-mu. Kalau Pro berhenti, item bareng jadi baca-saja.</span></p>`, '');
   return { tag, sel: selC, bagi, priv };
 }
+// ---------- Mode berdua setelah diterima: kebawa ke halaman lain ----------
+const duoOn = () => !!(S && S.duo && S.duo.status === 'on' && isPro());
+const duoW = (id) => duoOn() && S.duo.share.dompet && S.duo.wallets.includes(id);
+const duoT = (id) => duoOn() && S.duo.share.target && S.duo.targets.includes(id);
+const duoPair = (s = 32) => `<span class="p5-pair"><span class="p5-av" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .4)}px">${esc(S.user.name[0] || '?')}</span><span class="p5-av b" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .4)}px">${esc((S.duo.name || '?')[0])}</span></span>`;
+// Beranda: satu kartu ringkas. Dompet bareng, yang terakhir dicatat pasangan, selisih tagihan
+function duoBerandaCard() {
+  if (!duoOn()) return '';
+  const D = S.duo; duoInit(D);
+  const pn = esc(D.name), ws = D.wallets.map(W).filter(Boolean), bal = ws.reduce((a, w) => a + w.bal, 0), sel = duoSelisih(D);
+  const [d, t, c, n, a] = P5_DUO_ACT[0], dd = addD(today(), -d); dd.setHours(...t.split('.').map(Number));
+  const owe = sel > 500, due = sel < -500;
+  const selT = owe ? `Kamu kurang <b class="num">${rb(sel)}</b> ke ${pn}` : due ? `${pn} kurang <b class="num">${rb(-sel)}</b> ke kamu` : 'Tagihan bareng impas';
+  return `<div class="g12"><a class="card c12 p5-db" href="#berdua">`
+    + `<div class="p5-db-a">${duoPair(40)}<div style="min-width:0"><b>Berdua sama ${pn}</b><p class="cap">${ws.length ? `${esc(ws.map((w) => w.name).join(', '))} · <b class="num" style="color:var(--ink)">${rb(bal)}</b>` : 'Belum ada dompet bareng'}</p></div></div>`
+    + `<div class="p5-db-b"><span class="p5-fl">${tile(c, 36)}<span class="p5-av b" style="width:18px;height:18px;font-size:11px">${esc(D.name[0])}</span></span><div style="min-width:0"><b>${esc(n)}</b><p class="cap">${pn} · ${relDay(dd)}, ${hm(dd)}</p></div><span class="num" style="font-weight:700;color:var(--negative);white-space:nowrap">-${rb(a)}</span></div>`
+    + `<div class="p5-db-c"><span class="p5-db-sel${owe ? ' w' : ''}">${ic(owe ? 'arrow-up-right' : due ? 'arrow-down-left' : 'check', 15, 2.4)}<span>${selT}</span></span>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none"')}</div></a></div>`;
+}
+// Halaman undangan dari sisi pasangan: apa yang kebuka, apa yang tetap privat, Tolak / Gabung
+PAGES.undangan = () => {
+  p5init();
+  const D = S.duo, me = esc(S.user.name), pn = esc(D.name || 'Laras');
+  if (D.status !== 'pending') return head('Undangan', '', '', ['Mode berdua', '#berdua']) + `<div class="g12"><div class="c7">${card(emp({ ilu: 'k-cari', t: D.status === 'on' ? 'Undangannya udah diterima' : 'Undangannya udah nggak berlaku', s: D.status === 'on' ? `${pn} udah gabung.` : 'Minta link baru ke yang ngundang.', act: [btn('Buka Mode berdua', 's sm', { href: '#berdua' })], flat: true }))}</div></div>`;
+  const ws = (D.share.dompet ? D.wallets : []).map(W).filter(Boolean), ts = (D.share.target ? D.targets : []).map((id) => S.targets.find((t) => t.id === id)).filter(Boolean);
+  const open = [...ws.map((w) => [wlogo(w.id, 36, 10), esc(w.name), 'Saldo sama catatannya']), ...(D.share.budget ? [[stile('chart-pie', '#E8590C', 36), 'Budget keluarga', 'Makan, belanja bulanan, tagihan rumah']] : []), ...ts.map((t) => [itile(t.icon, t.color, 36), esc(t.name), 'Setoran kalian masuk ke sini'])];
+  const hero = p5blue(`<div class="p5-uh"><div style="display:grid;gap:8px;align-content:start;min-width:0"><p class="p5-mute" style="font-weight:600">Undangan mode berdua</p><p class="p5-big">${me} ngajak kamu gabung</p><p class="p5-mute">Ngatur uang bareng, dompetmu sendiri tetap privat.</p></div>${ilu('k-pasangan', 150, { cls: 'p5-uk', eager: 1 })}</div>`, { cls: 'c12' });
+  const openC = card(ct('Yang kebuka berdua', `<span class="cap">${open.length} hal</span>`) + lst(open.map(([l, t, s]) => `<div class="li">${l}<div class="m"><b>${t}</b><span>${s}</span></div></div>`).join('')), 'c7');
+  const privC = card(ct('Tetap punyamu sendiri') + [['gauge', 'Jatah harian'], ['banknote', 'Gaji dan pemasukan'], ['wallet', 'Dompet lain sama catatannya']].map(([i, t]) => `<div class="row" style="gap:12px">${stile(i, '#2B8A3E', 32)}<b style="font-weight:600">${t}</b></div>`).join('')
+    + `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 15, 2, ' style="flex:none;margin-top:2px"')}<span>Bisa keluar kapan aja dari Akun.</span></p>`, 'c5');
+  const act = `<div class="c12 row p5-uact">${btn('Tolak', 's', { act: 'p5tolak' })}${btn('Gabung', 'p', { act: 'p5gabung', icon: 'check', is: 18 })}</div>`;
+  return head('Undangan', `Dari ${me}`, '', ['Mode berdua', '#berdua']) + `<div class="g12">${hero}${openC}${privC}${act}</div>`;
+};
+ACT.p5gabung = () => { go('berdua'); ACT.p5acc(); };
+ACT.p5tolak = () => { toast('Ini cuma pratinjau. Undangannya masih nunggu jawaban', null, 'info'); go('berdua'); };
 ACT.p5bagi = (el) => { S.duo.bagi = el.dataset.m; save(); return 'render'; };
 ACT.p5pct = (el) => { S.duo.pct = +el.value; save(); return 'render'; };
 ACT.p5remind = () => toast(`Pengingat kekirim ke ${esc(S.duo.name)}`, null, 'bell');
@@ -932,7 +966,7 @@ ACT.p5resend = () => toast(isDemo() ? 'Undangan dikirim ulang' : 'Undangannya ma
 ACT.p5acc = () => {
   const D = S.duo; D.status = 'on'; D.name = D.name || 'Laras'; D.since = iso(today()); duoInit(D);
   if (!D.wallets.length) D.wallets = [S.wallets[0].id]; if (!D.targets.length && S.targets[0]) D.targets = [S.targets[0].id];
-  save(); toast(`${esc(D.name)} udah gabung. Sekarang kalian bisa liat yang dibagi`, null, 'users'); return 'render';
+  save(); toast(`${esc(D.name)} udah gabung. Sekarang kalian bisa liat yang dibagi`, null, 'users', location.hash === '#berdua' ? null : { label: 'Buka Mode berdua', href: '#berdua' }); return 'render';
 };
 ACT.p5leave = () => { const old = JSON.stringify(S.duo); S.duo = { status: 'none', email: '', name: '', share: { dompet: true, budget: true, target: true }, wallets: [], targets: [] }; save(); toast('Mode berdua dimatiin', () => { S.duo = JSON.parse(old); }); return 'render'; };
 ACT.p5share = (el) => { S.duo.share[el.dataset.k] = el.checked; save(); return 'render'; };

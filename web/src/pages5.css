@@ -303,3 +303,21 @@
 .p5-prok .ilu{width:auto;height:150px}
 .p5-prok.s{right:14px;top:10px}.p5-prok.s .ilu{height:76px}
 @media (prefers-reduced-motion:reduce){.p5-prok{animation:none}}
+
+/* Mode berdua nyala: kartu ringkas di Beranda */
+.p5-db{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:14px 22px;align-items:center;text-decoration:none;color:inherit}
+.p5-db b{font-size:15px}
+.p5-db-a,.p5-db-b,.p5-db-c{display:flex;align-items:center;gap:12px;min-width:0}
+.p5-db-b{padding-left:22px;border-left:1px solid var(--separator)}
+.p5-db-b>div{flex:1}
+.p5-db-sel{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--positive-tint);color:var(--ink);font-size:14px;line-height:19px}
+.p5-db-sel.w{background:color-mix(in srgb,var(--warning) 16%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warning) 45%,transparent)}
+.p5-db-sel>svg{flex:none}
+@media (max-width:1279px){.p5-db{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a c" "b b"}.p5-db-a{grid-area:a}.p5-db-c{grid-area:c}.p5-db-b{grid-area:b;padding-left:0;border-left:0;padding-top:12px;border-top:1px solid var(--separator)}}
+@media (max-width:560px){.p5-db{grid-template-columns:1fr;grid-template-areas:"a" "b" "c"}.p5-db-c{justify-content:space-between}}
+/* halaman undangan */
+.p5-uh{display:flex;gap:16px;align-items:center;justify-content:space-between}
+.p5-uk{flex:none;filter:drop-shadow(0 12px 18px rgba(3,20,60,.3))}
+.p5-uact{gap:8px;justify-content:flex-end}
+.p5-uact .btn{flex:none!important;width:auto!important;min-width:120px}
+@media (max-width:560px){.p5-uk{width:96px!important;height:auto!important}}
