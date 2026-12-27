@@ -809,11 +809,21 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 .ask-yes{background:var(--critical);box-shadow:0 10px 22px -12px color-mix(in srgb,var(--critical) 85%,transparent)}
 .ask-yes:hover{background:color-mix(in srgb,var(--critical) 86%,#000)}
 [data-theme="dark"] .ask-yes{background:color-mix(in srgb,var(--critical) 80%,#000)}
-/* pita bawah: kartu dikasih ruang sendiri biar teks nggak pernah numpuk sama hiasan */
-.scn-band{--band:58px;padding-bottom:calc(var(--band) + 14px)!important}
-@media (max-width:767px){.scn-band{--band:50px}}
-.scn .scn-g{left:0;right:0;bottom:0;width:100%;height:20px;opacity:.6}
-.scn.band svg:not(.scn-g){--sh:calc(var(--band,58px) + 4px);bottom:0}
-.scn.band .scn-d.bl{left:16px;bottom:8px}
 .scn.only-s{display:none}
 @media (max-width:767px){.scn.only-l{display:none!important}.scn.only-s{display:block}}
+/* ilustrasi 3D di ruang kosong yang udah ada: pojok kanan atas / kanan judul (zona kanan atas = pendukung, kanan bawah = tombol).
+   Ukuran minimal 72px biar kebaca sebagai ilustrasi, kartu nggak boleh jadi lebih panjang */
+.p2-sv{container-type:inline-size;--max:84px;--free:calc(100cqi - var(--need,240px) - 8px);--iw:clamp(0px,calc((var(--free) - 72px) * 1000),min(var(--max),var(--free)))}
+@media (max-width:767px){.p2-sv{--max:76px}}
+/* celengan cuma muncul kalau baris angka tetap muat sebaris di sebelahnya; kalau sempit, ilang (kartu nggak nambah panjang) */
+.p2-svk{position:absolute;top:10px;right:12px;width:var(--iw);height:auto;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25));animation:ilu-float 5s ease-in-out infinite}
+.p2-sv>div.row,.p2-sv>p.num{padding-right:calc(var(--iw) + 8px)}
+.p6-rk{position:absolute;top:8px;right:10px;width:54px;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.p7-sgh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.p7-sgk{flex:none;width:80px;height:auto;filter:drop-shadow(0 10px 12px rgba(17,17,19,.16))}
+.p7-sgk.s{width:64px}
+@media (max-width:767px){.p7-sgk{width:76px}}
+.p5-kph .p5-kp{position:absolute;right:28px;bottom:0;height:156px;width:auto;filter:drop-shadow(0 12px 16px rgba(0,0,0,.28));pointer-events:none}
+.p5-kph .p5-duoill{justify-items:start}
+.p5-kph .p5-blue-in{position:relative;z-index:1}
+@media (max-width:767px){.p5-kph .p5-kp{height:104px;right:10px}}

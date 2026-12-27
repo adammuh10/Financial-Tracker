@@ -3,7 +3,8 @@
 // Contoh: jatah harian = gerobak jajan, kewajiban = struk + gembok, target = papan sasaran, patungan = temen semeja.
 // scn(jenis, { tone: 'gelap' (kartu berwarna) | 'terang' (kartu putih), at: 'br' | 'tr' | 'bl', h: tinggi px,
 //              st: 'ok' | 'mp' | 'lw' (cuaca ikut kondisi: cerah, berawan, gerimis), d: ilustrasi 3D di pojok, dp: posisi 3D, dw: lebar 3D,
-//              band: 1 = pita bawah kartu (kartu dikasih ruang sendiri, kelas scn-band), cls: kelas tambahan, css: style tambahan })
+//              cls: kelas tambahan, css: style tambahan })
+// Aturan: hiasan cuma boleh nempatin ruang kosong yang udah ada (kartu nggak boleh jadi lebih panjang), nggak pernah di belakang teks
 const sR = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
 const sRR = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
 const sC = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
@@ -93,6 +94,5 @@ function scn(k, o = {}) {
   const g = sky ? `<g transform="translate(0 40)">${body}</g><g transform="translate(${w - 212} 0)">${sky}</g>` : body;
   const st = `aspect-ratio:${w}/${vh}${o.h ? `;--sh:${o.h}px` : ''}`;
   const d = o.d ? ilu(o.d, o.dw || 56, { cls: `scn-d ${o.dp || 'br'}` }) : '';
-  const gr = o.band ? '<svg class="scn-g" viewBox="0 0 400 24" preserveAspectRatio="none"><path d="M0 13C70 3 120 4 180 11S310 22 400 7V24H0z"/></svg>' : '';
-  return `<div class="scn ${o.tone === 'terang' ? 'terang' : 'gelap'} scn-${k}${o.band ? ' band' : ''}${o.cls ? ' ' + o.cls : ''}"${o.css ? ` style="${o.css}"` : ''} aria-hidden="true">${gr}<svg class="s-${o.at || 'br'}" viewBox="0 0 ${w} ${vh}" preserveAspectRatio="xMaxYMax meet" style="${st}">${g}</svg>${d}</div>`;
+  return `<div class="scn ${o.tone === 'terang' ? 'terang' : 'gelap'} scn-${k}${o.cls ? ' ' + o.cls : ''}"${o.css ? ` style="${o.css}"` : ''} aria-hidden="true"><svg class="s-${o.at || 'br'}" viewBox="0 0 ${w} ${vh}" preserveAspectRatio="xMaxYMax meet" style="${st}">${g}</svg>${d}</div>`;
 }

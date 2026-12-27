@@ -34,7 +34,7 @@ function bebasPanel() {
   const per = c.reduce((a, x) => a + x.b.amt, 0);
   const rows = c.map((x) => `<div style="display:grid;gap:6px"><div class="row" style="gap:8px">${billLogo(x.b, 26)}<b style="flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.b.name)}</b><span style="font-size:12px;font-weight:600;white-space:nowrap;opacity:.75">lunas ${my(x.end)}</span></div>`
     + `<div style="height:6px;border-radius:999px;background:rgba(17,17,19,.1)"><i style="display:block;height:100%;width:${(x.b.paid / x.b.total * 100).toFixed(0)}%;border-radius:999px;background:var(--brand)"></i></div><span style="font-size:12px;opacity:.7">${x.b.paid} dari ${x.b.total} kali udah dibayar</span></div>`).join('');
-  return `<div class="p6-bebas has-scn scn-band">${scn('gunung', { tone: 'terang', band: 1, d: 'i-roket', dp: 'tr', dw: 46 })}`
+  return `<div class="p6-bebas">${ilu('i-roket', 54, { cls: 'p6-rk' })}`
     + `<div><p style="font-size:13px;font-weight:600;opacity:.7">Kapan bebas cicilan</p><p style="font-weight:800;font-size:28px;line-height:36px;letter-spacing:-.03em">${myLong(last.end)}</p><p style="font-size:13px;line-height:18px;opacity:.78;white-space:nowrap">${cap1(blnLagi(monthsTo(last.end)))} · jatah +${rb(per)}/bln</p></div>`
     + `<div style="display:grid;gap:12px">${rows}</div><a href="#lunas-${last.b.id}" class="row more" style="gap:6px;font-weight:600;font-size:14px;color:var(--brand-text);justify-self:start">${ic('calculator', 15, 2.2)}Simulasi pelunasan${isPro() ? '' : ' ' + proBadge()}</a></div>`;
 }

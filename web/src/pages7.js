@@ -340,9 +340,9 @@ ACT.sgPindah = (el) => {
 function sgBerandaCard(cls) {
   const D = sgData(), a = D.avg, R = sgRun(D, a), gw = gjWord();
   const tag = R.neg ? badge('Udah lewat', 'bad') : !R.enough ? badge(`${R.before} hari sebelum ${gw}`, 'w') : badge('Aman', 'ok', 'check');
-  return card(scn('jalan', { tone: 'terang', band: 1, d: 'i-kalender', dp: 'bl', dw: 48 }) + ct(isVar() ? 'Sampai akhir bulan' : 'Sampai gajian', more('Liat perkiraan', '#sampai'))
-    + `<div class="p7-sgb"><div style="display:grid;gap:6px;align-content:center;min-width:0">${R.neg ? '' : `<p class="cap" style="font-size:14px">${sgLead(D, a)}</p>`}<p class="p7-sgt">${sgBig(R)}</p><div>${tag}</div></div>${sgStrip(D, a)}</div>`
-    + `<p class="cap">${D.raw <= 0 ? 'Liat kewajiban yang masih bisa digeser.' : D.enough ? `Rata-rata jajanmu ${rb(D.avg)} sehari, jatahmu ${rb(D.J.daily)}.` : 'Perkiraan makin pas setelah 2 minggu nyatet.'}</p>`, `${cls} p7-sgc has-scn scn-band`);
+  return card(ct(isVar() ? 'Sampai akhir bulan' : 'Sampai gajian', more('Liat perkiraan', '#sampai'))
+    + `<div class="p7-sgb"><div class="p7-sgh"><div style="display:grid;gap:6px;align-content:center;min-width:0">${R.neg ? '' : `<p class="cap" style="font-size:14px">${sgLead(D, a)}</p>`}<p class="p7-sgt">${sgBig(R)}</p><div>${tag}</div></div>${ilu('i-kalender', 84, { cls: 'p7-sgk' + (R.neg ? ' s' : '') })}</div>${sgStrip(D, a)}</div>`
+    + `<p class="cap">${D.raw <= 0 ? 'Liat kewajiban yang masih bisa digeser.' : D.enough ? `Rata-rata jajanmu ${rb(D.avg)} sehari, jatahmu ${rb(D.J.daily)}.` : 'Perkiraan makin pas setelah 2 minggu nyatet.'}</p>`, `${cls} p7-sgc`);
 }
 function temenBerandaCard(cls) {
   const open = talOpen('in'); if (!open.length) return '';
@@ -352,9 +352,9 @@ function temenBerandaCard(cls) {
   const net = talByPerson().filter((x) => x.din > 0 && x.dout > 0)[0];
   const rows = ppl.slice(0, 3).map((x) => li(`<span class="p7-av">${esc(x.who[0] || '?')}</span>`, esc(x.who), `${x.items.some((t) => t.paid) ? 'Udah bayar sebagian' : 'Belum bayar'} · ${inDays(x.old)}`,
     `<span class="row p7-tg"><span class="v num">${rp(x.a)}</span>${onApp(x.who) ? btn('Tagih', 's sm', { act: 'p8Tagih', data: { k: talKey(x.who) }, icon: 'bell', is: 15 }) : ''}</span>`)).join('');
-  return card(scn('orang', { tone: 'terang', band: 1 }) + ct('Di temen', more('Patungan', '#patungan'))
+  return card(ct('Di temen', more('Patungan', '#patungan'))
     + `<div><p class="num p7-amt">${rp(sum)}</p><p class="cap">Masih di ${ppl.length} temen. Jatahmu naik lagi pas mereka bayar.</p></div>` + lst(rows)
-    + (net ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(net.who)} juga nalangin kamu ${rb(net.dout)}, jadi bersihnya ${net.net >= 0 ? `${esc(net.who)} kurang ${rb(net.net)} ke kamu` : `kamu kurang ${rb(-net.net)} ke ${esc(net.who)}`}.</span></p>` : ''), `${cls || ''} has-scn scn-band`);
+    + (net ? `<p class="cap row" style="gap:6px;align-items:flex-start">${ic('info', 14, 2, ' style="flex:none;margin-top:2px"')}<span>${esc(net.who)} juga nalangin kamu ${rb(net.dout)}, jadi bersihnya ${net.net >= 0 ? `${esc(net.who)} kurang ${rb(net.net)} ke kamu` : `kamu kurang ${rb(-net.net)} ke ${esc(net.who)}`}.</span></p>` : ''), cls);
 }
 // ajakan Tutup periode: cuma 3 hari pertama setelah gajian, dan gajinya udah kecatat
 function tutupDone(pp) { return Object.keys(S.periode?.done || {}).some((k) => ymd(new Date(k)) === ymd(pp.start) || k === ymdK(pp.start)); }
