@@ -771,7 +771,7 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 .ilu{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .t.t3{background:color-mix(in srgb,var(--c) 11%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 14%,transparent)}
 .t.t3.s{background:color-mix(in srgb,var(--c) 22%,var(--surface))}
-.t.t3 .ilu{filter:drop-shadow(0 2px 2px rgba(0,0,0,.14))}
+.t.t3 .ilu{filter:drop-shadow(0 2px 2px rgba(var(--ilu-sh),.14))}
 .gb-ill3{display:grid;place-items:center;position:relative;padding:8px 0 4px}
 .gb-ill3::before{content:"";position:absolute;left:50%;bottom:6px;width:58%;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--brand-mark,var(--brand)) 26%,transparent),transparent)}
 .gb-ill3 .ill-k{position:relative;animation:ilu-float 4.8s ease-in-out infinite}
@@ -779,13 +779,13 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){.gb-ill3 .ill-k{animation:none}}
 /* maskot di popup sukses + dialog hapus */
 .pt-k{flex:none;width:60px;height:60px;margin:-6px -2px -8px -4px;display:grid;place-items:center}
-.pt-k .ilu{width:60px;height:60px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.28))}
+.pt-k .ilu{width:60px;height:60px;filter:drop-shadow(0 6px 8px rgba(var(--ilu-sh),.28))}
 .ask-hd{height:132px;overflow:hidden}
 .ask-k{position:relative;display:block;margin-top:8px;filter:drop-shadow(0 12px 16px rgba(80,0,0,.45))}
 .ask-k .ilu{width:104px;height:auto}
 /* maskot 3D di hero halaman */
 .hk-flow{display:flow-root;min-width:0}
-.hk-flow>.hk{float:right;height:min(var(--hk),27vw);width:calc(min(var(--hk),27vw) * var(--ar));max-width:none;margin:-10px -8px 2px 12px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.28));animation:ilu-float 5s ease-in-out infinite}
+.hk-flow>.hk{float:right;height:min(var(--hk),27vw);width:calc(min(var(--hk),27vw) * var(--ar));max-width:none;margin:-10px -8px 2px 12px;filter:drop-shadow(0 12px 14px rgba(var(--ilu-sh),.28));animation:ilu-float 5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.hk-flow>.hk{animation:none}}
 /* adegan latar kartu (scene.js): siluet satu warna, di belakang isi kartu */
 .has-scn{position:relative;isolation:isolate}
@@ -798,7 +798,7 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 .scn.gelap{--pn:color-mix(in srgb,var(--on-brand,#fff) 14%,transparent)}
 .scn.terang{--pn:color-mix(in srgb,var(--brand-mark,var(--brand)) 13%,transparent)}
 [data-theme="dark"] .scn.terang{--pn:color-mix(in srgb,var(--brand-mark,var(--brand)) 18%,transparent)}
-.scn-d{position:absolute;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.22))}
+.scn-d{position:absolute;height:auto;filter:drop-shadow(0 8px 10px rgba(var(--ilu-sh),.22))}
 .scn-d.br{right:14px;bottom:12px}.scn-d.tr{right:14px;top:12px}.scn-d.bl{left:14px;bottom:12px}
 /* dialog hapus: merahnya dikalemin, ikut token --critical biar nyambung sama palet */
 .ask-hd{background:radial-gradient(130% 110% at 50% 0%,color-mix(in srgb,var(--critical) 20%,var(--surface)) 0%,color-mix(in srgb,var(--critical) 8%,var(--surface)) 72%)}
@@ -816,14 +816,14 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 .p2-sv{container-type:inline-size;--max:84px;--free:calc(100cqi - var(--need,240px) - 8px);--iw:clamp(0px,calc((var(--free) - 72px) * 1000),min(var(--max),var(--free)))}
 @media (max-width:767px){.p2-sv{--max:76px}}
 /* celengan cuma muncul kalau baris angka tetap muat sebaris di sebelahnya; kalau sempit, ilang (kartu nggak nambah panjang) */
-.p2-svk{position:absolute;top:10px;right:12px;width:var(--iw);height:auto;filter:drop-shadow(0 10px 12px rgba(0,0,0,.25));animation:ilu-float 5s ease-in-out infinite}
+.p2-svk{position:absolute;top:10px;right:12px;width:var(--iw);height:auto;filter:drop-shadow(0 10px 12px rgba(var(--ilu-sh),.25));animation:ilu-float 5s ease-in-out infinite}
 .p2-sv>div.row,.p2-sv>p.num{padding-right:calc(var(--iw) + 8px)}
-.p6-rk{position:absolute;top:8px;right:10px;width:54px;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.p6-rk{position:absolute;top:8px;right:10px;height:64px;width:auto;filter:drop-shadow(0 8px 10px rgba(var(--ilu-sh),.18))}
 .p7-sgh{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.p7-sgk{flex:none;width:80px;height:auto;filter:drop-shadow(0 10px 12px rgba(17,17,19,.16))}
-.p7-sgk.s{width:64px}
-@media (max-width:767px){.p7-sgk{width:76px}}
-.p5-kph .p5-kp{position:absolute;right:28px;bottom:0;height:156px;width:auto;filter:drop-shadow(0 12px 16px rgba(0,0,0,.28));pointer-events:none}
+.p7-sgk{flex:none;height:78px;width:auto;filter:drop-shadow(0 10px 12px rgba(var(--ilu-sh),.16))}
+.p7-sgk.s{height:62px}
+@media (max-width:767px){.p7-sgk{height:76px}}
+.p5-kph .p5-kp{position:absolute;right:28px;bottom:0;height:156px;width:auto;filter:drop-shadow(0 12px 16px rgba(var(--ilu-sh),.28));pointer-events:none}
 .p5-kph .p5-duoill{justify-items:start}
 .p5-kph .p5-blue-in{position:relative;z-index:1}
 @media (max-width:767px){.p5-kph .p5-kp{height:104px;right:10px}}

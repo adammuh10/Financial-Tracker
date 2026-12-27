@@ -720,3 +720,11 @@ button.x,.swap,.swt,.dk-ib,.p5-ib,.wh-menu,.gb-iconbtn{min-width:var(--touch)!im
 /* tingginya ngikut sisa ruang di kanan angka (rumus ukuran angka sama kayak .jt-big), jadi nggak pernah numpuk sama teks; kalau sempit, ilang */
 .hero.jt .scn .s-tr{top:50px;right:16px;--sh:clamp(0px,calc((100cqi - var(--n,9) * .6 * min(54px,calc((100cqi - 4px) / (var(--n,9) * .6))) - 22px) / 1.514),118px)}
 .hero.jt .scn.only-s svg{--sh:46px;right:14px;bottom:4px}
+
+/* bayangan ilustrasi 3D: diwarnai palet biar nyatu sama kartu (bukan bayangan hitam yang bikin kayak stiker) */
+:root,[data-pal="biru"]{--ilu-sh:3,32,86}
+[data-pal="burgundy"]{--ilu-sh:64,14,26}
+[data-pal="pink"]{--ilu-sh:122,38,62}
+[data-pal="oranye"]{--ilu-sh:112,44,4}
+[data-pal="citrus"]{--ilu-sh:62,64,4}
+:root[data-theme="dark"]{--ilu-sh:0,0,0}
