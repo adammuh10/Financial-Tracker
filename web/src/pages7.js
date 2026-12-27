@@ -364,9 +364,10 @@ function tutupInvite() {
   const pp = prevPeriod(); if (tutupDone(pp)) return '';
   if (!isVar() && !txIn(addD(p.start, -3), addD(T, 1)).some((x) => isIncome(x) && x.cat === 'gaji')) return '';
   const rows = sisaPeriode(pp).filter((r) => r.sisa > 0), sum = rows.reduce((a, r) => a + r.sisa, 0);
-  const t = `Periode ${dm(pp.start)} sampai ${dm(addD(pp.next, -1))} udah selesai.${rows.length ? ` Ada sisa ${rb(sum)} di ${rows.length} kategori.` : ''}`;
-  return `<section class="p7-tutup" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 240, 120)}${orn.spark('right:30px;top:14px', 14, '#f6ddd2')}${ilu('i-kalender', 60, { cls: 'p7-tk', eager: 1 })}`
-    + `<div style="flex:1 1 300px;min-width:0;position:relative"><b style="font-size:17px;line-height:23px;display:block">${t}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${rows.length ? `Pilih sisanya mau kebawa atau masuk target. Lewat ${dm(addD(p.start, 2))}, balik ke jatah sendiri.` : 'Liat ringkasannya, cuma semenit.'}</p></div>`
+  const t = `Periode ${dm(pp.start)} sampai ${dm(addD(pp.next, -1))} udah selesai`;
+  return `<section class="p7-tutup" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 240, 120)}${orn.spark('right:30px;top:14px', 14, '#f6ddd2')}`
+    + `<div class="p7-tt"><b style="font-size:17px;line-height:23px;display:block">${t}</b><p style="font-size:14px;line-height:19px;color:var(--on-hero-2);margin-top:2px">${rows.length ? `Sisa ${rb(sum)} di ${rows.length} kategori. Mau kebawa atau masuk target?` : 'Liat ringkasannya, cuma semenit.'}</p></div>`
+    + ilu('i-kalender', 66, { cls: 'p7-tk', eager: 1 })
     + `<a class="btn sm" href="#budget-tutup" style="background:#fff;color:var(--brand-ink);flex:none;position:relative">Tutup periode</a></section>`;
 }
 // Pasang di HP: kartu (bukan popup) setelah kunjungan ketiga. Nanti = muncul lagi 14 hari kemudian, paling banyak 2 kali

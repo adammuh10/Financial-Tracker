@@ -156,5 +156,6 @@
 @media (max-width:420px){.p7-s3>div{padding:9px 10px}.p7-s3 b{font-size:15px;line-height:20px}}
 /* ilustrasi 3D: kartu Pasang + ajakan Tutup periode */
 .p7-pk{flex:none;width:auto;height:104px;margin:-10px 0 -12px -4px;filter:drop-shadow(0 10px 12px rgba(5,40,100,.22))}
-.p7-tutup>.p7-tk{flex:none;width:60px;height:60px;position:relative;filter:drop-shadow(0 8px 10px rgba(var(--ilu-sh),.3))}
+.p7-tt{flex:1 1 200px;min-width:0;position:relative}
+.p7-tutup>.p7-tk{flex:none;height:72px;width:auto;position:relative;filter:drop-shadow(0 8px 10px rgba(var(--ilu-sh),.3))}
 .p7-ht.hk-flow{display:flow-root;max-width:none}.p7-ht.hk-flow>*+*{margin-top:4px}.p7-ht.hk-flow>.hk+*{margin-top:0}

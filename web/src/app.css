@@ -823,7 +823,9 @@ details.lunas[open] summary svg:last-child{transform:rotate(180deg)}
 .p7-sgk{flex:none;height:78px;width:auto;filter:drop-shadow(0 10px 12px rgba(var(--ilu-sh),.16))}
 .p7-sgk.s{height:62px}
 @media (max-width:767px){.p7-sgk{height:76px}}
-.p5-kph .p5-kp{position:absolute;right:28px;bottom:0;height:156px;width:auto;filter:drop-shadow(0 12px 16px rgba(var(--ilu-sh),.28));pointer-events:none}
+.p5-kph .p5-duoill{position:relative}
+/* kucing sejajar sama blok avatar: atasnya = atas avatar, bawahnya = bawah tombol Dompet bareng (6 + 72 + 12 + 34) */
+.p5-kph .p5-kp{position:absolute;right:12px;top:6px;height:124px;width:auto;filter:drop-shadow(0 12px 16px rgba(var(--ilu-sh),.28));pointer-events:none}
 .p5-kph .p5-duoill{justify-items:start}
 .p5-kph .p5-blue-in{position:relative;z-index:1}
-@media (max-width:767px){.p5-kph .p5-kp{height:104px;right:10px}}
+@media (max-width:767px){.p5-kph .p5-kp{right:2px}}
