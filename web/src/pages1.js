@@ -88,9 +88,9 @@ PAGES.beranda = () => {
   const T0 = today(), todays = txIn(T0, addD(T0, 1)), yest = txIn(addD(T0, -1), T0);
   const sumT = todays.filter(isSpend).reduce((a, x) => a + x.a, 0);
   const hari = (c) => card(ct('Hari ini', sumT ? `<span class="cap num out" style="font-weight:600">-${rp(sumT)}</span>` : '')
-    + (todays.length ? lst(todays.slice(0, 4).map((x) => txRow(x)).join('')) : `<button type="button" class="empty" data-act="catat">${ic('pencil-line', 18, 2)}Belum ada catatan hari ini. Ketik aja, misal <b>kopi 25rb gopay</b></button>`)
+    + (todays.length ? lst(todays.slice(0, 4).map((x) => txRow(x)).join('')) : `<button type="button" class="empty" data-act="catat">${ic('pencil-line', 18, 2)}<span>Belum ada catatan hari ini. Ketik aja, misal <b>kopi 25rb gopay</b></span></button>`)
     + (yest.length ? '<p class="sec-t" style="padding:2px 0 0">Kemarin</p>' + lst(yest.slice(0, 2).map((x) => txRow(x)).join('')) : '')
-    + more('Semua transaksi', '#transaksi'), c);
+    + more('Semua transaksi', '#transaksi'), c + (todays.length ? '' : ' pk'));
   const wlk = lockedIds('dompet');
   // judul + total di kiri, tombol pindahin saldo di pojok kanan atas
   const dom = (c) => card(`<div class="ct" style="align-items:center;flex-wrap:wrap;gap:8px"><div style="display:grid;gap:2px;min-width:0"><h2>Dompet</h2><b class="num" style="font-size:20px;line-height:26px;font-weight:700">${rp(totalBal())}</b></div>`

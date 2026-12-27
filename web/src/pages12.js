@@ -84,9 +84,12 @@ function p12beranda() {
   const hr = (i, c, l, A) => `<div class="p12-hr">${stile(i, c, 34)}<div class="p12-hrt"><span class="cap">${l}</span><b class="${A.e ? 'p12-hv0' : 'num'}${A.ok ? ' ok' : ''}">${A.v}</b><span class="cap">${A.s}</span></div></div>`;
   const hp = `<section class="card c12 only-s p12-duo">${hr('hourglass', '#0F8BA0', 'Saldo cukup', A1)}${hr(I2[0], I2[1], 'Dibanding bulan lalu', { ...A2, s: B.has ? 'di tanggal yang sama' : A2.s })}${A1.e || A2.e ? imp : ''}</section>`;
   // jalan masuk ke Tanya (Pro)
-  const q = `<p class="p12-qx">Misal: “${esc(p12qText(P12_Q[0]))}”</p>`;
+  // contoh obrolan: pertanyaan kamu di kanan, jawaban pakai angka dari catatanmu di kiri
+  const qt = p12qText(P12_Q[0]);
+  const a0 = (() => { try { return p12answer(qt).big; } catch (e) { return ''; } })() || 'Dijawab pakai angka dari catatanmu';
+  const q = `<div class="p12-chat" aria-label="Contoh pertanyaan dan jawaban"><p class="p12-bq">${esc(qt)}</p><div class="p12-ba">${G(28)}<p>${a0}</p></div></div>`;
   const ask = `<a class="card c4 p12-n p12-ask" href="#tanya">${nh('message-circle-question', 'var(--brand)', 'Tanya soal uangmu', isPro() ? '' : proBadge())}`
-    + `${q}<p class="cap">Dijawab pakai angka dari catatanmu, lengkap sama asumsinya.</p><span class="p12-ask-go">${S.ai && S.ai.on && isPro() ? 'Buka Tanya' : 'Liat cara kerjanya'}${ic('arrow-right', 15, 2.2)}</span></a>`;
+    + `${q}<span class="p12-ask-go">${S.ai && S.ai.on && isPro() ? 'Buka Tanya' : 'Liat cara kerjanya'}${ic('arrow-right', 15, 2.2)}</span></a>`;
   return `<div class="g12 p12-row">${a}${b}${hp}${ask}</div>`;
 }
 

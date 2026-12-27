@@ -396,7 +396,7 @@ function bal1(g) {
     if (cs.display.includes('flex') && !cs.flexDirection.startsWith('column')) return;
     const used = k.reduce((t, x) => t + H(x), 0) + gp * (k.length - 1);
     const left = H(c) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used;
-    if (left / (k.length - 1) <= 28) return;
+    if (left / (k.length - 1) <= 28 && !c.classList.contains('pk')) return; // .pk = selalu rapet di atas
     if (cs.display.includes('grid') && cs.gridTemplateColumns.trim().split(/\s+/).length > 1) return;
     keep(c); keep(k[k.length - 1]); c.style.display = 'flex'; c.style.flexDirection = 'column'; c.style.justifyContent = 'flex-start'; c.style.alignContent = ''; c.style.gap = gp + 'px';
     k[k.length - 1].style.marginTop = 'auto';
