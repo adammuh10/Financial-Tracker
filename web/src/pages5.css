@@ -305,15 +305,15 @@
 @media (prefers-reduced-motion:reduce){.p5-prok{animation:none}}
 
 /* Mode berdua nyala: kartu ringkas di Beranda */
-.p5-db{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) auto;gap:14px 22px;align-items:center;text-decoration:none;color:inherit}
+.p5-db{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a c" "b b";gap:12px 16px;align-items:center;align-content:center;text-decoration:none;color:inherit}
+.p5-db-a{grid-area:a}.p5-db-c{grid-area:c}
 .p5-db b{font-size:15px}
 .p5-db-a,.p5-db-b,.p5-db-c{display:flex;align-items:center;gap:12px;min-width:0}
-.p5-db-b{padding-left:22px;border-left:1px solid var(--separator)}
+.p5-db-b{grid-area:b;padding-top:12px;border-top:1px solid rgba(255,255,255,.28)}
 .p5-db-b>div{flex:1}
 .p5-db-sel{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--positive-tint);color:var(--ink);font-size:14px;line-height:19px}
 .p5-db-sel.w{background:color-mix(in srgb,var(--warning) 16%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warning) 45%,transparent)}
 .p5-db-sel>svg{flex:none}
-@media (max-width:1279px){.p5-db{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"a c" "b b"}.p5-db-a{grid-area:a}.p5-db-c{grid-area:c}.p5-db-b{grid-area:b;padding-left:0;border-left:0;padding-top:12px;border-top:1px solid var(--separator)}}
 @media (max-width:560px){.p5-db{grid-template-columns:1fr;grid-template-areas:"a" "b" "c"}.p5-db-c{justify-content:space-between}}
 /* halaman undangan */
 .p5-uh{display:flex;gap:16px;align-items:center;justify-content:space-between}
@@ -381,10 +381,8 @@
 .p5-db .cap{color:var(--on-hero-2)}
 .p5-db .p5-pair .p5-av{box-shadow:0 0 0 3px rgba(255,255,255,.55)}
 .p5-db .p5-fl .p5-av{box-shadow:0 0 0 2px rgba(255,255,255,.8)}
-.p5-db .p5-db-b{border-left-color:rgba(255,255,255,.28)}
 .p5-db .p5-db-sel{color:#1d1d22;background:color-mix(in srgb,var(--positive) 18%,#fff)}
 .p5-db .p5-db-sel.w{background:#fff3cf;box-shadow:none}
-@media (max-width:1279px){.p5-db .p5-db-b{border-top-color:rgba(255,255,255,.28)}}
 
 /* Selisih tagihan: timbangan */
 .p5-ss{position:relative;height:150px;margin:2px 0 0}

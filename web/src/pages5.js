@@ -958,10 +958,10 @@ function duoBerandaCard() {
   const [d, t, c, n, a] = P5_DUO_ACT[0], dd = addD(today(), -d); dd.setHours(...t.split('.').map(Number));
   const owe = sel > 500, due = sel < -500;
   const selT = owe ? `Kamu kurang <b class="num">${rb(sel)}</b> ke ${pn}` : due ? `${pn} kurang <b class="num">${rb(-sel)}</b> ke kamu` : 'Tagihan bareng impas';
-  return `<div class="g12"><a class="p5-blue c12 p5-db" href="#berdua" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 260, 120) + orn.rings('right:-40px;top:-70px', 170) + orn.spark('right:38%;top:10px', 10, BLUSH)}`
+  return `<a class="p5-blue p5-db" href="#berdua" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 260, 120) + orn.rings('right:-40px;top:-70px', 170) + orn.spark('right:38%;top:10px', 10, BLUSH)}`
     + `<div class="p5-db-a">${duoPair(46)}<div style="min-width:0"><b>Berdua sama ${pn}</b><p class="cap">${ws.length ? `${esc(ws.map((w) => w.name).join(', '))} · <b class="num">${rb(bal)}</b>` : 'Belum ada dompet bareng'}</p></div></div>`
     + `<div class="p5-db-b"><span class="p5-fl">${tile(c, 36)}<span class="p5-av b" style="width:18px;height:18px;font-size:11px">${esc(D.name[0])}</span></span><div style="min-width:0"><b>${esc(n)}</b><p class="cap">${pn} · ${relDay(dd)}, ${hm(dd)}</p></div><span class="num" style="font-weight:700;white-space:nowrap">-${rb(a)}</span></div>`
-    + `<div class="p5-db-c"><span class="p5-db-sel${owe ? ' w' : ''}">${ic(owe ? 'arrow-up-right' : due ? 'arrow-down-left' : 'check', 15, 2.4)}<span>${selT}</span></span>${ic('chevron-right', 18, 2, ' style="flex:none;opacity:.8"')}</div></a></div>`;
+    + `<div class="p5-db-c"><span class="p5-db-sel${owe ? ' w' : ''}">${ic(owe ? 'arrow-up-right' : due ? 'arrow-down-left' : 'check', 15, 2.4)}<span>${selT}</span></span>${ic('chevron-right', 18, 2, ' style="flex:none;opacity:.8"')}</div></a>`;
 }
 // Halaman undangan dari sisi pasangan: apa yang kebuka, apa yang tetap privat, Tolak / Gabung
 PAGES.undangan = () => {

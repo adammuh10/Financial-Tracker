@@ -48,17 +48,19 @@ function berandaLayout(C) {
   const lg = typeof langgananCard === 'function' ? langgananCard(true) || '' : '';
   const row = (cs, al = 'stretch') => `<div class="g12" style="align-items:${al}">${cs.filter(Boolean).join('')}</div>`;
   const col = (c, ...xs) => { xs = xs.filter(Boolean); return xs.length > 1 ? `<div class="${c} p6-col">${xs.join('')}</div>` : xs[0]; };
-  const nyR = (ny ? `<div class="g12"><div class="c12">${ny}</div></div>` : '') + (typeof duoBerandaCard === 'function' ? duoBerandaCard() : '') + (typeof p12beranda === 'function' ? p12beranda() : '') + (C.extra || ''); // C.extra: kartu fase 1b (pages7.js); p12beranda: saldo cukup + banding bulan lalu + Tanya (pages12.js)
+  const nyR = (ny ? `<div class="g12"><div class="c12">${ny}</div></div>` : '') + (typeof p12beranda === 'function' ? p12beranda() : '') + (C.extra || ''); // C.extra: kartu fase 1b (pages7.js); p12beranda: saldo cukup + banding bulan lalu + Tanya (pages12.js)
+  // Mode berdua: kartu berdua numpuk di kolom kanan baris pertama, pas di samping hero
+  const du = typeof duoBerandaCard === 'function' ? duoBerandaCard() : '', rt = (x) => (du ? col('c7', du, x) : x);
   const R = {
-    cicilan: () => [row([C.hero, C.kwb('c7')]), nyR, row([C.chart('c7'), C.week('c5')]), row([C.hari('c4'), C.dom('c4'), C.flow('c4')]),
+    cicilan: () => [row([C.hero, rt(C.kwb('c7'))]), nyR, row([C.chart('c7'), C.week('c5')]), row([C.hari('c4'), C.dom('c4'), C.flow('c4')]),
       row([C.cats('c4'), col('c4', C.budget('c4'), lg), col('c4', C.target('c4'), ms)])],
-    ortu: () => [row([C.hero, C.chart('c7')]), nyR, row([C.kw('c5 wrap'), col('c7', targetBigCard('c7'), ms)]),
+    ortu: () => [row([C.hero, rt(C.chart('c7'))]), nyR, row([C.kw('c5 wrap'), col('c7', targetBigCard('c7'), ms)]),
       row([C.hari('c4'), C.dom('c4'), C.week('c4')]), row([C.cats('c4'), C.flow('c4'), col('c4', C.budget('c4'), lg)])],
-    var: () => [row([C.hero, masukCard('c7')]), nyR, row([C.chart('c7'), C.kw('c5')]), row([C.hari('c4'), C.dom('c4'), C.week('c4')]),
+    var: () => [row([C.hero, rt(masukCard('c7'))]), nyR, row([C.chart('c7'), C.kw('c5')]), row([C.hari('c4'), C.dom('c4'), C.week('c4')]),
       row([C.cats('c4'), col('c4', C.budget('c4'), lg), col('c4', C.target('c4'), ms)])],
-    fam: () => [row([C.hero, famBudgetCard('c7')]), nyR, row([C.kw('c4'), C.hari('c4'), C.dom('c4')]), row([C.chart('c7'), C.week('c5')]),
+    fam: () => [row([C.hero, rt(famBudgetCard('c7'))]), nyR, row([C.kw('c4'), C.hari('c4'), C.dom('c4')]), row([C.chart('c7'), C.week('c5')]),
       row([C.cats('c4'), col('c4', C.flow('c4'), lg), col('c4', C.target('c4'), ms)])],
-    umum: () => [row([C.hero, C.chart('c7')]), nyR, row([C.kw('c4'), C.hari('c4'), C.dom('c4')]), row([C.week('c4'), C.cats('c4'), C.flow('c4')]),
+    umum: () => [row([C.hero, rt(C.chart('c7'))]), nyR, row([C.kw('c4'), C.hari('c4'), C.dom('c4')]), row([C.week('c4'), C.cats('c4'), C.flow('c4')]),
       row([col('c6', C.budget('c6'), lg), col('c6', C.target('c6'), ms)])],
   };
   return (typeof pwaTop === 'function' ? pwaTop() : '') + habisBanner() + anakOffer() + R[kind]().join('');
