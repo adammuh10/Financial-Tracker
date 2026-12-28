@@ -819,6 +819,7 @@ PAGES.berdua = () => {
   const feats = [['wallet', '#0B8A80', 'Dompet bareng', 'Saldo sama catatannya kelihatan berdua. Yang nyatet keliatan namanya'], ['chart-pie', '#E8590C', 'Budget keluarga', 'Makan, belanja bulanan, tagihan rumah, anak. Satu budget buat berdua'], ['target', '#D9447E', 'Target bareng', 'Setoran dari kalian berdua masuk ke satu target'], ['lock', '#2B8A3E', 'Dompet pribadi tetap privat', 'Jajan sama saldo pribadi nggak kelihatan sama pasangan']];
   const featC = card(ct('Yang kebuka berdua') + feats.map(([i, c, t, s]) => `<div class="row" style="gap:12px;align-items:flex-start">${stile(i, c, 36)}<div style="min-width:0"><b>${t}</b><p class="cap">${s}</p></div></div>`).join(''), pro ? '' : 'c7');
   if (!pro) return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}${featC}<div class="c5 p5-col">${proCard('Mode berdua', 'Undang pasangan, pilih apa aja yang dibagi.', { icon: 'users' })}</div>${sim}</div>`;
+  if (D.status === 'on') return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + duoOnPage(D);
   let main;
   if (D.status === 'none') {
     main = card(ct('Undang pasangan') + `<p class="cap">Kami kirim undangan ke emailnya. Begitu diterima, kalian bisa liat yang dibagi.</p>`
@@ -853,6 +854,55 @@ PAGES.berdua = () => {
   return head('Mode berdua', 'Budgeting bareng pasangan', '', ['Akun', '#akun']) + `<div class="g12">${hero}<div class="c7 p5-col">${main}${kunci}${ex ? ex.sel + ex.tag : ''}${feed}</div><div class="c5 p5-col">${ex ? ex.bagi : ''}${share}${ex ? ex.priv : featC}</div>${D.status === 'on' ? '' : sim}</div>`;
 };
 // ---------- Mode berdua fase 2: tagihan bareng, cara bagi, selisih antar kalian ----------
+// Mode berdua udah nyala: saldo masing-masing di hero, terus per baris: selisih + tagihan, catatan + cara bagi, yang dibagi, yang tetap privat
+function duoOnPage(D) {
+  duoInit(D);
+  const me = esc(S.user.name), pn = esc(D.name), p = duoPct(D), sel = duoSelisih(D), owe = sel > 500, due = sel < -500;
+  const mi = esc(S.user.name[0] || '?'), li = esc(D.name[0] || '?');
+  const av = (t, b, s) => `<span class="p5-av${b ? ' b' : ''}" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .4)}px">${t}</span>`;
+  const myBal = typeof p9DompetTotal === 'function' ? p9DompetTotal() : totalBal(), herBal = D.bal2 ?? 2150000, showMine = D.share.saldo !== false;
+  const ot = (lead, l, v) => `<div class="p5-ot" style="${GLASS}">${lead}<div><span>${l}</span><b class="num">${v}</b></div></div>`;
+  const hero = p5blue(`<div class="p5-oh"><div class="p5-oh-t"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Mode berdua</p><span class="badge pro">Pro</span></div><p class="p5-big">${me} & ${pn}</p><p class="p5-mute">Ngatur bareng sejak ${dm(D.since || today())}.</p></div>${ilu('k-pasangan', 150, { cls: 'p5-onk', eager: 1 })}</div>`
+    + `<div class="p5-ots">${ot(av(mi, false, 34), `Saldo ${me}${showMine ? '' : ' ' + ic('lock', 12, 2.4)}`, rb(myBal))}${ot(av(li, true, 34), `Saldo ${pn}`, rb(herBal))}${ot(`<span class="p5-oti">${ic('users', 17, 2.2)}</span>`, 'Total berdua', rb(myBal + herBal))}</div>`,
+  { cls: 'c12 p5-on', orn: orn.dots('right:0;top:0', 300, 220) + orn.rings('right:-50px;top:-60px', 220) + orn.spark('right:84px;top:10px', 12, BLUSH) });
+  // selisih: siapa kurang ke siapa, panah dari yang kurang ke yang nalangin
+  const amt = owe ? sel : due ? -sel : 0, paid = D.tagihan.filter((t) => t.paid === 'dia' || t.paid === 'aku');
+  const [fa, fb] = owe ? [[mi, false], [li, true]] : [[li, true], [mi, false]];
+  const selC = card(ct('Selisih tagihan', paid.length ? `<span class="cap">${esc(paid.map((t) => t.n).join(', '))}</span>` : '')
+    + `<div class="p5-flow${amt ? '' : ' ok'}">${av(fa[0], fa[1], 52)}<span class="p5-flow-l"><b class="num">${amt ? rp(amt) : 'Rp0'}</b><i></i></span>${av(fb[0], fb[1], 52)}</div>`
+    + `<p class="p5-flow-c">${owe ? `Kamu kurang ke ${pn}` : due ? `${pn} kurang ke kamu` : 'Udah impas'}</p>`
+    + (owe || due ? `<div class="row" style="justify-content:flex-end;margin-top:auto">${owe ? btn('Lunasin', 'p', { act: 'p5settle', icon: 'check', is: 18 }) : btn(`Ingetin ${pn}`, 's', { act: 'p5remind', icon: 'bell', is: 18 })}</div>` : ''), `c5 p5-selc${owe ? ' w' : ''}`);
+  // tagihan bareng: tiap tagihan ada batang bagianmu vs bagian pasangan
+  const lead = (t) => t.brand ? logo(t.brand, 40, 12) : itile(t.icon || 'receipt', '#257de0', 40);
+  const st = (t) => t.paid === 'dia' ? badge(`Dibayar ${pn}`, 'n') : t.paid === 'aku' ? badge('Kamu yang bayar', 'ok') : t.paid === 'lunas' ? badge('Lunas', 'ok', 'check') : badge('Belum dibayar', 'w');
+  const tagC = card(ct('Tagihan bareng', `<a class="brand" href="#berdua-tagihan" style="font-weight:600">+ Tambah</a>`)
+    + `<div class="p5-tbs">${D.tagihan.map((t) => `<div class="p5-tb">${lead(t)}<div class="p5-tb-m"><div class="between"><b>${esc(t.n)}</b><b class="num">${rp(t.a)}</b></div><div class="p5-split" style="grid-template-columns:${p}fr ${100 - p}fr" aria-hidden="true"><span></span><span></span></div><div class="between p5-tb-s"><span class="cap">Tgl ${t.day} · kamu <b class="num" style="color:var(--ink)">${rb(t.a * p / 100)}</b></span>${st(t)}</div></div></div>`).join('')}</div>`
+    + `<p class="cap row" style="gap:6px;margin-top:auto">${ic('lock', 15, 2)}<span>Bagianmu dikunci dari jatahmu.</span></p>`, 'c7');
+  // catatan pasangan di yang dibagi
+  const wn = W(D.wallets[0])?.name || 'Dompet bareng', tg = S.targets.find((t) => D.targets.includes(t.id));
+  const items = P5_DUO_ACT.map(([d, t, c, n, a]) => { const dd = addD(today(), -d); const [h, m] = t.split('.'); dd.setHours(+h, +m); return { d: dd, c, n, a, w: wn }; });
+  if (tg) { const dd = addD(today(), -1); dd.setHours(19, 30); items.splice(1, 0, { d: dd, n: `Setor ke ${tg.name}`, a: 250000, w: tg.name, save: true }); }
+  const feed = card(ct('Baru dicatat berdua', '<span class="cap">Dari yang dibagi</span>') + lst(items.slice(0, 4).map((x) => `<div class="li"><span class="p5-fl">${x.save ? itile('piggy-bank', tg.color, 40) : tile(x.c, 40)}<span class="p5-av b" style="width:20px;height:20px;font-size:12px">${li}</span></span><div class="m"><b>${esc(x.n)}</b><span>${pn} · ${relDay(x.d)}, ${hm(x.d)}</span></div><span class="v num ${x.save ? 'in' : 'out'}">${x.save ? '+' : '-'}${rb(x.a)}</span></div>`).join('')), 'c7');
+  // cara bagi: dua persen gede + satu batang
+  const opt = [['rata', 'Rata'], ['persen', 'Persen'], ['gaji', 'Sesuai gaji']].map(([m, t]) => pill(t, D.bagi === m, 'p5bagi', { m })).join('');
+  const bagi = card(ct('Cara bagi') + `<div class="row" style="gap:6px;flex-wrap:wrap">${opt}</div>`
+    + `<div class="p5-rat"><div class="p5-rat-p">${av(mi, false, 36)}<div><b class="num">${p}%</b><span>${me}</span></div></div><div class="p5-rat-p r"><div><b class="num">${100 - p}%</b><span>${pn}</span></div>${av(li, true, 36)}</div></div>`
+    + `<div class="p5-split big" style="grid-template-columns:${p}fr ${100 - p}fr" aria-hidden="true"><span></span><span></span></div>`
+    + (D.bagi === 'persen' ? fld('Bagianmu', selectBox('du.pct', [50, 55, 60, 65, 70, 75, 80, 85, 90].map((v) => [v, `${v} : ${100 - v}`]), D.pct || 50, 'Persen bagianmu', 'p5pct')) : '')
+    + `<p class="cap" style="margin-top:auto">${D.bagi === 'gaji' ? 'Dari rasio pemasukan, nominalnya nggak keliatan.' : D.bagi === 'rata' ? 'Semua tagihan bareng dibagi dua.' : 'Kalian tentuin sendiri bagiannya.'}</p>`, 'c5');
+  // yang dibagi: 4 tile, tiap tile ada saklar
+  const chips = (list, sel_, k) => `<div class="p5-pills">${list.map(([id, t, l]) => `<button type="button" class="pill chip${sel_.includes(id) ? ' on5' : ''}" data-act="p5duoPick" data-k="${k}" data-id="${id}" aria-pressed="${sel_.includes(id)}">${l}${esc(t)}${sel_.includes(id) ? ic('check', 14, 2.6) : ''}</button>`).join('')}</div>`;
+  const sh = (i, c, t, s, k, on, extra = '') => `<div class="p5-sh${on ? '' : ' off'}"><div class="p5-sh-h">${stile(i, c, 36)}<div style="min-width:0;flex:1"><b>${t}</b><p class="cap">${s}</p></div>${sw(on, 'p5share', t, { k })}</div>${on ? extra : ''}</div>`;
+  const share = card(ct('Yang dibagi', `<span class="cap">${S.wallets.length - D.wallets.length} dompet lain tetap privat</span>`) + `<div class="p5-shs">`
+    + sh('wallet', '#0B8A80', 'Dompet bareng', 'Saldo sama catatannya keliatan berdua', 'dompet', D.share.dompet, chips(S.wallets.map((w) => [w.id, w.name, wlogo(w.id, 22, 7)]), D.wallets, 'wallets'))
+    + sh('target', '#D9447E', 'Target bareng', 'Setoran berdua masuk ke satu target', 'target', D.share.target, S.targets.length ? chips(S.targets.map((t) => [t.id, t.name, itile(t.icon, t.color, 22)]), D.targets, 'targets') : '')
+    + sh('chart-pie', '#E8590C', 'Budget keluarga', 'Makan, belanja bulanan, tagihan rumah', 'budget', D.share.budget)
+    + sh('banknote', '#257de0', 'Total saldo', 'Cuma angka totalnya, isi dompet tetap privat', 'saldo', showMine)
+    + `</div>`, 'c12');
+  const priv = card(ct('Tetap privat') + `<div class="p5-pv">${[['gauge', 'Jatah harianmu'], ['banknote', 'Gaji dan pemasukan'], ['landmark', 'Kekayaan bersih'], ['wallet', 'Isi dompet pribadi']].map(([i, t]) => `<span class="p5-pv-i">${ic(i, 16, 2.2)}${t}</span>`).join('')}</div>`
+    + `<div class="row p5-pv-f"><p class="cap">${pn} ikut kebuka pakai Pro-mu. Kalau Pro berhenti, yang bareng jadi baca-saja.</p>${btn('Keluar dari mode berdua', 'g', { act: 'p5leave' })}</div>`, 'c12');
+  return `<div class="g12">${hero}${selC}${tagC}${feed}${bagi}${share}${priv}</div>`;
+}
 function duoInit(D) {
   if (D.tagihan) return;
   const fam = S.persona === 'fajar';
