@@ -356,7 +356,8 @@
 .p5-rat-p>div{display:grid}.p5-rat-p.r>div{text-align:right}
 .p5-rat-p b{font-size:24px;line-height:28px;font-weight:800;letter-spacing:-.02em}
 .p5-rat-p span{font-size:13px;line-height:17px;color:var(--ink-2)}
-.p5-shs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.p5-shs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:1099px){.p5-shs{grid-template-columns:repeat(2,minmax(0,1fr))}.p5-shs>:last-child:nth-child(odd){grid-column:1/-1}}
 .p5-sh{display:grid;gap:12px;align-content:start;padding:14px;border-radius:16px;background:var(--surface-2)}
 .p5-sh.off{opacity:.75}
 .p5-sh-h{display:flex;gap:12px;align-items:center}
