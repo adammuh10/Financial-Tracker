@@ -9,8 +9,8 @@ function tstatus(t) {
   return P.ahead >= 0 ? badge(P.ahead > 50000 ? `${rb(P.ahead)} di depan` : 'Sesuai rencana', 'ok') : badge(`Kurang ${rb(-P.ahead)}`, 'w');
 }
 function tcard(t, sel) {
-  const P = targetPlan(t);
-  return `<a class="card" href="#target-${t.id}" style="display:grid;gap:10px${sel ? ';box-shadow:inset 0 0 0 2px var(--ink)' : ''}"${sel ? ' aria-current="true"' : ''}><div class="row" style="gap:8px 12px;flex-wrap:wrap">${itile(t.icon, t.color, 44)}<div style="flex:1 1 150px;min-width:0"><b style="font-size:17px">${esc(t.name)}</b><p class="cap">${typeof duoT === 'function' && duoT(t.id) ? `Bareng ${esc(S.duo.name)} · ` : ''}${my(t.due)} · ${rb(P.per)}/bln</p></div><span style="margin-left:auto">${lockedIds('target').has(t.id) ? lockNote('Baca-saja') : tstatus(t)}</span></div>`
+  const P = targetPlan(t), duo = typeof duoT === 'function' && duoT(t.id);
+  return `<a class="card" href="#target-${t.id}" style="display:grid;gap:10px${sel ? ';box-shadow:inset 0 0 0 2px var(--ink)' : ''}"${sel ? ' aria-current="true"' : ''}><div class="row" style="gap:8px 12px;flex-wrap:wrap">${duo ? `<span class="p5-fl">${itile(t.icon, t.color, 44)}<span class="p5-av b" style="width:24px;height:24px;font-size:11px">${esc((S.duo.name || '?')[0])}</span></span>` : itile(t.icon, t.color, 44)}<div style="flex:1 1 150px;min-width:0"><b style="font-size:17px">${esc(t.name)}</b><p class="cap">${my(t.due)} · ${rb(P.per)}/bln</p></div><span style="margin-left:auto;display:grid;gap:6px;justify-items:end">${lockedIds('target').has(t.id) ? lockNote('Baca-saja') : tstatus(t)}${duo ? duoChip() : ''}</span></div>`
     + `<div class="between"><b class="num" style="font-size:20px">${rp(t.saved)}</b><span class="cap num">dari ${rb(t.price)}</span></div>${pbar(Math.max(P.p, .02), t.color, t.saved ? P.frac : null)}</a>`;
 }
 function tchart(t, W_ = 700, H_ = 250, fs = 11) {

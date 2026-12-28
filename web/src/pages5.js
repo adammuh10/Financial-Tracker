@@ -945,6 +945,7 @@ const duoOn = () => !!(S && S.duo && S.duo.status === 'on' && isPro());
 const duoW = (id) => duoOn() && S.duo.share.dompet && S.duo.wallets.includes(id);
 const duoT = (id) => duoOn() && S.duo.share.target && S.duo.targets.includes(id);
 const duoPair = (s = 32) => `<span class="p5-pair"><span class="p5-av" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .4)}px">${esc(S.user.name[0] || '?')}</span><span class="p5-av b" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .4)}px">${esc((S.duo.name || '?')[0])}</span></span>`;
+const duoChip = (w) => `<span class="p5-bc${w ? ' w' : ''}" title="Dibagi sama ${esc(S.duo.name)}">${duoPair(20)}<span>Bareng ${esc(S.duo.name)}</span></span>`;
 // Beranda: satu kartu ringkas. Dompet bareng, yang terakhir dicatat pasangan, selisih tagihan
 function duoBerandaCard() {
   if (!duoOn()) return '';
@@ -953,10 +954,10 @@ function duoBerandaCard() {
   const [d, t, c, n, a] = P5_DUO_ACT[0], dd = addD(today(), -d); dd.setHours(...t.split('.').map(Number));
   const owe = sel > 500, due = sel < -500;
   const selT = owe ? `Kamu kurang <b class="num">${rb(sel)}</b> ke ${pn}` : due ? `${pn} kurang <b class="num">${rb(-sel)}</b> ke kamu` : 'Tagihan bareng impas';
-  return `<div class="g12"><a class="card c12 p5-db" href="#berdua">`
-    + `<div class="p5-db-a">${duoPair(40)}<div style="min-width:0"><b>Berdua sama ${pn}</b><p class="cap">${ws.length ? `${esc(ws.map((w) => w.name).join(', '))} · <b class="num" style="color:var(--ink)">${rb(bal)}</b>` : 'Belum ada dompet bareng'}</p></div></div>`
-    + `<div class="p5-db-b"><span class="p5-fl">${tile(c, 36)}<span class="p5-av b" style="width:18px;height:18px;font-size:11px">${esc(D.name[0])}</span></span><div style="min-width:0"><b>${esc(n)}</b><p class="cap">${pn} · ${relDay(dd)}, ${hm(dd)}</p></div><span class="num" style="font-weight:700;color:var(--negative);white-space:nowrap">-${rb(a)}</span></div>`
-    + `<div class="p5-db-c"><span class="p5-db-sel${owe ? ' w' : ''}">${ic(owe ? 'arrow-up-right' : due ? 'arrow-down-left' : 'check', 15, 2.4)}<span>${selT}</span></span>${ic('chevron-right', 18, 2, ' style="color:var(--ink-3);flex:none"')}</div></a></div>`;
+  return `<div class="g12"><a class="p5-blue c12 p5-db" href="#berdua" style="background:${BLUE_CARD}">${orn.dots('right:0;top:0', 260, 120) + orn.rings('right:-40px;top:-70px', 170) + orn.spark('right:38%;top:10px', 10, BLUSH)}`
+    + `<div class="p5-db-a">${duoPair(46)}<div style="min-width:0"><b>Berdua sama ${pn}</b><p class="cap">${ws.length ? `${esc(ws.map((w) => w.name).join(', '))} · <b class="num">${rb(bal)}</b>` : 'Belum ada dompet bareng'}</p></div></div>`
+    + `<div class="p5-db-b"><span class="p5-fl">${tile(c, 36)}<span class="p5-av b" style="width:18px;height:18px;font-size:11px">${esc(D.name[0])}</span></span><div style="min-width:0"><b>${esc(n)}</b><p class="cap">${pn} · ${relDay(dd)}, ${hm(dd)}</p></div><span class="num" style="font-weight:700;white-space:nowrap">-${rb(a)}</span></div>`
+    + `<div class="p5-db-c"><span class="p5-db-sel${owe ? ' w' : ''}">${ic(owe ? 'arrow-up-right' : due ? 'arrow-down-left' : 'check', 15, 2.4)}<span>${selT}</span></span>${ic('chevron-right', 18, 2, ' style="flex:none;opacity:.8"')}</div></a></div>`;
 }
 // Halaman undangan dari sisi pasangan: apa yang kebuka, apa yang tetap privat, Tolak / Gabung
 PAGES.undangan = () => {

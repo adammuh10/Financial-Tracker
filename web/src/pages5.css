@@ -368,3 +368,20 @@
 .p5-pv-f .cap{flex:1 1 260px}
 @media (max-width:767px){.p5-shs{grid-template-columns:1fr}}
 @media (max-width:560px){.p5-onk{width:96px!important;height:auto!important}.p5-ots{gap:8px}.p5-ot{flex-direction:column;align-items:flex-start;gap:8px;padding:10px 12px}.p5-ot>div>b{font-size:16px;line-height:21px}.p5-flow-l b{font-size:22px;line-height:28px}.p5-pv-f .btn{margin-left:auto}}
+
+/* tanda "Bareng" yang sama di Beranda, Dompet, Target */
+.p5-bc{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:color-mix(in srgb,var(--brand) 13%,var(--surface));color:var(--brand-text);font-size:12px;line-height:16px;font-weight:700;white-space:nowrap}
+.p5-bc .p5-av{font-size:10px!important;box-shadow:0 0 0 2px var(--surface)!important}
+.p5-bc .p5-pair .p5-av+.p5-av{margin-left:-6px}
+.p5-bc.w{background:#fff;color:#14254a;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.p5-bc.w .p5-av{box-shadow:0 0 0 2px #fff!important}
+.p5-blue.p5-db{padding:16px 20px;color:var(--on-brand)}
+.p5-db>.p5-db-a,.p5-db>.p5-db-b,.p5-db>.p5-db-c{position:relative;z-index:1}
+.p5-db .p5-db-a b{font-size:17px;line-height:22px}
+.p5-db .cap{color:var(--on-hero-2)}
+.p5-db .p5-pair .p5-av{box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+.p5-db .p5-fl .p5-av{box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.p5-db .p5-db-b{border-left-color:rgba(255,255,255,.28)}
+.p5-db .p5-db-sel{color:#1d1d22;background:color-mix(in srgb,var(--positive) 18%,#fff)}
+.p5-db .p5-db-sel.w{background:#fff3cf;box-shadow:none}
+@media (max-width:1279px){.p5-db .p5-db-b{border-top-color:rgba(255,255,255,.28)}}
