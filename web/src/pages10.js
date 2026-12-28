@@ -250,11 +250,13 @@ function ctFoot10() {
   const keys = `<span class="cap row hide-s" style="gap:14px"><span class="row" style="gap:5px"><i class="kk">Esc</i>tutup</span></span>`;
   const right = (a, b) => `<span class="row" style="gap:8px;margin-left:auto">${a}${b}</span>`;
   if (t.k === 'suara' && t.st === 'dengar') return keys + right(btn('Batal', 's sm', { act: 'p10Back' }), btn('Selesai', 'p sm p10-stop', { act: 'p10Stop', icon: 'check', is: 16 }));
+  const ek = `<span class="cap row hide-s" style="gap:14px"><span class="row" style="gap:5px"><i class="kk">Enter</i>catat</span><span class="row" style="gap:5px"><i class="kk">Esc</i>tutup</span></span>`;
+  const gr = (off, sum, lbl) => ek + `<span class="gs-row">${btn('Batal', 's sm', { act: 'catatClose' })}${geser('catatSave', off ? lbl : 'Geser buat catat', off ? 0 : sum, off)}</span>`;
+  if (t.k === 'suara' && t.st === 'hasil' && CT.text.trim()) { const ok = ctRows().filter((r) => r.a); return gr(!ok.length, ok.reduce((s, r) => s + r.a, 0), 'Nominalnya belum kebaca'); }
   if (t.k !== 'scan' || t.st === 'pro') return null;
   if (t.st === 'hasil') {
     const on = t.r.items.filter((x) => x.on), sum = on.reduce((s, x) => s + x.a, 0);
-    return `<span class="cap row hide-s" style="gap:14px"><span class="row" style="gap:5px"><i class="kk">Enter</i>catat</span><span class="row" style="gap:5px"><i class="kk">Esc</i>tutup</span></span>`
-      + right(btn('Batal', 's sm', { act: 'catatClose' }), `<button type="button" class="btn p sm" data-act="catatSave"${on.length ? '' : ' disabled'}>${on.length ? `Catat ${on.length} item <span class="p10-ft">${rb(sum)}</span>` : 'Pilih item dulu'}</button>`);
+    return gr(!on.length, sum, 'Centang item dulu');
   }
   return keys + right(btn('Batal', 's sm', { act: 'catatClose' }), '<button type="button" class="btn p sm" disabled>Catat</button>');
 }
@@ -270,7 +272,13 @@ ACT.catatSave = (...a) => {
   if (t && !CT.form && t.k === 'scan') { if (t.st === 'hasil') p10ScanSave(); return; }
   if (t && !CT.form && t.k === 'suara' && t.st === 'dengar') return ACT.p10Stop();
   const inb = CT.inb, it = inb && (S.inbox || []).find((x) => x.id === inb);
+  const vo = t && !CT.form && t.k === 'suara' && t.st === 'hasil' ? ctRows().filter((r) => r.a) : null;
   const r = p10Save0(...a);
+  if (vo && vo.length && !CT.open && TOAST && TOAST.undo) {
+    const u = TOAST.undo, out = vo.filter((x) => x.k === 'out'), sum = (out.length ? out : vo).reduce((s, x) => s + x.a, 0);
+    const nm = vo.map((x) => x.n || CAT[x.cat]?.[0] || '').filter(Boolean);
+    rayain({ t: 'Kecatat dari suaramu!', a: sum, s: esc(nm.slice(0, 2).join(', ') + (nm.length > 2 ? ` +${nm.length - 2}` : '')), undo: u, k: 'k-jempol' });
+  }
   if (it && !CT.open) {
     S.inbox = S.inbox.filter((x) => x.id !== inb); save();
     if (TOAST && TOAST.undo) { const u = TOAST.undo; TOAST.undo = () => { u(); S.inbox.push(it); }; }
@@ -282,7 +290,7 @@ ACT.catatSave = (...a) => {
 document.addEventListener('keydown', (e) => {
   const t = CT.tool, el = e.target;
   if (e.key !== 'Enter' || !CT.open || CT.form || !t || t.k !== 'scan' || t.st !== 'hasil' || /^(BUTTON|A|TEXTAREA|INPUT)$/.test(el.tagName) || el.closest('label.p10-file')) return;
-  e.preventDefault(); ACT.catatSave();
+  e.preventDefault(); const g = document.querySelector('.ct-pop .gs:not(.off)'); if (g) gsGo(g); else ACT.catatSave();
 });
 ACT.p10Off = () => { CT.tool = null; paintCatat(); };
 ACT.p10Back = () => { ctClose10(); paintCatat(); };
@@ -406,9 +414,8 @@ function p10ScanSave() {
   if (g.length > 1) x.split = g.map((l) => ({ cat: l.cat, a: l.a, n: l.n }));
   x.struk = on.map(({ n, a, cat }) => ({ n, a, cat }));
   S.lastWallet[main] = t.w; save(); closeCatat();
-  const J = jatah();
-  toast(`${rp(sum)} kecatat${g.length > 1 ? ` ke ${g.length} kategori` : ''}. Aman hari ini ${rb(Math.max(0, J.left))}`, () => removeTx(x.id), 'receipt-text');
   rerender();
+  rayain({ t: 'Struk kecatat!', a: sum, s: `${esc(t.r.toko)} · ${esc(W(t.w)?.name || '')}${g.length > 1 ? ` · ${g.length} kategori` : ''}`, undo: () => removeTx(x.id) });
 }
 
 // ==================== CATAT PAKAI SUARA ====================
@@ -606,3 +613,82 @@ SAMPLE_HOOKS.push((s, who, { T, at }) => {
     L.forEach(([src, raw, t]) => { (notifRows(raw) || []).forEach((r) => s.inbox.push({ ...p10item(r, src), t })); });
   } finally { S = keep; }
 });
+
+// ==================== GESER BUAT CATAT + LAYAR RAYAIN ====================
+// Hasil scan struk dan suara dikonfirmasi pakai geser: nggak kesimpen gara-gara kepencet, dan kerasa "nutup".
+// Di laptop cukup diklik atau Enter. Abis kecatat, layar rayain sebentar: maskot, angka naik, efeknya ke jatah hari ini, Urungkan.
+if (typeof ICONS !== 'undefined' && !ICONS['chevrons-right']) ICONS['chevrons-right'] = '<path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" />';
+function geser(act, label, amt, off) {
+  return `<div class="gs${off ? ' off' : ''}" data-gs="${act}" role="button" tabindex="${off ? -1 : 0}" aria-disabled="${off ? 'true' : 'false'}" aria-label="${esc(label)}${amt ? ' ' + rp(amt) : ''}${off ? '' : '. Geser ke kanan atau pencet Enter'}">`
+    + `<i class="gs-fill" aria-hidden="true"></i><span class="gs-t" aria-hidden="true"><span class="gs-l">${label}</span>${amt ? `<b class="num">${rb(amt)}</b>` : ''}</span>`
+    + `<span class="gs-k" aria-hidden="true">${ic(off ? 'lock' : 'chevrons-right', 22, 2.4)}<i class="gs-sp"></i>${ic('check', 22, 3)}</span></div>`;
+}
+const GS = { el: null };
+const gsMax = (el) => Math.max(1, el.clientWidth - (el.querySelector('.gs-k')?.offsetWidth || 44) - 8);
+function gsSet(el, x) { el.style.setProperty('--x', x + 'px'); el.style.setProperty('--p', (x / gsMax(el)).toFixed(3)); }
+function gsGo(el) {
+  if (!el || el.classList.contains('done') || el.classList.contains('off')) return;
+  el.classList.remove('drag', 'nudge'); el.classList.add('done'); gsSet(el, gsMax(el));
+  setTimeout(() => { const f = ACT[el.dataset.gs]; if (f) { const r = f(el); if (r === 'render') rerender(); } }, moOff() ? 0 : 560);
+}
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest && e.target.closest('.gs');
+  if (!el || e.button > 0 || el.classList.contains('done') || el.classList.contains('off')) return;
+  Object.assign(GS, { el, x0: e.clientX, dx: 0, moved: 0, type: e.pointerType, max: gsMax(el) });
+  el.classList.add('drag'); el.classList.remove('nudge');
+  try { el.setPointerCapture(e.pointerId); } catch (_) { /* nggak masalah */ }
+  e.preventDefault();
+});
+document.addEventListener('pointermove', (e) => {
+  const el = GS.el; if (!el) return;
+  GS.moved = Math.max(GS.moved, Math.abs(e.clientX - GS.x0));
+  GS.dx = Math.max(0, Math.min(GS.max, e.clientX - GS.x0)); gsSet(el, GS.dx);
+});
+function gsUp() {
+  const el = GS.el; if (!el) return; GS.el = null; el.classList.remove('drag');
+  if (GS.dx >= GS.max * 0.8 || (GS.moved < 6 && GS.type === 'mouse')) return gsGo(el); // kegeser jauh, atau diklik pakai mouse
+  gsSet(el, 0);
+  if (GS.moved < 6) { void el.offsetWidth; el.classList.add('nudge'); } // cuma diketuk di HP: kasih liat arah gesernya
+}
+document.addEventListener('pointerup', gsUp);
+document.addEventListener('pointercancel', gsUp);
+document.addEventListener('keydown', (e) => {
+  const el = e.target.closest && e.target.closest('.gs');
+  if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); gsGo(el); }
+}, true);
+
+let RY = null;
+const RY_MS = 5200, RYC = ['#FFD24A', '#FF8FB1', '#7EE0B8', '#FFFFFF', '#9CC8FF', '#FFB25B'];
+function rayain(o) { // { t: judul, a: nominal, s: keterangan, undo, k: maskot }
+  TOAST = null; paintToast();
+  RY = { ...o, id: uid(), t0: performance.now() }; const id = RY.id, off = moOff();
+  let el = document.getElementById('ry'); if (!el) { el = document.createElement('div'); el.id = 'ry'; document.body.appendChild(el); }
+  const J = jatah(), pct = Math.max(0, Math.min(100, Math.round(J.pct * 100))), tone = J.left < 0 ? ' lewat' : J.pct < 0.25 ? ' mepet' : '';
+  const cf = off ? '' : Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2 + (i % 3) * 0.4, r = 120 + ((i * 47) % 90);
+    return `<i style="--tx:${Math.round(Math.cos(a) * r)}px;--ty:${Math.round(Math.sin(a) * r * 0.8 - 60)}px;--r:${(i * 67) % 360}deg;--d:${(i % 7) * 40}ms;--c:${RYC[i % RYC.length]};--s:${(0.75 + (i % 4) * 0.15).toFixed(2)}${i % 3 ? '' : ';border-radius:50%'}"></i>`; }).join('');
+  el.innerHTML = `<div class="ry-scrim" data-act="ryClose"></div><div class="ry" role="dialog" aria-modal="true" aria-labelledby="ry-t" aria-describedby="ry-s" tabindex="-1" data-act="ryClose" style="background:${BLUE_CARD}">`
+    + `<i class="ry-rays" aria-hidden="true"></i><i class="ry-glow" aria-hidden="true"></i><div class="ry-cf" aria-hidden="true">${cf}</div>`
+    + `<div class="ry-in"><span class="ry-k">${ilu(o.k || 'k-hore', 176, { eager: 1 })}</span>`
+    + `<b class="ry-t" id="ry-t">${o.t}</b><b class="ry-a num" data-to="${o.a}">${rp(off ? o.a : 0)}</b><p class="ry-s" id="ry-s">${o.s || ''}</p>`
+    + `<div class="ry-j${tone}" style="${GLASS}"><div class="ry-jt"><span>${ic('wallet', 15, 2.2)}Aman jajan hari ini</span><b class="num">${rb(Math.max(0, J.left))}</b></div><i class="ry-bar"><i style="width:${pct}%"></i></i></div></div>`
+    + `<div class="ry-f"><span class="ry-tap">Ketuk di mana aja buat lanjut</span>${o.undo ? '<button type="button" class="ry-u" data-act="ryUndo">Urungkan</button>' : ''}</div>`
+    + `<i class="ry-tm" style="animation-duration:${RY_MS}ms" aria-hidden="true"></i></div>`;
+  const box = el.querySelector('.ry'); if (box) box.focus({ preventScroll: true });
+  const num = el.querySelector('.ry-a');
+  if (num && !off) {
+    const to = +num.dataset.to, t0 = performance.now() + 280, D = 950;
+    const step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / D)), e = 1 - Math.pow(1 - k, 3);
+      num.textContent = rp(k < 1 ? Math.round((to * e) / 100) * 100 : to); if (k < 1 && num.isConnected) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  setTimeout(() => { if (RY && RY.id === id) ryClose(); }, RY_MS);
+}
+function ryClose() {
+  RY = null; const el = document.getElementById('ry'); if (!el || !el.firstElementChild) return;
+  if (moOff()) { el.innerHTML = ''; return; }
+  [...el.children].forEach((c) => c.classList.add('ry-out'));
+  setTimeout(() => { if (!RY) el.innerHTML = ''; }, 220);
+}
+ACT.ryClose = () => ryClose();
+ACT.ryUndo = () => { const u = RY && RY.undo; ryClose(); if (!u) return; u(); save(); rerender(); toast('Catatannya dibatalin. Saldo dompet balik lagi', null, 'trash-2'); };
+document.addEventListener('keydown', (e) => { if (!RY || performance.now() - RY.t0 < 400 || e.target.tagName === 'BUTTON') return; if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); ryClose(); } });
