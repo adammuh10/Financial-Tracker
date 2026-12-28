@@ -865,13 +865,17 @@ function duoOnPage(D) {
   const hero = p5blue(`<div class="p5-oh"><div class="p5-oh-t"><div class="row" style="gap:8px"><p class="p5-mute" style="font-weight:600">Mode berdua</p><span class="badge pro">Pro</span></div><p class="p5-big">${me} & ${pn}</p><p class="p5-mute">Ngatur bareng sejak ${dm(D.since || today())}.</p></div>${ilu('k-pasangan', 150, { cls: 'p5-onk', eager: 1 })}</div>`
     + `<div class="p5-ots">${ot(av(mi, false, 34), `Saldo ${me}${showMine ? '' : ' ' + ic('lock', 12, 2.4)}`, rb(myBal))}${ot(av(li, true, 34), `Saldo ${pn}`, rb(herBal))}${ot(`<span class="p5-oti">${ic('users', 17, 2.2)}</span>`, 'Total berdua', rb(myBal + herBal))}</div>`,
   { cls: 'c12 p5-on', orn: orn.dots('right:0;top:0', 300, 220) + orn.rings('right:-50px;top:-60px', 220) + orn.spark('right:84px;top:10px', 12, BLUSH) });
-  // selisih: siapa kurang ke siapa, panah dari yang kurang ke yang nalangin
-  const amt = owe ? sel : due ? -sel : 0, paid = D.tagihan.filter((t) => t.paid === 'dia' || t.paid === 'aku');
-  const [fa, fb] = owe ? [[mi, false], [li, true]] : [[li, true], [mi, false]];
-  const selC = card(ct('Selisih tagihan', paid.length ? `<span class="cap">${esc(paid.map((t) => t.n).join(', '))}</span>` : '')
-    + `<div class="p5-flow${amt ? '' : ' ok'}">${av(fa[0], fa[1], 52)}<span class="p5-flow-l"><b class="num">${amt ? rp(amt) : 'Rp0'}</b><i></i></span>${av(fb[0], fb[1], 52)}</div>`
-    + `<p class="p5-flow-c">${owe ? `Kamu kurang ke ${pn}` : due ? `${pn} kurang ke kamu` : 'Udah impas'}</p>`
-    + (owe || due ? `<div class="row" style="justify-content:flex-end;margin-top:auto">${owe ? btn('Lunasin', 'p', { act: 'p5settle', icon: 'check', is: 18 }) : btn(`Ingetin ${pn}`, 's', { act: 'p5remind', icon: 'bell', is: 18 })}</div>` : ''), `c5 p5-selc${owe ? ' w' : ''}`);
+  // selisih: timbangan. Yang nalangin lebih berat, sisinya turun. Impas = rata
+  const amt = owe ? sel : due ? -sel : 0;
+  const paidBy = (who) => D.tagihan.filter((t) => t.paid === who).reduce((a, t) => a + t.a, 0);
+  const tilt = owe ? 8 : due ? -8 : 0;
+  const pillT = owe ? `Kamu kurang ke ${pn}` : due ? `${pn} kurang ke kamu` : 'Udah seimbang';
+  const selC = card(ct('Selisih tagihan', `<span class="cap">Bagi ${p} : ${100 - p}</span>`)
+    + `<div class="p5-ss${amt ? '' : ' ok'}" style="--t:${tilt}deg" role="img" aria-label="${pillT}${amt ? ' ' + rp(amt) : ''}">`
+    + `<div class="p5-ss-amt"><b class="num">${amt ? rp(amt) : ic('check', 26, 2.6)}</b><span>${pillT}</span></div>`
+    + `<div class="p5-ss-arm"><i class="p5-ss-bar"></i>${av(mi, false, 46)}${av(li, true, 46)}</div><i class="p5-ss-piv"></i><i class="p5-ss-gnd"></i></div>`
+    + `<div class="p5-ss-st"><div><span>Kamu udah bayar</span><b class="num">${rb(paidBy('aku'))}</b></div><div><span>${pn} udah bayar</span><b class="num">${rb(paidBy('dia'))}</b></div></div>`
+    + (owe || due ? `<div class="row" style="justify-content:flex-end;margin-top:auto">${owe ? btn(`Lunasin ${rb(amt)}`, 'p', { act: 'p5settle', icon: 'check', is: 18 }) : btn(`Ingetin ${pn}`, 's', { act: 'p5remind', icon: 'bell', is: 18 })}</div>` : ''), 'c5 p5-selc');
   // tagihan bareng: tiap tagihan ada batang bagianmu vs bagian pasangan
   const lead = (t) => t.brand ? logo(t.brand, 40, 12) : itile(t.icon || 'receipt', '#257de0', 40);
   const st = (t) => t.paid === 'dia' ? badge(`Dibayar ${pn}`, 'n') : t.paid === 'aku' ? badge('Kamu yang bayar', 'ok') : t.paid === 'lunas' ? badge('Lunas', 'ok', 'check') : badge('Belum dibayar', 'w');

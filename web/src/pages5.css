@@ -385,3 +385,28 @@
 .p5-db .p5-db-sel{color:#1d1d22;background:color-mix(in srgb,var(--positive) 18%,#fff)}
 .p5-db .p5-db-sel.w{background:#fff3cf;box-shadow:none}
 @media (max-width:1279px){.p5-db .p5-db-b{border-top-color:rgba(255,255,255,.28)}}
+
+/* Selisih tagihan: timbangan */
+.p5-ss{position:relative;height:150px;margin:2px 0 0}
+.p5-ss-amt{position:absolute;left:50%;top:0;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;padding:8px 16px;border-radius:16px;background:color-mix(in srgb,var(--warning) 14%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warning) 35%,transparent);white-space:nowrap;z-index:2}
+.p5-ss-amt b{font-size:24px;line-height:30px;font-weight:800;letter-spacing:-.02em}
+.p5-ss-amt span{font-size:13px;line-height:17px;color:var(--ink-2)}
+.p5-ss.ok .p5-ss-amt{background:var(--positive-tint);box-shadow:none;color:var(--positive)}
+.p5-ss-amt::after{content:"";position:absolute;left:50%;bottom:-7px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:inherit;box-shadow:inherit;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.p5-ss-arm{position:absolute;left:6%;right:6%;top:104px;height:10px;transform:rotate(var(--t));transform-origin:50% 50%;animation:p5tilt 1.1s cubic-bezier(.3,1.6,.5,1) both .15s}
+.p5-ss-bar{position:absolute;inset:0;border-radius:99px;background:linear-gradient(90deg,var(--brand),color-mix(in srgb,var(--brand) 55%,var(--surface)));box-shadow:0 4px 10px color-mix(in srgb,var(--brand) 25%,transparent)}
+.p5-ss.ok .p5-ss-bar{background:linear-gradient(90deg,var(--positive),color-mix(in srgb,var(--positive) 55%,var(--surface)))}
+.p5-ss-arm .p5-av{position:absolute;bottom:calc(100% + 2px);transform:rotate(calc(var(--t) * -1));animation:p5untilt 1.1s cubic-bezier(.3,1.6,.5,1) both .15s}
+.p5-ss-arm .p5-av:first-of-type{left:4px}.p5-ss-arm .p5-av:last-of-type{right:4px}
+.p5-ss-piv{position:absolute;left:50%;top:108px;width:34px;height:30px;transform:translateX(-50%);background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 55%,var(--surface)),color-mix(in srgb,var(--ink) 35%,var(--surface)));clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:4px}
+.p5-ss-gnd{position:absolute;left:50%;top:136px;width:120px;height:8px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 16%,transparent),transparent)}
+.p5-ss-arm::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:var(--surface);box-shadow:inset 0 0 0 4px var(--brand)}
+.p5-ss.ok .p5-ss-arm::after{box-shadow:inset 0 0 0 4px var(--positive)}
+.p5-ss-st{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.p5-ss-st>div{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:var(--surface-2)}
+.p5-ss-st>div:last-child{text-align:right}
+.p5-ss-st span{font-size:13px;line-height:17px;color:var(--ink-2)}
+.p5-ss-st b{font-size:17px;line-height:22px;font-weight:800}
+@keyframes p5tilt{0%{transform:rotate(0)}100%{transform:rotate(var(--t))}}
+@keyframes p5untilt{0%{transform:rotate(0)}100%{transform:rotate(calc(var(--t) * -1))}}
+@media (prefers-reduced-motion:reduce){.p5-ss-arm,.p5-ss-arm .p5-av{animation:none}}
